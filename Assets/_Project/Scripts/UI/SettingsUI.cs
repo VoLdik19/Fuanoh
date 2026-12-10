@@ -1,0 +1,247 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace M2
+{
+    /// <summary>
+    /// Nastavení hry (Menu → Nastavení): hlasitost (celková, hudba, efekty) a obrazovka (režim, rozlišení, VSync, limit FPS).
+    /// Ukládá se do PlayerPrefs. Rozlišení a režim okna si Unity pamatuje samo, při startu se proto nastavují jen zvuk a snímky.
+    /// </summary>
+    public static class SettingsUI
+    {
+        public static float Master { get => PlayerPrefs.GetFloat("vol_master", 1f); set => PlayerPrefs.SetFloat("vol_master", value); }
+        public static float SfxVol { get => PlayerPrefs.GetFloat("vol_sfx", 0.6f); set => PlayerPrefs.SetFloat("vol_sfx", value); }
+        public static float MusicVol { get => PlayerPrefs.GetFloat("music_volume", 0.45f); set => PlayerPrefs.SetFloat("music_volume", value); }
+        public static bool VSync { get => PlayerPrefs.GetInt("vsync", 1) == 1; set => PlayerPrefs.SetInt("vsync", value ? 1 : 0); }
+        public static int FpsIndex { get => PlayerPrefs.GetInt("fps_limit", 2); set => PlayerPrefs.SetInt("fps_limit", value); }
+        /// <summary>Porovnání předmětů v popisku s nasazenými (výchozí vypnuto).</summary>
+        public static bool CompareItems { get => PlayerPrefs.GetInt("compare_items", 0) == 1; set => PlayerPrefs.SetInt("compare_items", value ? 1 : 0); }
+        /// <summary>Hráč už dostal otázku na porovnání předmětů (při první postavě).</summary>
+        public static bool CompareAsked { get => PlayerPrefs.GetInt("compare_asked", 0) == 1; set => PlayerPrefs.SetInt("compare_asked", value ? 1 : 0); }
+        public static bool CameraShake { get => PlayerPrefs.GetInt("camera_shake", 1) == 1; set => PlayerPrefs.SetInt("camera_shake", value ? 1 : 0); }
+        /// <summary>Když padne cíl označený levým klikem, hráč sám zaútočí na nejbližší monstrum, které ho napadá (výchozí vypnuto).</summary>
+        public static bool AutoTarget { get => PlayerPrefs.GetInt("auto_target", 0) == 1; set => PlayerPrefs.SetInt("auto_target", value ? 1 : 0); }
+        public static bool PostFx { get => PlayerPrefs.GetInt("post_fx", 1) == 1; set { PlayerPrefs.SetInt("post_fx", value ? 1 : 0); PostFX.Apply(); } }
+
+        /// <summary>Nativní rozlišení monitoru – vyšší rozlišení nenabízíme (okno větší než monitor rozbilo klikání, hlavně na Linuxu).</summary>
+        public static Vector2Int Native
+        {
+            get
+            {
+                int w = 0, h = 0;
+                try { var di = Screen.mainWindowDisplayInfo; w = di.width; h = di.height; } catch { }
+                if (w <= 0 || h <= 0) { var d = Display.main; w = d != null ? d.systemWidth : 0; h = d != null ? d.systemHeight : 0; }
+                if (w <= 0 || h <= 0) { w = Screen.currentResolution.width; h = Screen.currentResolution.height; }
+                return new Vector2Int(w, h);
+            }
+        }
+
+        static readonly int[] FpsValues = { 30, 60, 144, -1 };
+        // exkluzivní celá obrazovka jen na Windows (Linux a macOS ji nepodporují a chovají se nepředvídatelně)
+        static readonly FullScreenMode[] Modes = Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor
+            ? new[] { FullScreenMode.Windowed, FullScreenMode.FullScreenWindow, FullScreenMode.ExclusiveFullScreen }
+            : new[] { FullScreenMode.Windowed, FullScreenMode.FullScreenWindow };
+
+        /// <summary>Při startu hry: hlasitosti a snímková frekvence.</summary>
+        public static void ApplyStartup()
+        {
+            AudioListener.volume = Master;
+            Sfx.volume = SfxVol;
+            if (Music.I != null) Music.I.volume = MusicVol;
+            QualitySettings.vSyncCount = VSync ? 1 : 0;
+            Application.targetFrameRate = FpsValues[Mathf.Clamp(FpsIndex, 0, FpsValues.Length - 1)];
+            // uložený monitor (při více monitorech)
+            string mon = PlayerPrefs.GetString("monitor_name", "");
+            if (!Application.isEditor && mon != "")
+            {
+                var l = Displays();
+                int ci = CurrentDisplay(l);
+                for (int i = 0; i < l.Count; i++) if (i != ci && l[i].name == mon) { Screen.MoveMainWindowTo(l[i], Vector2Int.zero); break; }
+            }
+            // pojistka: okno větší než monitor (uložené z dřívějška) – vrátit na nativní rozlišení
+            var n = Native;
+            if (!Application.isEditor && n.x > 0 && (Screen.width > n.x || Screen.height > n.y))
+                Screen.SetResolution(n.x, n.y, FullScreenMode.FullScreenWindow);
+        }
+
+        // po změně rozlišení: když hráč do 12 s nepotvrdí, vrátí se původní (pro případ, že klikání přestane fungovat)
+        static float confirmUntil = -1f;
+        static Vector2Int prevRes; static FullScreenMode prevMode;
+        public static void TickConfirm()
+        {
+            if (confirmUntil > 0f && Time.unscaledTime > confirmUntil)
+            {
+                confirmUntil = -1f;
+                Screen.SetResolution(prevRes.x, prevRes.y, prevMode);
+            }
+        }
+
+        static List<Vector2Int> resolutions;
+        static List<Vector2Int> Resolutions()
+        {
+            if (resolutions != null) return resolutions;
+            resolutions = new List<Vector2Int>();
+            var n = Native;
+            foreach (var r in Screen.resolutions)
+            {
+                var v = new Vector2Int(r.width, r.height);
+                if (v.x >= 800 && v.x <= n.x && v.y <= n.y && !resolutions.Contains(v)) resolutions.Add(v);
+            }
+            if (!resolutions.Contains(n)) resolutions.Add(n);
+            var cur = new Vector2Int(Screen.width, Screen.height);
+            if (!resolutions.Contains(cur) && cur.x <= n.x && cur.y <= n.y) resolutions.Add(cur);
+            resolutions.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+            return resolutions;
+        }
+
+        static string ModeName(FullScreenMode m) =>
+            m == FullScreenMode.Windowed ? Loc.T("V okně") : m == FullScreenMode.FullScreenWindow ? Loc.T("Celá obrazovka (bez okrajů)") : Loc.T("Celá obrazovka (exkluzivní)");
+
+        static float Slider(ref float y, float x, float w, string label, float v)
+        {
+            GUI.Label(new Rect(x, y, 130, 20), label, UIStyle.label);
+            float nv = GUI.HorizontalSlider(new Rect(x + 135, y + 5, w - 185, 14), v, 0f, 1f);
+            GUI.Label(new Rect(x + w - 44, y, 44, 20), Mathf.RoundToInt(nv * 100) + " %", UIStyle.labelRight);
+            y += 26;
+            return nv;
+        }
+
+        static bool Arrows(ref float y, float x, float w, string label, string value, out int dir)
+        {
+            dir = 0;
+            GUI.Label(new Rect(x, y, 130, 22), label, UIStyle.label);
+            if (GUI.Button(new Rect(x + 135, y, 24, 22), "<", UIStyle.buttonSmall)) dir = -1;
+            GUI.Label(new Rect(x + 162, y + 1, w - 192, 22), value, UIStyle.labelCenter);
+            if (GUI.Button(new Rect(x + w - 26, y, 24, 22), ">", UIStyle.buttonSmall)) dir = 1;
+            y += 28;
+            return dir != 0;
+        }
+
+        // výběr, který se použije až tlačítkem „Použít“ (změna rozlišení musí jít najednou)
+        static int pendingRes = -1, pendingMode = -1;
+
+        static int tab;   // 0 = Zvuk a hra, 1 = Grafika
+        static float contentH = 420f;
+        static readonly List<DisplayInfo> displays = new List<DisplayInfo>();
+        static List<DisplayInfo> Displays() { displays.Clear(); try { Screen.GetDisplayLayout(displays); } catch { } return displays; }
+        static int CurrentDisplay(List<DisplayInfo> l)
+        {
+            var cur = Screen.mainWindowDisplayInfo;
+            for (int i = 0; i < l.Count; i++) if (l[i].name == cur.name && l[i].width == cur.width && l[i].height == cur.height) return i;
+            return 0;
+        }
+
+        static bool Toggle(ref float y, float x, float w, string label, bool v) => Arrows(ref y, x, w, label, v ? Loc.T("zapnuto") : Loc.T("vypnuto"), out _);
+
+        /// <summary>Obsah okna nastavení v daném obdélníku (pod titulkem). Dva taby: Zvuk a hra / Grafika.</summary>
+        public static void Draw(Rect r)
+        {
+            float x = r.x + 16, w = r.width - 32, y = r.y;
+            float tw = (w - 6) / 2f;
+            string[] tabs = { Loc.T("Zvuk a hra"), Loc.T("Grafika") };
+            for (int i = 0; i < 2; i++)
+            {
+                var tr = new Rect(x + i * (tw + 6), y, tw, 26);
+                if (GUI.Button(tr, tabs[i], tab == i ? UIStyle.tabOn : UIStyle.tab)) tab = i;
+            }
+            y += 36;
+            if (tab == 0) DrawGeneral(ref y, x, w); else DrawGraphics(ref y, x, w);
+            contentH = y - r.y + 46f;
+        }
+
+        static void DrawGeneral(ref float y, float x, float w)
+        {
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Zvuk")); y += 26;
+            float m = Slider(ref y, x, w, Loc.T("Celková hlasitost"), Master);
+            if (!Mathf.Approximately(m, Master)) { Master = m; AudioListener.volume = m; }
+            float mu = Slider(ref y, x, w, Loc.T("Hudba"), MusicVol);
+            if (!Mathf.Approximately(mu, MusicVol)) { MusicVol = mu; if (Music.I != null) Music.I.SetVolume(mu); }
+            float sf = Slider(ref y, x, w, Loc.T("Zvukové efekty"), SfxVol);
+            if (!Mathf.Approximately(sf, SfxVol)) { SfxVol = sf; Sfx.volume = sf; }
+            y += 8;
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Hra")); y += 26;
+            if (Toggle(ref y, x, w, Loc.T("Porovnání předmětů"), CompareItems)) CompareItems = !CompareItems;
+            if (Toggle(ref y, x, w, Loc.T("Otřesy kamery"), CameraShake)) CameraShake = !CameraShake;
+            if (Toggle(ref y, x, w, Loc.T("Další cíl sám"), AutoTarget)) AutoTarget = !AutoTarget;
+            GUI.Label(new Rect(x, y - 4, w, 30), "<color=#999>" + Loc.T("Když padne cíl označený levým klikem, zaútočíš na nejbližší monstrum, které tě napadá.") + "</color>", UIStyle.labelSmall);
+            y += 30;
+        }
+
+        static void DrawGraphics(ref float y, float x, float w)
+        {
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Obrazovka")); y += 26;
+            var mons = Displays();
+            if (mons.Count >= 2)
+            {
+                int ci = CurrentDisplay(mons);
+                if (Arrows(ref y, x, w, Loc.T("Monitor"), (ci + 1) + ": " + mons[ci].name + " (" + mons[ci].width + "×" + mons[ci].height + ")", out int dm))
+                {
+                    int ni = (ci + dm + mons.Count) % mons.Count;
+                    var target = mons[ni];
+                    Screen.MoveMainWindowTo(target, Vector2Int.zero);
+                    resolutions = null; pendingRes = -1;
+                    PlayerPrefs.SetString("monitor_name", target.name);
+                }
+            }
+            var res = Resolutions();
+            if (pendingRes < 0) pendingRes = Mathf.Max(0, res.IndexOf(new Vector2Int(Screen.width, Screen.height)));
+            if (pendingMode < 0) pendingMode = Mathf.Max(0, System.Array.IndexOf(Modes, Screen.fullScreenMode));
+            if (pendingRes >= res.Count) pendingRes = res.Count - 1;
+            if (Arrows(ref y, x, w, Loc.T("Režim"), ModeName(Modes[pendingMode]), out int d1))
+                pendingMode = (pendingMode + d1 + Modes.Length) % Modes.Length;
+            if (Arrows(ref y, x, w, Loc.T("Rozlišení"), res[pendingRes].x + " × " + res[pendingRes].y, out int d2))
+                pendingRes = Mathf.Clamp(pendingRes + d2, 0, res.Count - 1);
+            bool changed = res[pendingRes] != new Vector2Int(Screen.width, Screen.height) || Modes[pendingMode] != Screen.fullScreenMode;
+            GUI.enabled = changed;
+            if (GUI.Button(new Rect(x + 135, y, w - 135, 24), Loc.T("Použít rozlišení a režim"), UIStyle.button))
+            {
+                prevRes = new Vector2Int(Screen.width, Screen.height); prevMode = Screen.fullScreenMode;
+                Screen.SetResolution(res[pendingRes].x, res[pendingRes].y, Modes[pendingMode]);
+                confirmUntil = Time.unscaledTime + 12f;
+            }
+            GUI.enabled = true;
+            y += 32;
+            if (confirmUntil > 0f)
+            {
+                y -= 4;
+                int left = Mathf.CeilToInt(confirmUntil - Time.unscaledTime);
+                if (GUI.Button(new Rect(x, y, w, 24), Loc.T("Ponechat nové rozlišení (vrátí se za ") + left + " s)", UIStyle.button)) confirmUntil = -1f;
+                y += 30;
+            }
+            if (Toggle(ref y, x, w, Loc.T("VSync"), VSync))
+            {
+                VSync = !VSync;
+                QualitySettings.vSyncCount = VSync ? 1 : 0;
+            }
+            int fi = Mathf.Clamp(FpsIndex, 0, FpsValues.Length - 1);
+            if (Arrows(ref y, x, w, Loc.T("Limit snímků"), FpsValues[fi] < 0 ? Loc.T("bez limitu") : FpsValues[fi] + " FPS", out int d3))
+            {
+                FpsIndex = fi = (fi + d3 + FpsValues.Length) % FpsValues.Length;
+                Application.targetFrameRate = FpsValues[fi];
+            }
+            if (VSync) { GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("Se zapnutým VSync řídí snímky monitor.") + "</color>", UIStyle.labelSmall); y += 16; }
+            y += 6;
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Kvalita")); y += 26;
+            if (Arrows(ref y, x, w, Loc.T("Kvalita grafiky"), GfxQuality.Name(GfxQuality.Level), out int d4))
+                GfxQuality.Level = (GfxQuality.Level + d4 + 3) % 3;
+            GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("Stíny, dohled drobností a monster, detail země.") + "</color>", UIStyle.labelSmall);
+            y += 16;
+            if (Arrows(ref y, x, w, Loc.T("Vyhlazování hran"), GfxQuality.AAName(GfxQuality.AA), out int d5))
+                GfxQuality.AA = (GfxQuality.AA + d5 + 4) % 4;
+            if (Arrows(ref y, x, w, Loc.T("Bloom (záře)"), GfxQuality.BloomName(GfxQuality.Bloom), out int d6))
+                GfxQuality.Bloom = (GfxQuality.Bloom + d6 + 3) % 3;
+            if (Toggle(ref y, x, w, Loc.T("Ambient occlusion"), GfxQuality.AO)) GfxQuality.AO = !GfxQuality.AO;
+            GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("Jemné stíny v rozích a pod předměty.") + "</color>", UIStyle.labelSmall);
+            y += 16;
+            if (Toggle(ref y, x, w, Loc.T("Efekty obrazu"), PostFx)) PostFx = !PostFx;
+            GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("Barvy, vinětace; bez nich se vypne i bloom.") + "</color>", UIStyle.labelSmall);
+            y += 16;
+        }
+
+        /// <summary>Výška obsahu okna nastavení (pro velikost okna ve hře i v menu) – podle naposledy kresleného tabu.</summary>
+        public static float ContentHeight => contentH;
+
+        /// <summary>Po zavření okna se nepoužitý výběr rozlišení zahodí.</summary>
+        public static void ResetPending() { pendingRes = pendingMode = -1; PlayerPrefs.Save(); }
+    }
+}

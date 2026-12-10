@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Czech
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Czech
+  m_GUID: 64ab28d477ebbc944af3c87c383b35f5
+  m_SerializeEntries:
+  - m_GUID: 58c40d7c7028bc2419a1bdaaafced22b
+    m_Address: Fuanoh_cs
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-cs
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 40224c15df3c4a24faaaad8cf5477551, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: d35afc3bbf8d7a948a26923b47141f2d, type: 2}
+    - {fileID: 11400000, guid: e1bd12d74af6689439d0c0c45ce4832e, type: 2}
+    - {fileID: 11400000, guid: 7f33c68f7dd56b64ab1c8dae7ad43bdb, type: 2}

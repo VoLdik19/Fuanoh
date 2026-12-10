@@ -1,0 +1,1068 @@
+# Anglické překlady: česky ||| anglicky (C# literály). Po úpravě spusť: python Tools/make_locdata.py
+ % kritický zásah. ||| % critical hit chance.
+ % menší přijaté zranění ||| % less damage taken
+ % menší zranění. ||| % less damage.
+ % rychlost pohybu ||| % movement speed
+ % rychlost útoku. ||| % attack speed.
+ % zranění jako HP. ||| % of damage as HP.
+ % zranění. ||| % of damage.
+ (máš  ||| (you have
+ (od levelu 5) ||| (from level 5)
+ <color=#ff6655>(málo)</color> ||| <color=#ff6655>(not enough)</color>
+ Použít Svitek ochrany ( ||| Use Scroll of Protection (
+ bodů ||| points
+ bodů dovedností. ||| skill points.
+ byl zničen! ||| was destroyed!
+ byly změněny. ||| have been changed.
+ je už na maximu. ||| is already at maximum.
+ ještě neumíš (bod dovedností od levelu 5, okno K). ||| yet (skill points from level 5, window K).
+ s neviditelnosti. ||| s of invisibility.
+ se odpojil. ||| disconnected.
+ se připojil do hry. ||| joined the game.
+ zkušeností. ||| experience.
+ získal nový bonus. ||| gained a new bonus.
+ útok ||| attack
+ útok,  ||| attack,
+ útok. ||| attack.
+ • hráčů:  ||| • players:
+! Stiskni H pro ovládání. ||| ! Press H for controls.
+. Body dovedností rozděluj v okně K. ||| . Spend skill points in window K.
+. Vráceno  ||| . Refunded
+.\nBody dovedností:  ||| .\nSkill points:
+: ještě se nenabila. ||| : still recharging.
+</color>   (přetáhni ikonu na rychlý slot) ||| </color>   (drag an icon to a quick slot)
+</color>   Vrácené body dovedností:  ||| </color>   Refunded skill points:
+<b>Chat:</b> Enter (příkazy /help, /pos, /save, /online)\n\n ||| <b>Chat:</b> Enter (commands /help, /pos, /save, /online)\n\n
+<b>Dedikovaný server Fuanoh</b>\n ||| <b>Fuanoh dedicated server</b>\n
+<b>Inventář:</b> LTM = vzít/položit předmět, PTM = použít / nasadit / prodat\n ||| <b>Inventory:</b> LMB = pick up/place item, RMB = use / equip / sell\n
+<b>Kamera:</b> pravé tlačítko + myš, kolečko nebo R/F = zoom, Q/E = otočit, T/G = náklon\n ||| <b>Camera:</b> right button + mouse, wheel or R/F = zoom, Q/E = rotate, T/G = tilt\n
+<b>Okna:</b> I = inventář, C = postava, K = dovednosti, H = tato nápověda, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, K = skills, H = this help, Esc = menu\n
+<b>Pohyb:</b> WASD (podle kamery) nebo klik / držení levého tlačítka myši\n ||| <b>Movement:</b> WASD (relative to camera) or click / hold the left mouse button\n
+<b>Rady:</b>\n ||| <b>Tips:</b>\n
+<b>Rychlé sloty:</b> 1–4 a F1–F4 (PTM na slot = použít, Shift+PTM = vyprázdnit)\n ||| <b>Quick slots:</b> 1–4 and F1–F4 (RMB on slot = use, Shift+RMB = clear)\n
+<b>Sebrat předmět:</b> Z nebo ~ (nebo klik na předmět)\n ||| <b>Pick up item:</b> Z or ~ (or click the item)\n
+<b>Útok:</b> mezerník (držením combo 4 úderů) nebo klik na monstrum\n ||| <b>Attack:</b> space (hold for a 4-hit combo) or click a monster\n
+<color=#888>nenaučeno</color> ||| <color=#888>not learned</color>
+<color=#888>— prázdný slot —</color> ||| <color=#888>— empty slot —</color>
+<color=#999999>[Všechna povolání]</color>\n ||| <color=#999999>[All classes]</color>\n
+<color=#bbbbbb><size=11>Všechny dovednosti současné cesty zapomeneš a rychlé sloty s dovednostmi se vyprázdní.</size></color> ||| <color=#bbbbbb><size=11>You will forget all skills of your current path and skill quick slots will be cleared.</size></color>
+<color=#f2cc73>Cena:  ||| <color=#f2cc73>Price:
+<color=#f2cc73>Ještě sis nevybral cestu!</color> Zajdi za <b>Mistrem dovedností</b> ve vesnici a vyber si:  ||| <color=#f2cc73>You have not chosen a path yet!</color> Visit the <b>Skill Master</b> in the village and choose:
+<color=#f2cc73>Prodejní cena:  ||| <color=#f2cc73>Sell price:
+<color=#ff6655>Od levelu  ||| <color=#ff6655>From level
+<color=#ff8866>Opravdu smazat  ||| <color=#ff8866>Really delete
+<color=#ff8866>Opravdu? Tohle nejde vzít zpět (jen další platbou).</color> ||| <color=#ff8866>Are you sure? This cannot be undone (only by paying again).</color>
+<color=#ff8866>Potřebuješ level  ||| <color=#ff8866>You need level
+<color=#ff8866>Ty ještě žádnou cestu nemáš. Nejdřív si ji vyber u Mistra dovedností ||| <color=#ff8866>You have no path yet. Choose one at the Skill Master first
+<color=#ff9977>Při neúspěchu se předmět zničí!</color> ||| <color=#ff9977>On failure the item is destroyed!</color>
+Ach, mladý bojovníku… Leccos jsem za ta léta viděla. Jestli lituješ cesty, kterou sis vybral, umím tě ji nechat zapomenout. Ale zadarmo to není. ||| Ah, young warrior… I have seen a lot over the years. If you regret the path you chose, I can make you forget it. But it is not free.
+Kris ||| Kris
+Ano, smazat ||| Yes, delete
+Ano, změnit ||| Yes, change
+Záře čepele ||| Blade Glow
+Záře čepele vyprchala. ||| Blade Glow has faded.
+Záře čepele: + ||| Blade Glow: +
+Bambusový meč ||| Bamboo Sword
+Berserk ||| Berserk
+Berserk skončil. ||| Berserk has ended.
+Berserk: + ||| Berserk: +
+Bez dobré zbroje daleko nedojdeš. Podívej se, co mám. ||| Without good armour you won't get far. Take a look at what I have.
+Bitevní luk ||| Battle Bow
+Bitevní meč ||| Battle Sword
+Blesk zasáhne cíl a přeskočí na dva další. ||| Lightning strikes the target and jumps to two more.
+Bouřný kruh ||| Storm Ring
+Bleskově sekne nepřítele před sebou třikrát po sobě. ||| Strikes the enemy in front of you three times in a flash.
+Bleskově skočí k cíli a zasáhne vše kolem. ||| Leaps to the target in a flash and hits everything around.
+Blesky, léčení a zrychlení. ||| Lightning, healing and haste.
+Body dovedností: <color=#f2cc73> ||| Skill points: <color=#f2cc73>
+Bojovník Popelavé mlhy ||| Ash Mist Warrior
+Bojová plátová zbroj ||| Battle Plate Armour
+Bojový mág s mečem, síla ze STR i INT. Na levelu 5 si vybere cestu: Cesta Run, nebo Cesta Popela. ||| A battle mage with a sword, strength from STR and INT. At level 5 chooses a path: Path of Runes or Path of Ash.
+Bojový štít ||| Battle Shield
+Bojuje mečem zblízka, síla roste se STR. Hodně HP. Na levelu 5 si u Mistra dovedností vybere cestu: Cesta Čepele, nebo Cesta Ducha. ||| Fights up close with a sword, power grows with STR. Lots of HP. At level 5 chooses a path at the Skill Master: Path of the Blade or Path of the Spirit.
+Bonus EXP ||| EXP bonus
+Bonusy předmětu  ||| The bonuses of
+Boty ||| Shoes
+Bouřkový luk ||| Storm Bow
+Brána do Reeky ||| Gate to Reeka
+Brána do Sodenu ||| Gate to Soden
+Byl jsi poražen ||| You have been defeated
+Byl jsi poražen. ||| You have been defeated.
+Cena:  ||| Price:
+Cena: <color= ||| Price: <color=
+Cesta Bouře ||| Path of the Storm
+Cesta Ducha ||| Path of the Spirit
+Cesta Plamene ||| Path of the Flame
+Cesta Popela ||| Path of Ash
+Cesta Run ||| Path of Runes
+Cesta Stínu ||| Path of the Shadow
+Cesta do Sodenu ||| The Road to Soden
+Cesta Čepele ||| Path of the Blade
+Cesta Šípu ||| Path of the Arrow
+Chceš vylepšit svou zbraň nebo zbroj? Dej mi ji, ale pamatuj: ne každé vylepšení se podaří. Když se nepovede, předmět se rozpadne… pokud nemáš Svitek ochrany. ||| Want to upgrade your weapon or armour? Hand it to me, but remember: not every upgrade succeeds. If it fails, the item breaks… unless you have a Scroll of Protection.
+Chybí materiál. ||| Missing material.
+Cromer ||| Cromer
+Ozubená dýka ||| Serrated Dagger
+Dlouhý luk ||| Long Bow
+Dlouhý meč ||| Long Sword
+Dosáhl jsi levelu 5 – zajdi za Mistrem dovedností ve vesnici a vyber si cestu. ||| You reached level 5 – visit the Skill Master in the village and choose your path.
+Dosáhl jsi levelu 5! Zajdi za Mistrem dovedností ve vesnici a vyber si cestu dovedností. ||| You reached level 5! Visit the Skill Master in the village and choose your skill path.
+Dovednost  ||| You don't know the skill
+Dovednosti ||| Skills
+Dovednosti se odemknou na levelu 5. ||| Skills unlock at level 5.
+Dovednosti se odemknou na levelu 5. Pak zajdi za <b>Mistrem dovedností</b> ve vesnici a vyber si jednu ze dvou cest:\n ||| Skills unlock at level 5. Then visit the <b>Skill Master</b> in the village and choose one of two paths:\n
+Dovednosti –  ||| Skills –
+Hvězdná dýka ||| Star Dagger
+Hvězdný luk ||| Star Bow
+Hvězdný meč ||| Star Sword
+Hvězdná zbroj ||| Star Armour
+Bystré oko ||| Keen Eye
+Bystré oko vyprchalo. ||| Keen Eye has faded.
+Bystré oko: + ||| Keen Eye: +
+Spirála run ||| Rune Spiral
+Hvězdný zvonek ||| Star Bell
+Řev plamenů ||| Roar of Flames
+Drtivý úder ||| Bash
+Dupne do země a zasáhne všechny kolem. ||| Ground Tremors the ground and hits everyone around.
+Otřes země ||| Ground Tremor
+Déšť šípů ||| Arrow Shower
+Dýka ||| Dagger
+Dýky, kamufláž a jed – boj zblízka. ||| Daggers, stealth and poison – close combat.
+Dřevěné náušnice ||| Wooden Earrings
+Dřevěný náhrdelník ||| Wooden Necklace
+Dřevěný náramek ||| Wooden Bracelet
+Fuanoh Bouře ||| Fuanoh of Storm
+Fuanoh Hladu ||| Fuanoh of Hunger
+Fuanoh Hněvu ||| Fuanoh of Wrath
+Fuanoh Ozvěny ||| Fuanoh of Echoes
+Fuanoh Popela ||| Fuanoh of Ash
+Fuanoh Soumraku ||| Fuanoh of Dusk
+Fuanoh Šílenství ||| Fuanoh of Madness
+Fuanoh – školní projekt. Hudba, grafika i zvuky jsou vlastní (procedurálně generované). ||| Fuanoh – a school project. Music, graphics and sounds are all original (procedurally generated).
+Fuanohů přibývá. Znič jich 5. ||| More and more Fuanohs appear. Destroy 5 of them.
+Fénixův vějíř ||| Phoenix Fan
+Havraní luk ||| Crow Bow
+Helma ||| Helmet
+Hod blesku ||| Lightning Throw
+Horský drtič ||| Mountain Crusher
+Hotovo – vrať se ke Strážci brány ||| Done – return to the Gate Guard
+Hořící šíp, který u cíle vybuchne. ||| A burning arrow that explodes at the target.
+Hromový zvonek ||| Thunder Bell
+Hrát sám (singleplayer) ||| Play alone (singleplayer)
+Hráč ||| Player
+Inteligence ||| Intelligence
+Inteligence (INT) ||| Intelligence (INT)
+Inventář ||| Inventory
+Inventář je plný. ||| Inventory is full.
+Jedovatý mrak ||| Poison Cloud
+Jedovatý šíp ||| Poison Arrow
+Jeřábí vějíř ||| Crane Fan
+Jméno: ||| Name:
+Jsem Mistr dovedností. Každý bojovník si na levelu 5 musí zvolit svou cestu – jednu ze dvou škol svého povolání. Volba je trvalá, tak vybírej moudře. ||| I am the Skill Master. At level 5 every warrior must choose their path – one of the two schools of their class. The choice is permanent, so choose wisely.
+K této dovednosti potřebuješ luk. ||| You need a bow for this skill.
+Kamufláž ||| Stealth
+Kamufláž skončila. ||| Stealth has ended.
+Kamufláž:  ||| Stealth:
+Kančí kel ||| Boar Tusk
+Kančí rypáci ||| Tusked Boars
+Kančí rypáci ničí pole. Ulov jich 20. ||| Tusked boars are ruining the fields. Hunt 20 of them.
+Kančí rypák ||| Tusked Boar
+Kaňon Popelavé mlhy ||| Ash Mist Canyon
+Kaňonem se šíří bojovníci Popelavé mlhy. Zabij 30 z nich. ||| Ash Mist warriors are spreading through the canyon. Kill 30 of them.
+Klient ||| Client
+Kniha dovedností ||| Skill Book
+Knihu dovedností můžeš použít od levelu 5. ||| You can use a skill book from level 5.
+Kobří dýka ||| Cobra Dagger
+Kostěný klan ||| The Bone Clan
+Koule temnoty zasáhne cíl na dálku. ||| An orb of darkness hits the target from afar.
+Koupeno:  ||| Bought:
+Runa změny ||| Rune of Change
+Kovář ||| Blacksmith
+Kovář ze Sodenu ||| Blacksmith of Soden
+Kovář – vylepšení ||| Blacksmith – upgrade
+Kožené boty ||| Leather Shoes
+Kritický / průrazný ||| Critical / piercing
+Kruhový štít ||| Round Shield
+Krásný den, že? ||| Lovely day, isn't it?
+Krátký luk ||| Short Bow
+Krátký nůž ||| Short Knife
+Kupkyně ||| Trader
+LTM = koupit (Shift = 10×), PTM v inventáři = prodat ||| LMB = buy (Shift = 10×), RMB in inventory = sell
+Ledový vůdce smečky ||| Frost Pack Leader
+Lektvary, svitky a šperky! Za rozumné ceny, samozřejmě. ||| Potions, scrolls and jewellery! At fair prices, of course.
+Lesní brumláci se přibližují k cestám. Zabij jich 25. ||| Forest bruins are coming close to the roads. Kill 25 of them.
+Lesní brumlák ||| Forest Bruin
+Lovec Kostěného klanu ||| Bone Clan Hunter
+Luk a šípy – boj z dálky (potřebuješ luk). ||| Bow and arrows – ranged combat (needs a bow).
+Strážcovská zbroj ||| Warden Armour
+Lví štít ||| Lion Shield
+Ohnivý amulet ||| Fire Amulet
+Léčba ||| Cure
+M2 accept ||| M2 accept
+M2 read ||| M2 read
+Materiál pro vylepšení předmětů Lv 10–19. ||| Material for upgrading items Lv 10–19.
+Materiál pro vylepšení předmětů Lv 20+. ||| Material for upgrading items Lv 20+.
+Materiál pro vylepšení předmětů do Lv 9. ||| Material for upgrading items up to Lv 9.
+Materiál ze Sodenu pro vylepšení předmětů Lv 30+. ||| Material from Soden for upgrading items Lv 30+.
+Materiál:  ||| Material:
+Max. HP ||| Max HP
+Max. HP / SP ||| Max HP / SP
+Max. SP ||| Max SP
+Medvědí lesy ||| Bear Woods
+Medvědí žluč ||| Bear Gall
+Menu ||| Menu
+Meč ||| Sword
+Meč posílený magií, strach, brnění. ||| A sword empowered by magic, fear, armour.
+Soudcův meč ||| Judge's Sword
+Meč bílé noci ||| White Night Sword
+Mistr dovedností ||| Skill Master
+Poutnická zbroj ||| Pilgrim Armour
+Mocný úder, který nepřítele odhodí. ||| A mighty blow that knocks the enemy back.
+Modrý lektvar (L) ||| Blue Potion (L)
+Modrý lektvar (M) ||| Blue Potion (S)
+Modrý lektvar (V) ||| Blue Potion (M)
+Mohu tě přenést do jiné vesnice říše. Kam si přeješ cestovat? (Do Sodenu vede i portál v jihovýchodním rohu Reeky.) ||| I can take you to another village of the realm. Where do you wish to travel? (A portal in the south-east corner of Reeka also leads to Soden.)
+Mraziví vlčáci ||| Frost Wolfhounds
+Mrazivý vlčák ||| Frost Wolfhound
+Máš plné HP. ||| Your HP is full.
+Máš plné SP. ||| Your SP is full.
+Měděné náušnice ||| Copper Earrings
+Měděný náhrdelník ||| Copper Necklace
+Měděný náramek ||| Copper Bracelet
+Měděný zvonek ||| Copper Bell
+Měsíční dýka ||| Moon Dagger
+Na cíl a okolí se snese déšť šípů. ||| A shower of arrows falls on the target and its surroundings.
+Na jihozápadě se probudil Skalní kolos. Poraz ho a staň se legendou vesnice! ||| The Rock Colossus has awoken in the south-west. Defeat it and become a legend of the village!
+Na pláních za okružní cestou řádí mraziví vlčáci. Zabij jich 20. ||| Frost wolfhounds roam the plains beyond the ring road. Kill 20 of them.
+Na pláně Sodenu dopadly Fuanohy Popela. Znič 3 z nich. ||| Fuanohs of Ash have fallen on the plains of Soden. Destroy 3 of them.
+Na severovýchodě sídlí obrovský Stříbrohřbet, pán smečky. Poraz ho! ||| The huge Silverback, Lord of the Pack, dwells in the north-east. Defeat him!
+Na výšinách se usadil Kostěný klan. Zabij 30 jeho válečníků. ||| The Bone Clan has settled on the heights. Kill 30 of its warriors.
+Na čas snižuje přijaté zranění. ||| Reduces damage taken for a while.
+Na čas vrací část zranění zpět útočníkovi. ||| Reflects part of the damage back to the attacker for a while.
+Na čas výrazně zrychlí pohyb. ||| Greatly increases movement speed for a while.
+Na čas výrazně zvýší obranu. ||| Greatly increases defence for a while.
+Na čas zvýší obranu. ||| Increases defence for a while.
+Na čas zvýší rychlost pohybu. ||| Increases movement speed for a while.
+Na čas zvýší útok a část zranění vrátí jako HP. ||| Increases attack for a while and returns part of the damage as HP.
+Na čas zvýší útočnou hodnotu. ||| Increases attack value for a while.
+Na čas zvýší šanci na kritický zásah. ||| Increases critical hit chance for a while.
+Nahání nepřátelům hrůzu: na čas zraňují méně. ||| Strikes fear into enemies: they deal less damage for a while.
+Nebeský luk ||| Heaven Bow
+Nebeský vějíř ||| Heaven Fan
+Nefritový zvonek ||| Jade Bell
+Nelze se připojit:  ||| Cannot connect:
+Nelze spustit server:  ||| Cannot start server:
+Nelze vylepšit. ||| Cannot be upgraded.
+Nemáš dost SP. ||| Not enough SP.
+Nemáš dost lun. ||| Not enough lunas.
+Nemáš tento předmět. ||| You don't have this item.
+Nepovedlo se! Předmět se rozpadl. ||| Failed! The item broke.
+Nepovedlo se… Svitek ochránil předmět (−1). ||| Failed… The scroll protected the item (−1).
+Neznámý příkaz. Napiš /help. ||| Unknown command. Type /help.
+Ninja ||| Ninja
+Ničitel Fuanohů ||| Fuanoh Breaker
+Nová cesta: <b><color=#f2cc73> ||| New path: <b><color=#f2cc73>
+Nová postava ||| New character
+Náhrdelník ||| Necklace
+Náramek ||| Bracelet
+Náušnice ||| Earrings
+Náčelník Kostěného klanu ||| Bone Clan Chieftain
+Náčelník klanu ||| Clan Chieftain
+Obchod ||| Shop
+Obchodnice ||| Trader
+Obchodník se zbraněmi ||| Weapon Merchant
+Obnoví 100 SP. ||| Restores 100 SP.
+Obnoví 1200 HP. ||| Restores 1200 HP.
+Obnoví 150 HP. ||| Restores 150 HP.
+Obnoví 300 SP. ||| Restores 300 SP.
+Obnoví 450 HP. ||| Restores 450 HP.
+Obnoví 700 SP. ||| Restores 700 SP.
+Obrana ||| Defence
+Obrana  ||| Defence
+Obranný bojovník: údery duchem, dupnutí a silné tělo. ||| A defensive fighter: spirit strikes, stomps and a strong body.
+Obratnost ||| Dexterity
+Obratnost (DEX) ||| Dexterity (DEX)
+Obyvatel Sodenu ||| Citizen of Soden
+Ocelové boty ||| Steel Shoes
+Od levelu  ||| From level
+Odehraný čas ||| Time played
+Odevzdat úkol ||| Hand in quest
+Odraz ||| Reflect
+Odraz vyprchal. ||| Reflect has faded.
+Odraz: vracíš  ||| Reflect: you return
+Ohniví draci a ochranné buffy. ||| Fire dragons and protective buffs.
+Ohnivý kňour ||| Fire Hog
+Ohnivý šíp ||| Fire Arrow
+Okamžitě vyléčí část HP. ||| Instantly heals part of your HP.
+Okolí vesnice ||| Village Outskirts
+Opakovaná střela ||| Repetitive Shot
+Orlí luk ||| Eagle Bow
+Ovládání ||| Controls
+Ovládání (H) ||| Controls (H)
+Pijavá čepel ||| Leeching Blade
+Pijavá čepel vyprchala. ||| Leeching Blade has faded.
+Pijavá čepel: + ||| Leeching Blade: +
+Runový krunýř ||| Rune Cuirass
+Runový krunýř vyprchal. ||| Rune Cuirass has faded.
+Runový krunýř: + ||| Rune Cuirass: +
+Oživit ve vesnici ||| Revive in village
+Oživit zde ||| Revive here
+Oživit zde ( ||| Revive here (
+PTM = použít ||| RMB = use
+Ohniví bludičky ||| Fire Wisps
+Plamenný úder ||| Flame Strike
+Plamenný řev zasáhne a odhodí všechny nepřátele kolem. ||| A roar of flames hits and knocks back all enemies around.
+Pláně Rudých tesáků ||| Red Fang Plains
+Pobuda Rudých tesáků ||| Red Fang Vagrant
+Podivný kámen ||| A Strange Stone
+Pokračovat ||| Continue
+Pomalá koule temnoty proletí a zraní vše, čeho se dotkne. ||| A slow orb of darkness flies forward and harms everything it touches.
+Popelavá mlha ||| The Ash Mist
+Popelavý kámen ||| The Ash Stone
+Popelavý lovec ||| Ash Hunter
+Porazil jsi bosse:  ||| You defeated the boss:
+Port: ||| Port:
+Postava ||| Character
+Postava uložena. ||| Character saved.
+Postavy ||| Characters
+Postoupil jsi na level  ||| You reached level
+Postup:  ||| Progress:
+Runa síly ||| Rune of Power
+Potřebuješ level  ||| You need level
+Použij pro +1 bod dovedností. ||| Use for +1 skill point.
+Povolání: ||| Class:
+Povolání:  ||| Class:
+Požehnání ||| Blessing
+Požehnání vyprchalo. ||| Blessing has faded.
+Požehnání: + ||| Blessing: +
+Prodáno:  ||| Sold:
+Pruhovaný slídil ||| Striped Stalker
+Prázdný slot ||| Empty slot
+Pán smečky ||| Lord of the Pack
+Pávový vějíř ||| Peacock Fan
+Lehký krok ||| Light Step
+Pěšák Rudých tesáků ||| Red Fang Footman
+Předmět  ||| Item
+Přepadení ||| Ambush
+Přetáhni na vybavení: přehodí jeho bonusy. ||| Drag onto equipment: rerolls its bonuses.
+Přetáhni na vybavení: přidá jeden bonus (max 5). ||| Drag onto equipment: adds one bonus (max 5).
+Přetáhni sem zbraň nebo zbroj (nebo PTM na předmět v inventáři). ||| Drag a weapon or armour here (or RMB on an item in your inventory).
+Přetáhni tento předmět na vybavení v inventáři. ||| Drag this item onto equipment in your inventory.
+Přečetl jsi knihu: +1 bod dovedností. ||| You read the book: +1 skill point.
+Při vylepšení u kováře: neúspěch předmět nezničí, jen sníží stupeň o 1. ||| When upgrading at the blacksmith: failure does not destroy the item, it only lowers it by 1.
+Přijat úkol:  ||| Quest accepted:
+Přijmout ||| Accept
+Připojen k serveru jako hráč # ||| Connected to the server as player #
+Připojeno ||| Connected
+Připojeno k  ||| Connected to
+Připojení k  ||| Connecting to
+Hromové nebe ||| Thunder Sky
+Půlměsíční meč ||| Crescent Sword
+Reeka ||| Reeka
+Regenerace HP ||| HP regeneration
+Rohatá helma ||| Horned Helmet
+Rohový luk ||| Horn Bow
+Roztočí dýky a dvakrát zasáhne všechny kolem. ||| Spins the daggers and hits everyone around twice.
+Roztočí meč a zasáhne všechny nepřátele kolem sebe. ||| Spins the sword and hits all enemies around you.
+Větrné kroky ||| Wind Steps
+Rychlost pohybu ||| Movement speed
+Rychlost útoku ||| Attack speed
+Rychlé údery dvěma dýkami, síla z DEX, častější kritické zásahy. Na levelu 5 si vybere cestu: Cesta Stínu (dýky), nebo Cesta Šípu (luk). ||| Fast strikes with two daggers, strength from DEX, more critical hits. At level 5 chooses a path: Path of the Shadow (daggers) or Path of the Arrow (bow).
+Rychlý útok ||| Fast Attack
+Rázová vlna ducha zasáhne nepřátele v řadě před tebou. ||| A spirit shockwave hits enemies in a line in front of you.
+Sbohem ||| Goodbye
+Sem se předmět nevejde. ||| The item doesn't fit here.
+Sem tento předmět nepatří. ||| This item doesn't belong here.
+Server ||| Server
+Server (host) na portu  ||| Server (host) on port
+Server běží na portu  ||| Server running on port
+Server neodpovídá ( ||| Server not responding (
+Kamenná kůže ||| Stone Skin
+Silný proti kamenům Fuanoh ||| Strong against Fuanoh stones
+Silný proti zvířatům ||| Strong against animals
+Singleplayer ||| Singleplayer
+Skalní kolos ||| Rock Colossus
+Složený luk ||| Composite Bow
+Smazat postavu ||| Delete character
+Sněžný pruhoun ||| Snow Striper
+Soden ||| Soden
+Soustředí se jen na útok: vyšší rychlost útoku a pohybu. ||| Focuses only on attacking: higher attack and movement speed.
+Splnil jsi všechny moje úkoly. Celá vesnice ti děkuje, hrdino! ||| You have completed all my quests. The whole village thanks you, hero!
+Spojení se serverem bylo ukončeno. ||| The connection to the server was closed.
+Statusové body: <color=#f2cc73> ||| Status points: <color=#f2cc73>
+Stařenka ||| Old Woman
+Stepní vlčák ||| Steppe Wolfhound
+Strach ||| Fear
+Strach vyprchal. ||| Fear has faded.
+Strach: nepřátelé ti dávají o  ||| Fear: enemies deal
+Strážce Sodenu ||| Guard of Soden
+Strážce Zlomené pečeti ||| Broken Seal Warden
+Strážce brány ||| Gate Guard
+Strážci Zlomené pečeti se usadili v horách. Zabij 20 z nich. ||| Wardens of the Broken Seal have settled in the mountains. Kill 20 of them.
+Stínová dýka ||| Shadow Dagger
+Střelec Popelavé mlhy ||| Ash Mist Archer
+Střelec Rudých tesáků ||| Red Fang Archer
+Stříbrné náušnice ||| Silver Earrings
+Stříbrný meč ||| Silver Sword
+Stříbrný náhrdelník ||| Silver Necklace
+Stříbrný náramek ||| Silver Bracelet
+Stříbrný zvonek ||| Silver Bell
+Stříbrohřbet, pán smečky ||| Silverback, Lord of the Pack
+Plamenný had ||| Flame Serpent
+Svitek návratu ||| Return Scroll
+Svitek ochrany ||| Scroll of Protection
+Síla ||| Strength
+Síla (STR) ||| Strength (STR)
+Teleportován do:  ||| Teleported to:
+Teleportuje tě zpět do vesnice. ||| Teleports you back to the village.
+Teleportér ||| Teleporter
+Koule prázdnoty ||| Void Orb
+Temná magie zasáhne cíl na dálku. ||| Dark magic hits the target from afar.
+Plášť soumraku ||| Dusk Cloak
+Temný úder ||| Dark Strike
+Tento předmět nelze nasadit. ||| This item cannot be equipped.
+Tento předmět nemůže používat povolání  ||| This item cannot be used by the class
+Tento předmět ti nepatří. ||| This item is not yours.
+Tento předmět už nemůže mít více bonusů. ||| This item cannot have more bonuses.
+Terrain ||| Terrain
+Toulaví šakali ||| Prowling Jackals
+Toulavý šakal ||| Prowling Jackal
+Ocelová vichřice ||| Steel Whirlwind
+Tradiční helma ||| Traditional Helmet
+Trojí zášleh ||| Triple Lash
+Tvá cesta: <b><color=#f2cc73> ||| Your path: <b><color=#f2cc73>
+Tvá nová cesta:  ||| Your new path:
+Tygří hory ||| Tiger Mountains
+Šupinová zbroj ||| Scale Armour
+Tři rychlé šípy za sebou do jednoho cíle. ||| Three quick arrows in a row at one target.
+U lesa se potulují stepní vlčáci. Zbav nás 15 z nich. ||| Steppe wolfhounds roam near the forest. Rid us of 15 of them.
+Ukončit ||| Quit
+Ukončit hru ||| Quit game
+Uložit ||| Save
+Universal Render Pipeline/Lit ||| Universal Render Pipeline/Lit
+Universal Render Pipeline/Unlit ||| Universal Render Pipeline/Unlit
+Uvolni místo v inventáři. ||| Free up space in your inventory.
+Už sis vybral cestu: <b><color=#f2cc73> ||| You have already chosen your path: <b><color=#f2cc73>
+V inventáři není místo. ||| There is no room in your inventory.
+V severovýchodních výšinách Sodenu vládne Náčelník Kostěného klanu. Poraz ho a Soden bude volný! ||| The Chieftain of the Bone Clan rules the north-eastern heights of Soden. Defeat him and Soden will be free!
+Vír čepelí ||| Blade Vortex
+Velitel Zlomené pečeti ||| Broken Seal Commander
+Vesnice Reeka ||| Village of Reeka
+Vesnice Soden ||| Village of Soden
+Vesničan ||| Villager
+Vitalita ||| Vitality
+Vitalita (VIT) ||| Vitality (VIT)
+Vlna plamenů spálí vše před tebou. ||| A wave of flames burns everything in front of you.
+Vlčí dráp ||| Wolf Claw
+Vlčí pláně ||| Wolf Plains
+Vlčí smečka ||| The Wolf Pack
+Vojevůdce Rudých tesáků ||| Red Fang Warlord
+Vrhne zářící talisman na cíl, zraní i nepřátele kolem něj. ||| Throws a glowing talisman at the target, also hurting enemies around it.
+Vrátil ses do vesnice. ||| You returned to the village.
+Vstoupil jsi na mapu:  ||| You entered the map:
+Vstoupit do hry ||| Enter game
+Vyber režim hry ||| Choose game mode
+Vyber si svou cestu (volba je trvalá): ||| Choose your path (the choice is permanent):
+Vyber slot vlevo. ||| Select a slot on the left.
+Vylepšení se podařilo!  ||| Upgrade succeeded!
+Vylepšit ||| Upgrade
+Vylepšit předmět ||| Upgrade item
+Vypustí jedovatý mrak, který několik sekund zraňuje vše v něm. ||| Releases a poison cloud that harms everything inside for several seconds.
+Vyrazí vpřed jako střela a zraní vše v cestě. ||| Dashes forward like an arrow and hurts everything in the way.
+Vytvořit ||| Create
+Vytvořit postavu ||| Create character
+Vyvolá ohnivé duchy, kteří 10 s útočí na blízké nepřátele. ||| Summons fire spirits that attack nearby enemies for 10 s.
+Vyšle ohnivého hada, který u cíle vybuchne. ||| Sends out a fire serpent that explodes at the target.
+Válečník ||| Warrior
+Válečník Kostěného klanu ||| Bone Clan Warrior
+Vír temného ohně dvakrát zasáhne všechny kolem. ||| A vortex of dark fire hits everyone around twice.
+Vítej v Sodenu, bojovníku. Za hradbami řádí Rudé tesáky, bojovníci Popelavé mlhy a Kostěný klan. Jejich náčelník se skrývá v severovýchodních výšinách. ||| Welcome to Soden, warrior. Beyond the walls roam the Red Fangs, the warriors of the Ash Mist and the Bone Clan. Their chieftain hides in the north-eastern heights.
+Vítej ve hře Fuanoh,  ||| Welcome to Fuanoh,
+Vítej, bojovníku! Mám ty nejlepší meče v celé vesnici. ||| Welcome, warrior! I have the best swords in the whole village.
+Výboj zasáhne všechny nepřátele kolem. ||| A discharge hits all enemies around.
+Výběr postavy ||| Character selection
+Výpad ||| Dash
+Výšiny Kostěného klanu ||| Bone Clan Heights
+Vějíř ||| Fan
+Vůdce smečky ||| Pack Leader
+Water ||| Water
+Water Soden ||| Water Soden
+Z nebe padají černé kameny – Fuanohy. Zničíš jeden z nich? ||| Black stones are falling from the sky – Fuanohs. Will you destroy one of them?
+Z nebe udeří blesky kolem cíle. ||| Lightning strikes from the sky around the target.
+Za portálem v jihovýchodním rohu leží Soden. Jeho pláně ovládly Rudé tesáky – zabij 25 jejich pobudů. ||| Beyond the portal in the south-east corner lies Soden. Its plains are ruled by the Red Fangs – kill 25 of their vagrants.
+Založit lokální server a hrát ||| Host a local server and play
+Zbraň ||| Weapon
+Zbroj ||| Armour
+Zbrojmistr ||| Armourer
+Zbrojíř ||| Armourer
+Zbrojíř ze Sodenu ||| Armourer of Soden
+Zdravím, cizinče. Okolí vesnice je plné divé zvěře a kolem se objevují podivné kameny Fuanoh… ||| Greetings, stranger. The area around the village is full of wild beasts and strange Fuanoh stones keep appearing…
+Zlomená pečeť ||| The Broken Seal
+Zmijí dýka ||| Viper Dagger
+Zmizí nepřátelům z očí. Monstra ztratí cíl, první útok je silnější. ||| Vanishes from the enemies' sight. Monsters lose their target, the first attack is stronger.
+Změnit cestu na:  ||| Change path to:
+Zpět ||| Back
+Zrušit ||| Cancel
+Ztratil jsi  ||| You lost
+Zuřivec Kostěného klanu ||| Bone Clan Berserker
+Zvolil sis cestu:  ||| You chose the path:
+Zvolit:  ||| Choose:
+Válečný chorál ||| War Chant
+Zákeřný úder dýkami do jednoho cíle. Z kamufláže silnější. ||| A treacherous dagger strike at one target. Stronger from stealth.
+Získal jsi  ||| You gained
+Získal jsi statusový bod. ||| You gained a status point.
+Získal jsi:  ||| You got:
+\nLevel:  ||| \nLevel:
+\nPřipojených hráčů:  ||| \nConnected players:
+\n\n<color=#ff8866>Vrať se, až dosáhneš levelu 5.</color> ||| \n\n<color=#ff8866>Come back when you reach level 5.</color>
+\n\nCvič své dovednosti v okně K. ||| \n\nTrain your skills in window K.
+ahoj ze klienta ||| hello from the client
+nevybráno ||| not chosen
+Duchovní vlna ||| Spirit Wave
+Úder mečem ||| Sword Strike
+Runový bod ||| Rune Point
+Úkol splněn! Vrať se ke Strážci brány. ||| Quest complete! Return to the Gate Guard.
+Úkol „ ||| Quest “
+Úkol:  ||| Quest:
+Úkoly ||| Quests
+Úr.  ||| Lv.
+Útočná hodnota ||| Attack value
+Útočná hodnota  ||| Attack value
+Útočné sečné dovednosti a buffy na útok. ||| Offensive sword skills and attack buffs.
+Útočí na dálku vějířem nebo zvonkem, síla roste s INT. Méně HP, víc SP. Na levelu 5 si vybere cestu: Cesta Plamene, nebo Cesta Bouře. ||| Attacks with a fan or bell, strength grows with INT. Less HP, more SP. At level 5 chooses a path: Path of the Flame or Path of the Storm.
+Černá ruda ||| Black Ore
+Červený lektvar (L) ||| Red Potion (L)
+Červený lektvar (M) ||| Red Potion (S)
+Červený lektvar (V) ||| Red Potion (M)
+Čistá temná a ohnivá magie z dálky. ||| Pure dark and fire magic from afar.
+Šakali útočí na vesničany, kteří chodí pro dřevo. Zabij jich 10. ||| Jackals attack the villagers who go out for wood. Kill 10 of them.
+Šaman ||| Shaman
+Šance na kritický zásah ||| Critical hit chance
+Šance na luny ||| Luna drop chance
+Šance na průrazný zásah ||| Piercing hit chance
+Šance na úspěch: <b> ||| Success chance: <b>
+Široká dýka ||| Wide Dagger
+Široký meč ||| Broad Sword
+Široký sek, zasáhne vše v oblouku před tebou. ||| A wide slash that hits everything in an arc in front of you.
+Štít ||| Shield
+Šíp, po kterém zůstane jedovatý mrak. ||| An arrow that leaves a poison cloud behind.
+školní projekt • Unity ||| school project • Unity
+Železná helma ||| Iron Helmet
+Železná plátová zbroj ||| Iron Plate Armour
+Železné boty ||| Iron Shoes
+Žádný cíl v dosahu. ||| No target in range.
+“ splněn! ||| ” complete!
+• Bossové: Stříbrohřbet, pán smečky (SV) a Skalní kolos (JZ). ||| • Bosses: Silverback, Lord of the Pack (NE) and the Rock Colossus (SW).
+• Kameny Fuanoh vyvolávají monstra a dropují knihy dovedností a materiály.\n ||| • Fuanoh stones summon monsters and drop skill books and materials.\n
+• Kolem vesnice jsou slabá monstra, čím dál, tím silnější (4 pásma).\n ||| • Weak monsters live near the village, they get stronger further away (4 zones).\n
+• Statusové body dostaneš za každou čtvrtinu EXP lišty (3 za level).\n ||| • You get status points for every quarter of the EXP bar (3 per level).\n
+• Strážce brány má pro tebe úkoly.\n ||| • The Gate Guard has quests for you.\n
+• U kováře vylepšuješ +0 až +9. Při neúspěchu se předmět zničí,\n  pokud nepoužiješ Svitek ochrany.\n ||| • At the blacksmith you upgrade +0 to +9. On failure the item is destroyed,\n  unless you use a Scroll of Protection.\n
+Jiná verze hry. ||| Different game version.
+Příkazy: /help, /pos, /save, /online ||| Commands: /help, /pos, /save, /online
+Hráčů online:  ||| Players online:
+Hraješ sám (singleplayer). ||| You are playing alone (singleplayer).
+     Zabito:  ||| Killed:
+  (Fuanohů:  ||| (Fuanohs:
+ za  ||| for
+Odměna:  ||| Reward:
+Připojit se k serveru ||| Join server
+Luny ||| Lunas
+Nemáš dost lun ||| Not enough lunas
+Jazyk ||| Language
+\nOdehráno:  ||| \nPlayed:
+ nebo  ||| or
+Pohlaví: ||| Gender:
+Muž ||| Male
+Žena ||| Female
+Sklad ||| Storage
+Otevřít sklad ||| Open storage
+Skladník ||| Storekeeper
+Sklad je plný. ||| The storage is full.
+PTM = do skladu ||| RMB = to storage
+Sdílený všemi postavami. PTM = do inventáře ||| Shared by all characters. RMB = to inventory
+Nejdřív předmět sundej do inventáře. ||| Unequip the item into your inventory first.
+Vítej u skladu! Co tu uložíš, to na tebe počká – a dostanou se k tomu i tvé ostatní postavy. Mám pro tebe pět přihrádek. ||| Welcome to the storage! Whatever you leave here will wait for you – and your other characters can reach it too. I have five compartments for you.
+Vyhodil jsi:  ||| You dropped: 
+Použij a vyber dovednost v tieru S: zvýší ji o 1 (S1 → S5). ||| Use it and pick a skill in tier S: raises it by 1 (S1 → S5).
+Cenný drahokam ||| Precious Gem
+Použij a vyber dovednost v tieru G: zvýší ji o 1 (G1 → G5). ||| Use it and pick a skill in tier G: raises it by 1 (G1 → G5).
+Nejdřív si u Mistra dovedností vyber cestu dovedností. ||| First choose a skill path at the Skill Master.
+nová úroveň  ||| new level 
+ (maximum) |||  (maximum)
+Vráceno knih dovedností:  ||| Skill books returned: 
+, Cenných drahokamů:  ||| , Precious Gems: 
+ (část je ve skladu) |||  (some are in storage)
+vyber dovednost (▲) ||| choose a skill (▲)
+dál:  ||| next: 
+Rychlost útoku  ||| Attack speed 
+Nastavení ||| Settings
+Zvuk ||| Sound
+Celková hlasitost ||| Master volume
+Hudba ||| Music
+Zvukové efekty ||| Sound effects
+Obrazovka ||| Display
+Režim ||| Mode
+Rozlišení ||| Resolution
+Použít rozlišení a režim ||| Apply resolution and mode
+VSync ||| VSync
+zapnuto ||| on
+vypnuto ||| off
+Limit snímků ||| Frame limit
+bez limitu ||| unlimited
+Se zapnutým VSync řídí snímky monitor. ||| With VSync on, the monitor sets the frame rate.
+V okně ||| Windowed
+Celá obrazovka (bez okrajů) ||| Fullscreen (borderless)
+Celá obrazovka (exkluzivní) ||| Fullscreen (exclusive)
+Odraz zranění ||| Damage reflection
+Šance na kritický úder ||| Critical hit chance
+Neviditelnost pro monstra ||| Invisible to monsters
+Krádež HP ||| HP steal
+Menší přijaté zranění ||| Reduced damage taken
+Zbývá:  ||| Remaining: 
+
+# --- Kůň, Stájník, Podzemí Nevreth, parta a souboj ---
+Stříbrná medaile ||| Silver Medal
+Pravým tlačítkem nebo Ctrl+G vyvoláš koně a nasedneš. Dokud jedeš, medaile je u koně. ||| Right-click or press Ctrl+G to call your horse and mount it. While you ride, the medal stays with the horse.
+Stínový vlk ||| Shadow Wolf
+Strážce Nevrethu ||| Nevreth Warden
+Lučištník Nevrethu ||| Nevreth Archer
+Kamenný drtič ||| Stone Crusher
+Morvak, pán Nevrethu ||| Morvak, Lord of Nevreth
+Podzemí Nevreth ||| Nevreth Depths
+Východ do Reeky ||| Exit to Reeka
+Morvak padl! V trůnní síni se objevila truhla s odměnou. ||| Morvak has fallen! A reward chest appeared in the throne hall.
+Tuhle truhlu už jsi vybral. ||| You have already looted this chest.
+Truhla patří těm, kdo byli u Morvakova pádu. ||| The chest belongs to those who were there when Morvak fell.
+Otevřel jsi Morvakovu truhlu: ||| You opened Morvak's chest:
+Úkol „Kanci na pastvině“:  ||| Quest “Boars in the Pasture”:
+Úkol splněn! Vrať se ke Stájníkovi. ||| Quest complete! Return to the Stablemaster.
+Nemáš Stříbrnou medaili. Získáš ji u Stájníka v Reece (od levelu 10). ||| You don't have a Silver Medal. Get one from the Stablemaster in Reeka (from level 10).
+Nasedl jsi na koně. Ctrl+G = sesednout. ||| You mounted your horse. Ctrl+G = dismount.
+Uvolni v inventáři místo pro medaili, jinak nemůžeš sesednout. ||| Free up inventory space for the medal, otherwise you can't dismount.
+Sesedl jsi z koně. ||| You dismounted.
+Mohu tě přenést do jiné vesnice říše, nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat? (Do Sodenu vede i portál v jihovýchodním rohu Reeky.) ||| I can take you to another village of the realm, or down into the Nevreth Depths (from level 20). Where do you wish to travel? (A portal in the south-east corner of Reeka also leads to Soden.)
+Pěšky je to po říši daleko, viď? Mám tu koně pro ty, kdo se osvědčí. ||| The realm is a long way on foot, isn't it? I have horses for those who prove themselves.
+Stájník ||| Stablemaster
+Pozvánka do party odeslána:  ||| Party invite sent:
+Výzva na souboj odeslána:  ||| Duel challenge sent:
+ už je v jiné partě. ||| is already in another party.
+Parta je plná (max. 4 hráči). ||| The party is full (max. 4 players).
+ se přidal do party. ||| joined the party.
+ odmítl pozvánku do party. ||| declined the party invite.
+Už v souboji jsi. ||| You are already in a duel.
+ právě bojuje v jiném souboji. ||| is already fighting another duel.
+ odmítl souboj. ||| declined the duel.
+ opustil partu. ||| left the party.
+Parta se rozpadla. ||| The party has disbanded.
+ tě zve do party. ||| invites you to a party.
+ tě vyzývá na souboj! ||| challenges you to a duel!
+Souboj s hráčem  ||| Duel with
+ začíná za 3 sekundy! ||| starts in 3 seconds!
+Souboj skončil bez vítěze. ||| The duel ended without a winner.
+Vyhrál jsi souboj s hráčem  ||| You won the duel against
+Prohrál jsi souboj s hráčem  ||| You lost the duel against
+Vzdálili jste se od sebe, souboj končí. ||| You moved too far apart, the duel is over.
+Do: Podzemí Nevreth (Lv 20+) ||| To: Nevreth Depths (Lv 20+)
+Do Podzemí Nevreth tě pustím až od levelu 20. ||| I can only send you to the Nevreth Depths from level 20.
+Sestoupil jsi do Podzemí Nevreth. Na konci chodeb čeká Morvak, pán Nevrethu. ||| You descended into the Nevreth Depths. Morvak, Lord of Nevreth, waits at the end of the halls.
+Opustit partu ||| Leave party
+Pozvat do party ||| Invite to party
+Vyzvat na souboj ||| Challenge to a duel
+Zavřít ||| Close
+Odmítnout ||| Decline
+Parta ||| Party
+Opustit ||| Leave
+(daleko) ||| (far away)
+ – klikni na něj a útoč! ||| – click them and attack!
+Sesednout (Ctrl+G) ||| Dismount (Ctrl+G)
+Kanci na pastvině ||| Boars in the Pasture
+Jak se ti jezdí? Medaili v inventáři použij pravým tlačítkem nebo stiskni Ctrl+G a kůň přiběhne. ||| How do you like riding? Right-click the medal in your inventory or press Ctrl+G and the horse will come running.
+Ty jsi medaili ztratil? Za 50 000 Lun ti dám novou. ||| You lost the medal? I'll give you a new one for 50,000 Lun.
+Nová medaile (50 000) ||| New medal (50,000)
+Nemáš dost Lun. ||| You don't have enough Lun.
+Kančí rypáci z Vlčích plání mi plaší koně u ohrady. Zabij jich  ||| Tusked Boars from the Wolf Plains keep scaring my horses by the paddock. Kill
+ a jednoho koně ti svěřím. Dostaneš Stříbrnou medaili – s ní si koně kdykoliv přivoláš. ||| of them and I'll entrust you with a horse. You'll get a Silver Medal – use it to call your horse at any time.
+Odměna: Stříbrná medaile (kůň), 20 000 EXP ||| Reward: Silver Medal (horse), 20,000 EXP
+ – pravým tlačítkem nebo Ctrl+G nasedneš na koně. ||| – right-click it or press Ctrl+G to mount your horse.
+Vstupní síň ||| Entrance Hall
+Severní chodba ||| North Passage
+Síň strážců ||| Wardens' Hall
+Východní chodba ||| East Passage
+Síň drtiče ||| Crusher's Hall
+Dlouhá chodba ||| Long Passage
+Stínová síň ||| Shadow Hall
+Západní chodba ||| West Passage
+Trůnní síň ||| Throne Hall
+
+# --- Příběhová linka (Quests.cs), přehled úkolů, porovnání předmětů ---
+Cíl úkolu splněn! Vrať se za:  ||| Quest objective complete! Return to:
+Cíl úkolu splněn ||| Quest objective complete
+jdi za:  ||| go to:
+Nový úkol:  ||| New quest:
+Jdi za:  ||| Go to:
+Nový úkol „ ||| New quest “
+“ – jdi za:  ||| ” – go to:
+“: místo nalezeno. ||| ”: place found.
+Teleportér tě teď pustí do Podzemí Nevreth. ||| The Teleporter will now send you to the Nevreth Depths.
+Získal jsi titul: Hrdina Reeky! ||| You earned the title: Hero of Reeka!
+Kapitola 1 – Padající kameny ||| Chapter 1 – Falling Stones
+Kapitola 2 – Zlomená pečeť ||| Chapter 2 – The Broken Seal
+Kapitola 3 – Pán Nevrethu ||| Chapter 3 – The Lord of Nevreth
+Kapitola 4 – Klany Sodenu ||| Chapter 4 – The Clans of Soden
+Šakali přepadají dřevaře, kteří chodí do lesa za vesnicí. Ve dne to nikdy nedělali. Zabij jich 10, ať se lidé zase odváží ven. ||| Jackals attack the woodcutters who go to the forest behind the village. They never did that in daylight. Kill 10 of them so people dare to go out again.
+Dobrá práce. Dřevaři už zase chodí do lesa. Ale něco je vyhnalo z jejich nor... a nebyl to hlad. ||| Good work. The woodcutters are back in the forest. But something drove the jackals from their dens... and it wasn't hunger.
+Zabij 10 Toulavých šakalů (Okolí vesnice) ||| Kill 10 Prowling Jackals (Village Outskirts)
+Stepní vlčáci napadají i za bílého dne. Vypadají vyděšeně, jako by před něčím utíkali. Zbav nás 15 z nich. ||| Steppe Wolfhounds attack even in broad daylight. They look frightened, as if running from something. Rid us of 15 of them.
+Patnáct vlků a ani jeden neutekl. Stařenka chtěla s někým mluvit o kamenech, co padají z nebe. Zajdi za ní. ||| Fifteen wolves and not one got away. The Old Woman wanted to talk to someone about the stones falling from the sky. Go and see her.
+Zabij 15 Stepních vlčáků (Okolí vesnice) ||| Kill 15 Steppe Wolfhounds (Village Outskirts)
+Moje babička vyprávěla o černých kamenech „z hlubin“. Prý přivolávají šelmy a ty pak šílí. Myslela jsem, že je to jen pohádka. Znič jeden Fuanoh a řekni mi, co jsi viděl. ||| My grandmother told tales of black stones “from the depths”. They say they call beasts and drive them mad. I thought it was just a fairy tale. Destroy one Fuanoh and tell me what you saw.
+Šelmy se srocovaly kolem kamene? Tak je to pravda... Kovář by měl ten úlomek vidět. Zajdi za ním. ||| The beasts gathered around the stone? So it's true... The Blacksmith should see that shard. Go and see him.
+Znič 1 kámen Fuanoh ||| Destroy 1 Fuanoh stone
+Střep pro kováře ||| A Shard for the Smith
+Ten úlomek kamene je divný. Kov se od něj sám zahřívá. Potřebuju vlčí drápy, abych ho mohl rozbrousit a zjistit, z čeho je. Přines mi 5 Vlčích drápů. ||| This stone shard is strange. Metal heats up on its own next to it. I need wolf claws to grind it down and find out what it's made of. Bring me 5 Wolf Claws.
+Uvnitř je černá žíla, studená jako led, a přitom pálí. Tohle není z našeho světa. Strážce brány by měl vědět, že mráz kolem kamenů není náhoda. ||| There is a black vein inside, cold as ice and yet it burns. This is not from our world. The Gate Guard should know that the frost around the stones is no accident.
+Přines 5 Vlčích drápů ||| Bring 5 Wolf Claws
+Mrazivé stopy ||| Frozen Tracks
+Na pláních za okružní cestou se objevili mraziví vlčáci. Všude, kde šlapou, zůstává jinovatka. Zabij jich 20. ||| Frost Wolfhounds have appeared on the plains beyond the ring road. Frost remains wherever they tread. Kill 20 of them.
+Mráz zmizel s nimi. Stařenka říkala, že kameny „ukazují“ někam do hor. Promluv si s ní. ||| The frost vanished with them. The Old Woman said the stones “point” somewhere into the mountains. Talk to her.
+Zabij 20 Mrazivých vlčáků (Vlčí pláně) ||| Kill 20 Frost Wolfhounds (Wolf Plains)
+Kameny padají čím dál častěji. Znič jich pět. Až se rozpadnou, dívej se, kam se stáčí jejich kouř. ||| The stones fall more and more often. Destroy five of them. When they crumble, watch where their smoke drifts.
+Kouř se vždycky stáčí k severu, k Tygřím horám... Tam kdysi stála pečeť. Vezmi si tuhle knihu, budeš silnější. ||| The smoke always drifts north, to the Tiger Mountains... A seal once stood there. Take this book, it will make you stronger.
+Znič 5 kamenů Fuanoh ||| Destroy 5 Fuanoh stones
+Zatímco sledujeme hory, kanci zničili polovinu polí. Vesnice potřebuje jídlo na zimu. Ulov 20 Kančích rypáků. ||| While we watched the mountains, boars ruined half the fields. The village needs food for the winter. Hunt 20 Tusked Boars.
+Pole jsou v bezpečí. Cesta do hor ale vede přes Medvědí lesy a tam je to horší. ||| The fields are safe. But the road to the mountains leads through the Bear Woods, and it's worse there.
+Zabij 20 Kančích rypáků (Vlčí pláně) ||| Kill 20 Tusked Boars (Wolf Plains)
+Lesní brumláci přepadají každého, kdo jde po cestě do hor. Zabij jich 25, ať se dá projít. ||| Forest Bruins ambush everyone on the road to the mountains. Kill 25 of them so the road is safe again.
+Cesta je volná. Mistr dovedností se po tobě sháněl, prý ví něco o pánovi smečky. ||| The road is clear. The Skill Master was looking for you, he says he knows something about the lord of the pack.
+Zabij 25 Lesních brumláků (Medvědí lesy) ||| Kill 25 Forest Bruins (Bear Woods)
+Stříbrohřbet byl kdysi obyčejný vlk. Pak mu do hřbetu vnikl střep kamene a vyrostl v obra. Poraz ho na severovýchodě a přines mi ten střep. ||| Silverback was once an ordinary wolf. Then a stone shard pierced his back and he grew into a giant. Defeat him in the north-east and bring me that shard.
+Střep z jeho hřbetu ještě pulzuje... Vezmi si tyhle knihy a runu, dovednosti budeš potřebovat. ||| The shard from his back is still pulsing... Take these books and the rune, you will need your skills.
+Poraz Stříbrohřbeta, pána smečky (severovýchod) ||| Defeat Silverback, Lord of the Pack (north-east)
+Hlídka v horách ||| Mountain Patrol
+V Tygřích horách na severu stávala Zlomená pečeť, oltář, který měl něco zavírat. Dojdi k ní a podívej se, co z ní zbylo. Na minimapě ti ukážu, kde je. ||| In the Tiger Mountains to the north stood the Broken Seal, an altar meant to lock something away. Go there and see what is left of it. I'll mark it on your minimap.
+Oltář je rozbitý zevnitř? Tak to nebyla bouře ani zemětřesení... Někdo ji rozbil schválně. ||| The altar is broken from the inside? So it wasn't a storm or an earthquake... Someone broke it on purpose.
+Dojdi ke Zlomené pečeti (Tygří hory) ||| Go to the Broken Seal (Tiger Mountains)
+Strážci pečeti ||| Wardens of the Seal
+U pečeti se usadili vojáci, kteří ji měli hlídat. Teď ji hlídají před námi. Zabij 20 Strážců Zlomené pečeti. ||| The soldiers who were meant to guard the seal have settled there. Now they guard it against us. Kill 20 Broken Seal Wardens.
+Takže ji rozbili sami strážci... Za tvou odvahu ti dám tuhle zbroj, je to to nejlepší, co má naše zbrojnice. ||| So the wardens broke it themselves... For your courage, take this armour, the finest our armoury has.
+Zabij 20 Strážců Zlomené pečeti (Tygří hory) ||| Kill 20 Broken Seal Wardens (Tiger Mountains)
+Pád kamenů probudil na jihozápadě Skalního kolose, starého strážce hor. Poraz ho, než dojde k vesnici! ||| The falling stones woke the Rock Colossus in the south-west, an old guardian of the mountains. Defeat it before it reaches the village!
+Kolos padl! Celá vesnice o tom mluví. Teleportér ale tvrdí, že cítí něco pod námi. Zajdi za ním. ||| The Colossus has fallen! The whole village is talking about it. But the Teleporter claims he feels something beneath us. Go and see him.
+Poraz Skalního kolose (jihozápad) ||| Defeat the Rock Colossus (south-west)
+Co je pod námi ||| What Lies Beneath
+Když teleportuji lidi, cítím pod Reekou obrovské prázdno. Jako by tam bylo celé město. Stařenka zná staré pověsti, zeptej se jí. ||| When I teleport people, I feel a huge emptiness beneath Reeka. As if a whole city lay down there. The Old Woman knows the old legends, ask her.
+Pod námi leží Nevreth, staré vězení. Pečeť ho zavírala a teď je otevřený. Teleportér tě tam dole pošle, ale buď opatrný. ||| Beneath us lies Nevreth, an ancient prison. The seal kept it shut and now it is open. The Teleporter will send you down there, but be careful.
+Promluv si se Stařenkou (Reeka) ||| Talk to the Old Woman (Reeka)
+Střepy z kamenů někdo skupuje a stopa vede přes portál v jihovýchodním rohu Reeky do Sodenu. Dojdi tam a ohlas se u Strážce Sodenu. ||| Someone is buying up stone shards, and the trail leads through the portal in the south-east corner of Reeka to Soden. Go there and report to the Guard of Soden.
+Z Reeky? Dobře, že jsi tady. Naše pláně ovládly klany a sbírají každý střep, který spadne. ||| From Reeka? Good that you're here. The clans have taken our plains and collect every shard that falls.
+Dojdi do vesnice Soden ||| Go to the village of Soden
+Rudé tesáky ||| The Red Fangs
+Klan Rudých tesáků sbírá střepy kamenů a prodává je. Zabij 25 jejich pobudů, ať vidí, že Soden se nedá. ||| The Red Fang clan collects stone shards and sells them. Kill 25 of their vagrants so they see Soden won't give in.
+Pobudové utekli. Zbrojmistr by s tebou rád mluvil, zajímají ho střepy. ||| The vagrants fled. The Armourer would like to talk to you, he is interested in the shards.
+Zabij 25 Pobudů Rudých tesáků (Soden) ||| Kill 25 Red Fang Vagrants (Soden)
+Ze střepu Fuanohu Popela umím vytavit Černou rudu, nejtvrdší kov, jaký znám. Znič 3 Fuanohy Popela a já ti ukuju zbraň. ||| From a shard of a Fuanoh of Ash I can smelt Black Ore, the hardest metal I know. Destroy 3 Fuanohs of Ash and I'll forge you a weapon.
+Tady je, jak jsem slíbil. Ruda z kamenů je silná... až moc. Kupkyně ví, kdo ji od nás skupuje. ||| Here it is, as promised. Ore from the stones is strong... too strong. The Trader knows who buys it from us.
+Znič 3 Fuanohy Popela (Soden) ||| Destroy 3 Fuanohs of Ash (Soden)
+Obchod se střepy ||| The Shard Trade
+Někdo mi platí zlatem za každou Černou rudu. Přines mi 10 kusů, předám je a uvidím, kdo si pro ně přijde. ||| Someone pays me in gold for every piece of Black Ore. Bring me 10 pieces, I'll hand them over and see who comes to collect them.
+Přišel si pro ně muž s kostěnou maskou. Kostěný klan! A Teleportér tady v Sodenu říká, že ruda putuje ještě dál, za hory. Zajdi za ním. ||| A man in a bone mask came for them. The Bone Clan! And the Teleporter here in Soden says the ore travels even further, beyond the mountains. Go see him.
+Přines 10 Černé rudy ||| Bring 10 Black Ore
+Mlha v kaňonu je kouř z pálení střepů. Bojovníci Popelavé mlhy ji hlídají. Zabij 30 z nich. ||| The mist in the canyon is smoke from burning shards. The Ash Mist Warriors guard it. Kill 30 of them.
+Mlha řídne. Jenže zatímco jsi bojoval v kaňonu, dostali se k hradbám orčí zvědové. ||| The mist is thinning. But while you fought in the canyon, orc scouts reached our walls.
+Zabij 30 Bojovníků Popelavé mlhy (Soden) ||| Kill 30 Ash Mist Warriors (Soden)
+Kostěný klan skupuje rudu a staví z ní něco ve výšinách. Zabij 30 jeho válečníků. ||| The Bone Clan buys up the ore and builds something with it in the heights. Kill 30 of its warriors.
+Válečníci padli, ale náčelník je pořád ve výšinách. Než na něj půjdeš, zajdi za Zbrojmistrem, ptal se na kameny z údolí. ||| The warriors have fallen, but the chieftain is still in the heights. Before you go after him, see the Weapon Master – he was asking about the stones from the valley.
+Zabij 30 Válečníků Kostěného klanu (Soden) ||| Kill 30 Bone Clan Warriors (Soden)
+Náčelník Kostěného klanu vládne v severovýchodních výšinách. Poraz ho a Soden bude volný! ||| The Bone Clan Chieftain rules the north-eastern heights. Defeat him and Soden will be free!
+Náčelník padl! U něj jsi našel smlouvu s orky – klan jim prodával rudu za zlato. Strážce brány v Reece musí vědět, že se orkové chystají k válce. ||| The chieftain has fallen! On him you found a pact with the orcs – the clan sold them ore for gold. The Gate Guard in Reeka must know the orcs are preparing for war.
+Poraz Náčelníka Kostěného klanu (Soden, severovýchod) ||| Defeat the Bone Clan Chieftain (Soden, north-east)
+Sestup ||| The Descent
+Nevreth je otevřený a Teleportér tě tam pošle. Sestup do hlubin a rozhlédni se, co tam dole je. ||| Nevreth is open and the Teleporter will send you there. Descend into the depths and see what lies below.
+Byl jsi dole a vrátil ses... Tam dole někdo velí. Musíme vědět kdo. ||| You went down and came back... Someone commands down there. We must know who.
+Dojdi do Podzemí Nevreth (Teleportér) ||| Enter the Nevreth Depths (Teleporter)
+Hlídky v hlubinách ||| Patrols in the Depths
+Chodby Nevrethu hlídají Strážci, staří vězni, kteří slouží svému pánovi. Zabij jich 20 a otevři si cestu. ||| The halls of Nevreth are guarded by Wardens, old prisoners who serve their master. Kill 20 of them and clear the way.
+Strážci říkali jméno svého pána? Morvak... Ten, kdo přivolává kameny. Je v trůnní síni. ||| The Wardens spoke their master's name? Morvak... The one who calls down the stones. He is in the throne hall.
+Zabij 20 Strážců Nevrethu (Podzemí Nevreth) ||| Kill 20 Nevreth Wardens (Nevreth Depths)
+Pán Nevrethu ||| The Lord of Nevreth
+Morvak, pán Nevrethu, přivolává kameny na naši říši. Sestup do trůnní síně a poraz ho. Nechoď sám, vezmi si partu. ||| Morvak, Lord of Nevreth, calls the stones down upon our realm. Descend to the throne hall and defeat him. Don't go alone, bring a party.
+Kameny přestaly padat... Celá Reeka ti děkuje. Od dnešního dne jsi Hrdina Reeky. A tahle zbraň patří tobě. Strážce brány ale slyšel, že střepy, které už spadly, někdo skupuje. ||| The stones have stopped falling... All of Reeka thanks you. From this day you are the Hero of Reeka. And this weapon is yours. But the Gate Guard has heard that someone is buying up the shards that already fell.
+Poraz Morvaka, pána Nevrethu (Trůnní síň) ||| Defeat Morvak, Lord of Nevreth (Throne Hall)
+vstup do Podzemí Nevreth ||| access to the Nevreth Depths
+titul Hrdina Reeky ||| the title Hero of Reeka
+Podzemí Nevreth (zamčeno) ||| Nevreth Depths (locked)
+Nevreth je zapečetěný. Nejdřív zjisti, co leží pod Reekou (úkol „Co je pod námi“). ||| Nevreth is sealed. First find out what lies beneath Reeka (quest “What Lies Beneath”).
+<b>Okna:</b> I = inventář, C = postava, K = dovednosti, L = úkoly, H = tato nápověda, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, K = skills, L = quests, H = this help, Esc = menu\n
+<b>Kůň:</b> Ctrl+G nebo PTM na Stříbrnou medaili. <b>Parta a souboj:</b> PTM na hráče\n ||| <b>Horse:</b> Ctrl+G or right-click the Silver Medal. <b>Party and duel:</b> right-click a player\n
+• Úkoly dávají NPC s <b>!</b> nad hlavou, <b>?</b> = odevzdat úkol. Přehled úkolů: L.\n ||| • NPCs with <b>!</b> above their head give quests, <b>?</b> = hand in a quest. Quest log: L.\n
+Oproti nasazenému:  ||| Compared to equipped:
+Ve slotu nic nemáš nasazeno. ||| Nothing equipped in this slot.
+Stejné vlastnosti ||| Same stats
+Cíl:  ||| Goal:
+Další úkol od levelu  ||| Next quest from level
+Hotovo – jdi za:  ||| Done – go to:
+Zabij Kančí rypáky (Vlčí pláně) ||| Kill Tusked Boars (Wolf Plains)
+Splnil jsi všechny úkoly příběhu. Celá říše ti děkuje, hrdino! ||| You have completed every story quest. The whole realm thanks you, hero!
+Teď pro tebe nemám žádný úkol. ||| I have no quest for you right now.
+Tvůj úkol:  ||| Your quest:
+Odevzdáš ho:  ||| Hand it in to:
+Další úkol ti dá:  ||| Your next quest is from:
+od levelu  ||| from level
+Příběh ||| Story
+Příběh je dokončen. ||| The story is complete.
+Jsi Hrdina Reeky! ||| You are the Hero of Reeka!
+Nový úkol – jdi za:  ||| New quest – go to:
+Dostupný od levelu  ||| Available from level
+Vedlejší úkoly ||| Side quests
+Kanci na pastvině – splněno ||| Boars in the Pasture – completed
+Kanci na pastvině – nový úkol u Stájníka (Reeka) ||| Boars in the Pasture – new quest from the Stablemaster (Reeka)
+Kanci na pastvině – od levelu  ||| Boars in the Pasture – from level
+Kapitoly ||| Chapters
+Hra ||| Game
+Porovnání předmětů ||| Item comparison
+Úkol splněn! ||| Quest complete!
+# v0.9.0 – Údolí orků a další
+Orčí zvěd ||| Orc Scout
+Orčí prakovník ||| Orc Slinger
+Orčí válečník ||| Orc Warrior
+Orčí lovec ||| Orc Hunter
+Orčí berserkr ||| Orc Berserker
+Orčí šaman ||| Orc Shaman
+Orčí drtič ||| Orc Crusher
+Orčí veterán ||| Orc Veteran
+Orčí nájezdník ||| Orc Raider
+Chrámový strážce orků ||| Orc Temple Guardian
+Krvavý kněz ||| Blood Priest
+Zhoubce chrámu ||| Temple Doombringer
+Gorthak, vojevůdce orků ||| Gorthak, Orc Warlord
+Fuanoh Války ||| Fuanoh of War
+Fuanoh Krve ||| Fuanoh of Blood
+Fuanoh Zkázy ||| Fuanoh of Ruin
+Fuanoh Prokletí ||| Fuanoh of the Curse
+ EXP z truhly. |||  EXP from the chest.
+ ještě neumíš (bod dovedností od levelu 5, okno V). |||  yet (skill points from level 5, window V).
+Vedlejší úkol:  ||| Side quest: 
+ – odměna: kůň |||  – reward: a horse
+Nový vedlejší úkol „Kanci na pastvině“ – jdi za:  ||| New side quest “Boars in the Pasture” – go to: 
+Brána chrámu Puertono je zapečetěná. Zevnitř je slyšet vzdálené bubny… Tudy jednou povede cesta dál. ||| The gate of the Puertono temple is sealed. Distant drums echo from inside… One day the road will lead on through here.
+Kapitola 5 – Údolí orků ||| Chapter 5 – Valley of Orcs
+Hlas z údolí ||| A Voice from the Valley
+Od Morvakova pádu cítím při teleportaci nové místo. Údolí za horami, uprostřed obrovský chrám. Orkové mu říkají Puertono. Pošlu tě tam – rozhlédni se a vrať se. ||| Since Morvak fell, I sense a new place when I teleport. A valley beyond the mountains with a huge temple in the middle. The orcs call it Puertono. I'll send you there – look around and come back.
+Takže je to pravda. Celé údolí patří orkům a ti se modlí k něčemu v chrámu. Strážce Sodenu ale říká, že nejdřív musíme zastavit klany, které jim rudu dodávají. ||| So it's true. The whole valley belongs to the orcs, and they pray to something in the temple. But the Soden Guard says we must first stop the clans that supply them with ore.
+Dojdi do Údolí orků (Teleportér, Lv 30+) ||| Go to the Valley of Orcs (Teleporter, Lv 30+)
+Zvědové na okraji ||| Scouts on the Rim
+Orčí zvědové už chodí až k našim hradbám. Na okraji údolí jich je plno. Zabij jich 30, ať nevědí, kde stojíme. ||| Orc scouts already come all the way to our walls. The valley rim is full of them. Kill 30 so they don't learn where we stand.
+Zvědové se stáhli. Teď Kostěný klan – to on orkům prodává rudu. ||| The scouts have pulled back. Now the Bone Clan – they are the ones selling ore to the orcs.
+Zabij 30 Orčích zvědů (Okraj údolí) ||| Kill 30 Orc Scouts (Valley Rim)
+Kameny války ||| Stones of War
+Orkové kovají zbraně u kamenů Fuanoh – kov je pak tvrdší. Znič 3 Fuanohy Války na okraji údolí, ať nemají kde kovat. ||| The orcs forge their weapons by the Fuanoh stones – it makes the metal harder. Destroy 3 Fuanohs of War on the valley rim so they have nowhere to forge.
+Bez kamenů jim zbraně praskají. Tady máš něco z mé dílny. A teď za Strážcem Sodenu – je čas na náčelníka. ||| Without the stones their weapons crack. Here's something from my workshop. Now go to the Soden Guard – it's time for the chieftain.
+Znič 3 Fuanohy Války (Okraj údolí) ||| Destroy 3 Fuanohs of War (Valley Rim)
+Lovci v rokli ||| Hunters in the Ravine
+Orčí lovci střílejí z Totemové rokle na každého, kdo jde k chrámu. Zabij jich 30. ||| Orc hunters shoot from the Totem Ravine at anyone heading to the temple. Kill 30 of them.
+Rokle je průchodnější. Stařenka ale říká, že šamani tam vyvolávají duchy kamenů. ||| The ravine is easier to pass now. But the Old Woman says the shamans there summon the spirits of the stones.
+Zabij 30 Orčích lovců (Totemová rokle) ||| Kill 30 Orc Hunters (Totem Ravine)
+Šamani a totemy ||| Shamans and Totems
+Šamani z rokle sbírají kouř z rozbitých kamenů do totemů. Zabij 25 Orčích šamanů, než toho kouře nasbírají dost. ||| The ravine shamans gather the smoke of shattered stones into their totems. Kill 25 Orc Shamans before they gather enough.
+Kouř se rozplynul. V jejich totemech byly vyryté stejné znaky jako na pečeti v Tygřích horách… ||| The smoke is gone. Their totems bore the same signs as the seal in the Tiger Mountains…
+Zabij 25 Orčích šamanů (Totemová rokle) ||| Kill 25 Orc Shamans (Totem Ravine)
+Krvavé kameny ||| Blood Stones
+Fuanohy Krve a Zkázy dávají orkům sílu. Znič 4 kameny v údolí – jakékoli, hlavně ať jich ubude. ||| The Fuanohs of Blood and Ruin give the orcs strength. Destroy 4 stones in the valley – any of them, as long as there are fewer.
+Cítíš, jak údolí slábne? Ještě veteráni Krvavých klů a jejich vojevůdce. ||| Can you feel the valley weakening? Now the Blood Tusk veterans and their warlord.
+Znič 4 kameny Fuanoh (Údolí orků) ||| Destroy 4 Fuanoh stones (Valley of Orcs)
+Krvavé kly ||| Blood Tusks
+Veteráni klanu Krvavých klů drží tábořiště kolem chrámu. Zabij 30 Orčích veteránů. ||| Veterans of the Blood Tusk clan hold the camps around the temple. Kill 30 Orc Veterans.
+Tábořiště hoří. Teď už zbývá jen ten, kdo jim velí. ||| The camps are burning. Only the one who leads them remains.
+Zabij 30 Orčích veteránů (Tábořiště Krvavých klů) ||| Kill 30 Orc Veterans (Blood Tusk Camps)
+Vojevůdce Gorthak ||| Warlord Gorthak
+Gorthak, vojevůdce orků, sídlí v opevněném táboře na severovýchodě údolí. Poraz ho – vezmi si partu. ||| Gorthak, the orc warlord, holds a fortified camp in the northeast of the valley. Defeat him – bring a party.
+Gorthak padl! U něj jsi našel klíč z černé rudy se znakem chrámu. Stařenka v Reece bude vědět, co s ním. ||| Gorthak has fallen! On him you found a black ore key bearing the temple's sign. The Old Woman in Reeka will know what to do with it.
+Poraz Gorthaka, vojevůdce orků (Údolí orků, severovýchod) ||| Defeat Gorthak, Orc Warlord (Valley of Orcs, northeast)
+Brána chrámu ||| The Temple Gate
+Ten klíč… je to polovina pečeti. Dojdi k bráně chrámu Puertono uprostřed údolí a podívej se, jestli pasuje. ||| That key… it's half of a seal. Go to the gate of the Puertono temple in the middle of the valley and see if it fits.
+Nepasuje – brána je zapečetěná zevnitř, stejně jako kdysi Nevreth. Za ní je něco velkého. Až přijde čas, otevřeme ji. ||| It doesn't fit – the gate is sealed from the inside, just like Nevreth once was. Something big lies behind it. When the time comes, we will open it.
+Dojdi k bráně chrámu Puertono (střed údolí) ||| Go to the gate of the Puertono temple (valley centre)
+Strážci chrámu ||| Temple Guardians
+Chrámoví strážci orků cítí, že se o bránu někdo zajímá. Zabij 30 z nich, ať chrám zůstane, kde je, dokud ho neotevřeme my. ||| The orc temple guardians sense someone is interested in the gate. Kill 30 of them so the temple stays as it is until we open it ourselves.
+Předhůří chrámu je tiché. Teď odnes klíč ke Stařence – ona ví, co je za tou pečetí. ||| The temple foothills are silent. Now take the key to the Old Woman – she knows what lies behind that seal.
+Zabij 30 Chrámových strážců orků (Chrámové předhůří) ||| Kill 30 Orc Temple Guardians (Temple Foothills)
+Vítej na okraji Údolí orků. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí. ||| Welcome to the edge of the Valley of Orcs. The orcs are weakest here and grow stronger towards the temple in the middle. I can send you to the villages or to the other camps in the valley.
+Mohu tě přenést do jiné vesnice říše, do Údolí orků (od levelu 30), nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat? ||| I can send you to another village of the realm, to the Valley of Orcs (from level 30), or down into the Nevreth Underground (from level 20). Where do you wish to travel?
+Údolí orků – Puertono ||| Valley of Orcs – Puertono
+Chrám Puertono ||| Puertono Temple
+Chrámové předhůří ||| Temple Foothills
+Tábořiště Krvavých klů ||| Blood Tusk Camps
+Totemová rokle ||| Totem Ravine
+Okraj údolí ||| Valley Rim
+Jiná verze hry – server má verzi  ||| Different game version – the server has version 
+Vybavení ||| Equipment
+Použít Svitek ochrany ( ||| Use Protection Scroll (
+Údolí orků (od Lv 30) ||| Valley of Orcs (from Lv 30)
+Do: Údolí orků (Lv 30+) ||| To: Valley of Orcs (Lv 30+)
+Do:  ||| To: 
+Do Údolí orků tě pustím až od levelu 30. Orkové tam nikoho nešetří. ||| I'll let you into the Valley of Orcs from level 30. The orcs there spare no one.
+Jsi na okraji údolí, tady jsou orkové nejslabší. Nejsilnější jsou uprostřed u chrámu. Další Teleportéři stojí na severu, východě a západě. ||| You are at the edge of the valley, where the orcs are weakest. The strongest are in the middle by the temple. More Teleporters stand to the north, east and west.
+<b>Okna:</b> I = inventář, C = postava, V = dovednosti, N = úkoly, M = mapa, H = tato nápověda, F3 = výkon, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, V = skills, N = quests, M = map, H = this help, F3 = performance, Esc = menu\n
+<b>Levý Alt</b> (držet) = jména všech postav a monster v okolí\n ||| <b>Left Alt</b> (hold) = names of all characters and monsters nearby\n
+<b>Inventář:</b> LTM = vzít/položit předmět (nebo přetáhnout), PTM = použít / nasadit / prodat\n ||| <b>Inventory:</b> LMB = pick up/place item (or drag), RMB = use / equip / sell\n
+Ty ||| You
+NPC ||| NPC
+NPC s úkolem pro tebe ||| NPC with a quest for you
+Kámen Fuanoh ||| Fuanoh stone
+Portál ||| Portal
+M = zavřít mapu ||| M = close map
+Chceš u předmětů v popisku vidět, o kolik jsou lepší nebo horší než to, co máš nasazené? (zeleně lepší, červeně horší)\n\nKdykoliv to můžeš změnit v Menu → Nastavení. ||| Do you want item tooltips to show how much better or worse they are than what you have equipped? (green = better, red = worse)\n\nYou can change this any time in Menu → Settings.
+Ano, zapnout ||| Yes, turn on
+Ne, děkuji ||| No, thanks
+Porovnání předmětů je zapnuté. ||| Item comparison is on.
+Porovnání předmětů je vypnuté. ||| Item comparison is off.
+Ponechat nové rozlišení (vrátí se za  ||| Keep new resolution (reverts in 
+Otřesy kamery ||| Camera shake
+Efekty obrazu ||| Screen effects
+Kvalita grafiky ||| Graphics quality
+nízká ||| low
+střední ||| medium
+vysoká ||| high
+Stíny, dohled drobností a monster, detail země. ||| Shadows, view distance of details and monsters, ground detail.
+Monstra:  ||| Monsters: 
+Kreslení:  ||| Draw calls: 
+Kvalita:  ||| Quality: 
+Ping:  ||| Ping: 
+LTM = koupit (Shift = 10×), přetáhni předmět sem = prodat ||| LMB = buy (Shift = 10×), drag an item here = sell
+# v0.10.0 – Zapečetěný chrám
+, Knih mistrovství:  ||| , Master Books: 
+Obsidiánový meč ||| Obsidian Sword
+Meč pečeti ||| Seal Sword
+Runový vějíř ||| Rune Fan
+Zvonek pečeti ||| Seal Bell
+Obsidiánová dýka ||| Obsidian Dagger
+Dýka pečeti ||| Seal Dagger
+Obsidiánový luk ||| Obsidian Bow
+Luk pečeti ||| Seal Bow
+Obsidiánová zbroj ||| Obsidian Armor
+Zbroj pečeti ||| Seal Armor
+Runová helma ||| Rune Helmet
+Chrámový štít ||| Temple Shield
+Runové boty ||| Rune Boots
+Zlatý náramek ||| Gold Bracelet
+Zlatý náhrdelník ||| Gold Necklace
+Zlaté náušnice ||| Gold Earrings
+Kniha mistrovství ||| Master Book
+Použij a vyber dovednost v tieru P: zvýší ji o 1 (P1 → P5). Dovednost musí být na G5. ||| Use it and pick a skill in tier P: raises it by 1 (P1 → P5). The skill must be at G5.
+Strážce spáleniště ||| Ashland Guard
+Střelec spáleniště ||| Ashland Archer
+Orčí pustošitel ||| Orc Ravager
+Chrámový akolyta ||| Temple Acolyte
+Orčí kněz chrámu ||| Orc Temple Priest
+Kamenný strážce ||| Stone Guardian
+Prastarý strážce ||| Ancient Guardian
+Runový dozorce ||| Rune Warden
+Plamenný kněz ||| Flame Priest
+Obsidiánový kolos ||| Obsidian Colossus
+Chrámový žnec ||| Temple Reaper
+Kharzul, strážce pečeti ||| Kharzul, Warden of the Seal
+Fuanoh Spáleniště ||| Fuanoh of the Ashlands
+Fuanoh Chrámu ||| Fuanoh of the Temple
+Truhla patří těm, kdo byli u Kharzulova pádu. ||| The chest belongs to those who were there when Kharzul fell.
+Otevřel jsi Kharzulovu truhlu: ||| You opened Kharzul's chest:
+ – padl jsi. |||  – you have fallen.
+Pečeť chrámu Puertono se rozzářila rudě – teď tě pustí dovnitř (od Lv 50). ||| The seal of the Puertono temple glows red – it will now let you in (from Lv 50).
+Získal jsi titul: Strážce pečeti! ||| You earned the title: Warden of the Seal!
+Pečeť chrámu pulzuje rudým světlem. Vstup do kruhu u schodů tě vtáhne dovnitř. ||| The temple seal pulses with red light. Stepping into the circle by the stairs will pull you inside.
+Kapitola 6 – Zapečetěný chrám ||| Chapter 6 – The Sealed Temple
+Druhá polovina klíče ||| The Other Half of the Key
+Ten klíč od Gorthaka je jen polovina. Druhou nosí Strážci spáleniště – orkové, kteří hlídají Popelavou pláň na severozápadním okraji údolí. Pálí tam kosti a modlí se k chrámu. Zabij 25 z nich a hledej u nich kus černé rudy se stejným znakem. ||| Gorthak's key is only half. The other half is carried by the Ashland Guards – orcs who watch the Ash Plain on the north-western edge of the valley. They burn bones there and pray to the temple. Kill 25 of them and look for a piece of black ore bearing the same sign.
+Tohle je ona – druhá polovina! Když je přiložím k sobě, znak se rozzáří… a pálí. Kovář v Sodenu ví, jak ty dvě poloviny spojit. ||| This is it – the other half! When I put them together, the sign lights up… and burns. The blacksmith in Soden knows how to join the two halves.
+Zabij 25 Strážců spáleniště (Popelavá pláň, SZ okraj údolí) ||| Kill 25 Ashland Guards (Ash Plain, NW edge of the valley)
+Žár spáleniště ||| Heat of the Ashlands
+Poloviny klíče spojím jen v žáru kamene Fuanoh. Na Popelavé pláni stojí Fuanohy Spáleniště – znič dva a přines mi jejich střepy, rozžhavím je ve výhni. ||| I can only join the halves in the heat of a Fuanoh stone. Fuanohs of the Ashlands stand on the Ash Plain – destroy two and bring me their shards, I'll heat them in the forge.
+Klíč je celý. Podívej se na ten znak – to není orčí písmo. Je starší než orkové… Než ho použiješ, Teleportér v Reece chce, abys vyčistil předhůří chrámu. ||| The key is whole. Look at that sign – it's not orcish script. It's older than the orcs… Before you use it, the Teleporter in Reeka wants you to clear the temple foothills.
+Znič 2 Fuanohy Spáleniště (Popelavá pláň) ||| Destroy 2 Fuanohs of the Ashlands (Ash Plain)
+Otevření pečeti ||| Opening the Seal
+Ten znak je jméno: Kharzul. Strážce, kterého orkové do chrámu zavřeli, protože ho nedokázali zabít. Pečeť nedrží orky venku – drží jeho uvnitř. Dojdi s klíčem k bráně chrámu a pak to oznam Teleportérovi na okraji údolí. Až pečeť povolí, budeš první, kdo vstoupí. ||| That sign is a name: Kharzul. A warden the orcs locked inside the temple because they could not kill him. The seal doesn't keep the orcs out – it keeps him in. Take the key to the temple gate and then tell the Teleporter at the edge of the valley. Once the seal gives way, you'll be the first to enter.
+Klíč zapadl a pečeť se rozzářila rudě… Slyšíš to? Kroky. Kamenné. Pečeť tě teď pustí dovnitř – vstoupíš rudým kruhem u schodů. Buď opatrný, chrám má tři patra. ||| The key clicked and the seal glowed red… Do you hear that? Footsteps. Stone ones. The seal will let you in now – step into the red circle by the stairs. Be careful, the temple has three floors.
+Dojdi k bráně chrámu Puertono a promluv si s Teleportérem v údolí ||| Go to the gate of the Puertono temple and talk to the Teleporter in the valley
+Kamenní strážci ||| Stone Guardians
+Síně stráží v prvním patře hlídají kamenní strážci. Nejsou živí – drží je runy, které Kharzulovi kněží vyryli. Rozbij 25 Kamenných strážců a uvidíš, kam runy vedou. ||| The Halls of the Guard on the first floor are watched by stone guardians. They aren't alive – runes carved by Kharzul's priests hold them together. Smash 25 Stone Guardians and you'll see where the runes lead.
+Runy z jejich hrudí vedou dolů, do pastí ve druhém patře. Kharzul tam ukryl kámen Fuanoh, ze kterého bere sílu. ||| The runes from their chests lead down, into the traps on the second floor. Kharzul hid a Fuanoh stone there and draws his strength from it.
+Zabij 25 Kamenných strážců (Chrám – Síně stráží) ||| Kill 25 Stone Guardians (Temple – Halls of the Guard)
+Srdce pastí ||| Heart of the Traps
+Ve druhém patře chrámu jsou padající kameny a ohnivé trysky – dívej se na značky na zemi. Za zamčenými dveřmi (otevřou je dvě páky naráz) stojí Fuanoh Chrámu, Kharzulovo srdce. Znič ho. ||| The second floor of the temple has falling rocks and fire jets – watch the markers on the ground. Behind the locked door (two levers at once open it) stands the Fuanoh of the Temple, Kharzul's heart. Destroy it.
+Fuanoh Chrámu se rozpadl a Kharzul zařval tak, že se zatřásly hradby Sodenu. Teď je slabší než kdykoli předtím. Je čas. ||| The Fuanoh of the Temple crumbled and Kharzul roared so loud the walls of Soden shook. He is weaker now than ever before. It's time.
+Znič Fuanoh Chrámu (Chrám – Síň Fuanohu, 2. patro) ||| Destroy the Fuanoh of the Temple (Temple – Fuanoh Hall, floor 2)
+Strážce pečeti ||| Warden of the Seal
+Kharzul čeká ve Svatyni pečeti pod druhým patrem. Až ho zraníš, probudí strážce a rozpálí podlahu – a nakonec bude chtít strhnout celý chrám s sebou. Nechoď sám. A vrať se. ||| Kharzul waits in the Sanctum of the Seal below the second floor. Once you wound him, he'll wake the guardians and set the floor ablaze – and in the end he'll try to bring the whole temple down with him. Don't go alone. And come back.
+Vrátil ses… a Kharzul ne. Pečeť už nikoho nedrží, protože už není koho držet. Od dnešního dne jsi Strážce pečeti. Tohle patří tobě. ||| You came back… and Kharzul didn't. The seal holds no one any more, because there's no one left to hold. From this day you are the Warden of the Seal. This belongs to you.
+Poraz Kharzula, strážce pečeti (Chrám – Svatyně pečeti) ||| Defeat Kharzul, Warden of the Seal (Temple – Sanctum of the Seal)
+vstup do Zapečetěného chrámu ||| entry to the Sealed Temple
+titul Strážce pečeti ||| title Warden of the Seal
+Zapečetěný chrám ||| Sealed Temple
+. patro |||  floor
+Obě páky jsou přepnuté – kamenné dveře se se skřípotem otevírají! ||| Both levers are pulled – the stone door grinds open!
+Pečeť chrámu drží. Polovina klíče nestačí – nejdřív splň úkoly kapitoly 6 (Stařenka v Reece). ||| The temple seal holds. Half a key is not enough – first finish the chapter 6 quests (Old Woman in Reeka).
+Pečeť tě odhodila. Do chrámu se dá vstoupit až od levelu 50. ||| The seal threw you back. The temple can only be entered from level 50.
+Svatyně je zavřená, Kharzul se znovu probouzí. Zkus to za  ||| The sanctum is closed, Kharzul is reawakening. Try again in 
+ min. |||  min.
+Vstoupil jsi do Zapečetěného chrámu. Síně stráží – 1. patro. ||| You entered the Sealed Temple. Halls of the Guard – 1st floor.
+Východ do Údolí orků ||| Exit to the Valley of Orcs
+Dolů: Pasti (2. patro) ||| Down: Traps (floor 2)
+Sestoupil jsi do 2. patra – Pasti. Dávej pozor na značky na zemi. ||| You descended to floor 2 – Traps. Watch the markers on the ground.
+Nahoru: Síně stráží (1. patro) ||| Up: Halls of the Guard (floor 1)
+Vrátil ses do 1. patra – Síně stráží. ||| You returned to floor 1 – Halls of the Guard.
+Dolů: Svatyně pečeti ||| Down: Sanctum of the Seal
+Sestoupil jsi do Svatyně pečeti. Kharzul čeká. ||| You descended into the Sanctum of the Seal. Kharzul is waiting.
+Nahoru: Pasti (2. patro) ||| Up: Traps (floor 2)
+Vrátil ses do 2. patra – Pasti. ||| You returned to floor 2 – Traps.
+Kharzul: „Strážci, vstaňte!“ ||| Kharzul: “Guardians, rise!”
+Kharzul: „Pečeť se láme… celý chrám se zřítí s vámi!“ ||| Kharzul: “The seal is breaking… the whole temple will fall with you!”
+Úder Kharzula ||| Kharzul's blow
+Láva ||| Lava
+Oheň ||| Fire
+Kharzul padl! U oltáře se objevila truhla s odměnou. Svatyně se znovu otevře za 30 minut. ||| Kharzul has fallen! A reward chest appeared by the altar. The sanctum opens again in 30 minutes.
+Padající kámen ||| Falling rock
+Dveře už jsou otevřené. ||| The door is already open.
+Páka přepnuta! Druhou páku musí spolubojovník přepnout současně (do 2 s). ||| Lever pulled! A companion must pull the other lever at the same time (within 2 s).
+Páka přepnuta! Rychle k druhé páce – vydrží jen pár sekund. ||| Lever pulled! Hurry to the other lever – it only holds for a few seconds.
+Popelavá pláň ||| Ash Plain
+<b>Okna:</b> I = inventář, C = postava, V = dovednosti, N = úkoly, M = mapa, H = tato nápověda, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, V = skills, N = quests, M = map, H = this help, Esc = menu\n
+Chodba akolytů ||| Acolytes' Corridor
+Síň kněží ||| Priests' Hall
+Kněžská chodba ||| Priests' Corridor
+Velká síň ||| Great Hall
+Schodiště do hlubin ||| Stairs to the Depths
+Podesta ||| Landing
+Chodba padajících kamenů ||| Corridor of Falling Rocks
+Strážní síň ||| Guard Hall
+Ohnivá chodba ||| Fire Corridor
+Síň pák ||| Lever Hall
+Zamčená chodba ||| Locked Corridor
+Síň Fuanohu ||| Fuanoh Hall
+Chodba plamenů ||| Corridor of Flames
+Schodiště do svatyně ||| Stairs to the Sanctum
+Předsíň svatyně ||| Sanctum Antechamber
+Chodba ke svatyni ||| Sanctum Corridor
+Svatyně pečeti ||| Sanctum of the Seal
+Jižní tábořiště ||| Southern Camp
+Severní tábořiště ||| Northern Camp
+Východní tábořiště ||| Eastern Camp
+Západní tábořiště ||| Western Camp
+jemný ||| gentle
+výrazný ||| strong
+(jiná mapa) ||| (other map)
+Zvuk a hra ||| Sound & game
+Grafika ||| Graphics
+Další cíl sám ||| Auto next target
+Když padne cíl označený levým klikem, zaútočíš na nejbližší monstrum, které tě napadá. ||| When the target you left-clicked dies, you attack the nearest monster that is attacking you.
+Monitor ||| Monitor
+Kvalita ||| Quality
+Vyhlazování hran ||| Anti-aliasing
+Bloom (záře) ||| Bloom (glow)
+Ambient occlusion ||| Ambient occlusion
+Jemné stíny v rozích a pod předměty. ||| Soft shadows in corners and under objects.
+Barvy, vinětace; bez nich se vypne i bloom. ||| Colors, vignette; turning them off also disables bloom.
+Elixír Hbitosti vyprchal. ||| The Elixir of Agility wore off.
+Elixír Pohyblivosti vyprchal. ||| The Elixir of Mobility wore off.
+Elixír Hbitosti ||| Elixir of Agility
+Elixír Pohyblivosti ||| Elixir of Mobility
+na ||| for

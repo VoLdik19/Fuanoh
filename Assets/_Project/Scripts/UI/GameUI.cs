@@ -1,0 +1,1706 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace M2
+{
+    /// <summary>Herní UI (IMGUI) rozvržené podle Metin2: lišta HP/SP/EXP dole, rychlé sloty, minimapa, okna.</summary>
+    public partial class GameUI : MonoBehaviour
+    {
+        public static GameUI I;
+        public LocalPlayer player;
+
+        public bool MouseOverUI { get; private set; }
+        public bool ChatFocused { get; private set; }
+        bool overNext;
+
+        bool showInv, showChar, showSkills, showEsc, showHelp, showQuest;
+        string chooserOpened;
+        bool showSettings;
+        Rect settingsRect = new Rect(0, 0, 400, 470);
+        Npc shopNpc, dialogNpc, storeNpc;
+        Inventory storeInv;           // sklad u Skladníka (sdílený všemi postavami)
+        int invTab, storeTab;         // otevřená stránka inventáře / skladu
+        bool showSmith;
+        ItemInstance smithItem;
+        bool smithUseBless = false;
+        string smithResult = ""; Color smithResultColor = Color.white; float smithResultT;
+
+        Rect invRect, charRect, skillRect, shopRect, smithRect, dialogRect, storeRect;
+        int draggingWindow = -1; Vector2 dragWinOffset;
+
+        // drag & drop
+        enum DragKind { None, Inv, Equip, Skill, Hotbar, Store }
+        DragKind drag;
+        InvEntry dragEntry, dragStore;
+        int dragEquip, dragSkill, dragHotbar;
+
+        // tooltip
+        ItemInstance tipItem; int tipPrice; bool tipBuy;
+        string tipText;
+
+        // chat
+        struct ChatLine { public string text; public Color color; public float time; }
+        readonly List<ChatLine> chat = new List<ChatLine>();
+        string chatInput = "";
+        bool focusChatNext;
+
+        float W, H;
+        public System.Action OnLogout, OnQuit;
+
+        // UI nepoužívá GUILayout ani GUI.Window – vypnutím layoutu odpadne jeden celý průchod OnGUI za snímek
+        void Awake() { I = this; useGUILayout = false; }
+
+        public void Bind(LocalPlayer p)
+        {
+            player = p;
+            p.ch.OnMessage += (s, c) => AddChat(s, c);
+            showComparePrompt = false; MaybeAskCompare();
+            invRect = new Rect(0, 0, 190, 584);
+            storeRect = new Rect(0, 0, 190, 400);
+            charRect = new Rect(10, 70, 240, 360);
+            skillRect = new Rect(260, 70, 360, 330);
+            shopRect = new Rect(0, 90, 240, 330);
+            smithRect = new Rect(0, 90, 250, 300);
+            dialogRect = new Rect(0, 0, 400, 240);
+            positioned = false;
+            if (p.ch.data.playTimeSeconds < 5) showHelp = true;
+        }
+        bool positioned;
+
+        public void AddChat(string text, Color c)
+        {
+            chat.Add(new ChatLine { text = text, color = c, time = Time.time });
+            Debug.Log("[chat] " + text);
+            if (chat.Count > 60) chat.RemoveAt(0);
+        }
+
+        public void TestOpen() { showInv = true; showChar = true; showSkills = true; showHelp = false; }
+        public void TestInvTab(int t) { invTab = t; }
+        public void TestStorage(Npc n, int tab) { if (n == null) { storeNpc = null; return; } OpenStorage(n); storeTab = tab; }
+        public void TestClose() { showInv = false; showChar = false; showSkills = false; showHelp = false; }
+
+        static void WindowSound() => Sfx.Play(SfxId.WindowOpen, 0.5f);
+
+        public void OpenNpc(Npc n)
+        {
+            if (n != null) WindowSound();
+            dialogNpc = n;
+            changeConfirm = 0;
+            shopNpc = null; showSmith = false;
+            showQuest = false;
+            if (n == null || player == null) return;
+            player.OnTalkTo(n);
+            var mk = Quests.MarkFor(n, player.ch);
+            if (n.kind != NpcKind.Stablemaster && (mk == Quests.Mark.Available || mk == Quests.Mark.Ready)) showQuest = true;
+        }
+
+        void Update()
+        {
+            SettingsUI.TickConfirm();
+            PostFX.Tick(Time.unscaledDeltaTime);
+            if (player == null) { GameCursor.Set(GameCursor.Kind.Normal); return; }
+            GameCursor.Tick(player);
+            Outlines.Tick(player);
+            if (!ChatFocused)
+            {
+                if (In.KeyDown(KeyCode.I)) { showInv = !showInv; WindowSound(); }
+                if (In.KeyDown(KeyCode.C)) { showChar = !showChar; WindowSound(); }
+                if (In.KeyDown(KeyCode.V)) { showSkills = !showSkills; WindowSound(); }
+                if (In.KeyDown(KeyCode.H)) { showHelp = !showHelp; WindowSound(); }
+                if (In.KeyDown(KeyCode.N)) { showQuestLog = !showQuestLog; WindowSound(); }
+                if (In.KeyDown(KeyCode.M)) { showBigMap = !showBigMap; WindowSound(); }
+                if (In.KeyDown(KeyCode.F3)) ShowStats = !ShowStats;
+                if (In.KeyDown(KeyCode.Escape))
+                {
+                    if (drag != DragKind.None) drag = DragKind.None;
+                    else if (dialogNpc != null || shopNpc != null || showSmith || storeNpc != null) { dialogNpc = null; shopNpc = null; showSmith = false; storeNpc = null; }
+                    else if (showSettings) { showSettings = false; SettingsUI.ResetPending(); }
+                    else if (showBigMap) showBigMap = false;
+                    else if (showInv || showChar || showSkills || showHelp || showQuestLog) { showInv = showChar = showSkills = showHelp = showQuestLog = false; }
+                    else showEsc = !showEsc;
+                }
+                if (In.KeyDown(KeyCode.Return) || In.KeyDown(KeyCode.KeypadEnter)) focusChatNext = true;
+            }
+            // zavřít obchod, když hráč odejde
+            var near = shopNpc ?? dialogNpc;
+            if (near != null && Vector3.Distance(near.transform.position, player.transform.position) > 6f) { shopNpc = null; dialogNpc = null; showSmith = false; }
+            if (storeNpc != null && Vector3.Distance(storeNpc.transform.position, player.transform.position) > 6f) storeNpc = null;
+            if (showSmith && (smithNpc == null || Vector3.Distance(smithNpc.transform.position, player.transform.position) > 6f)) showSmith = false;
+        }
+
+        // ---------- pomocné ----------
+        void Mark(Rect r) { if (r.Contains(Event.current.mousePosition)) overNext = true; }
+
+        int Click(Rect r)
+        {
+            var e = Event.current;
+            if (e.type == EventType.MouseDown && r.Contains(e.mousePosition))
+            {
+                e.Use();
+                if (DuplicateOfPickup(e)) return 0;
+                return e.button == 0 ? 1 : e.button == 1 ? 2 : 0;
+            }
+            // přetažení se drženým tlačítkem: puštění nad jiným místem = položení (jako druhý klik)
+            if (e.type == EventType.MouseUp && e.button == 0 && drag != DragKind.None && r.Contains(e.mousePosition) && DraggedAway(e))
+            {
+                e.Use();
+                return 1;
+            }
+            return 0;
+        }
+
+        // ---- ochrana přetahování: na některých systémech (Linux/Wayland) přijde jedno kliknutí jako dvě události MouseDown
+        // (nebo stisk i puštění), takže se předmět hned po zvednutí položil zpátky na stejné místo a nešel přesunout.
+        Vector2 pickupPos; float pickupTime; DragKind lastDrag;
+        void TrackDrag()
+        {
+            if (drag != DragKind.None && lastDrag == DragKind.None) { pickupPos = Event.current.mousePosition; pickupTime = Time.unscaledTime; }
+            lastDrag = drag;
+        }
+        bool DuplicateOfPickup(Event e) => drag != DragKind.None && Time.unscaledTime - pickupTime < 0.3f && (e.mousePosition - pickupPos).sqrMagnitude < 64f;
+        bool DraggedAway(Event e) => (e.mousePosition - pickupPos).sqrMagnitude > 144f;
+        public int TestDragState => (int)drag;
+
+        Rect Window(ref Rect r, int id, string title, ref bool open)
+        {
+            // v0.12: stín pod oknem, titulní lišta s nadpisem a zlatou linkou s kosočtvercem, červené zavírací tlačítko
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            if (Event.current.type == EventType.Repaint) GUI.Box(new Rect(r.x + 4, r.y + 4, r.width - 8, 21), GUIContent.none, UIStyle.titleBar);
+            var titleR = new Rect(r.x, r.y + 4, r.width, 21);
+            UIStyle.Shadow(titleR, title, UIStyle.title, UIStyle.goldC);
+            UIStyle.Separator(new Rect(r.x + 10, r.y + 25, r.width - 20, 3), false);
+            if (GUI.Button(new Rect(r.xMax - 24, r.y + 6, 17, 17), "×", UIStyle.buttonClose)) open = false;
+            var e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && new Rect(r.x, r.y, r.width - 24, 24).Contains(e.mousePosition))
+            {
+                draggingWindow = id; dragWinOffset = e.mousePosition - r.position; e.Use();
+            }
+            if (draggingWindow == id)
+            {
+                if (e.type == EventType.MouseDrag) { r.position = e.mousePosition - dragWinOffset; e.Use(); }
+                if (e.rawType == EventType.MouseUp) draggingWindow = -1;
+            }
+            return r;
+        }
+
+        void DrawItem(Rect r, ItemInstance it)
+        {
+            if (it == null || it.Def == null) return;
+            var tex = Icons.Item(it.Def);
+            GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), tex, ScaleMode.ScaleToFit);
+            if (it.count > 1) UIStyle.Shadow(new Rect(r.x, r.yMax - 15, r.width - 2, 14), it.count.ToString(), UIStyle.labelRight, Color.white);
+            if (it.Def.IsEquip && it.plus > 0) UIStyle.Shadow(new Rect(r.x + 2, r.y, r.width, 14), "+" + it.plus, UIStyle.labelSmall, UIStyle.goldC);
+            if (it.bonuses.Count > 0 && Event.current.type == EventType.Repaint)
+            {
+                UIStyle.DrawBorder(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), BonusBlue);
+                for (int k = 0; k < it.bonuses.Count && k < 5; k++)
+                {
+                    var pip = new Rect(r.xMax - 6 - k * 5, r.yMax - 6, 4, 4);
+                    UIStyle.Fill(new Rect(pip.x - 1, pip.y - 1, 6, 6), new Color(0, 0, 0, 0.7f));
+                    UIStyle.Fill(pip, BonusBlue);
+                }
+            }
+        }
+
+        /// <summary>Barva rámečku předmětů s bonusy (stejná jako barva bonusů v popisku).</summary>
+        public static readonly Color BonusBlue = new Color(0.45f, 0.75f, 1f, 0.95f);
+
+        void Tip(ItemInstance it, int price = 0, bool buy = false)
+        {
+            tipItem = it; tipPrice = price; tipBuy = buy;
+        }
+
+        // ---------- OnGUI ----------
+        /// <summary>Testy: umělé události myši (souřadnice v jednotkách UI), zpracují se po jedné za snímek.</summary>
+        public readonly System.Collections.Generic.Queue<(EventType type, Vector2 pos)> testEvents = new System.Collections.Generic.Queue<(EventType, Vector2)>();
+
+        void OnGUI()
+        {
+            GUIPass(null);
+            if (testEvents.Count > 0 && Event.current.type == EventType.Repaint)
+            {
+                var saved = new Event(Event.current);
+                var (t, pos) = testEvents.Dequeue();
+                try { var ev = new Event(saved) { type = t, button = 0, clickCount = 1 }; GUIPass(ev, pos); } finally { Event.current = saved; }
+            }
+        }
+
+        // testovací události: poloha myši se u nich po kreslení některých prvků (scroll view chatu) vynuluje – nastaví se znovu před okny
+        bool fakeActive; Vector2 fakePosUI;
+        void FakePos() { if (fakeActive && Event.current.type != EventType.Used) Event.current.mousePosition = fakePosUI; }
+
+        // měření částí UI pro test výkonu (GameUI.ProfOn): čas v tikách Stopwatch, ProfCalls = počet průchodů OnGUI
+        public static bool ProfOn;
+        public static readonly long[] Prof = new long[20];
+        public static long ProfCalls, ProfTotal;
+        public static readonly string[] ProfNames = { "WorldLabels", "Taskbar", "Chat", "Minimap", "Target", "Buffs", "PartyPanel", "QuestBanner", "DuelBanner", "MountButton" , "wl.mobs", "wl.npcs", "wl.quest", "wl.portals", "wl.players", "wl.drops", "wl.numbers" };
+        static readonly System.Diagnostics.Stopwatch profSw = System.Diagnostics.Stopwatch.StartNew();
+
+        void GUIPass(Event fake, Vector2 fakePos = default)
+        {
+            long pt0 = ProfOn ? profSw.ElapsedTicks : 0;
+            try { GUIPassInner(fake, fakePos); }
+            finally { if (ProfOn) { ProfCalls++; ProfTotal += profSw.ElapsedTicks - pt0; } }
+        }
+
+        void GUIPassInner(Event fake, Vector2 fakePos)
+        {
+            if (player == null) return;
+            UIStyle.Init();
+            float scale = Mathf.Clamp(Screen.height / 860f, 0.75f, 2.5f);
+            UIStyle.Scale = scale;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            fakeActive = fake != null; fakePosUI = fakePos;
+            if (fake != null) { Event.current = fake; Event.current.mousePosition = fakePos; }
+            W = Screen.width / scale; H = Screen.height / scale;
+            if (!positioned)
+            {
+                positioned = true;
+                invRect.x = W - invRect.width - 8; invRect.y = H - 70 - invRect.height;
+                shopRect.x = invRect.x - shopRect.width - 10;
+                smithRect.x = invRect.x - smithRect.width - 10;
+                dialogRect.x = W / 2 - dialogRect.width / 2; dialogRect.y = H / 2 - dialogRect.height / 2 - 60;
+            }
+            if (Event.current.type == EventType.Repaint) { tipItem = null; tipText = null; }   // bez GUILayout (useGUILayout = false) není událost Layout
+            TrackDrag();
+
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawWorldLabels(); if (ProfOn) Prof[0] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawTaskbar(); if (ProfOn) Prof[1] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawChat(); if (ProfOn) Prof[2] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawMinimap(); if (ProfOn) Prof[3] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawTarget(); if (ProfOn) Prof[4] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawBuffs(); if (ProfOn) Prof[5] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawPartyPanel(); if (ProfOn) Prof[6] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawQuestBanner(); if (ProfOn) Prof[7] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawDuelBanner(); if (ProfOn) Prof[8] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawMountButton(); if (ProfOn) Prof[9] += profSw.ElapsedTicks - t0; }
+            DrawStats();
+            if (showChar) DrawCharWindow();
+            // použitá kniha / drahokam otevře okno dovedností; zavřením okna se výběr zruší
+            if (player != null)
+            {
+                if (player.ch.chooseSkillItem != null && chooserOpened != player.ch.chooseSkillItem) { showSkills = true; chooserOpened = player.ch.chooseSkillItem; }
+                if (player.ch.chooseSkillItem == null) chooserOpened = null;
+                else if (!showSkills) player.ch.chooseSkillItem = chooserOpened = null;
+            }
+            if (showSkills) DrawSkillWindow();
+            FakePos();
+            if (showInv) DrawInventory();
+            if (storeNpc != null) DrawStorage();
+            if (shopNpc != null) DrawShop();
+            FakePos();
+            if (showSmith) DrawSmith();
+            if (dialogNpc != null) DrawDialog();
+            if (showHelp) DrawHelp();
+            if (showQuestLog) DrawQuestLog();
+            if (showBigMap) DrawBigMap();
+            if (showComparePrompt) DrawComparePrompt();
+            if (player.IsDead) DrawDeath();
+            if (showEsc) DrawEsc();
+            if (showSettings) DrawSettings();
+            DrawPlayerMenu();
+            DrawInvitePrompt();
+            DrawDragged();
+            ShopDragTick();
+            if (CameraRig.Rotating)
+            {
+                // ikona otáčení kamerou na místě, kde je zamčený kurzor
+                var rp = CameraRig.RotateCursorPos;
+                var gp = new Vector2(rp.x / UIStyle.Scale, (Screen.height - rp.y) / UIStyle.Scale);
+                GUI.DrawTexture(new Rect(gp.x - 16 / UIStyle.Scale, gp.y - 16 / UIStyle.Scale, 32 / UIStyle.Scale, 32 / UIStyle.Scale), GameCursor.Tex(GameCursor.Kind.Rotate));
+            }
+            if (testTipItem != null) { tipItem = testTipItem; tipPrice = 0; tipBuy = false; }
+            DrawTooltip();
+
+            // klik mimo UI při přetahování: předmět z inventáře se vyhodí na zem, jinak se přetahování zruší
+            FakePos();
+            var e = Event.current;
+            bool outsideUp = e.type == EventType.MouseUp && e.button == 0 && drag != DragKind.None && !overNext && DraggedAway(e);
+            if (drag != DragKind.None && (e.type == EventType.MouseDown || outsideUp) && !overNext)
+            {
+                if (e.type == EventType.MouseDown && DuplicateOfPickup(e)) e.Use();
+                else
+                {
+                    if (drag == DragKind.Inv && dragEntry != null && e.button == 0) player.DropItem(dragEntry);
+                    drag = DragKind.None; e.Use();
+                }
+            }
+            TrackDrag();
+            if (e.type == EventType.Repaint)
+            {
+                MouseOverUI = overNext || drag != DragKind.None || draggingWindow >= 0;
+                overNext = false;
+            }
+        }
+
+        // ---------- Jmenovky a čísla ve světě ----------
+        void DrawWorldLabels()
+        {
+            if (Event.current.type != EventType.Repaint) return;   // jen kreslení, žádné ovládání – ostatní události (Layout, myš) přeskočit
+            var cam = player.cam.cam;
+            if (cam == null) return;
+            var w = World.I;
+            bool alt = AltNames;
+            // monstra
+            long wl = ProfOn ? profSw.ElapsedTicks : 0;
+            Vector3 pp = player.transform.position;
+            float maxShow = alt ? Mathf.Max(AltRange, 40f) : 40f;
+            var hov = player.hovered; var sel = player.selected;
+            if (hov != null && !w.nearCam.Contains(hov)) w.nearCam.Add(hov);
+            if (sel != null && !w.nearCam.Contains(sel)) w.nearCam.Add(sel);
+            foreach (var m in w.nearCam)
+            {
+                if (m == null || m.dead) continue;
+                Vector3 mp = m.transform.position;
+                float d2 = (mp.x - pp.x) * (mp.x - pp.x) + (mp.z - pp.z) * (mp.z - pp.z);
+                if (d2 > maxShow * maxShow && !ReferenceEquals(m, hov) && !ReferenceEquals(m, sel)) continue;   // rychlé vyřazení vzdálených
+                float d = Vector3.Distance(mp, pp);
+                bool show = m == player.hovered || m == player.selected || (m.HP01 < 1f && d < 25f) || (m.def.isBoss && d < 40f) || (m.def.isMetin && d < 35f) || (alt && d < AltRange);
+                if (!show) continue;
+                float h = m.def.isMetin ? 5.2f : 1.9f * m.def.scale + 0.3f;
+                if (!WorldToGui(cam, m.transform.position + Vector3.up * h, out Vector2 sp)) continue;
+                Color nc = LevelColor(m.def.level);
+                string txt = "Lv." + m.def.level + " " + m.def.name;
+                UIStyle.Shadow(new Rect(sp.x - 100, sp.y - 26, 200, 18), txt, UIStyle.nameTag, m.def.isBoss ? new Color(1f, 0.4f, 0.3f) : nc);
+                if (m.HP01 < 1f || m == player.selected)
+                {
+                    var br = new Rect(sp.x - 30, sp.y - 8, 60, 6);
+                    UIStyle.Bar(br, m.HP01, UIStyle.hpTex, null);
+                }
+            }
+            if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[10] += tn - wl; wl = tn; }
+            // NPC
+            foreach (var n in w.npcs)
+            {
+                if (n == null) continue;
+                if (Vector3.Distance(n.transform.position, player.transform.position) > (alt ? AltRange + 15f : 30f)) continue;
+                if (!WorldToGui(cam, n.transform.position + Vector3.up * 2.3f, out Vector2 sp)) continue;
+                UIStyle.Shadow(new Rect(sp.x - 100, sp.y - 18, 200, 18), n.npcName, UIStyle.nameTag, new Color(0.6f, 0.9f, 1f));
+            }
+            if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[11] += tn - wl; wl = tn; }
+            DrawQuestMarkers(cam);
+            if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[12] += tn - wl; wl = tn; }
+            // portály
+            foreach (var po in Portal.All)
+            {
+                if (po == null || Vector3.Distance(po.transform.position, player.transform.position) > 40f) continue;
+                if (!WorldToGui(cam, po.transform.position + Vector3.up * 5.4f, out Vector2 sp)) continue;
+                UIStyle.Shadow(new Rect(sp.x - 120, sp.y - 18, 240, 18), po.label, UIStyle.nameTag, new Color(0.55f, 0.85f, 1f));
+            }
+            if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[13] += tn - wl; wl = tn; }
+            // hráči
+            foreach (var a in w.avatars)
+            {
+                if (a == null) continue;
+                if (!WorldToGui(cam, a.transform.position + Vector3.up * 2.3f, out Vector2 sp)) continue;
+                Color c = a == player ? new Color(0.85f, 1f, 0.6f) : a.playerId == Social.duelWith ? new Color(1f, 0.35f, 0.3f)
+                    : Social.InPartyWith(a.playerId) ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 1f, 1f);
+                string tag = "Lv." + a.level + " " + a.playerName + (a != player && a.playerId == Social.duelWith ? "  [PvP]" : "");
+                UIStyle.Shadow(new Rect(sp.x - 100, sp.y - 18, 200, 18), tag, UIStyle.nameTag, c);
+                if (a != player)
+                    UIStyle.Bar(new Rect(sp.x - 25, sp.y, 50, 5), a.HP01, UIStyle.hpTex, null);
+            }
+            if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[14] += tn - wl; wl = tn; }
+            // předměty na zemi
+            foreach (var g in w.drops.Values)
+            {
+                if (g == null) continue;
+                if (Vector3.Distance(g.transform.position, player.transform.position) > 18f) continue;
+                if (!WorldToGui(cam, g.transform.position + Vector3.up * 0.6f, out Vector2 sp)) continue;
+                var c = g.LabelColor;
+                if (!g.CanPick(player.playerId)) c = new Color(0.6f, 0.6f, 0.6f);
+                var r = new Rect(sp.x - 90, sp.y - 9, 180, 18);
+                UIStyle.Shadow(r, g.Label, UIStyle.labelCenter, c);
+            }
+            if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[15] += tn - wl; wl = tn; }
+            // čísla zranění
+            Vector3 camPos = cam.transform.position;
+            foreach (var n in FX.numbers)
+            {
+                if ((n.pos - camPos).sqrMagnitude > 45f * 45f) continue;   // v0.12.1: daleká čísla nejsou čitelná
+                if (!WorldToGui(cam, n.pos, out Vector2 sp)) continue;
+                var c = n.color; c.a = Mathf.Clamp01(1.3f - n.t);
+                // styl pro každou velikost zvlášť (sudé velikosti) – změna fontSize sdíleného stylu je drahá
+                int size = 2 * Mathf.RoundToInt(9 * n.scale * (n.t < 0.1f ? 1.4f : 1f));
+                if (!numberStyles.TryGetValue(size, out var st)) numberStyles[size] = st = new GUIStyle(UIStyle.number) { fontSize = size };
+                UIStyle.Shadow(new Rect(sp.x - 60, sp.y - 15, 120, 30), n.text, st, c);
+            }
+            if (ProfOn) Prof[16] += profSw.ElapsedTicks - wl;
+        }
+
+        readonly System.Collections.Generic.Dictionary<int, GUIStyle> numberStyles = new System.Collections.Generic.Dictionary<int, GUIStyle>();
+
+        Color LevelColor(int mobLevel)
+        {
+            int d = mobLevel - player.ch.data.level;
+            if (d >= 6) return new Color(1f, 0.3f, 0.25f);
+            if (d >= 3) return new Color(1f, 0.65f, 0.3f);
+            if (d >= -3) return new Color(1f, 1f, 0.85f);
+            if (d >= -9) return new Color(0.6f, 1f, 0.6f);
+            return new Color(0.65f, 0.65f, 0.65f);
+        }
+
+        bool WorldToGui(Camera cam, Vector3 wp, out Vector2 gp)
+        {
+            Vector3 s = cam.WorldToScreenPoint(wp);
+            gp = Vector2.zero;
+            if (s.z <= 0.1f) return false;
+            float sc = UIStyle.Scale;
+            gp = new Vector2(s.x / sc, (Screen.height - s.y) / sc);
+            return gp.x > -100 && gp.x < W + 100 && gp.y > -50 && gp.y < H + 50;
+        }
+
+        // ---------- Spodní lišta ----------
+        void DrawTaskbar()
+        {
+            var ch = player.ch;
+            var bar = new Rect(0, H - 62, W, 62);
+            // v0.12: lišta přes celou šířku, nahoře zlatá linka s kosočtvercem, oddíly oddělené svislými linkami
+            GUI.Box(new Rect(-6, bar.y, W + 12, bar.height + 8), GUIContent.none, UIStyle.panel);
+            UIStyle.Separator(new Rect(0, bar.y - 1, W, 3));
+            Mark(bar);
+            void VSep(float sx)
+            {
+                if (Event.current.type != EventType.Repaint) return;
+                UIStyle.Fill(new Rect(sx, bar.y + 10, 1, bar.height - 18), new Color(0f, 0f, 0f, 0.55f));
+                UIStyle.Fill(new Rect(sx + 1, bar.y + 10, 1, bar.height - 18), new Color(UIStyle.goldDim.r, UIStyle.goldDim.g, UIStyle.goldDim.b, 0.6f));
+            }
+            // HP/SP
+            float bx = 12, by = H - 54;
+            UIStyle.Bar(new Rect(bx, by, 210, 20), ch.hp / Mathf.Max(1, ch.stats.maxHP), UIStyle.hpTex, Mathf.CeilToInt(ch.hp) + " / " + ch.stats.maxHP);
+            UIStyle.Bar(new Rect(bx, by + 24, 210, 18), ch.sp / Mathf.Max(1, ch.stats.maxSP), UIStyle.spTex, Mathf.FloorToInt(ch.sp) + " / " + ch.stats.maxSP);
+            // EXP kuličky
+            float ex = bx + 226;
+            long need = ch.ExpNeeded;
+            float frac = need > 0 ? Mathf.Clamp01(ch.data.exp / (float)need) : 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                var r = new Rect(ex + i * 30, by + 4, 26, 26);
+                GUI.DrawTexture(r, UIStyle.ballEmpty);
+                float f = Mathf.Clamp01(frac * 4f - i);
+                if (f > 0f)
+                {
+                    float hh = r.height * f;
+                    GUI.DrawTextureWithTexCoords(new Rect(r.x, r.yMax - hh, r.width, hh), UIStyle.ballFull, new Rect(0, 0, 1, f));
+                }
+            }
+            UIStyle.Shadow(new Rect(ex, by + 30, 120, 16), "Lv. " + ch.data.level + "  " + (frac * 100f).ToString("0.0") + " %", UIStyle.labelCenter, UIStyle.goldC);
+            // rychlé sloty
+            float qx = ex + 132;
+            VSep(ex - 9); VSep(qx - 7); VSep(qx + 8 * 38 + 8 + 4);
+            string[] keys = { "1", "2", "3", "4", "F1", "F2", "F3", "F4" };
+            for (int i = 0; i < 8; i++)
+            {
+                var r = new Rect(qx + i * 38 + (i >= 4 ? 8 : 0), by, 36, 36);
+                GUI.Box(r, GUIContent.none, UIStyle.slot);
+                var h = ch.data.hotbar[i];
+                if (h != null && h.kind == 1)
+                {
+                    GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, 32, 32), Icons.Skill((SkillId)h.skill));
+                    float cd = player.skillCd[h.skill];
+                    if (cd > 0f)
+                    {
+                        float k = cd / DB.Skills[h.skill].cooldown;
+                        UIStyle.Fill(new Rect(r.x + 2, r.y + 2, 32, 32 * k), new Color(0, 0, 0, 0.65f));
+                        UIStyle.Shadow(r, Mathf.CeilToInt(cd).ToString(), UIStyle.labelCenter, Color.white);
+                    }
+                    if (r.Contains(Event.current.mousePosition)) tipText = DB.Skills[h.skill].name;
+                }
+                else if (h != null && h.kind == 2)
+                {
+                    var def = DB.Item(h.itemId);
+                    if (def != null)
+                    {
+                        GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, 32, 32), Icons.Item(def), ScaleMode.ScaleToFit);
+                        int cnt = ch.inv.Count(def.id);
+                        UIStyle.Shadow(new Rect(r.x, r.yMax - 15, r.width - 3, 14), cnt.ToString(), UIStyle.labelRight, cnt > 0 ? Color.white : Color.red);
+                        if (r.Contains(Event.current.mousePosition)) tipText = def.name;
+                    }
+                }
+                UIStyle.Shadow(new Rect(r.x + 2, r.y, 30, 12), keys[i], UIStyle.labelSmall, new Color(0.8f, 0.8f, 0.7f));
+                int c = Click(r);
+                if (c == 1)
+                {
+                    if (drag == DragKind.Skill) { ch.data.hotbar[i] = new HotbarEntry { kind = 1, skill = dragSkill }; drag = DragKind.None; }
+                    else if (drag == DragKind.Inv && dragEntry != null) { ch.data.hotbar[i] = new HotbarEntry { kind = 2, itemId = dragEntry.item.id }; drag = DragKind.None; }
+                    else if (drag == DragKind.Hotbar) { var t = ch.data.hotbar[i]; ch.data.hotbar[i] = ch.data.hotbar[dragHotbar]; ch.data.hotbar[dragHotbar] = t; drag = DragKind.None; }
+                    else if (h != null && h.kind != 0) { drag = DragKind.Hotbar; dragHotbar = i; }
+                }
+                else if (c == 2)
+                {
+                    if (Event.current.shift) ch.data.hotbar[i] = null;
+                    else player.UseHotbar(i);
+                }
+            }
+            // tlačítka
+            float rx = W - 4 * 80 - 10;
+            VSep(rx - 88);
+            if (GUI.Button(new Rect(rx - 80, by + 4, 76, 30), Loc.T("Úkoly"), UIStyle.button)) showQuestLog = !showQuestLog;
+            if (GUI.Button(new Rect(rx, by + 4, 76, 30), Loc.T("Postava"), UIStyle.button)) showChar = !showChar;
+            if (GUI.Button(new Rect(rx + 80, by + 4, 76, 30), Loc.T("Inventář"), UIStyle.button)) showInv = !showInv;
+            if (GUI.Button(new Rect(rx + 160, by + 4, 76, 30), Loc.T("Dovednosti"), UIStyle.button)) showSkills = !showSkills;
+            if (GUI.Button(new Rect(rx + 240, by + 4, 76, 30), Loc.T("Menu"), UIStyle.button)) showEsc = !showEsc;
+            // v0.12: volné body jako štítek celý NAD spodní lištou; jen když se dají ještě někam dát
+            if (ch.StatPointsUsable) PointsBadge(new Rect(rx, bar.y - 24, 76, 20), ch.data.statPoints);
+            if (ch.SkillPointsUsable) PointsBadge(new Rect(rx + 160, bar.y - 24, 76, 20), ch.data.skillPoints);
+        }
+
+        /// <summary>Zlatý štítek „+N bodů“ s tmavým podkladem a lehkým pulzováním.</summary>
+        static void PointsBadge(Rect r, int n)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float pulse = 0.75f + 0.25f * Mathf.PingPong(Time.unscaledTime * 1.6f, 1f);
+            UIStyle.Fill(r, new Color(0.08f, 0.06f, 0.04f, 0.88f));
+            UIStyle.DrawBorder(r, new Color(UIStyle.goldC.r, UIStyle.goldC.g, UIStyle.goldC.b, pulse));
+            UIStyle.Shadow(r, "+" + n + Loc.T(" bodů"), UIStyle.labelCenter, UIStyle.goldC);
+        }
+
+        // ---------- Chat ----------
+        void DrawChat()
+        {
+            float x = 10, y = H - 62 - 8 - 22, w = 420;
+            int lines = 9;
+            int start = Mathf.Max(0, chat.Count - lines);
+            float ly = y - 4;
+            for (int i = chat.Count - 1; i >= start; i--)
+            {
+                var l = chat[i];
+                float age = Time.time - l.time;
+                float a = ChatFocused ? 1f : Mathf.Clamp01(12f - age);
+                if (a <= 0f) continue;
+                ly -= 16;
+                var c = l.color; c.a = a;
+                UIStyle.Shadow(new Rect(x, ly, w, 16), l.text, UIStyle.chatLabel, c);
+            }
+            if (focusChatNext && Event.current.type == EventType.Repaint)
+            {
+                focusChatNext = false;
+                ChatFocused = true;
+            }
+            if (ChatFocused)
+            {
+                var r = new Rect(x, y, w, 22);
+                Mark(r);
+                GUI.SetNextControlName("chat");
+                var e = Event.current;
+                if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
+                {
+                    SubmitChat();
+                    e.Use();
+                    return;
+                }
+                if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { ChatFocused = false; chatInput = ""; e.Use(); return; }
+                chatInput = GUI.TextField(r, chatInput, 120, UIStyle.textField);
+                GUI.FocusControl("chat");
+            }
+        }
+
+        void SubmitChat()
+        {
+            string t = chatInput.Trim();
+            chatInput = "";
+            ChatFocused = false;
+            GUI.FocusControl(null);
+            if (t.Length == 0) return;
+            if (t.StartsWith("/"))
+            {
+                Command(t);
+                return;
+            }
+            if (Net.I != null && Net.I.role != NetRole.None) Net.I.SendChat(t, player);
+            else AddChat(player.playerName + ": " + t, Color.white);
+        }
+
+        void Command(string t)
+        {
+            var parts = t.Split(' ');
+            switch (parts[0].ToLower())
+            {
+                case "/help": AddChat(Loc.T("Příkazy: /help, /pos, /save, /online"), UIStyle.goldC); break;
+                case "/pos": var p = player.transform.position; AddChat("Pozice: " + p.x.ToString("0") + ", " + p.z.ToString("0") + " (" + WorldMap.AreaName(p) + ")", UIStyle.goldC); break;
+                case "/save": player.Save(); AddChat(Loc.T("Postava uložena."), UIStyle.goldC); break;
+                case "/online": AddChat(Net.I != null && Net.I.role != NetRole.None ? Loc.T("Hráčů online: ") + Net.I.PlayerCount : Loc.T("Hraješ sám (singleplayer)."), UIStyle.goldC); break;
+                default: AddChat(Loc.T("Neznámý příkaz. Napiš /help."), new Color(1f, 0.5f, 0.4f)); break;
+            }
+        }
+
+        Npc smithNpc;
+
+        // ---------- Minimapa ----------
+        void DrawMinimap()
+        {
+            var map = WorldMap.At(player.transform.position);
+            if (map == null || map.minimapTex == null) return;
+            float size = 150;
+            var r = new Rect(W - size - 12, 12, size, size);
+            var frame = new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 30);
+            UIStyle.DropShadow(frame);
+            GUI.Box(frame, GUIContent.none, UIStyle.panel);
+            Mark(frame);
+            var pp = player.transform.position;
+            float view = 120f; // metrů na šířku
+            float u = (pp.x - map.origin.x + map.half) / map.MapSize, v = (pp.z - map.origin.z + map.half) / map.MapSize;
+            float uw = view / map.MapSize;
+            GUI.DrawTextureWithTexCoords(r, map.minimapTex, new Rect(u - uw / 2, v - uw / 2, uw, uw));
+            // body
+            float k = size / view;
+            void Dot(Vector3 wp, Color c, float s)
+            {
+                float dx = (wp.x - pp.x) * k, dz = (wp.z - pp.z) * k;
+                if (Mathf.Abs(dx) > size / 2 - 2 || Mathf.Abs(dz) > size / 2 - 2) return;
+                UIStyle.Fill(new Rect(r.center.x + dx - s / 2, r.center.y - dz - s / 2, s, s), c);
+            }
+            bool repaint = Event.current.type == EventType.Repaint;
+            if (repaint) GUI.DrawTexture(r, MinimapDots(pp, k, size));   // monstra: jedna průhledná textura místo stovek čtverečků
+            foreach (var n in World.I.npcs) if (n != null) Dot(n.transform.position, new Color(0.4f, 0.8f, 1f), 4);
+            // značky úkolů (! / ?) a cíl „dojdi na místo“
+            foreach (var n in World.I.npcs)
+            {
+                if (n == null) continue;
+                var mk = Quests.MarkFor(n, player.ch);
+                if (mk == Quests.Mark.None) continue;
+                if (WorldMap.At(n.transform.position) != map) continue;
+                float dx = Mathf.Clamp((n.transform.position.x - pp.x) * k, -size / 2 + 6, size / 2 - 6), dz = Mathf.Clamp((n.transform.position.z - pp.z) * k, -size / 2 + 8, size / 2 - 8);
+                UIStyle.Shadow(new Rect(r.center.x + dx - 10, r.center.y - dz - 11, 20, 20), "<b>" + MarkText(mk) + "</b>", UIStyle.labelCenter, MarkColor(mk));
+            }
+            {
+                var cq = Quests.Current(player.ch.data);
+                if (cq != null && player.ch.data.questAccepted && cq.type == QuestType.Goto && cq.target == "seal" && player.ch.data.questProgress < 1 && map.index == 0)
+                {
+                    float dx = Mathf.Clamp((Quests.SealPos.x - pp.x) * k, -size / 2 + 6, size / 2 - 6), dz = Mathf.Clamp((Quests.SealPos.z - pp.z) * k, -size / 2 + 8, size / 2 - 8);
+                    UIStyle.Shadow(new Rect(r.center.x + dx - 10, r.center.y - dz - 11, 20, 20), "<b>X</b>", UIStyle.labelCenter, new Color(1f, 0.85f, 0.25f));
+                }
+            }
+            foreach (var a in World.I.avatars) if (a != null && a != player) Dot(a.transform.position, new Color(0.15f, 0.65f, 0.2f), 5);
+            foreach (var po in Portal.All) if (po != null) Dot(po.transform.position, new Color(0.5f, 0.9f, 1f), 6);
+            // hráč – světle zelená tečka s bílým okrajem
+            PlayerDot(r.center, 11f);
+            UIStyle.DrawBorder(r, new Color(0.55f, 0.42f, 0.22f));
+            UIStyle.Shadow(new Rect(frame.x, r.yMax + 4, frame.width, 18), WorldMap.AreaName(pp) + "  (" + (pp.x - map.origin.x).ToString("0") + ", " + (pp.z - map.origin.z).ToString("0") + ")", UIStyle.labelCenter, UIStyle.goldC);
+            if (Net.I != null && Net.I.role != NetRole.None)
+                UIStyle.Shadow(new Rect(frame.x - 60, frame.yMax + 2, frame.width + 60, 16), (Net.I.role == NetRole.Host ? Loc.T("Server") : Loc.T("Klient")) + Loc.T(" • hráčů: ") + Net.I.PlayerCount, UIStyle.labelRight, new Color(0.6f, 1f, 0.6f));
+        }
+
+        static Texture2D circleTex;
+        /// <summary>Kulatá tečka hráče (minimapa i velká mapa): bílý okraj, světle zelená výplň.</summary>
+        public static void PlayerDot(Vector2 c, float size)
+        {
+            if (circleTex == null)
+            {
+                const int R = 32;
+                circleTex = new Texture2D(R, R, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                var px = new Color32[R * R];
+                for (int yy = 0; yy < R; yy++)
+                    for (int xx = 0; xx < R; xx++)
+                    {
+                        float d = Vector2.Distance(new Vector2(xx + 0.5f, yy + 0.5f), new Vector2(R / 2f, R / 2f)) / (R / 2f);
+                        float a = Mathf.Clamp01((1f - d) * 16f);
+                        Color col = d > 0.72f ? Color.white : new Color(0.55f, 1f, 0.45f);
+                        if (d > 0.62f && d <= 0.72f) col = Color.Lerp(new Color(0.55f, 1f, 0.45f), Color.white, (d - 0.62f) / 0.1f);
+                        col.a = a;
+                        px[yy * R + xx] = col;
+                    }
+                circleTex.SetPixels32(px); circleTex.Apply(false);
+            }
+            var rr = new Rect(c.x - size / 2f, c.y - size / 2f, size, size);
+            GUI.color = new Color(0, 0, 0, 0.5f);
+            GUI.DrawTexture(new Rect(rr.x + 1, rr.y + 1, size, size), circleTex);
+            GUI.color = Color.white;
+            GUI.DrawTexture(rr, circleTex);
+        }
+
+        // tečky monster na minimapě: překreslí se 10× za sekundu do malé textury
+        Texture2D dotTex; Color32[] dotPx; float dotT;
+        const int DotRes = 150;
+        Texture2D MinimapDots(Vector3 pp, float k, float size)
+        {
+            if (dotTex == null)
+            {
+                dotTex = new Texture2D(DotRes, DotRes, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                dotPx = new Color32[DotRes * DotRes];
+                dotT = 0f;
+            }
+            if (Time.unscaledTime < dotT) return dotTex;
+            dotT = Time.unscaledTime + 0.1f;
+            System.Array.Clear(dotPx, 0, dotPx.Length);
+            float half = size / 2f - 2f, px = DotRes / size;
+            foreach (var m in World.I.monsters.Values)
+            {
+                if (m == null || m.dead) continue;
+                Vector3 wp = m.transform.position;
+                float dx = (wp.x - pp.x) * k, dz = (wp.z - pp.z) * k;
+                if (Mathf.Abs(dx) > half || Mathf.Abs(dz) > half) continue;
+                bool big = m.def.isMetin || m.def.isBoss;
+                Color32 c = m.def.isMetin ? new Color32(204, 77, 255, 255) : m.def.isBoss ? new Color32(255, 0, 0, 255) : new Color32(255, 102, 77, 255);
+                int cx = Mathf.RoundToInt((dx + size / 2f) * px), cy = Mathf.RoundToInt((dz + size / 2f) * px), rad = big ? 2 : 1;
+                for (int y = cy - rad; y <= cy + rad; y++)
+                    for (int x = cx - rad; x <= cx + rad; x++)
+                        if (x >= 0 && y >= 0 && x < DotRes && y < DotRes) dotPx[y * DotRes + x] = c;
+            }
+            dotTex.SetPixels32(dotPx);
+            dotTex.Apply(false);
+            return dotTex;
+        }
+
+        // ---------- Cíl ----------
+        void DrawTarget()
+        {
+            var m = player.selected;
+            if (m == null || m.dead) return;
+            var r = new Rect(W / 2 - 140, 10, 280, 46);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            UIStyle.Shadow(new Rect(r.x, r.y + 4, r.width, 18), "Lv." + m.def.level + "  " + m.def.name, UIStyle.labelCenter, m.def.isBoss ? new Color(1f, 0.4f, 0.3f) : LevelColor(m.def.level));
+            UIStyle.Bar(new Rect(r.x + 10, r.y + 24, r.width - 20, 14), m.HP01, UIStyle.hpTex, Mathf.RoundToInt(m.HP01 * 100f) + " %");
+        }
+
+        void DrawBuffs()
+        {
+            var ch = player.ch;
+            float x = 10, y = 10;
+            string A(string t) => Loc.T(t);
+            if (ch.auraTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.SwordAura, ch.auraTime, A("Útočná hodnota") + " +" + ch.auraBonus); x += 36; }
+            if (ch.berserkTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.Berserk, ch.berserkTime, A("Rychlost útoku") + " +" + ch.berserkBonus + " %\n" + A("Rychlost pohybu") + " +" + ch.berserkBonus / 2 + " %"); x += 36; }
+            if (ch.blessTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.Blessing, ch.blessTime, A("Obrana") + " +" + ch.blessBonus); x += 36; }
+            if (ch.reflectTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.Reflect, ch.reflectTime, A("Odraz zranění") + " " + ch.reflectPct + " %"); x += 36; }
+            if (ch.dragonAidTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.DragonAid, ch.dragonAidTime, A("Šance na kritický úder") + " +" + ch.dragonAidBonus + " %"); x += 36; }
+            if (ch.stealthTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.Stealth, ch.stealthTime, A("Neviditelnost pro monstra")); x += 36; }
+            if (ch.bladeTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.EnchantedBlade, ch.bladeTime, A("Útočná hodnota") + " +" + ch.bladeBonus + "\n" + A("Krádež HP") + " " + ch.bladeSteal + " %"); x += 36; }
+            if (ch.fearTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.Fear, ch.fearTime, A("Menší přijaté zranění") + " " + ch.fearPct + " %"); x += 36; }
+            if (ch.armorTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.EnchantedArmor, ch.armorTime, A("Obrana") + " +" + ch.armorBonus); x += 36; }
+            if (ch.agilityTime > 0) { ItemBuffIcon(new Rect(x, y, 32, 32), "green_potion_s", ch.agilityTime, A("Rychlost útoku") + " +" + ch.agilityPct + " %"); x += 36; }
+            if (ch.mobilityTime > 0) { ItemBuffIcon(new Rect(x, y, 32, 32), "purple_potion_s", ch.mobilityTime, A("Rychlost pohybu") + " +" + ch.mobilityPct + " %"); x += 36; }
+            foreach (var bf in ch.buffs)
+            {
+                string eff = bf.stat == Character.BuffStat.Attack ? A("Útočná hodnota") + " +" + bf.value
+                    : bf.stat == Character.BuffStat.Defense ? A("Obrana") + " +" + bf.value
+                    : bf.stat == Character.BuffStat.MoveSpeed ? A("Rychlost pohybu") + " +" + bf.value + " %"
+                    : A("Menší přijaté zranění") + " " + bf.value + " %";
+                BuffIcon(new Rect(x, y, 32, 32), bf.skill, bf.time, eff); x += 36;
+            }
+            DrawQuestTracker();
+        }
+
+        /// <summary>Ikona aktivního efektu; po najetí myší popisek: název, co dává a kolik sekund zbývá.</summary>
+        void BuffIcon(Rect r, SkillId s, float t, string effect)
+        {
+            GUI.DrawTexture(r, Icons.Skill(s));
+            UIStyle.Shadow(new Rect(r.x, r.yMax, r.width, 14), Mathf.CeilToInt(t) + "s", UIStyle.labelCenter, Color.white);
+            Mark(r);
+            if (r.Contains(Event.current.mousePosition) || (testBuffTip && r.x < 20))
+                tipText = "<b><color=#f2cc73>" + DB.Skills[(int)s].name + "</color></b>\n" + effect + "\n<color=#aaaaaa>" + Loc.T("Zbývá: ") + Mathf.CeilToInt(t) + " s</color>";
+        }
+
+        void ItemBuffIcon(Rect r, string itemId, float t, string effect)
+        {
+            var def = DB.Item(itemId);
+            UIStyle.Fill(r, new Color(0, 0, 0, 0.45f));
+            GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), Icons.Item(def), ScaleMode.ScaleToFit);
+            UIStyle.Shadow(new Rect(r.x, r.yMax, r.width, 14), t >= 60f ? Mathf.CeilToInt(t / 60f) + "m" : Mathf.CeilToInt(t) + "s", UIStyle.labelCenter, Color.white);
+            Mark(r);
+            if (r.Contains(Event.current.mousePosition))
+                tipText = "<b><color=#f2cc73>" + def.name.Replace(" (M)", "") + "</color></b>\n" + effect + "\n<color=#aaaaaa>" + Loc.T("Zbývá: ") + Mathf.CeilToInt(t) + " s</color>";
+        }
+
+        // autotest: popisek prvního efektu bez skutečné myši
+        public bool testBuffTip;
+
+        // ---------- Okno postavy ----------
+        void DrawCharWindow()
+        {
+            Window(ref charRect, 1, Loc.T("Postava"), ref showChar);
+            var ch = player.ch; var d = ch.data; var s = ch.stats;
+            float x = charRect.x + 12, y = charRect.y + 32, w = charRect.width - 24;
+            GUI.Label(new Rect(x, y, w, 18), "<b>" + d.name + "</b>   " + DB.JobName(d.job) + "   Lv. " + d.level, UIStyle.label); y += 20;
+            GUI.Label(new Rect(x, y, w, 18), "EXP: " + d.exp.ToString("N0") + " / " + ch.ExpNeeded.ToString("N0"), UIStyle.labelSmall); y += 16;
+            GUI.Label(new Rect(x, y, w, 18), Loc.T("Luny") + ": " + d.yang.ToString("N0") + Loc.T("     Zabito: ") + d.kills + Loc.T("  (Fuanohů: ") + d.metinKills + ")", UIStyle.labelSmall); y += 22;
+            GUI.Label(new Rect(x, y, w, 18), Loc.T("Statusové body: <color=#f2cc73>") + d.statPoints + "</color>", UIStyle.label); y += 22;
+            string[] names = { Loc.T("Síla (STR)"), Loc.T("Vitalita (VIT)"), Loc.T("Obratnost (DEX)"), Loc.T("Inteligence (INT)") };
+            int[] baseV = { d.str, d.vit, d.dex, d.intel };
+            int[] totV = { s.str, s.vit, s.dex, s.intel };
+            for (int i = 0; i < 4; i++)
+            {
+                GUI.Label(new Rect(x, y, 130, 20), names[i], UIStyle.label);
+                string v = totV[i] != baseV[i] ? baseV[i] + " <color=#88c8ff>(+" + (totV[i] - baseV[i]) + ")</color>" : baseV[i].ToString();
+                GUI.Label(new Rect(x + 130, y, 60, 20), v, UIStyle.label);
+                GUI.enabled = d.statPoints > 0 && baseV[i] < DB.MaxStat;
+                if (GUI.Button(new Rect(x + w - 22, y, 22, 18), "+", UIStyle.buttonSmall)) ch.AddStat(i);
+                GUI.enabled = true;
+                y += 22;
+            }
+            y += 6;
+            UIStyle.Fill(new Rect(x, y, w, 1), new Color(0.55f, 0.42f, 0.22f, 0.6f)); y += 6;
+            void Row(string a, string b) { GUI.Label(new Rect(x, y, 140, 18), a, UIStyle.labelSmall); GUI.Label(new Rect(x + 140, y, w - 140, 18), b, UIStyle.labelSmall); y += 16; }
+            Row(Loc.T("Max. HP / SP"), s.maxHP + " / " + s.maxSP);
+            Row(Loc.T("Útočná hodnota"), s.atkMin + " – " + s.atkMax);
+            Row(Loc.T("Obrana"), s.def.ToString());
+            Row(Loc.T("Rychlost útoku"), s.attackSpeed + " %");
+            Row(Loc.T("Rychlost pohybu"), s.moveSpeed + " %");
+            Row(Loc.T("Kritický / průrazný"), s.crit + " % / " + s.pierce + " %");
+            if (s.vsAnimals > 0) Row(Loc.T("Silný proti zvířatům"), s.vsAnimals + " %");
+            if (s.vsMetin > 0) Row(Loc.T("Silný proti kamenům Fuanoh"), s.vsMetin + " %");
+            if (s.expBonus > 0) Row(Loc.T("Bonus EXP"), s.expBonus + " %");
+            long secs = d.playTimeSeconds;
+            Row(Loc.T("Odehraný čas"), (secs / 3600) + " h " + (secs / 60 % 60) + " min");
+        }
+
+        // ---------- Dovednosti ----------
+        void DrawSkillWindow()
+        {
+            var jobSk = DB.SkillsOf(player.ch.data.job, player.ch.data.skillGroup);
+            skillRect.height = jobSk.Length == 0 ? 130 : 66 + jobSk.Length * 54;
+            Window(ref skillRect, 2, Loc.T("Dovednosti – ") + (player.ch.data.skillGroup == 0 ? DB.JobName(player.ch.data.job) : DB.GroupName(player.ch.data.job, player.ch.data.skillGroup)), ref showSkills);
+            var ch = player.ch; var d = ch.data;
+            float x = skillRect.x + 12, y = skillRect.y + 32, w = skillRect.width - 24;
+            if (jobSk.Length == 0)
+            {
+                GUI.Label(new Rect(x, y, w, 90), d.level < 5
+                    ? Loc.T("Dovednosti se odemknou na levelu 5. Pak zajdi za <b>Mistrem dovedností</b> ve vesnici a vyber si jednu ze dvou cest:\n") + DB.GroupName(d.job, 1) + Loc.T(" nebo ") + DB.GroupName(d.job, 2) + "."
+                    : Loc.T("<color=#f2cc73>Ještě sis nevybral cestu!</color> Zajdi za <b>Mistrem dovedností</b> ve vesnici a vyber si: ") + DB.GroupName(d.job, 1) + Loc.T(" nebo ") + DB.GroupName(d.job, 2) + Loc.T(".\nBody dovedností: ") + d.skillPoints, UIStyle.label);
+                return;
+            }
+            string trainItem = ch.chooseSkillItem;
+            if (trainItem != null && ch.FindItem(trainItem) == null) ch.chooseSkillItem = trainItem = null;
+            if (trainItem != null)
+            {
+                // výběr dovednosti pro knihu / Cenný drahokam
+                UIStyle.Fill(new Rect(x - 4, y - 2, w + 8, 20), new Color(0.35f, 0.25f, 0.05f, 0.6f));
+                GUI.Label(new Rect(x, y, w - 70, 18), "<color=#f2cc73>" + DB.Item(trainItem).name + ":</color> " + Loc.T("vyber dovednost (▲)"), UIStyle.labelSmall);
+                if (GUI.Button(new Rect(x + w - 64, y, 64, 17), Loc.T("Zrušit"), UIStyle.buttonSmall)) ch.chooseSkillItem = trainItem = null;
+            }
+            else GUI.Label(new Rect(x, y, w, 18), d.level < 5 ? Loc.T("Dovednosti se odemknou na levelu 5.") : Loc.T("Body dovedností: <color=#f2cc73>") + d.skillPoints + Loc.T("</color>   (přetáhni ikonu na rychlý slot)"), UIStyle.labelSmall);
+            y += 22;
+            foreach (int i in jobSk)
+            {
+                var sd = DB.Skills[i];
+                int lv = d.skillLevels[i];
+                var ir = new Rect(x, y, 36, 36);
+                GUI.Box(ir, GUIContent.none, UIStyle.slot);
+                GUI.DrawTexture(new Rect(ir.x + 2, ir.y + 2, 32, 32), Icons.Skill((SkillId)i));
+                if (lv <= 0) UIStyle.Fill(new Rect(ir.x + 2, ir.y + 2, 32, 32), new Color(0, 0, 0, 0.6f));
+                if (Click(ir) == 1 && lv > 0) { drag = DragKind.Skill; dragSkill = i; }
+                // úroveň: odznak na ikoně a barevný text (základní bílá, S modrá, G zlatá, P rudá)
+                string tier = DB.SkillTierLabel(lv);
+                string tierCol = DB.SkillTierColor(lv);
+                if (lv > 0)
+                {
+                    UIStyle.Fill(new Rect(ir.xMax - 20, ir.yMax - 13, 20, 13), new Color(0, 0, 0, 0.75f));
+                    GUI.Label(new Rect(ir.xMax - 20, ir.yMax - 14, 20, 14), "<b><color=" + tierCol + ">" + tier + "</color></b>", UIStyle.labelCenter);
+                }
+                GUI.Label(new Rect(x + 44, y, w - 80, 18), "<b>" + sd.name + "</b>  " + (lv > 0
+                    ? Loc.T("Úr. ") + "<b><color=" + tierCol + ">" + tier + "</color></b>" + (lv >= DB.SkillMax ? " <color=#ff6a8a>MAX</color>" : "")
+                    : Loc.T("<color=#888>nenaučeno</color>")), UIStyle.label);
+                // 29 dílků: 10 základních, 10 S, 6 G, 3 P (mezera mezi tiery)
+                for (int k = 0; k < DB.SkillMax; k++)
+                {
+                    int tierIx = k < DB.SkillBasicMax ? 0 : k < DB.SkillSMax ? 1 : k < DB.SkillGMax ? 2 : 3;
+                    Color pc = tierIx == 0 ? new Color(0.9f, 0.9f, 0.9f) : tierIx == 1 ? new Color(0.4f, 0.7f, 1f) : tierIx == 2 ? new Color(1f, 0.8f, 0.27f) : new Color(1f, 0.42f, 0.54f);
+                    if (k >= lv) pc = new Color(pc.r * 0.25f, pc.g * 0.25f, pc.b * 0.25f, 0.9f);
+                    UIStyle.Fill(new Rect(x + 44 + k * 6 + tierIx * 5, y + 18, 4, 4), pc);
+                }
+                string next = DB.SkillUpgradeItem(lv);
+                string how = next == null ? "" : next == "" ? "" : "  <color=#aaa>" + Loc.T("dál: ") + DB.Item(next).name + "</color>";
+                GUI.Label(new Rect(x + 44, y + 23, w - 72, 30), sd.desc + "  <color=#88aaff>SP " + ch.SkillSP((SkillId)i) + "</color>, " + sd.cooldown + " s" + how, UIStyle.labelSmall);
+                var br = new Rect(x + w - 24, y + 8, 22, 20);
+                if (trainItem != null)
+                {
+                    GUI.enabled = ch.CanTrainSkill(i, trainItem);
+                    if (GUI.Button(br, "▲", UIStyle.buttonSmall)) ch.TrainSkill(i, trainItem);
+                }
+                else if (next == null)
+                {
+                    GUI.enabled = d.skillPoints > 0 && d.level >= 5;
+                    if (GUI.Button(br, "+", UIStyle.buttonSmall)) ch.AddSkill(i);
+                }
+                GUI.enabled = true;
+                y += 54;
+            }
+        }
+
+        // ---------- Inventář ----------
+        static readonly Rect[] equipLayout =
+        {
+            new Rect(20, 58, 32, 64),   // zbraň (max. 2 × 1 políčka – delší zbraně se zmenší)
+            new Rect(79, 100, 32, 64),  // zbroj
+            new Rect(79, 50, 32, 32),   // helma
+            new Rect(138, 50, 32, 32),  // štít (1 políčko)
+            new Rect(79, 182, 32, 32),  // boty
+            new Rect(20, 166, 32, 32),  // náramek
+            new Rect(138, 100, 32, 32), // náhrdelník
+            new Rect(138, 150, 32, 32), // náušnice
+        };
+        /// <summary>Předmět, jehož obrys se ukáže v prázdném slotu (aby bylo vidět, co tam patří).</summary>
+        static readonly string[] equipHint = { "sword", "monk_plate", "trad_helmet", "battle_shield", "leather_shoes", "wood_bracelet", "wood_necklace", "wood_earrings" };
+        /// <summary>Výška části s vybavením (pod ní jsou stránky inventáře).</summary>
+        const float EquipAreaH = 232f;
+        static readonly string[] equipNames = { Loc.T("Zbraň"), Loc.T("Zbroj"), Loc.T("Helma"), Loc.T("Štít"), Loc.T("Boty"), Loc.T("Náramek"), Loc.T("Náhrdelník"), Loc.T("Náušnice") };
+
+        void DrawInventory()
+        {
+            Window(ref invRect, 3, Loc.T("Inventář"), ref showInv);
+            var ch = player.ch;
+            // vybavení – tmavší podklad s nadpisem, každý slot má pod sebou popisek
+            var eqBg = new Rect(invRect.x + 8, invRect.y + 28, invRect.width - 16, EquipAreaH - 32);
+            if (Event.current.type == EventType.Repaint)
+            {
+                UIStyle.Fill(eqBg, new Color(0f, 0f, 0f, 0.28f));
+                UIStyle.DrawBorder(eqBg, new Color(0.45f, 0.35f, 0.2f, 0.8f));
+            }
+            GUI.Label(new Rect(eqBg.x, eqBg.y + 2, eqBg.width, 16), Loc.T("Vybavení"), UIStyle.labelSmallCenter);
+            var dragDef = drag == DragKind.Inv && dragEntry != null ? dragEntry.item.Def : null;
+            for (int i = 0; i < (int)EquipSlot.Count; i++)
+            {
+                // v0.12: povolání, které nemůže nosit nic z tohoto slotu (např. ninja štít), slot vůbec nemá
+                if (ch.data.equipment[i] == null && !DB.SlotUsable(ch.data.job, (EquipSlot)i)) continue;
+                var lr = equipLayout[i];
+                var r = new Rect(invRect.x + lr.x, invRect.y + lr.y, lr.width, lr.height);
+                GUI.Box(r, GUIContent.none, UIStyle.slot);
+                var it = ch.data.equipment[i];
+                bool fits = dragDef != null && dragDef.IsEquip && (int)dragDef.Slot == i;
+                if (it != null && !(drag == DragKind.Equip && dragEquip == i)) DrawItem(r, it);
+                else if (it == null && Event.current.type == EventType.Repaint)
+                {
+                    // obrys předmětu, který do slotu patří
+                    var hint = DB.Item(equipHint[i]);
+                    if (hint != null)
+                    {
+                        var old = GUI.color;
+                        GUI.color = new Color(0.35f, 0.3f, 0.25f, 0.45f);
+                        GUI.DrawTexture(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), Icons.Item(hint), ScaleMode.ScaleToFit);
+                        GUI.color = old;
+                    }
+                }
+                // držíš předmět, který sem patří → slot se rozsvítí
+                if (fits && Event.current.type == EventType.Repaint) UIStyle.DrawBorder(r, new Color(0.5f, 1f, 0.45f, 0.5f + 0.4f * Mathf.PingPong(Time.unscaledTime * 2f, 1f)));
+                GUI.Label(new Rect(r.center.x - 30, r.yMax + 1, 60, 13), equipNames[i], UIStyle.labelSmallCenter);
+                if (it != null && r.Contains(Event.current.mousePosition)) Tip(it);
+                int c = Click(r);
+                if (c == 1)
+                {
+                    if (drag == DragKind.Inv && dragEntry != null)
+                    {
+                        var dd = dragEntry.item.Def;
+                        if (dd.type == ItemType.Scroll && it != null) { ch.ApplyScrollTo(dragEntry, it); drag = DragKind.None; }
+                        else if (dd.IsEquip && (int)dd.Slot == i) { ch.Equip(dragEntry); drag = DragKind.None; }
+                        else ch.Msg(Loc.T("Sem tento předmět nepatří."));
+                    }
+                    else if (drag == DragKind.None && it != null) { drag = DragKind.Equip; dragEquip = i; }
+                    else if (drag == DragKind.Equip) drag = DragKind.None;
+                }
+                else if (c == 2 && it != null && drag == DragKind.None) ch.Unequip((EquipSlot)i);
+            }
+            // stránky inventáře (I, II) – dohromady jeden inventář
+            float gx = invRect.x + 15, ty = invRect.y + EquipAreaH;
+            invTab = Mathf.Clamp(invTab, 0, ch.inv.pages - 1);
+            PageTabs(gx, ty, 160, ch.inv.pages, ref invTab);
+            float gy = ty + 26;
+            int pageBase = invTab * Inventory.PageSize;
+            for (int row = 0; row < Inventory.Rows; row++)
+                for (int col = 0; col < Inventory.Cols; col++)
+                    GUI.Box(new Rect(gx + col * 32, gy + row * 32, 32, 32), GUIContent.none, UIStyle.slot);
+            foreach (var e in ch.data.inventory.ToArray())
+            {
+                if (drag == DragKind.Inv && dragEntry == e) continue;
+                if (Inventory.PageOf(e.slot) != invTab) continue;
+                int col = Inventory.ColOf(e.slot), row = Inventory.RowOf(e.slot);
+                var r = new Rect(gx + col * 32, gy + row * 32, 32, 32 * e.item.Def.height);
+                DrawItem(r, e.item);
+                if (r.Contains(Event.current.mousePosition)) Tip(e.item, shopNpc != null ? e.item.Def.SellPrice * e.item.count : 0, false);
+            }
+            // kliky do mřížky
+            var gridR = new Rect(gx, gy, 32 * Inventory.Cols, 32 * Inventory.Rows);
+            int cl = Click(gridR);
+            if (cl != 0)
+            {
+                Vector2 mp = Event.current.mousePosition - gridR.position;
+                int col = Mathf.Clamp((int)(mp.x / 32), 0, Inventory.Cols - 1), row = Mathf.Clamp((int)(mp.y / 32), 0, Inventory.Rows - 1);
+                int cell = pageBase + row * Inventory.Cols + col;
+                var at = ch.inv.EntryAtCell(cell);
+                if (cl == 1)
+                {
+                    if (drag == DragKind.Store && dragStore != null)
+                    {
+                        // ze skladu do inventáře
+                        if (storeInv.TransferTo(ch.inv, dragStore, at != null && at.item.id == dragStore.item.id ? at.slot : cell))
+                        { drag = DragKind.None; SaveSystem.SaveStorage(); ch.Changed(); }
+                        else ch.Msg(Loc.T("Sem se předmět nevejde."));
+                    }
+                    else
+                    if (drag == DragKind.Inv && dragEntry != null)
+                    {
+                        if (at != null && at != dragEntry && dragEntry.item.Def.type == ItemType.Scroll && at.item.Def.IsEquip)
+                        { ch.ApplyScrollTo(dragEntry, at.item); drag = DragKind.None; }
+                        else if (at != null && at != dragEntry && smithTarget(at)) { }
+                        else if (ch.inv.Move(dragEntry, at != null && at != dragEntry && at.item.id == dragEntry.item.id ? at.slot : cell)) drag = DragKind.None;
+                        else ch.Msg(Loc.T("Sem se předmět nevejde."));
+                        ch.Changed();
+                    }
+                    else if (drag == DragKind.Equip)
+                    {
+                        if (ch.Unequip((EquipSlot)dragEquip, cell)) drag = DragKind.None;
+                    }
+                    else if (drag == DragKind.None && at != null) { drag = DragKind.Inv; dragEntry = at; }
+                }
+                else if (cl == 2 && at != null && drag == DragKind.None)
+                {
+                    if (storeNpc != null)
+                    {
+                        if (ch.inv.TransferAuto(storeInv, at)) { SaveSystem.SaveStorage(); ch.Changed(); }
+                        else ch.Msg(Loc.T("Sklad je plný."), new Color(1f, 0.5f, 0.4f));
+                    }
+                    else if (shopNpc != null) Sell(at);
+                    else if (showSmith && at.item.Def.IsEquip) smithItem = at.item;
+                    else player.UseItem(at);
+                }
+            }
+            UIStyle.Shadow(new Rect(invRect.x + 10, invRect.yMax - 24, invRect.width - 20, 18), Loc.Money(player.ch.data.yang), UIStyle.labelRight, UIStyle.goldC);
+            GUI.Label(new Rect(invRect.x + 12, invRect.yMax - 24, 100, 18), storeNpc != null ? Loc.T("PTM = do skladu") : Loc.T("PTM = použít"), UIStyle.labelSmall);
+        }
+
+        static readonly string[] Roman = { "I", "II", "III", "IV", "V", "VI" };
+
+        /// <summary>Záložky stránek nad mřížkou (inventář I–II, sklad I–V).</summary>
+        void PageTabs(float x, float y, float width, int count, ref int current)
+        {
+            float tw = (width - (count - 1) * 3) / count;
+            for (int t = 0; t < count; t++)
+            {
+                var tr = new Rect(x + t * (tw + 3), y, tw, 22);
+                if (GUI.Button(tr, Roman[t], current == t ? UIStyle.tabOn : UIStyle.tab)) current = t;
+            }
+        }
+
+        // ---------- Sklad (Skladník) ----------
+        public void OpenStorage(Npc n)
+        {
+            storeNpc = n;
+            dialogNpc = null; shopNpc = null; showSmith = false;
+            showInv = true;
+            if (storeInv == null) storeInv = new Inventory(() => SaveSystem.Storage.items, DB.StoragePages);
+            storeRect.x = Mathf.Max(8, invRect.x - storeRect.width - 8);
+            storeRect.y = invRect.y;
+        }
+
+        void DrawStorage()
+        {
+            bool open = true;
+            Window(ref storeRect, 7, Loc.T("Sklad"), ref open);
+            if (!open) { storeNpc = null; return; }
+            var ch = player.ch;
+            float gx = storeRect.x + 15, ty = storeRect.y + 32;
+            PageTabs(gx, ty, 160, storeInv.pages, ref storeTab);
+            float gy = ty + 26;
+            int pageBase = storeTab * Inventory.PageSize;
+            for (int row = 0; row < Inventory.Rows; row++)
+                for (int col = 0; col < Inventory.Cols; col++)
+                    GUI.Box(new Rect(gx + col * 32, gy + row * 32, 32, 32), GUIContent.none, UIStyle.slot);
+            foreach (var e in storeInv.Entries.ToArray())
+            {
+                if (drag == DragKind.Store && dragStore == e) continue;
+                if (Inventory.PageOf(e.slot) != storeTab) continue;
+                var r = new Rect(gx + Inventory.ColOf(e.slot) * 32, gy + Inventory.RowOf(e.slot) * 32, 32, 32 * e.item.Def.height);
+                DrawItem(r, e.item);
+                if (r.Contains(Event.current.mousePosition)) Tip(e.item);
+            }
+            var gridR = new Rect(gx, gy, 32 * Inventory.Cols, 32 * Inventory.Rows);
+            int cl = Click(gridR);
+            if (cl != 0)
+            {
+                Vector2 mp = Event.current.mousePosition - gridR.position;
+                int col = Mathf.Clamp((int)(mp.x / 32), 0, Inventory.Cols - 1), row = Mathf.Clamp((int)(mp.y / 32), 0, Inventory.Rows - 1);
+                int cell = pageBase + row * Inventory.Cols + col;
+                var at = storeInv.EntryAtCell(cell);
+                if (cl == 1)
+                {
+                    if (drag == DragKind.Inv && dragEntry != null)
+                    {
+                        // z inventáře do skladu
+                        if (ch.inv.TransferTo(storeInv, dragEntry, at != null && at != dragEntry && at.item.id == dragEntry.item.id ? at.slot : cell))
+                        { drag = DragKind.None; SaveSystem.SaveStorage(); ch.Changed(); }
+                        else ch.Msg(Loc.T("Sem se předmět nevejde."));
+                    }
+                    else if (drag == DragKind.Store && dragStore != null)
+                    {
+                        if (storeInv.Move(dragStore, at != null && at != dragStore && at.item.id == dragStore.item.id ? at.slot : cell)) { drag = DragKind.None; SaveSystem.SaveStorage(); }
+                        else ch.Msg(Loc.T("Sem se předmět nevejde."));
+                    }
+                    else if (drag == DragKind.Equip) ch.Msg(Loc.T("Nejdřív předmět sundej do inventáře."));
+                    else if (drag == DragKind.None && at != null) { drag = DragKind.Store; dragStore = at; }
+                }
+                else if (cl == 2 && at != null && drag == DragKind.None)
+                {
+                    if (storeInv.TransferAuto(ch.inv, at)) { SaveSystem.SaveStorage(); ch.Changed(); }
+                    else ch.Msg(Loc.T("V inventáři není místo."), new Color(1f, 0.5f, 0.4f));
+                }
+            }
+            GUI.Label(new Rect(storeRect.x + 12, storeRect.yMax - 40, storeRect.width - 24, 34),
+                "<color=#bbb>" + Loc.T("Sdílený všemi postavami. PTM = do inventáře") + "</color>", UIStyle.labelSmall);
+        }
+
+        bool smithTarget(InvEntry at) => false;
+
+        void Sell(InvEntry e)
+        {
+            var d = e.item.Def;
+            int price = d.SellPrice * e.item.count;
+            player.ch.inv.RemoveEntry(e);
+            player.ch.data.yang += price;
+            player.ch.Msg(Loc.T("Prodáno: ") + e.item.DisplayName + Loc.T(" za ") + Loc.Money(price) + ".", UIStyle.goldC);
+            foreach (var h in player.ch.data.hotbar) { }
+            player.ch.Changed();
+        }
+
+        // ---------- Obchod ----------
+        // ---------- Obchod: mřížka jako inventář (5 sloupců, předměty 1–3 políčka), stránky po 9 řádcích ----------
+        const int ShopCols = 5, ShopRows = 9;
+        int shopPage; Npc shopPageNpc; float shopW = 190;
+        ItemDef shopDrag; Vector2 shopDragFrom; static GUIStyle shopHint;
+
+        /// <summary>Rozmístí zboží do mřížky (po sloupcích shora, jako v inventáři). Vrací (stránka, buňka) pro každý předmět.</summary>
+        static List<(int page, int cell)> ShopLayout(string[] items)
+        {
+            var res = new List<(int, int)>();
+            var used = new List<bool[]>();
+            foreach (var id in items)
+            {
+                var d = DB.Item(id);
+                int h = d != null ? Mathf.Clamp(d.height, 1, ShopRows) : 1;
+                bool placed = false;
+                for (int pg = 0; !placed; pg++)
+                {
+                    if (pg >= used.Count) used.Add(new bool[ShopCols * ShopRows]);
+                    var u = used[pg];
+                    for (int cell = 0; cell < u.Length && !placed; cell++)
+                    {
+                        int c = cell % ShopCols, r = cell / ShopCols;
+                        if (r + h > ShopRows) continue;
+                        bool free = true;
+                        for (int k = 0; k < h; k++) if (u[(r + k) * ShopCols + c]) { free = false; break; }
+                        if (!free) continue;
+                        for (int k = 0; k < h; k++) u[(r + k) * ShopCols + c] = true;
+                        res.Add((pg, cell)); placed = true;
+                    }
+                }
+            }
+            return res;
+        }
+
+        void DrawShop()
+        {
+            bool open = true;
+            var items = shopNpc.shopItems;
+            var layout = ShopLayout(items);
+            int pages = 1; foreach (var l in layout) pages = Mathf.Max(pages, l.page + 1);
+            if (shopPageNpc != shopNpc)
+            {
+                shopPage = 0; shopPageNpc = shopNpc;
+                // okno je široké jako mřížka, ale delší jméno obchodníka se musí vejít vedle křížku
+                shopW = Mathf.Max(ShopCols * 32 + 30, UIStyle.title.CalcSize(new GUIContent(shopNpc.npcName)).x + 52);
+            }
+            shopPage = Mathf.Clamp(shopPage, 0, pages - 1);
+            shopRect.width = shopW;
+            shopRect.height = 84 + ShopRows * 32 + (pages > 1 ? 28 : 0);
+            Window(ref shopRect, 4, shopNpc.npcName, ref open);
+            if (!open) { shopNpc = null; shopDrag = null; return; }
+            float gx = shopRect.x + Mathf.Round((shopRect.width - ShopCols * 32) / 2), gy = shopRect.y + 62;
+            if (shopHint == null) shopHint = new GUIStyle(UIStyle.labelSmallCenter) { wordWrap = true };
+            GUI.Label(new Rect(shopRect.x + 8, shopRect.y + 28, shopRect.width - 16, 32), Loc.T("LTM = koupit (Shift = 10×), přetáhni předmět sem = prodat"), shopHint);
+            if (Event.current.type == EventType.Repaint)
+                for (int cell = 0; cell < ShopCols * ShopRows; cell++)
+                    GUI.Box(new Rect(gx + cell % ShopCols * 32, gy + cell / ShopCols * 32, 32, 32), GUIContent.none, UIStyle.slot);
+            for (int i = 0; i < items.Length; i++)
+            {
+                var d = DB.Item(items[i]);
+                if (d == null || layout[i].page != shopPage) continue;
+                int cell = layout[i].cell;
+                var r = new Rect(gx + cell % ShopCols * 32, gy + cell / ShopCols * 32, 32, 32 * Mathf.Clamp(d.height, 1, ShopRows));
+                if (Event.current.type == EventType.Repaint) GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), Icons.Item(d), ScaleMode.ScaleToFit);
+                if (r.Contains(Event.current.mousePosition) && shopDrag == null) Tip(new ItemInstance(d.id), d.price, true);
+                var e = Event.current;
+                if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition) && drag == DragKind.None)
+                {
+                    shopDrag = d; shopDragFrom = e.mousePosition; e.Use();
+                }
+            }
+            if (pages > 1)
+            {
+                float py = gy + ShopRows * 32 + 4;
+                for (int p = 0; p < pages; p++)
+                    if (GUI.Button(new Rect(shopRect.center.x - pages * 17 + p * 34, py, 30, 22), p == shopPage ? "<b>" + (p + 1) + "</b>" : (p + 1).ToString(), UIStyle.buttonSmall)) shopPage = p;
+            }
+            if (drag == DragKind.Inv && dragEntry != null && Click(shopRect) == 1) { Sell(dragEntry); drag = DragKind.None; }
+        }
+
+        /// <summary>Nákup z obchodu: klik (bez pohybu myši) nebo přetažení do inventáře. Volá se na konci průchodu UI.</summary>
+        void ShopDragTick()
+        {
+            if (shopDrag == null) return;
+            var e = Event.current;
+            if (e.type == EventType.Repaint)
+            {
+                var mp = e.mousePosition;
+                GUI.DrawTexture(new Rect(mp.x - 16, mp.y - 16, 32, 32 * Mathf.Min(3, shopDrag.height)), Icons.Item(shopDrag), ScaleMode.ScaleToFit);
+            }
+            if (e.type == EventType.MouseUp && e.button == 0)
+            {
+                bool click = (e.mousePosition - shopDragFrom).sqrMagnitude < 36f;
+                if (click || (showInv && invRect.Contains(e.mousePosition))) Buy(shopDrag, click && e.shift && shopDrag.Stackable ? 10 : 1);
+                shopDrag = null; e.Use();
+            }
+            if (shopNpc == null) shopDrag = null;
+        }
+
+        void Buy(ItemDef d, int n)
+        {
+            var ch = player.ch;
+            long cost = (long)d.price * n;
+            if (ch.data.yang < cost) { ch.Msg(Loc.T("Nemáš dost lun."), new Color(1f, 0.5f, 0.4f)); return; }
+            var it = new ItemInstance(d.id, n);
+            if (!ch.inv.HasSpaceFor(it)) { ch.Msg(Loc.T("Inventář je plný."), new Color(1f, 0.5f, 0.4f)); return; }
+            ch.data.yang -= cost;
+            ch.inv.Add(it);
+            ch.Msg(Loc.T("Koupeno: ") + d.name + (n > 1 ? " ×" + n : "") + Loc.T(" za ") + Loc.Money(cost) + ".", UIStyle.goldC);
+            ch.Changed();
+        }
+
+        /// <summary>Zaškrtávací políčko s viditelným rámečkem (výchozí GUI.Toggle bez skinu skoro není vidět).</summary>
+        bool CheckBox(Rect r, bool v, string text)
+        {
+            var box = new Rect(r.x, r.y + (r.height - 16) / 2, 16, 16);
+            bool hover = r.Contains(Event.current.mousePosition);
+            UIStyle.Fill(box, hover ? new Color(0.95f, 0.8f, 0.45f) : new Color(0.75f, 0.6f, 0.32f));
+            UIStyle.Fill(new Rect(box.x + 2, box.y + 2, 12, 12), new Color(0.08f, 0.06f, 0.04f));
+            if (v) UIStyle.Fill(new Rect(box.x + 4, box.y + 4, 8, 8), new Color(0.45f, 0.95f, 0.45f));
+            GUI.Label(new Rect(r.x + 22, r.y, r.width - 22, r.height), (v ? "<color=#99ff99>" : "<color=#dddddd>") + text + "</color>", UIStyle.label);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && r.Contains(Event.current.mousePosition)) { Event.current.Use(); Sfx.Play(SfxId.Click, 0.5f); return !v; }
+            return v;
+        }
+
+        // ---------- Kovář ----------
+        void DrawSmith()
+        {
+            Window(ref smithRect, 5, Loc.T("Kovář – vylepšení"), ref showSmith);
+            var ch = player.ch;
+            float x = smithRect.x + 12, y = smithRect.y + 32, w = smithRect.width - 24;
+            var slotR = new Rect(x + w / 2 - 16, y, 32, 64);   // mřížka 2 × 1
+            GUI.Box(slotR, GUIContent.none, UIStyle.slot);
+            bool exists = smithItem != null && (ch.data.inventory.Exists(e => e.item == smithItem) || System.Array.IndexOf(ch.data.equipment, smithItem) >= 0);
+            if (!exists) smithItem = null;
+            if (smithItem != null)
+            {
+                DrawItem(new Rect(slotR.x, slotR.y, 32, 32 * Mathf.Min(2, smithItem.Def.height)), smithItem);
+                if (slotR.Contains(Event.current.mousePosition)) Tip(smithItem);
+            }
+            int sc = Click(slotR);
+            if (sc == 1 || sc == 2)
+            {
+                if (drag == DragKind.Inv && dragEntry != null && dragEntry.item.Def.IsEquip) { smithItem = dragEntry.item; drag = DragKind.None; }
+                else if (drag == DragKind.Equip) { smithItem = ch.data.equipment[dragEquip]; drag = DragKind.None; }
+                else if (smithItem != null) { smithItem = null; smithResult = ""; }   // klik na obsazené políčko předmět vyndá
+            }
+            if (Event.current.type == EventType.Repaint) UIStyle.Fill(new Rect(slotR.x + 1, slotR.center.y, 30, 1), new Color(0f, 0f, 0f, 0.35f));   // dělení na 2 políčka
+            y += 70;
+            if (smithItem == null)
+            {
+                GUI.Label(new Rect(x, y, w, 40), Loc.T("Přetáhni sem zbraň nebo zbroj (nebo PTM na předmět v inventáři)."), UIStyle.labelSmall);
+            }
+            else
+            {
+                var d = smithItem.Def;
+                if (smithItem.plus >= DB.MaxPlus) GUI.Label(new Rect(x, y, w, 20), smithItem.DisplayName + Loc.T(" je už na maximu."), UIStyle.label);
+                else
+                {
+                    int cost = DB.RefineCost(d, smithItem.plus);
+                    int chance = DB.RefineChance[smithItem.plus];
+                    string mat = DB.RefineMaterial(d);
+                    int matN = DB.RefineMaterialCount(smithItem.plus);
+                    string up = smithItem.DisplayName + "  →  <color=#f2cc73>" + d.name + "+" + (smithItem.plus + 1) + "</color>";
+                    float uh = Mathf.Max(18, UIStyle.label.CalcHeight(new GUIContent(up), w));   // dlouhé jméno se zalomí na 2 řádky
+                    GUI.Label(new Rect(x, y, w, uh), up, UIStyle.label); y += uh + 2;
+                    GUI.Label(new Rect(x, y, w, 18), Loc.T("Šance na úspěch: <b>") + chance + " %</b>", UIStyle.label); y += 18;
+                    GUI.Label(new Rect(x, y, w, 18), Loc.T("Cena: ") + Loc.Money(cost) + (ch.data.yang < cost ? Loc.T(" <color=#ff6655>(málo)</color>") : ""), UIStyle.label); y += 18;
+                    if (matN > 0)
+                    {
+                        int have = ch.inv.Count(mat);
+                        GUI.Label(new Rect(x, y, w, 18), Loc.T("Materiál: ") + DB.Item(mat).name + " ×" + matN + Loc.T(" (máš ") + have + ")", UIStyle.label); y += 18;
+                    }
+                    int bless = ch.inv.Count("blessing_scroll");
+                    if (bless > 0) { smithUseBless = CheckBox(new Rect(x, y, w, 20), smithUseBless, Loc.T("Použít Svitek ochrany (") + bless + ")"); y += 24; }
+                    else { GUI.Label(new Rect(x, y, w, 18), Loc.T("<color=#ff9977>Při neúspěchu se předmět zničí!</color>"), UIStyle.labelSmall); y += 18; }
+                    if (GUI.Button(new Rect(x + w / 2 - 50, y + 4, 100, 26), Loc.T("Vylepšit"), UIStyle.button))
+                    {
+                        var res = ch.Refine(smithItem, smithUseBless && bless > 0);
+                        switch (res)
+                        {
+                            case RefineResult.Success: smithResult = Loc.T("Vylepšení se podařilo! ") + smithItem.DisplayName; smithResultColor = new Color(0.5f, 1f, 0.5f); FX.Burst(player.transform.position + Vector3.up, UIStyle.goldC, 20, 3f); Sfx.Play(SfxId.Refine); break;
+                            case RefineResult.FailDowngraded: Sfx.Play(SfxId.RefineFail); smithResult = Loc.T("Nepovedlo se… Svitek ochránil předmět (−1)."); smithResultColor = new Color(1f, 0.8f, 0.4f); break;
+                            case RefineResult.FailDestroyed: Sfx.Play(SfxId.RefineFail); smithResult = Loc.T("Nepovedlo se! Předmět se rozpadl."); smithResultColor = new Color(1f, 0.4f, 0.3f); smithItem = null; break;
+                            case RefineResult.NotEnoughYang: smithResult = Loc.T("Nemáš dost lun."); smithResultColor = new Color(1f, 0.5f, 0.4f); break;
+                            case RefineResult.NotEnoughMaterial: smithResult = Loc.T("Chybí materiál."); smithResultColor = new Color(1f, 0.5f, 0.4f); break;
+                            default: smithResult = Loc.T("Nelze vylepšit."); smithResultColor = Color.white; break;
+                        }
+                        smithResultT = Time.time;
+                        ch.Msg(smithResult, smithResultColor);
+                    }
+                }
+            }
+            if (Time.time - smithResultT < 5f && smithResult != "")
+                UIStyle.Shadow(new Rect(smithRect.x, smithRect.yMax - 26, smithRect.width, 20), smithResult, UIStyle.labelCenter, smithResultColor);
+        }
+
+        // ---------- Dialog s NPC ----------
+        float teleDialogH = 260f;   // výška dialogu Teleportéra podle počtu cílů (z minulého snímku)
+        void DrawDialog()
+        {
+            bool open = true;
+            var n = dialogNpc;
+            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman || n.kind == NpcKind.Stablemaster ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : 240;
+            Window(ref dialogRect, 6, n.npcName, ref open);
+            if (!open) { dialogNpc = null; return; }
+            float x = dialogRect.x + 14, y = dialogRect.y + 34, w = dialogRect.width - 28;
+            if (showQuest) { DrawQuestDialog(x, y, w); return; }
+            float by = dialogRect.yMax - 40;
+            if (n.kind == NpcKind.SkillTeacher) { DrawSkillTeacher(x, y, w, by); return; }
+            if (n.kind == NpcKind.OldWoman) { DrawOldWoman(x, y, w, by); return; }
+            if (n.kind == NpcKind.Stablemaster) { DrawStablemaster(x, y, w, by); return; }
+            GUI.Label(new Rect(x, y, w, 90), n.Greeting, UIStyle.label);
+            float bx = x;
+            if (n.shopItems != null && GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Obchod"), UIStyle.button)) { shopNpc = n; dialogNpc = null; showInv = true; return; }
+            if (n.kind == NpcKind.Blacksmith && GUI.Button(new Rect(bx, by, 130, 28), Loc.T("Vylepšit předmět"), UIStyle.button)) { OpenSmith(n); return; }
+            bool questNpc = n.kind == NpcKind.Guard || Quests.MarkFor(n, player.ch) != Quests.Mark.None;
+            if (questNpc && GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Úkoly"), UIStyle.button)) { showQuest = true; return; }
+            if (questNpc && n.shopItems == null && n.kind != NpcKind.Blacksmith && n.kind != NpcKind.Storekeeper) bx += 116;
+            if (n.kind == NpcKind.Storekeeper && GUI.Button(new Rect(bx, by, 130, 28), Loc.T("Otevřít sklad"), UIStyle.button)) { OpenStorage(n); return; }
+            if (n.kind == NpcKind.Teleporter)
+            {
+                var here = WorldMap.At(n.transform.position);
+                // cíle hned pod textem: 1. sloupec vesnice / Údolí orků / Podzemí Nevreth, 2. sloupec (v údolí) ostatní tábořiště
+                float textH = UIStyle.label.CalcHeight(new GUIContent(n.Greeting), w);
+                float top = y + textH + 10, ty = top;
+                bool twoCol = here.IsValley;
+                float bw = twoCol ? (w - 6) / 2f : 230f;
+                foreach (var m in WorldMap.All)
+                {
+                    if (m == here || m.IsDungeon) continue;
+                    bool locked = m.IsValley && player.ch.data.level < WorldMap.ValleyMinLevel;
+                    string label = m.IsValley ? (locked ? Loc.T("Údolí orků (od Lv 30)") : Loc.T("Do: Údolí orků (Lv 30+)")) : Loc.T("Do: ") + m.villageName;
+                    if (GUI.Button(new Rect(x, ty, bw, 28), label, UIStyle.button))
+                    {
+                        if (locked) { player.ch.Msg(Loc.T("Do Údolí orků tě pustím až od levelu 30. Orkové tam nikoho nešetří."), new Color(1f, 0.6f, 0.4f)); return; }
+                        player.TeleportTo(m.townSpawn + new Vector3(Random.Range(-2f, 2f), 0, Random.Range(-2f, 2f)), 0f);
+                        player.ch.Msg(Loc.T("Teleportován do: ") + (m.IsValley ? m.mapName : m.villageName), new Color(0.6f, 0.9f, 1f));
+                        if (m.IsValley) player.ch.Msg(Loc.T("Jsi na okraji údolí, tady jsou orkové nejslabší. Nejsilnější jsou uprostřed u chrámu. Další Teleportéři stojí na severu, východě a západě."), new Color(1f, 0.85f, 0.5f));
+                        Sfx.Play(SfxId.Teleport);
+                        dialogNpc = null; return;
+                    }
+                    ty += 32;
+                }
+                if (GUI.Button(new Rect(x, ty, bw, 28), player.ch.data.nevrethUnlocked ? Loc.T("Do: Podzemí Nevreth (Lv 20+)") : Loc.T("Podzemí Nevreth (zamčeno)"), UIStyle.button))
+                {
+                    if (TryEnterDungeon()) dialogNpc = null;
+                    return;
+                }
+                ty += 32;
+                float vy = top;
+                if (twoCol)
+                {
+                    int cur = OrcValleyBuilder.NearestTeleporter(n.transform.position);
+                    for (int i = 0; i < OrcValleyBuilder.TeleporterLocal.Length; i++)
+                    {
+                        if (i == cur) continue;
+                        if (GUI.Button(new Rect(x + bw + 6, vy, bw, 28), Loc.T("Do: ") + Loc.T(OrcValleyBuilder.TeleporterNames[i]), UIStyle.button))
+                        {
+                            player.TeleportTo(WorldMap.GroundAt(OrcValleyBuilder.TeleporterWorld(i) + new Vector3(Random.Range(-2f, 2f), 0, 3f)), 0f);
+                            player.ch.Msg(Loc.T("Teleportován do: ") + Loc.T(OrcValleyBuilder.TeleporterNames[i]), new Color(0.6f, 0.9f, 1f));
+                            Sfx.Play(SfxId.Teleport);
+                            dialogNpc = null; return;
+                        }
+                        vy += 32;
+                    }
+                }
+                teleDialogH = Mathf.Max(ty, vy) - dialogRect.y + 44;
+            }
+            if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) dialogNpc = null;
+        }
+
+        /// <summary>Teleportér → Podzemí Nevreth: od levelu 20 a po úkolu „Co je pod námi“.</summary>
+        public bool TryEnterDungeon()
+        {
+            if (player.ch.data.level < Dungeon.MinLevel) { player.ch.Msg(Loc.T("Do Podzemí Nevreth tě pustím až od levelu 20.")); return false; }
+            if (!player.ch.data.nevrethUnlocked) { player.ch.Msg(Loc.T("Nevreth je zapečetěný. Nejdřív zjisti, co leží pod Reekou (úkol „Co je pod námi“)."), new Color(1f, 0.6f, 0.4f)); return false; }
+            player.TeleportTo(Dungeon.W(Dungeon.EntranceLocal.x + Random.Range(-2f, 2f), Dungeon.EntranceLocal.z + Random.Range(-1f, 1f)), 0f);
+            player.ch.Msg(Loc.T("Sestoupil jsi do Podzemí Nevreth. Na konci chodeb čeká Morvak, pán Nevrethu."), new Color(0.75f, 0.6f, 1f));
+            Sfx.Play(SfxId.Teleport);
+            return true;
+        }
+
+        /// <summary>Mistr dovedností: na levelu 5 si hráč vybere jednu ze dvou skupin dovedností svého povolání.</summary>
+        void DrawSkillTeacher(float x, float y, float w, float by)
+        {
+            var ch = player.ch; var d = ch.data;
+            if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) { dialogNpc = null; return; }
+            if (d.skillGroup != 0)
+            {
+                GUI.Label(new Rect(x, y, w, 120), Loc.T("Už sis vybral cestu: <b><color=#f2cc73>") + DB.GroupName(d.job, d.skillGroup) + "</color></b>.\n\n" +
+                    DB.GroupInfo[d.job][d.skillGroup - 1] + Loc.T("\n\nCvič své dovednosti v okně K."), UIStyle.label);
+                return;
+            }
+            if (d.level < 5)
+            {
+                GUI.Label(new Rect(x, y, w, 120), dialogNpc.Greeting + Loc.T("\n\n<color=#ff8866>Vrať se, až dosáhneš levelu 5.</color>"), UIStyle.label);
+                return;
+            }
+            GUI.Label(new Rect(x, y, w, 40), Loc.T("Vyber si svou cestu (volba je trvalá):"), UIStyle.label);
+            float cw = (w - 10) / 2f;
+            for (int g = 1; g <= 2; g++)
+            {
+                float cx = x + (g - 1) * (cw + 10);
+                GUI.Label(new Rect(cx, y + 30, cw, 20), "<b><color=#f2cc73>" + DB.GroupName(d.job, g) + "</color></b>", UIStyle.label);
+                string names = "";
+                foreach (var s in DB.SkillsOf(d.job, g)) names += "• " + DB.Skills[(int)s].name + "\n";
+                GUI.Label(new Rect(cx, y + 50, cw, 110), "<size=11>" + DB.GroupInfo[d.job][g - 1] + "\n<color=#bbbbbb>" + names + "</color></size>", UIStyle.label);
+                if (GUI.Button(new Rect(cx, by - 36, cw, 28), Loc.T("Zvolit: ") + DB.GroupName(d.job, g), UIStyle.button))
+                {
+                    d.skillGroup = g;
+                    ch.Msg(Loc.T("Zvolil sis cestu: ") + DB.GroupName(d.job, g) + Loc.T(". Body dovedností rozděluj v okně K."), new Color(1f, 0.85f, 0.4f));
+                    FX.LevelUp(player.transform.position);
+                    Sfx.Play(SfxId.LevelUp);
+                    ch.Changed();
+                }
+            }
+        }
+
+        int changeConfirm; // 0 nic, jinak skupina čekající na potvrzení
+
+        /// <summary>Stařenka: za Yangy změní cestu dovedností, body se vrátí.</summary>
+        void DrawOldWoman(float x, float y, float w, float by)
+        {
+            var ch = player.ch; var d = ch.data;
+            if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) { dialogNpc = null; return; }
+            GUI.Label(new Rect(x, y, w, 70), dialogNpc.Greeting, UIStyle.label);
+            y += 74;
+            if (d.skillGroup == 0)
+            {
+                GUI.Label(new Rect(x, y, w, 60), Loc.T("<color=#ff8866>Ty ještě žádnou cestu nemáš. Nejdřív si ji vyber u Mistra dovedností") + (d.level < 5 ? Loc.T(" (od levelu 5)") : "") + ".</color>", UIStyle.label);
+                return;
+            }
+            int other = d.skillGroup == 1 ? 2 : 1;
+            int refund = 0;
+            foreach (int s in DB.SkillsOf(d.job, d.skillGroup)) refund += Mathf.Min(d.skillLevels[s], DB.SkillBasicMax);
+            long cost = ch.SkillGroupChangeCost;
+            GUI.Label(new Rect(x, y, w, 80),
+                Loc.T("Tvá cesta: <b><color=#f2cc73>") + DB.GroupName(d.job, d.skillGroup) + "</color></b>\n" +
+                Loc.T("Nová cesta: <b><color=#f2cc73>") + DB.GroupName(d.job, other) + "</color></b> – " + DB.GroupInfo[d.job][other - 1] + "\n" +
+                Loc.T("Cena: <color=") + (d.yang >= cost ? "#f2cc73" : "#ff6644") + ">" + Loc.Money(cost) + Loc.T("</color>   Vrácené body dovedností: ") + refund + "\n" +
+                Loc.T("<color=#bbbbbb><size=11>Všechny dovednosti současné cesty zapomeneš a rychlé sloty s dovednostmi se vyprázdní.</size></color>"), UIStyle.label);
+            if (changeConfirm != other)
+            {
+                GUI.enabled = d.yang >= cost;
+                if (GUI.Button(new Rect(x, by - 36, 240, 28), Loc.T("Změnit cestu na: ") + DB.GroupName(d.job, other), UIStyle.button)) changeConfirm = other;
+                GUI.enabled = true;
+            }
+            else
+            {
+                GUI.Label(new Rect(x, by - 58, w, 20), Loc.T("<color=#ff8866>Opravdu? Tohle nejde vzít zpět (jen další platbou).</color>"), UIStyle.label);
+                if (GUI.Button(new Rect(x, by - 36, 140, 28), Loc.T("Ano, změnit"), UIStyle.button))
+                {
+                    if (ch.ChangeSkillGroup(other)) { FX.LevelUp(player.transform.position); Sfx.Play(SfxId.LevelUp); }
+                    changeConfirm = 0;
+                }
+                if (GUI.Button(new Rect(x + 146, by - 36, 100, 28), "Ne", UIStyle.button)) changeConfirm = 0;
+            }
+        }
+
+        // ---------- Smrt, menu, nápověda ----------
+        void DrawDeath()
+        {
+            var r = new Rect(W / 2 - 150, H / 2 - 60, 300, 120);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            GUI.Label(new Rect(r.x, r.y + 12, r.width, 24), Loc.T("Byl jsi poražen"), UIStyle.title);
+            GUI.enabled = player.deadTime > 3f;
+            if (GUI.Button(new Rect(r.x + 20, r.y + 60, 120, 32), player.deadTime > 3f ? Loc.T("Oživit zde") : Loc.T("Oživit zde (") + Mathf.CeilToInt(3f - player.deadTime) + ")", UIStyle.button)) player.Respawn(false);
+            GUI.enabled = true;
+            if (GUI.Button(new Rect(r.xMax - 140, r.y + 60, 120, 32), Loc.T("Oživit ve vesnici"), UIStyle.button)) player.Respawn(true);
+        }
+
+        void DrawEsc()
+        {
+            var r = new Rect(W / 2 - 120, H / 2 - 168, 240, 328);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            GUI.Label(new Rect(r.x, r.y + 8, r.width, 22), Loc.T("Menu"), UIStyle.title);
+            float y = r.y + 40;
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Pokračovat"), UIStyle.button)) showEsc = false; y += 36;
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Uložit"), UIStyle.button)) { player.Save(); AddChat(Loc.T("Postava uložena."), UIStyle.goldC); showEsc = false; }
+            y += 36;
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Ovládání (H)"), UIStyle.button)) { showHelp = true; showEsc = false; }
+            y += 36;
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Nastavení"), UIStyle.button)) { OpenSettings(); showEsc = false; }
+            y += 36;
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Výběr postavy"), UIStyle.button)) { showEsc = false; OnLogout?.Invoke(); return; }
+            y += 36;
+            // jazyk: přepne se hned
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Jazyk") + ": " + (Loc.English ? "English" : "Čeština"), UIStyle.button))
+                Loc.SetLanguage(!Loc.English);
+            y += 36;
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Ukončit hru"), UIStyle.button)) { OnQuit?.Invoke(); }
+        }
+
+        void OpenSettings()
+        {
+            showSettings = true;
+            settingsRect.position = new Vector2(W / 2 - settingsRect.width / 2, H / 2 - settingsRect.height / 2);
+        }
+
+        public void TestSettings(bool open) { if (open) OpenSettings(); else { showSettings = false; SettingsUI.ResetPending(); } }
+
+        void DrawSettings()
+        {
+            bool open = true;
+            Window(ref settingsRect, 12, Loc.T("Nastavení"), ref open);
+            settingsRect.height = SettingsUI.ContentHeight;
+            SettingsUI.Draw(new Rect(settingsRect.x, settingsRect.y + 34, settingsRect.width, settingsRect.height - 40));
+            if (!open) { showSettings = false; SettingsUI.ResetPending(); }
+        }
+
+        void DrawHelp()
+        {
+            var r = new Rect(W / 2 - 230, 70, 460, 420);
+            Window(ref r, 7, Loc.T("Ovládání"), ref showHelp);
+            string t =
+                Loc.T("<b>Pohyb:</b> WASD (podle kamery) nebo klik / držení levého tlačítka myši\n") +
+                Loc.T("<b>Útok:</b> mezerník (držením combo 4 úderů) nebo klik na monstrum\n") +
+                Loc.T("<b>Kamera:</b> pravé tlačítko + myš, kolečko nebo R/F = zoom, Q/E = otočit, T/G = náklon\n") +
+                Loc.T("<b>Sebrat předmět:</b> Z nebo ~ (nebo klik na předmět)\n") +
+                Loc.T("<b>Rychlé sloty:</b> 1–4 a F1–F4 (PTM na slot = použít, Shift+PTM = vyprázdnit)\n") +
+                Loc.T("<b>Okna:</b> I = inventář, C = postava, V = dovednosti, N = úkoly, M = mapa, H = tato nápověda, Esc = menu\n") +
+                Loc.T("<b>Levý Alt</b> (držet) = jména všech postav a monster v okolí\n") +
+                Loc.T("<b>Kůň:</b> Ctrl+G nebo PTM na Stříbrnou medaili. <b>Parta a souboj:</b> PTM na hráče\n") +
+                Loc.T("<b>Inventář:</b> LTM = vzít/položit předmět (nebo přetáhnout), PTM = použít / nasadit / prodat\n") +
+                Loc.T("<b>Chat:</b> Enter (příkazy /help, /pos, /save, /online)\n\n") +
+                Loc.T("<b>Rady:</b>\n") +
+                Loc.T("• Kolem vesnice jsou slabá monstra, čím dál, tím silnější (4 pásma).\n") +
+                Loc.T("• Kameny Fuanoh vyvolávají monstra a dropují knihy dovedností a materiály.\n") +
+                Loc.T("• Statusové body dostaneš za každou čtvrtinu EXP lišty (3 za level).\n") +
+                Loc.T("• U kováře vylepšuješ +0 až +9. Při neúspěchu se předmět zničí,\n  pokud nepoužiješ Svitek ochrany.\n") +
+                Loc.T("• Úkoly dávají NPC s <b>!</b> nad hlavou, <b>?</b> = odevzdat úkol. Přehled úkolů: L.\n") +
+                Loc.T("• Bossové: Stříbrohřbet, pán smečky (SV) a Skalní kolos (JZ).");
+            GUI.Label(new Rect(r.x + 14, r.y + 32, r.width - 28, r.height - 40), t, UIStyle.label);
+        }
+
+        void DrawDragged()
+        {
+            if (drag == DragKind.None) return;
+            var mp = Event.current.mousePosition;
+            if (drag == DragKind.Inv && dragEntry != null && dragEntry.item.Def != null)
+                DrawItem(new Rect(mp.x - 16, mp.y - 16, 32, 32 * dragEntry.item.Def.height), dragEntry.item);
+            else if (drag == DragKind.Equip)
+            {
+                var it = player.ch.data.equipment[dragEquip];
+                if (it != null) DrawItem(new Rect(mp.x - 16, mp.y - 16, 32, 32 * it.Def.height), it);
+                else drag = DragKind.None;
+            }
+            else if (drag == DragKind.Skill) GUI.DrawTexture(new Rect(mp.x - 16, mp.y - 16, 32, 32), Icons.Skill((SkillId)dragSkill));
+            else if (drag == DragKind.Hotbar)
+            {
+                var h = player.ch.data.hotbar[dragHotbar];
+                if (h != null && h.kind == 1) GUI.DrawTexture(new Rect(mp.x - 16, mp.y - 16, 32, 32), Icons.Skill((SkillId)h.skill));
+                else if (h != null && h.kind == 2 && DB.Item(h.itemId) != null) GUI.DrawTexture(new Rect(mp.x - 16, mp.y - 16, 32, 32), Icons.Item(DB.Item(h.itemId)), ScaleMode.ScaleToFit);
+            }
+            else if (drag == DragKind.Store && dragStore != null && dragStore.item.Def != null)
+                DrawItem(new Rect(mp.x - 16, mp.y - 16, 32, 32 * dragStore.item.Def.height), dragStore.item);
+            if (drag == DragKind.Inv && (dragEntry == null || !player.ch.data.inventory.Contains(dragEntry))) drag = DragKind.None;
+            if (drag == DragKind.Store && (storeNpc == null || dragStore == null || !storeInv.Entries.Contains(dragStore))) drag = DragKind.None;
+        }
+
+        void DrawTooltip()
+        {
+            var mp = testBuffTip ? new Vector2(26, 30) : testTipItem != null ? new Vector2(W / 2 - 120, 120) : Event.current.mousePosition;
+            if (tipItem == null && string.IsNullOrEmpty(tipText)) return;
+            if (drag != DragKind.None) return;
+            string text;
+            if (tipItem != null) text = ItemTooltip(tipItem, tipPrice, tipBuy);
+            else text = tipText;
+            var content = new GUIContent(text);
+            float w = 230;
+            float h = UIStyle.label.CalcHeight(content, w - 16) + 14;
+            float x = mp.x + 18, y = mp.y + 10;
+            if (x + w > W) x = mp.x - w - 10;
+            if (y + h > H) y = H - h;
+            var r = new Rect(x, y, w, h);
+            GUI.Box(r, GUIContent.none, UIStyle.tooltip);
+            GUI.Label(new Rect(r.x + 8, r.y + 6, w - 16, h - 10), text, UIStyle.label);
+        }
+
+        /// <summary>Porovnání s nasazeným předmětem ve stejném slotu (Nastavení → Porovnání předmětů): zelená = lepší, červená = horší.</summary>
+        void AppendCompare(System.Text.StringBuilder sb, ItemInstance it)
+        {
+            var d = it.Def;
+            var eq = player.ch.data.equipment;
+            int slot = (int)d.Slot;
+            if (slot < 0 || slot >= eq.Length) return;
+            var cur = eq[slot];
+            if (cur == it) return;                      // nasazený předmět sám se sebou neporovnávat
+            var diffs = new System.Collections.Generic.List<(string name, float v, bool pct)>();
+            void Add(string n, float a, float b, bool pct = false) { if (!Mathf.Approximately(a, b)) diffs.Add((n, a - b, pct)); }
+            if (d.type == ItemType.Weapon)
+            {
+                Add(Loc.T("Útočná hodnota"), (it.AtkMin + it.AtkMax) / 2f, cur != null ? (cur.AtkMin + cur.AtkMax) / 2f : 0f);
+                Add(Loc.T("Rychlost útoku"), d.AttackSpeed, cur != null ? cur.Def.AttackSpeed : 100, true);
+            }
+            Add(Loc.T("Obrana"), d.def > 0 ? it.DefValue : 0, cur != null && cur.Def.def > 0 ? cur.DefValue : 0);
+            // bonusy (základní i náhodné) sečtené podle typu
+            var sum = new System.Collections.Generic.Dictionary<BonusType, int>();
+            void Collect(ItemInstance x, int sign)
+            {
+                if (x == null) return;
+                if (x.Def.baseBonus != BonusType.None) { sum.TryGetValue(x.Def.baseBonus, out int v); sum[x.Def.baseBonus] = v + sign * x.BaseBonusValue; }
+                foreach (var b in x.bonuses) { sum.TryGetValue(b.type, out int v); sum[b.type] = v + sign * b.value; }
+            }
+            Collect(it, 1); Collect(cur, -1);
+            foreach (var kv in sum) if (kv.Value != 0) diffs.Add((DB.BonusName(kv.Key), kv.Value, DB.BonusIsPercent(kv.Key)));
+            sb.Append("<color=#999999>" + (cur != null ? Loc.T("Oproti nasazenému: ") + cur.DisplayName : Loc.T("Ve slotu nic nemáš nasazeno.")) + "</color>\n");
+            if (diffs.Count == 0) { sb.Append("<color=#999999>" + Loc.T("Stejné vlastnosti") + "</color>\n"); return; }
+            foreach (var (n, v, pct) in diffs)
+            {
+                string num = (v > 0 ? "+" : "") + (Mathf.Approximately(v, Mathf.Round(v)) ? Mathf.RoundToInt(v).ToString() : v.ToString("0.0")) + (pct ? " %" : "");
+                sb.Append("<color=" + (v > 0 ? "#66dd66" : "#ff6655") + ">" + n + " " + num + "</color>\n");
+            }
+        }
+
+        string ItemTooltip(ItemInstance it, int price, bool buy)
+        {
+            var d = it.Def;
+            var sb = new System.Text.StringBuilder();
+            string nameColor = d.IsEquip && it.bonuses.Count > 0 ? "#88c8ff" : d.IsEquip && it.plus >= 7 ? "#f2cc73" : "#ffffff";
+            sb.Append("<b><color=" + nameColor + ">" + it.DisplayName + "</color></b>\n");
+            if (d.level > 0) sb.Append(d.level > player.ch.data.level ? Loc.T("<color=#ff6655>Od levelu ") + d.level + "</color>\n" : Loc.T("Od levelu ") + d.level + "\n");
+            if (d.type == ItemType.Weapon) sb.Append(Loc.T("Útočná hodnota ") + it.AtkMin + " – " + it.AtkMax + "\n");
+            if (d.type == ItemType.Weapon) sb.Append(Loc.T("Rychlost útoku ") + d.AttackSpeed + " %\n");
+            if (d.def > 0) sb.Append(Loc.T("Obrana ") + it.DefValue + "\n");
+            if (d.baseBonus != BonusType.None) sb.Append(DB.BonusName(d.baseBonus) + " +" + it.BaseBonusValue + "\n");
+            foreach (var b in it.bonuses) sb.Append("<color=#88c8ff>" + DB.BonusName(b.type) + " +" + b.value + (DB.BonusIsPercent(b.type) ? " %" : "") + "</color>\n");
+            if (!string.IsNullOrEmpty(d.desc)) sb.Append("<color=#cccccc>" + d.desc + "</color>\n");
+            if (d.IsEquip)
+            {
+                if (d.jobs == 0) sb.Append(Loc.T("<color=#999999>[Všechna povolání]</color>\n"));
+                else
+                {
+                    var names = new System.Collections.Generic.List<string>();
+                    for (int j = 0; j < DB.JobCount; j++) if (d.AllowsJob(j)) names.Add(DB.JobName(j));
+                    sb.Append((d.AllowsJob(player.ch.data.job) ? "<color=#999999>[" : "<color=#ff6655>[") + string.Join(", ", names) + "]</color>\n");
+                }
+            }
+            if (SettingsUI.CompareItems && d.IsEquip) AppendCompare(sb, it);
+            if (buy) sb.Append(Loc.T("<color=#f2cc73>Cena: ") + Loc.Money(price) + "</color>");
+            else if (price > 0) sb.Append(Loc.T("<color=#f2cc73>Prodejní cena: ") + Loc.Money(price) + "</color>");
+            return sb.ToString().TrimEnd('\n');
+        }
+    }
+}

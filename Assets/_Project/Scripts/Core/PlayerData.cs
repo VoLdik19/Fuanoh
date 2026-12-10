@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace M2
+{
+    [Serializable]
+    public class ItemBonus
+    {
+        public BonusType type;
+        public int value;
+        public ItemBonus() { }
+        public ItemBonus(BonusType t, int v) { type = t; value = v; }
+    }
+
+    [Serializable]
+    public class ItemInstance
+    {
+        public string id;
+        public int count = 1;
+        public int plus;
+        public List<ItemBonus> bonuses = new List<ItemBonus>();
+
+        public ItemDef Def => DB.Item(id);
+
+        public ItemInstance() { }
+        public ItemInstance(string id, int count = 1, int plus = 0) { this.id = id; this.count = count; this.plus = plus; }
+
+        public ItemInstance Clone()
+        {
+            var c = new ItemInstance(id, count, plus);
+            foreach (var b in bonuses) c.bonuses.Add(new ItemBonus(b.type, b.value));
+            return c;
+        }
+
+        public string DisplayName
+        {
+            get
+            {
+                var d = Def;
+                if (d == null) return id;
+                return d.IsEquip ? d.name + "+" + plus : d.name;
+            }
+        }
+
+        public int AtkMin => Def.atkMin + Def.atkPerPlus * plus;
+        public int AtkMax => Def.atkMax + Def.atkPerPlus * plus;
+        public int DefValue => Def.def + Def.defPerPlus * plus;
+        public int BaseBonusValue => Def.baseBonusValue + Def.baseBonusPerPlus * plus;
+
+        /// <summary>Náhodné bonusy pro dropnuté vybavení.</summary>
+        public void RollBonuses(System.Random rng, int count)
+        {
+            bonuses.Clear();
+            for (int i = 0; i < count; i++) AddRandomBonus(rng);
+        }
+
+        public bool AddRandomBonus(System.Random rng)
+        {
+            var d = Def;
+            if (d == null || !d.IsEquip || bonuses.Count >= 5) return false;
+            var pool = DB.BonusPool(d.type);
+            pool.RemoveAll(p => bonuses.Exists(b => (int)b.type == p.x));
+            if (pool.Count == 0) return false;
+            var pick = pool[rng.Next(pool.Count)];
+            int val = pick.y + rng.Next(pick.z - pick.y + 1);
+            bonuses.Add(new ItemBonus((BonusType)pick.x, val));
+            return true;
+        }
+    }
+
+    [Serializable]
+    public class InvEntry
+    {
+        public int slot;              // index levého horního políčka (row*5+col)
+        public ItemInstance item;
+    }
+
+    [Serializable]
+    public class HotbarEntry
+    {
+        public int kind;   // 0 prázdné, 1 skill, 2 předmět (id)
+        public int skill;
+        public string itemId;
+    }
+
+    [Serializable]
+    public class PlayerData
+    {
+        public string name = "Hrac";
+        public int job;               // 0 = válečník, 1 = šaman, 2 = ninja, 3 = sura
+        public int gender;            // 0 = muž, 1 = žena (starší uložené postavy = muž)
+        public int skillGroup;        // 0 = ještě nevybráno (volí se na Lv5 u Mistra dovedností), 1 nebo 2
+        public int level = 1;
+        public long exp;
+        public int expBallsGiven;     // kolik ze 3 statusových bodů tento level už bylo uděleno
+        public int str = 6, vit = 4, dex = 3, intel = 3;
+        public int statPoints;
+        public int skillPoints;
+        public int[] skillLevels = new int[(int)SkillId.Count];
+        public long yang = 500;
+        public int hp = -1, sp = -1;
+        public float x, y, z, rotY;
+        public bool hasPosition;
+        public int hairColor;
+        public long playTimeSeconds;
+        public List<InvEntry> inventory = new List<InvEntry>();
+        public ItemInstance[] equipment = new ItemInstance[(int)EquipSlot.Count];
+        public HotbarEntry[] hotbar = new HotbarEntry[8];
+        public int kills;
+        public int metinKills;
+        public int questStage;
+        public int questProgress;
+        public bool questAccepted;
+        public int skillVersion;      // v0.12: 0 = staré tiery 5/S5/G5/P5, 2 = M10/S10/G6/P3 (převod v Sanitize)
+        public int questVersion;      // 0 = starý save (15 úkolů od Strážce), převede Quests.Migrate
+        public bool nevrethUnlocked;  // Podzemí Nevreth odemčeno úkolem „Co je pod námi“
+        public bool heroTitle;        // titul Hrdina Reeky (konec příběhu)
+        public bool templeUnlocked;   // v0.10: pečeť Zapečetěného chrámu otevřena úkolem kapitoly 6
+        public bool sealTitle;        // v0.10: titul Strážce pečeti (konec kapitoly 6)
+        public long templeBossReadyAt; // v0.10: unixový čas, od kdy smí do svatyně ke Kharzulovi (30 min po jeho pádu)
+        // kůň: úkol u Stájníka (0 = nepřijat, 1 = přijat, 2 = splněn) a jestli hráč právě jede (medaile je pak „u koně“, ne v inventáři)
+        public int horseQuest, horseQuestProgress;
+        public bool mounted;
+
+        public static PlayerData CreateNew(string name, int job = 0, int gender = 0)
+        {
+            var p = new PlayerData { name = name, job = job, gender = gender, questVersion = Quests.Version, skillVersion = 2 };
+            if (job == DB.JobShaman) { p.str = 3; p.vit = 4; p.dex = 3; p.intel = 6; }
+            if (job == DB.JobNinja) { p.str = 4; p.vit = 3; p.dex = 6; p.intel = 3; }
+            if (job == DB.JobSura) { p.str = 5; p.vit = 3; p.dex = 3; p.intel = 5; }
+            p.equipment[(int)EquipSlot.Weapon] = new ItemInstance(job == DB.JobShaman ? "fan" : job == DB.JobNinja ? "dagger" : "sword");
+            p.equipment[(int)EquipSlot.Armor] = new ItemInstance("monk_plate");
+            var inv = new Inventory(p);
+            inv.Add(new ItemInstance("red_potion_s", 20));
+            inv.Add(new ItemInstance("blue_potion_s", 5));
+            inv.Add(new ItemInstance("trad_helmet"));
+            inv.Add(new ItemInstance("leather_shoes"));
+            p.hotbar[0] = new HotbarEntry { kind = 2, itemId = "red_potion_s" };
+            p.hotbar[1] = new HotbarEntry { kind = 2, itemId = "blue_potion_s" };
+            return p;
+        }
+
+        public void Sanitize()
+        {
+            if (skillLevels == null || skillLevels.Length != (int)SkillId.Count)
+            {
+                var n = new int[(int)SkillId.Count];
+                if (skillLevels != null) Array.Copy(skillLevels, n, Mathf.Min(n.Length, skillLevels.Length));
+                skillLevels = n;
+            }
+            // v0.12: převod starých tierů (1–5, S1–S5, G1–G5, P1–P5) na nové (1–10, S1–S10, G1–G6, P1–P3) se ZACHOVÁNÍM
+            // úrovně, kterou hráč měl: S3 zůstane S3, G5 zůstane G5; P4/P5 zůstanou (nad nové maximum P3 už nejde vylepšit)
+            if (skillVersion < 2)
+            {
+                for (int i = 0; i < skillLevels.Length; i++)
+                {
+                    int lv = skillLevels[i];
+                    skillLevels[i] = lv <= 5 ? lv : lv <= 10 ? lv + 5 : lv <= 15 ? lv + 10 : lv + 11;
+                }
+                skillVersion = 2;
+            }
+            for (int i = 0; i < skillLevels.Length; i++) skillLevels[i] = Mathf.Clamp(skillLevels[i], 0, DB.SkillLegacyMax);
+            // staré uložené postavy: skupinu odvodit z už naučených dovedností
+            if (skillGroup < 0 || skillGroup > 2) skillGroup = 0;
+            if (skillGroup == 0)
+                for (int g = 1; g <= 2 && skillGroup == 0; g++)
+                    foreach (int s in DB.SkillsOf(job, g)) if (skillLevels[s] > 0) { skillGroup = g; break; }
+            if (equipment == null || equipment.Length != (int)EquipSlot.Count)
+            {
+                var n = new ItemInstance[(int)EquipSlot.Count];
+                if (equipment != null) Array.Copy(equipment, n, Mathf.Min(n.Length, equipment.Length));
+                equipment = n;
+            }
+            for (int i = 0; i < equipment.Length; i++)
+                if (equipment[i] != null && (string.IsNullOrEmpty(equipment[i].id) || equipment[i].Def == null)) equipment[i] = null;
+            if (hotbar == null || hotbar.Length != 8) hotbar = new HotbarEntry[8];
+            if (inventory == null) inventory = new List<InvEntry>();
+            inventory.RemoveAll(e => e == null || e.item == null || e.item.Def == null);
+        }
+    }
+}

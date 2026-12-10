@@ -1,0 +1,186 @@
+using UnityEngine;
+
+namespace M2
+{
+    /// <summary>Část herního UI: menu hráče (pravé tlačítko), pozvánky, panel party, souboj, Stájník a tlačítko sesednutí.</summary>
+    public partial class GameUI
+    {
+        RemotePlayer menuTarget;
+        Vector2 menuPos;
+        bool menuJustOpened;
+
+        /// <summary>Pravé tlačítko na jiného hráče: menu s partou a soubojem.</summary>
+        public void OpenPlayerMenu(RemotePlayer rp)
+        {
+            if (rp == null) return;
+            menuTarget = rp;
+            var mp = In.MousePos;
+            float sc = UIStyle.Scale;
+            menuPos = new Vector2(mp.x / sc, (Screen.height - mp.y) / sc);
+            menuJustOpened = true;
+        }
+
+        public RemotePlayer TestMenuTarget => menuTarget;
+
+        void DrawPlayerMenu()
+        {
+            if (menuTarget == null) return;
+            if (menuTarget == null || Vector3.Distance(menuTarget.Pos, player.Pos) > 60f) { menuTarget = null; return; }
+            int id = menuTarget.playerId;
+            bool sameParty = Social.InPartyWith(id);
+            bool inDuel = Social.duelWith != 0;
+            int rows = 3;
+            var r = new Rect(Mathf.Min(menuPos.x, W - 190), Mathf.Min(menuPos.y, H - 40 - rows * 30), 180, 30 + rows * 30);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            GUI.Label(new Rect(r.x, r.y + 4, r.width, 20), "Lv." + menuTarget.level + " " + menuTarget.playerName, UIStyle.title);
+            float y = r.y + 28;
+            if (sameParty)
+            {
+                if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Opustit partu"), UIStyle.button)) { Social.LeaveParty(); menuTarget = null; return; }
+            }
+            else if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Pozvat do party"), UIStyle.button)) { Social.InviteParty(menuTarget); menuTarget = null; return; }
+            y += 30;
+            GUI.enabled = !inDuel;
+            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Vyzvat na souboj"), UIStyle.button)) { Social.ChallengeDuel(menuTarget); menuTarget = null; GUI.enabled = true; return; }
+            GUI.enabled = true;
+            y += 30;
+            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Zavřít"), UIStyle.button)) { menuTarget = null; return; }
+            // klik mimo menu ho zavře
+            var e = Event.current;
+            if (!menuJustOpened && e.type == EventType.MouseDown && !r.Contains(e.mousePosition)) menuTarget = null;
+            if (e.type == EventType.Repaint) menuJustOpened = false;
+        }
+
+        void DrawInvitePrompt()
+        {
+            var p = Social.pending;
+            if (p == null) return;
+            var r = new Rect(W / 2 - 170, 70, 340, 92);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            string txt = p.kind == "party" ? p.name + Loc.T(" tě zve do party.") : p.name + Loc.T(" tě vyzývá na souboj!");
+            GUI.Label(new Rect(r.x + 12, r.y + 8, r.width - 24, 22), "<b>" + txt + "</b>", UIStyle.labelCenter);
+            GUI.Label(new Rect(r.x + 12, r.y + 28, r.width - 24, 18), "<color=#aaaaaa>" + Mathf.CeilToInt(p.until - Time.time) + " s</color>", UIStyle.labelCenter);
+            if (GUI.Button(new Rect(r.x + 30, r.y + 52, 130, 28), Loc.T("Přijmout"), UIStyle.button)) Social.Answer(true);
+            else if (GUI.Button(new Rect(r.xMax - 160, r.y + 52, 130, 28), Loc.T("Odmítnout"), UIStyle.button)) Social.Answer(false);
+        }
+
+        void DrawPartyPanel()
+        {
+            if (!Social.InParty) return;
+            float x = 10, y = Mathf.Max(96f, trackerBottom + 16f);
+            int myMap = WorldMap.At(player.Pos).index;
+            // člen na jiné mapě: jen jméno, bez lišty HP
+            float h = 26;
+            for (int i = 0; i < Social.partyIds.Count; i++)
+            {
+                if (Social.partyIds[i] == player.playerId) continue;
+                var a0 = World.I.FindAvatar(Social.partyIds[i]);
+                h += a0 != null && WorldMap.At(a0.Pos).index == myMap ? 34 : 20;
+            }
+            var r = new Rect(x, y, 170, h);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            GUI.Label(new Rect(r.x + 8, r.y + 3, 100, 20), "<b><color=#8fd0ff>" + Loc.T("Parta") + "</color></b>", UIStyle.label);
+            if (GUI.Button(new Rect(r.xMax - 70, r.y + 4, 62, 18), Loc.T("Opustit"), UIStyle.buttonSmall)) { Social.LeaveParty(); return; }
+            float yy = r.y + 26;
+            for (int i = 0; i < Social.partyIds.Count; i++)
+            {
+                int id = Social.partyIds[i];
+                if (id == player.playerId) continue;
+                var a = World.I.FindAvatar(id);
+                string nm = i < Social.partyNames.Count ? Social.partyNames[i] : "?";
+                bool sameMap = a != null && WorldMap.At(a.Pos).index == myMap;
+                if (!sameMap)
+                {
+                    GUI.Label(new Rect(r.x + 8, yy, r.width - 16, 16), nm + "  <color=#999>" + Loc.T("(jiná mapa)") + "</color>", UIStyle.labelSmall);
+                    yy += 20;
+                    continue;
+                }
+                bool far = Vector3.Distance(a.Pos, player.Pos) > Social.ShareRange;
+                GUI.Label(new Rect(r.x + 8, yy, r.width - 16, 16), "Lv." + a.level + " " + nm + (far ? "  <color=#999>" + Loc.T("(daleko)") + "</color>" : ""), UIStyle.labelSmall);
+                UIStyle.Bar(new Rect(r.x + 8, yy + 17, r.width - 16, 8), a.HP01, UIStyle.hpTex, null);
+                yy += 34;
+            }
+        }
+
+        void DrawDuelBanner()
+        {
+            if (Social.duelWith == 0) return;
+            float left = Social.duelStartsAt - Time.time;
+            string txt = left > 0f ? Loc.T("Souboj s hráčem ") + Social.duelName + ": " + Mathf.CeilToInt(left)
+                                   : Loc.T("Souboj s hráčem ") + Social.duelName + Loc.T(" – klikni na něj a útoč!");
+            var r = new Rect(W / 2 - 200, 60, 400, 24);
+            UIStyle.Shadow(r, "<b>" + txt + "</b>", UIStyle.labelCenter, new Color(1f, 0.5f, 0.35f));
+        }
+
+        void DrawMountButton()
+        {
+            if (!player.Mounted || player.IsDead) return;
+            var r = new Rect(W / 2 - 75, H - 104, 150, 24);
+            Mark(r);
+            if (GUI.Button(r, Loc.T("Sesednout (Ctrl+G)"), UIStyle.buttonSmall)) player.Dismount();
+        }
+
+        /// <summary>Stájník: úkol „Kanci na pastvině“ (od Lv 10), odměnou Stříbrná medaile.</summary>
+        void DrawStablemaster(float x, float y, float w, float by)
+        {
+            var ch = player.ch; var d = ch.data;
+            int need = LocalPlayer.HorseQuestCount;
+            string title = "<b><color=#f2cc73>" + Loc.T("Kanci na pastvině") + "</color></b>";
+            GUI.Label(new Rect(x, y, w, 20), title, UIStyle.label);
+            string body;
+            if (d.horseQuest == 2)
+            {
+                bool hasMedal = player.Mounted || ch.FindItem("horse_medal") != null;
+                body = Loc.T("Jak se ti jezdí? Medaili v inventáři použij pravým tlačítkem nebo stiskni Ctrl+G a kůň přiběhne.");
+                if (!hasMedal)
+                {
+                    body += "\n\n" + Loc.T("Ty jsi medaili ztratil? Za 50 000 Lun ti dám novou.");
+                    if (GUI.Button(new Rect(x, by, 170, 28), Loc.T("Nová medaile (50 000)"), UIStyle.button))
+                    {
+                        var it = new ItemInstance("horse_medal");
+                        if (d.yang < 50000) ch.Msg(Loc.T("Nemáš dost Lun."));
+                        else if (!ch.inv.HasSpaceFor(it)) ch.Msg(Loc.T("Uvolni místo v inventáři."));
+                        else { d.yang -= 50000; ch.inv.Add(it); ch.Msg(Loc.T("Získal jsi: ") + it.DisplayName, new Color(0.85f, 0.95f, 1f)); ch.Changed(); }
+                    }
+                }
+            }
+            else
+            {
+                body = Loc.T("Kančí rypáci z Vlčích plání mi plaší koně u ohrady. Zabij jich ") + need + Loc.T(" a jednoho koně ti svěřím. Dostaneš Stříbrnou medaili – s ní si koně kdykoliv přivoláš.")
+                     + "\n\n<color=#aaccff>" + Loc.T("Odměna: Stříbrná medaile (kůň), 20 000 EXP") + "</color>";
+                if (d.horseQuest == 0)
+                {
+                    if (d.level < LocalPlayer.HorseQuestLevel) GUI.Label(new Rect(x, by - 22, w, 20), Loc.T("<color=#ff8866>Potřebuješ level ") + LocalPlayer.HorseQuestLevel + ".</color>", UIStyle.label);
+                    else if (GUI.Button(new Rect(x, by, 110, 28), Loc.T("Přijmout"), UIStyle.button))
+                    {
+                        d.horseQuest = 1; d.horseQuestProgress = 0;
+                        ch.Msg(Loc.T("Přijat úkol: ") + Loc.T("Kanci na pastvině"), new Color(0.6f, 1f, 0.6f));
+                    }
+                }
+                else if (d.horseQuestProgress >= need)
+                {
+                    if (GUI.Button(new Rect(x, by, 140, 28), Loc.T("Odevzdat úkol"), UIStyle.button))
+                    {
+                        var it = new ItemInstance("horse_medal");
+                        if (!ch.inv.HasSpaceFor(it)) { ch.Msg(Loc.T("Uvolni místo v inventáři.")); return; }
+                        ch.inv.Add(it);
+                        d.horseQuest = 2;
+                        ch.Msg(Loc.T("Úkol „") + Loc.T("Kanci na pastvině") + Loc.T("“ splněn!"), new Color(0.6f, 1f, 0.6f));
+                        ch.Msg(Loc.T("Získal jsi: ") + it.DisplayName + Loc.T(" – pravým tlačítkem nebo Ctrl+G nasedneš na koně."), new Color(0.85f, 0.95f, 1f));
+                        ch.AddExp(20000);
+                        ch.Changed();
+                    }
+                }
+                else GUI.Label(new Rect(x, by - 22, w, 20), Loc.T("Postup: ") + d.horseQuestProgress + " / " + need, UIStyle.label);
+            }
+            GUI.Label(new Rect(x, y + 22, w, 140), body, UIStyle.label);
+            if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) dialogNpc = null;
+        }
+    }
+}

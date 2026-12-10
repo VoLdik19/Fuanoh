@@ -1,0 +1,3680 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Fuanoh_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: b50859a671b9a284ab5afc1795f2c01e, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1567612928
+    m_Localized: ' % critical hit chance.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138880
+    m_Localized: ' % less damage taken'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138881
+    m_Localized: ' % less damage.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138882
+    m_Localized: ' % movement speed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138883
+    m_Localized: ' % attack speed.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138884
+    m_Localized: ' % of damage as HP.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138885
+    m_Localized: ' % of damage.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138886
+    m_Localized: ' (you have '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138887
+    m_Localized: ' (from level 5)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138888
+    m_Localized: ' <color=#ff6655>(not enough)</color>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138889
+    m_Localized: ' Use Scroll of Protection ('
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138890
+    m_Localized: ' points'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138891
+    m_Localized: ' skill points.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138892
+    m_Localized: ' was destroyed!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138893
+    m_Localized: ' have been changed.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138894
+    m_Localized: ' is already at maximum.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138895
+    m_Localized: ' yet (skill points from level 5, window K).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138896
+    m_Localized: ' s of invisibility.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138897
+    m_Localized: ' disconnected.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138898
+    m_Localized: ' joined the game.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138899
+    m_Localized: ' experience.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138900
+    m_Localized: ' gained a new bonus.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138901
+    m_Localized: ' attack'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138902
+    m_Localized: ' attack, '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138903
+    m_Localized: ' attack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138904
+    m_Localized: " \u2022 players: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138905
+    m_Localized: '! Press H for controls.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138906
+    m_Localized: . Spend skill points in window K.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138907
+    m_Localized: '. Refunded '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138908
+    m_Localized: '.
+
+      Skill points: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138909
+    m_Localized: ': still recharging.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138910
+    m_Localized: </color>   (drag an icon to a quick slot)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138911
+    m_Localized: '</color>   Refunded skill points: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138912
+    m_Localized: '<b>Chat:</b> Enter (commands /help, /pos, /save, /online)
+
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138913
+    m_Localized: '<b>Fuanoh dedicated server</b>
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138914
+    m_Localized: '<b>Inventory:</b> LMB = pick up/place item, RMB = use / equip / sell
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138915
+    m_Localized: '<b>Camera:</b> right button + mouse, wheel or R/F = zoom, Q/E = rotate, T/G = tilt
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138916
+    m_Localized: '<b>Windows:</b> I = inventory, C = character, K = skills, H = this help, Esc = menu
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138917
+    m_Localized: '<b>Movement:</b> WASD (relative to camera) or click / hold the left mouse button
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138918
+    m_Localized: '<b>Tips:</b>
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138919
+    m_Localized: "<b>Quick slots:</b> 1\u20134 and F1\u2013F4 (RMB on slot = use, Shift+RMB = clear)\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138920
+    m_Localized: '<b>Pick up item:</b> Z or ~ (or click the item)
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138921
+    m_Localized: '<b>Attack:</b> space (hold for a 4-hit combo) or click a monster
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138922
+    m_Localized: <color=#888>not learned</color>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138923
+    m_Localized: "<color=#888>\u2014 empty slot \u2014</color>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138924
+    m_Localized: '<color=#999999>[All classes]</color>
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138925
+    m_Localized: <color=#bbbbbb><size=11>You will forget all skills of your current path and skill quick slots will be cleared.</size></color>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138926
+    m_Localized: '<color=#f2cc73>Price: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138927
+    m_Localized: '<color=#f2cc73>You have not chosen a path yet!</color> Visit the <b>Skill Master</b> in the village and choose: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138928
+    m_Localized: '<color=#f2cc73>Sell price: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138929
+    m_Localized: '<color=#ff6655>From level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138930
+    m_Localized: '<color=#ff8866>Really delete '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138931
+    m_Localized: <color=#ff8866>Are you sure? This cannot be undone (only by paying again).</color>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138932
+    m_Localized: '<color=#ff8866>You need level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138933
+    m_Localized: <color=#ff8866>You have no path yet. Choose one at the Skill Master first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138934
+    m_Localized: <color=#ff9977>On failure the item is destroyed!</color>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138935
+    m_Localized: "Ah, young warrior\u2026 I have seen a lot over the years. If you regret the path you chose, I can make you forget it. But it is not free."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138936
+    m_Localized: Yes, delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138937
+    m_Localized: Yes, change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138938
+    m_Localized: Blade Glow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138939
+    m_Localized: Blade Glow has faded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138940
+    m_Localized: 'Blade Glow: +'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138941
+    m_Localized: Bamboo Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138942
+    m_Localized: Berserk has ended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138943
+    m_Localized: Without good armour you won't get far. Take a look at what I have.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138944
+    m_Localized: Battle Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138945
+    m_Localized: Battle Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138946
+    m_Localized: Lightning strikes the target and jumps to two more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138947
+    m_Localized: Storm Ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138948
+    m_Localized: Strikes the enemy in front of you three times in a flash.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138949
+    m_Localized: Leaps to the target in a flash and hits everything around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138950
+    m_Localized: Lightning, healing and haste.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138951
+    m_Localized: 'Skill points: <color=#f2cc73>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138952
+    m_Localized: Ash Mist Warrior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138953
+    m_Localized: Battle Plate Armour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138954
+    m_Localized: 'A battle mage with a sword, strength from STR and INT. At level 5 chooses a path: Path of Runes or Path of Ash.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138955
+    m_Localized: Battle Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138956
+    m_Localized: 'Fights up close with a sword, power grows with STR. Lots of HP. At level 5 chooses a path at the Skill Master: Path of the Blade or Path of the Spirit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138957
+    m_Localized: EXP bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138958
+    m_Localized: 'The bonuses of '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138959
+    m_Localized: Shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138960
+    m_Localized: Storm Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138961
+    m_Localized: Gate to Reeka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138962
+    m_Localized: Gate to Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138963
+    m_Localized: You have been defeated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138964
+    m_Localized: You have been defeated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138965
+    m_Localized: 'Price: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138966
+    m_Localized: 'Price: <color='
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138967
+    m_Localized: Path of the Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138968
+    m_Localized: Path of the Spirit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138969
+    m_Localized: Path of the Flame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138970
+    m_Localized: Path of Ash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138971
+    m_Localized: Path of Runes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138972
+    m_Localized: Path of the Shadow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138973
+    m_Localized: The Road to Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138974
+    m_Localized: Path of the Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138975
+    m_Localized: Path of the Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138976
+    m_Localized: "Want to upgrade your weapon or armour? Hand it to me, but remember: not every upgrade succeeds. If it fails, the item breaks\u2026 unless you have a Scroll of Protection."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138977
+    m_Localized: Missing material.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138978
+    m_Localized: Serrated Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138979
+    m_Localized: Long Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138980
+    m_Localized: Long Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138981
+    m_Localized: "You reached level 5 \u2013 visit the Skill Master in the village and choose your path."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138982
+    m_Localized: You reached level 5! Visit the Skill Master in the village and choose your skill path.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138983
+    m_Localized: 'You don''t know the skill '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138984
+    m_Localized: Skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138985
+    m_Localized: Skills unlock at level 5.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138986
+    m_Localized: 'Skills unlock at level 5. Then visit the <b>Skill Master</b> in the village and choose one of two paths:
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138987
+    m_Localized: "Skills \u2013 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138988
+    m_Localized: Star Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138989
+    m_Localized: Star Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138990
+    m_Localized: Star Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138991
+    m_Localized: Star Armour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138992
+    m_Localized: Keen Eye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138993
+    m_Localized: Keen Eye has faded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138994
+    m_Localized: 'Keen Eye: +'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138995
+    m_Localized: Rune Spiral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138996
+    m_Localized: Star Bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138997
+    m_Localized: Roar of Flames
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138998
+    m_Localized: Bash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622138999
+    m_Localized: Ground Tremors the ground and hits everyone around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139000
+    m_Localized: Ground Tremor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139001
+    m_Localized: Arrow Shower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139002
+    m_Localized: Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139003
+    m_Localized: "Daggers, stealth and poison \u2013 close combat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139004
+    m_Localized: Wooden Earrings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139005
+    m_Localized: Wooden Necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139006
+    m_Localized: Wooden Bracelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139007
+    m_Localized: Fuanoh of Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139008
+    m_Localized: Fuanoh of Hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139009
+    m_Localized: Fuanoh of Wrath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139010
+    m_Localized: Fuanoh of Echoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139011
+    m_Localized: Fuanoh of Ash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139012
+    m_Localized: Fuanoh of Dusk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139013
+    m_Localized: Fuanoh of Madness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139014
+    m_Localized: "Fuanoh \u2013 a school project. Music, graphics and sounds are all original (procedurally generated)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139015
+    m_Localized: More and more Fuanohs appear. Destroy 5 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139016
+    m_Localized: Phoenix Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139017
+    m_Localized: Crow Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139018
+    m_Localized: Helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139019
+    m_Localized: Lightning Throw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139020
+    m_Localized: Mountain Crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139021
+    m_Localized: "Done \u2013 return to the Gate Guard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139022
+    m_Localized: A burning arrow that explodes at the target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139023
+    m_Localized: Thunder Bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139024
+    m_Localized: Play alone (singleplayer)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139025
+    m_Localized: Player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139026
+    m_Localized: Intelligence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139027
+    m_Localized: Intelligence (INT)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139028
+    m_Localized: Inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139029
+    m_Localized: Inventory is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139030
+    m_Localized: Poison Cloud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139031
+    m_Localized: Poison Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139032
+    m_Localized: Crane Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139033
+    m_Localized: 'Name:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139034
+    m_Localized: "I am the Skill Master. At level 5 every warrior must choose their path \u2013 one of the two schools of their class. The choice is permanent, so choose wisely."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139035
+    m_Localized: You need a bow for this skill.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1622139036
+    m_Localized: Stealth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527488
+    m_Localized: Stealth has ended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527489
+    m_Localized: 'Stealth: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527490
+    m_Localized: Boar Tusk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527491
+    m_Localized: Tusked Boars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527492
+    m_Localized: Tusked boars are ruining the fields. Hunt 20 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527493
+    m_Localized: Tusked Boar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527494
+    m_Localized: Ash Mist Canyon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527495
+    m_Localized: Ash Mist warriors are spreading through the canyon. Kill 30 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527496
+    m_Localized: Client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527497
+    m_Localized: Skill Book
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527498
+    m_Localized: You can use a skill book from level 5.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527499
+    m_Localized: Cobra Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527500
+    m_Localized: The Bone Clan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527501
+    m_Localized: An orb of darkness hits the target from afar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527502
+    m_Localized: 'Bought: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527503
+    m_Localized: Rune of Change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527504
+    m_Localized: Blacksmith
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527505
+    m_Localized: Blacksmith of Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527506
+    m_Localized: "Blacksmith \u2013 upgrade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527507
+    m_Localized: Leather Shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527508
+    m_Localized: Critical / piercing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527509
+    m_Localized: Round Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527510
+    m_Localized: Lovely day, isn't it?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527511
+    m_Localized: Short Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527512
+    m_Localized: Short Knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527513
+    m_Localized: Trader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527514
+    m_Localized: "LMB = buy (Shift = 10\xD7), RMB in inventory = sell"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527515
+    m_Localized: Frost Pack Leader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527516
+    m_Localized: Potions, scrolls and jewellery! At fair prices, of course.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527517
+    m_Localized: Forest bruins are coming close to the roads. Kill 25 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527518
+    m_Localized: Forest Bruin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527519
+    m_Localized: Bone Clan Hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527520
+    m_Localized: "Bow and arrows \u2013 ranged combat (needs a bow)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527521
+    m_Localized: Warden Armour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527522
+    m_Localized: Lion Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527523
+    m_Localized: Fire Amulet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527524
+    m_Localized: Cure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527525
+    m_Localized: "Material for upgrading items Lv 10\u201319."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527526
+    m_Localized: Material for upgrading items Lv 20+.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527527
+    m_Localized: Material for upgrading items up to Lv 9.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527528
+    m_Localized: Material from Soden for upgrading items Lv 30+.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527529
+    m_Localized: 'Material: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527530
+    m_Localized: Max HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527531
+    m_Localized: Max HP / SP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527532
+    m_Localized: Max SP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527533
+    m_Localized: Bear Woods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527534
+    m_Localized: Bear Gall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527535
+    m_Localized: Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527536
+    m_Localized: A sword empowered by magic, fear, armour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527537
+    m_Localized: Judge's Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527538
+    m_Localized: White Night Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527539
+    m_Localized: Skill Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527540
+    m_Localized: Pilgrim Armour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527541
+    m_Localized: A mighty blow that knocks the enemy back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527542
+    m_Localized: Blue Potion (L)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527543
+    m_Localized: Blue Potion (S)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527544
+    m_Localized: Blue Potion (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527545
+    m_Localized: I can take you to another village of the realm. Where do you wish to travel? (A portal in the south-east corner of Reeka also leads to Soden.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527546
+    m_Localized: Frost Wolfhounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527547
+    m_Localized: Frost Wolfhound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527548
+    m_Localized: Your HP is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527549
+    m_Localized: Your SP is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527550
+    m_Localized: Copper Earrings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527551
+    m_Localized: Copper Necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527552
+    m_Localized: Copper Bracelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527553
+    m_Localized: Copper Bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527554
+    m_Localized: Moon Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527555
+    m_Localized: A shower of arrows falls on the target and its surroundings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527556
+    m_Localized: The Rock Colossus has awoken in the south-west. Defeat it and become a legend of the village!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527557
+    m_Localized: Frost wolfhounds roam the plains beyond the ring road. Kill 20 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527558
+    m_Localized: Fuanohs of Ash have fallen on the plains of Soden. Destroy 3 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527559
+    m_Localized: The huge Silverback, Lord of the Pack, dwells in the north-east. Defeat him!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527560
+    m_Localized: The Bone Clan has settled on the heights. Kill 30 of its warriors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527561
+    m_Localized: Reduces damage taken for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527562
+    m_Localized: Reflects part of the damage back to the attacker for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527563
+    m_Localized: Greatly increases movement speed for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527564
+    m_Localized: Greatly increases defence for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527565
+    m_Localized: Increases defence for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527566
+    m_Localized: Increases movement speed for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527567
+    m_Localized: Increases attack for a while and returns part of the damage as HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527568
+    m_Localized: Increases attack value for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527569
+    m_Localized: Increases critical hit chance for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527570
+    m_Localized: 'Strikes fear into enemies: they deal less damage for a while.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527571
+    m_Localized: Heaven Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527572
+    m_Localized: Heaven Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527573
+    m_Localized: Jade Bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527574
+    m_Localized: 'Cannot connect: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527575
+    m_Localized: 'Cannot start server: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527576
+    m_Localized: Cannot be upgraded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527577
+    m_Localized: Not enough SP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527578
+    m_Localized: Not enough lunas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527579
+    m_Localized: You don't have this item.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527580
+    m_Localized: Failed! The item broke.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527581
+    m_Localized: "Failed\u2026 The scroll protected the item (\u22121)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527582
+    m_Localized: Unknown command. Type /help.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527583
+    m_Localized: Fuanoh Breaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527584
+    m_Localized: 'New path: <b><color=#f2cc73>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527585
+    m_Localized: New character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527586
+    m_Localized: Necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527587
+    m_Localized: Bracelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527588
+    m_Localized: Earrings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527589
+    m_Localized: Bone Clan Chieftain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527590
+    m_Localized: Clan Chieftain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527591
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527592
+    m_Localized: Trader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527593
+    m_Localized: Weapon Merchant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527594
+    m_Localized: Restores 100 SP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527595
+    m_Localized: Restores 1200 HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527596
+    m_Localized: Restores 150 HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527597
+    m_Localized: Restores 300 SP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527598
+    m_Localized: Restores 450 HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527599
+    m_Localized: Restores 700 SP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527600
+    m_Localized: Defence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527601
+    m_Localized: 'Defence '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527602
+    m_Localized: 'A defensive fighter: spirit strikes, stomps and a strong body.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527603
+    m_Localized: Dexterity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527604
+    m_Localized: Dexterity (DEX)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527605
+    m_Localized: Citizen of Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527606
+    m_Localized: Steel Shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527607
+    m_Localized: 'From level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527608
+    m_Localized: Time played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527609
+    m_Localized: Hand in quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527610
+    m_Localized: Reflect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527611
+    m_Localized: Reflect has faded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527612
+    m_Localized: 'Reflect: you return '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527613
+    m_Localized: Fire dragons and protective buffs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527614
+    m_Localized: Fire Hog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527615
+    m_Localized: Fire Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527616
+    m_Localized: Instantly heals part of your HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527617
+    m_Localized: Village Outskirts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527618
+    m_Localized: Repetitive Shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527619
+    m_Localized: Eagle Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527620
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527621
+    m_Localized: Controls (H)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527622
+    m_Localized: Leeching Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527623
+    m_Localized: Leeching Blade has faded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527624
+    m_Localized: 'Leeching Blade: +'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527625
+    m_Localized: Rune Cuirass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527626
+    m_Localized: Rune Cuirass has faded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527627
+    m_Localized: 'Rune Cuirass: +'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527628
+    m_Localized: Revive in village
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527629
+    m_Localized: Revive here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527630
+    m_Localized: Revive here (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527631
+    m_Localized: RMB = use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527632
+    m_Localized: Fire Wisps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527633
+    m_Localized: Flame Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527634
+    m_Localized: A roar of flames hits and knocks back all enemies around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527635
+    m_Localized: Red Fang Plains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527636
+    m_Localized: Red Fang Vagrant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527637
+    m_Localized: A Strange Stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527638
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527639
+    m_Localized: A slow orb of darkness flies forward and harms everything it touches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527640
+    m_Localized: The Ash Mist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527641
+    m_Localized: The Ash Stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527642
+    m_Localized: Ash Hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527643
+    m_Localized: 'You defeated the boss: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527644
+    m_Localized: Character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527645
+    m_Localized: Character saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527646
+    m_Localized: Characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527647
+    m_Localized: 'You reached level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527648
+    m_Localized: 'Progress: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527649
+    m_Localized: Rune of Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527650
+    m_Localized: 'You need level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527651
+    m_Localized: Use for +1 skill point.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527652
+    m_Localized: 'Class:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527653
+    m_Localized: 'Class: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527654
+    m_Localized: Blessing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527655
+    m_Localized: Blessing has faded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527656
+    m_Localized: 'Blessing: +'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527657
+    m_Localized: 'Sold: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527658
+    m_Localized: Striped Stalker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527659
+    m_Localized: Empty slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527660
+    m_Localized: Lord of the Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527661
+    m_Localized: Peacock Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527662
+    m_Localized: Light Step
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527663
+    m_Localized: Red Fang Footman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527664
+    m_Localized: 'Item '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527665
+    m_Localized: Ambush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527666
+    m_Localized: 'Drag onto equipment: rerolls its bonuses.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527667
+    m_Localized: 'Drag onto equipment: adds one bonus (max 5).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527668
+    m_Localized: Drag a weapon or armour here (or RMB on an item in your inventory).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527669
+    m_Localized: Drag this item onto equipment in your inventory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527670
+    m_Localized: 'You read the book: +1 skill point.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527671
+    m_Localized: 'When upgrading at the blacksmith: failure does not destroy the item, it only lowers it by 1.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527672
+    m_Localized: 'Quest accepted: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527673
+    m_Localized: Accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527674
+    m_Localized: Connected to the server as player #
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527675
+    m_Localized: Connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527676
+    m_Localized: 'Connected to '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527677
+    m_Localized: 'Connecting to '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527678
+    m_Localized: Thunder Sky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527679
+    m_Localized: Crescent Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527680
+    m_Localized: HP regeneration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527681
+    m_Localized: Horned Helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527682
+    m_Localized: Horn Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527683
+    m_Localized: Spins the daggers and hits everyone around twice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527684
+    m_Localized: Spins the sword and hits all enemies around you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527685
+    m_Localized: Wind Steps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527686
+    m_Localized: Movement speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527687
+    m_Localized: Attack speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527688
+    m_Localized: 'Fast strikes with two daggers, strength from DEX, more critical hits. At level 5 chooses a path: Path of the Shadow (daggers) or Path of the Arrow (bow).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527689
+    m_Localized: Fast Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527690
+    m_Localized: A spirit shockwave hits enemies in a line in front of you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527691
+    m_Localized: Goodbye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527692
+    m_Localized: The item doesn't fit here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527693
+    m_Localized: This item doesn't belong here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527694
+    m_Localized: 'Server (host) on port '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527695
+    m_Localized: 'Server running on port '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527696
+    m_Localized: Server not responding (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527697
+    m_Localized: Stone Skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527698
+    m_Localized: Strong against Fuanohs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527699
+    m_Localized: Strong against animals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527700
+    m_Localized: Rock Colossus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527701
+    m_Localized: Composite Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527702
+    m_Localized: Delete character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527703
+    m_Localized: Snow Striper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527704
+    m_Localized: 'Focuses only on attacking: higher attack and movement speed.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527705
+    m_Localized: You have completed all my quests. The whole village thanks you, hero!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527706
+    m_Localized: The connection to the server was closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527707
+    m_Localized: 'Status points: <color=#f2cc73>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527708
+    m_Localized: Old Woman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527709
+    m_Localized: Steppe Wolfhound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527710
+    m_Localized: Fear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527711
+    m_Localized: Fear has faded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527712
+    m_Localized: 'Fear: enemies deal '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527713
+    m_Localized: Guard of Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527714
+    m_Localized: Broken Seal Warden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527715
+    m_Localized: Gate Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527716
+    m_Localized: Wardens of the Broken Seal have settled in the mountains. Kill 20 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527717
+    m_Localized: Shadow Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527718
+    m_Localized: Ash Mist Archer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527719
+    m_Localized: Red Fang Archer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527720
+    m_Localized: Silver Earrings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527721
+    m_Localized: Silver Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527722
+    m_Localized: Silver Necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527723
+    m_Localized: Silver Bracelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527724
+    m_Localized: Silver Bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527725
+    m_Localized: Silverback, Lord of the Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527726
+    m_Localized: Flame Serpent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527727
+    m_Localized: Return Scroll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527728
+    m_Localized: Scroll of Protection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527729
+    m_Localized: Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527730
+    m_Localized: Strength (STR)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527731
+    m_Localized: 'Teleported to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527732
+    m_Localized: Teleports you back to the village.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527733
+    m_Localized: Teleporter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527734
+    m_Localized: Void Orb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527735
+    m_Localized: Dark magic hits the target from afar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527736
+    m_Localized: Dusk Cloak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527737
+    m_Localized: Dark Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527738
+    m_Localized: This item cannot be equipped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527739
+    m_Localized: 'This item cannot be used by the class '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527740
+    m_Localized: This item is not yours.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527741
+    m_Localized: This item cannot have more bonuses.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527742
+    m_Localized: Prowling Jackals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527743
+    m_Localized: Prowling Jackal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527744
+    m_Localized: Steel Whirlwind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527745
+    m_Localized: Traditional Helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527746
+    m_Localized: Triple Lash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527747
+    m_Localized: 'Your path: <b><color=#f2cc73>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527748
+    m_Localized: 'Your new path: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527749
+    m_Localized: Tiger Mountains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527750
+    m_Localized: Scale Armour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527751
+    m_Localized: Three quick arrows in a row at one target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527752
+    m_Localized: Steppe wolfhounds roam near the forest. Rid us of 15 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527753
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527754
+    m_Localized: Quit game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527755
+    m_Localized: Save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527756
+    m_Localized: Free up space in your inventory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527757
+    m_Localized: 'You have already chosen your path: <b><color=#f2cc73>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527758
+    m_Localized: There is no room in your inventory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527759
+    m_Localized: The Chieftain of the Bone Clan rules the north-eastern heights of Soden. Defeat him and Soden will be free!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527760
+    m_Localized: Blade Vortex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527761
+    m_Localized: Broken Seal Commander
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527762
+    m_Localized: Village of Reeka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527763
+    m_Localized: Village of Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527764
+    m_Localized: Villager
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527765
+    m_Localized: Vitality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527766
+    m_Localized: Vitality (VIT)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527767
+    m_Localized: A wave of flames burns everything in front of you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527768
+    m_Localized: Wolf Claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527769
+    m_Localized: Wolf Plains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527770
+    m_Localized: The Wolf Pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527771
+    m_Localized: Red Fang Warlord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527772
+    m_Localized: Throws a glowing talisman at the target, also hurting enemies around it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527773
+    m_Localized: You returned to the village.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527774
+    m_Localized: 'You entered the map: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527775
+    m_Localized: Enter game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527776
+    m_Localized: Choose game mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527777
+    m_Localized: 'Choose your path (the choice is permanent):'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527778
+    m_Localized: Select a slot on the left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527779
+    m_Localized: 'Upgrade succeeded! '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527780
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527781
+    m_Localized: Upgrade item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527782
+    m_Localized: Releases a poison cloud that harms everything inside for several seconds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527783
+    m_Localized: Dashes forward like an arrow and hurts everything in the way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527784
+    m_Localized: Create
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527785
+    m_Localized: Create character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527786
+    m_Localized: Summons fire spirits that attack nearby enemies for 10 s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527787
+    m_Localized: Sends out a fire serpent that explodes at the target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527788
+    m_Localized: Warrior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527789
+    m_Localized: Bone Clan Warrior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527790
+    m_Localized: A vortex of dark fire hits everyone around twice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527791
+    m_Localized: Welcome to Soden, warrior. Beyond the walls roam the Red Fangs, the warriors of the Ash Mist and the Bone Clan. Their chieftain hides in the north-eastern heights.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527792
+    m_Localized: 'Welcome to Fuanoh, '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527793
+    m_Localized: Welcome, warrior! I have the best swords in the whole village.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527794
+    m_Localized: A discharge hits all enemies around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527795
+    m_Localized: Character selection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527796
+    m_Localized: Dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527797
+    m_Localized: Bone Clan Heights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527798
+    m_Localized: Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527799
+    m_Localized: Pack Leader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527800
+    m_Localized: "Black stones are falling from the sky \u2013 Fuanohs. Will you destroy one of them?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527801
+    m_Localized: Lightning strikes from the sky around the target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527802
+    m_Localized: "Beyond the portal in the south-east corner lies Soden. Its plains are ruled by the Red Fangs \u2013 kill 25 of their vagrants."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527803
+    m_Localized: Host a local server and play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527804
+    m_Localized: Weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527805
+    m_Localized: Armour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527806
+    m_Localized: Armourer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527807
+    m_Localized: Armourer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527808
+    m_Localized: Armourer of Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527809
+    m_Localized: "Greetings, stranger. The area around the village is full of wild beasts and strange Fuanoh stones keep appearing\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527810
+    m_Localized: The Broken Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527811
+    m_Localized: Viper Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527812
+    m_Localized: Vanishes from the enemies' sight. Monsters lose their target, the first attack is stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527813
+    m_Localized: 'Change path to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527814
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527815
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527816
+    m_Localized: 'You lost '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527817
+    m_Localized: Bone Clan Berserker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527818
+    m_Localized: 'You chose the path: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527819
+    m_Localized: 'Choose: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527820
+    m_Localized: War Chant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527821
+    m_Localized: A treacherous dagger strike at one target. Stronger from stealth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527822
+    m_Localized: 'You gained '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527823
+    m_Localized: You gained a status point.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527824
+    m_Localized: 'You got: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527825
+    m_Localized: '
+
+      Connected players: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527826
+    m_Localized: '
+
+
+      <color=#ff8866>Come back when you reach level 5.</color>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527827
+    m_Localized: '
+
+
+      Train your skills in window K.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527828
+    m_Localized: hello from the client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527829
+    m_Localized: not chosen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527830
+    m_Localized: Spirit Wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527831
+    m_Localized: Sword Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527832
+    m_Localized: Rune Point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527833
+    m_Localized: Quest complete! Return to the Gate Guard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527834
+    m_Localized: "Quest \u201C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527835
+    m_Localized: 'Quest: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527836
+    m_Localized: Quests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527837
+    m_Localized: 'Lv. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527838
+    m_Localized: Attack value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527839
+    m_Localized: 'Attack value '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527840
+    m_Localized: Offensive sword skills and attack buffs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527841
+    m_Localized: 'Attacks with a fan or bell, strength grows with INT. Less HP, more SP. At level 5 chooses a path: Path of the Flame or Path of the Storm.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527842
+    m_Localized: Black Ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527843
+    m_Localized: Red Potion (L)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527844
+    m_Localized: Red Potion (S)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527845
+    m_Localized: Red Potion (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527846
+    m_Localized: Pure dark and fire magic from afar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527847
+    m_Localized: Jackals attack the villagers who go out for wood. Kill 10 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527848
+    m_Localized: Shaman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527849
+    m_Localized: Critical hit chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527850
+    m_Localized: Luna drop chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527851
+    m_Localized: Piercing hit chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527852
+    m_Localized: 'Success chance: <b>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527853
+    m_Localized: Wide Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527854
+    m_Localized: Broad Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527855
+    m_Localized: A wide slash that hits everything in an arc in front of you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527856
+    m_Localized: Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527857
+    m_Localized: An arrow that leaves a poison cloud behind.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527858
+    m_Localized: "school project \u2022 Unity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527859
+    m_Localized: Iron Helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527860
+    m_Localized: Iron Plate Armour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527861
+    m_Localized: Iron Shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527862
+    m_Localized: No target in range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527863
+    m_Localized: "\u201D complete!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527864
+    m_Localized: "\u2022 Bosses: Silverback, Lord of the Pack (NE) and the Rock Colossus (SW)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527865
+    m_Localized: "\u2022 Fuanoh stones summon monsters and drop skill books and materials.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527866
+    m_Localized: "\u2022 Weak monsters live near the village, they get stronger further away (4 zones).\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527867
+    m_Localized: "\u2022 You get status points for every quarter of the EXP bar (3 per level).\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527868
+    m_Localized: "\u2022 The Gate Guard has quests for you.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527869
+    m_Localized: "\u2022 At the blacksmith you upgrade +0 to +9. On failure the item is destroyed,\n  unless you use a Scroll of Protection.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527870
+    m_Localized: Different game version.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527871
+    m_Localized: 'Commands: /help, /pos, /save, /online'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527872
+    m_Localized: 'Players online: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527873
+    m_Localized: You are playing alone (singleplayer).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527874
+    m_Localized: '     Killed: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527875
+    m_Localized: '  (Fuanohs: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527876
+    m_Localized: ' for '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527877
+    m_Localized: 'Reward: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527878
+    m_Localized: Join server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527879
+    m_Localized: Lunas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527880
+    m_Localized: Not enough lunas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527881
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527882
+    m_Localized: '
+
+      Played: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527883
+    m_Localized: ' or '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527884
+    m_Localized: 'Gender:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527885
+    m_Localized: Male
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527886
+    m_Localized: Female
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527887
+    m_Localized: Storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527888
+    m_Localized: Open storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527889
+    m_Localized: Storekeeper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527890
+    m_Localized: The storage is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527891
+    m_Localized: RMB = to storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527892
+    m_Localized: Shared by all characters. RMB = to inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527893
+    m_Localized: Unequip the item into your inventory first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527894
+    m_Localized: "Welcome to the storage! Whatever you leave here will wait for you \u2013 and your other characters can reach it too. I have five compartments for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527895
+    m_Localized: 'You dropped: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527896
+    m_Localized: "Use it and pick a skill in tier S: raises it by 1 (S1 \u2192 S5)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527897
+    m_Localized: Precious Gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527898
+    m_Localized: "Use it and pick a skill in tier G: raises it by 1 (G1 \u2192 G5)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527899
+    m_Localized: First choose a skill path at the Skill Master.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527900
+    m_Localized: 'new level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527901
+    m_Localized: 'Skill books returned: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527902
+    m_Localized: ', Precious Gems: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527903
+    m_Localized: ' (some are in storage)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527904
+    m_Localized: "choose a skill (\u25B2)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527905
+    m_Localized: 'next: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527906
+    m_Localized: 'Attack speed '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527907
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527908
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527909
+    m_Localized: Master volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527910
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527911
+    m_Localized: Sound effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527912
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527913
+    m_Localized: Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527914
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527915
+    m_Localized: Apply resolution and mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527916
+    m_Localized: on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527917
+    m_Localized: off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527918
+    m_Localized: Frame limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527919
+    m_Localized: unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527920
+    m_Localized: With VSync on, the monitor sets the frame rate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527921
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527922
+    m_Localized: Fullscreen (borderless)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527923
+    m_Localized: Fullscreen (exclusive)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527924
+    m_Localized: Damage reflection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527925
+    m_Localized: Critical hit chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527926
+    m_Localized: Invisible to monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527927
+    m_Localized: HP steal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527928
+    m_Localized: Reduced damage taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527929
+    m_Localized: 'Remaining: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527930
+    m_Localized: Silver Medal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527931
+    m_Localized: Right-click or press Ctrl+G to call your horse and mount it. While you ride, the medal stays with the horse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527932
+    m_Localized: Shadow Wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527933
+    m_Localized: Nevreth Warden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527934
+    m_Localized: Nevreth Archer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527935
+    m_Localized: Stone Crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527936
+    m_Localized: Morvak, Lord of Nevreth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527937
+    m_Localized: Nevreth Depths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527938
+    m_Localized: Exit to Reeka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527939
+    m_Localized: Morvak has fallen! A reward chest appeared in the throne hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527940
+    m_Localized: You have already looted this chest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527941
+    m_Localized: The chest belongs to those who were there when Morvak fell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527942
+    m_Localized: 'You opened Morvak''s chest:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527943
+    m_Localized: "Quest \u201CBoars in the Pasture\u201D: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527944
+    m_Localized: Quest complete! Return to the Stablemaster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527945
+    m_Localized: You don't have a Silver Medal. Get one from the Stablemaster in Reeka (from level 10).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527946
+    m_Localized: You mounted your horse. Ctrl+G = dismount.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527947
+    m_Localized: Free up inventory space for the medal, otherwise you can't dismount.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527948
+    m_Localized: You dismounted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527949
+    m_Localized: I can take you to another village of the realm, or down into the Nevreth Depths (from level 20). Where do you wish to travel? (A portal in the south-east corner of Reeka also leads to Soden.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527950
+    m_Localized: The realm is a long way on foot, isn't it? I have horses for those who prove themselves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527951
+    m_Localized: Stablemaster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527952
+    m_Localized: 'Party invite sent: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527953
+    m_Localized: 'Duel challenge sent: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527954
+    m_Localized: ' is already in another party.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527955
+    m_Localized: The party is full (max. 4 players).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527956
+    m_Localized: ' joined the party.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527957
+    m_Localized: ' declined the party invite.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527958
+    m_Localized: You are already in a duel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527959
+    m_Localized: ' is already fighting another duel.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527960
+    m_Localized: ' declined the duel.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527961
+    m_Localized: ' left the party.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527962
+    m_Localized: The party has disbanded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527963
+    m_Localized: ' invites you to a party.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527964
+    m_Localized: ' challenges you to a duel!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527965
+    m_Localized: 'Duel with '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527966
+    m_Localized: ' starts in 3 seconds!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527967
+    m_Localized: The duel ended without a winner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527968
+    m_Localized: 'You won the duel against '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527969
+    m_Localized: 'You lost the duel against '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527970
+    m_Localized: You moved too far apart, the duel is over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527971
+    m_Localized: 'To: Nevreth Depths (Lv 20+)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527972
+    m_Localized: I can only send you to the Nevreth Depths from level 20.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527973
+    m_Localized: You descended into the Nevreth Depths. Morvak, Lord of Nevreth, waits at the end of the halls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527974
+    m_Localized: Leave party
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527975
+    m_Localized: Invite to party
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527976
+    m_Localized: Challenge to a duel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527977
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527978
+    m_Localized: Decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527979
+    m_Localized: Party
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527980
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527981
+    m_Localized: (far away)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527982
+    m_Localized: " \u2013 click them and attack!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527983
+    m_Localized: Dismount (Ctrl+G)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527984
+    m_Localized: Boars in the Pasture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527985
+    m_Localized: How do you like riding? Right-click the medal in your inventory or press Ctrl+G and the horse will come running.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527986
+    m_Localized: You lost the medal? I'll give you a new one for 50,000 Lun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527987
+    m_Localized: New medal (50,000)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527988
+    m_Localized: You don't have enough Lun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527989
+    m_Localized: 'Tusked Boars from the Wolf Plains keep scaring my horses by the paddock. Kill '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527990
+    m_Localized: " of them and I'll entrust you with a horse. You'll get a Silver Medal \u2013 use it to call your horse at any time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527991
+    m_Localized: 'Reward: Silver Medal (horse), 20,000 EXP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527992
+    m_Localized: " \u2013 right-click it or press Ctrl+G to mount your horse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527993
+    m_Localized: Entrance Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527994
+    m_Localized: North Passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527995
+    m_Localized: Wardens' Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527996
+    m_Localized: East Passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527997
+    m_Localized: Crusher's Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527998
+    m_Localized: Long Passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630527999
+    m_Localized: Shadow Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528000
+    m_Localized: West Passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528001
+    m_Localized: Throne Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528002
+    m_Localized: 'Quest objective complete! Return to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528003
+    m_Localized: Quest objective complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528004
+    m_Localized: 'go to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528005
+    m_Localized: 'New quest: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528006
+    m_Localized: 'Go to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528007
+    m_Localized: "New quest \u201C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528008
+    m_Localized: "\u201D \u2013 go to: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528009
+    m_Localized: "\u201D: place found."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528010
+    m_Localized: The Teleporter will now send you to the Nevreth Depths.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528011
+    m_Localized: 'You earned the title: Hero of Reeka!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528012
+    m_Localized: "Chapter 1 \u2013 Falling Stones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528013
+    m_Localized: "Chapter 2 \u2013 The Broken Seal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528014
+    m_Localized: "Chapter 3 \u2013 The Clans of Soden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528015
+    m_Localized: "Chapter 4 \u2013 The Lord of Nevreth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528016
+    m_Localized: Jackals attack the woodcutters who go to the forest behind the village. They never did that in daylight. Kill 10 of them so people dare to go out again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528017
+    m_Localized: Good work. The woodcutters are back in the forest. But something drove the jackals from their dens... and it wasn't hunger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528018
+    m_Localized: Kill 10 Prowling Jackals (Village Outskirts)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528019
+    m_Localized: Steppe Wolfhounds attack even in broad daylight. They look frightened, as if running from something. Rid us of 15 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528020
+    m_Localized: Fifteen wolves and not one got away. The Old Woman wanted to talk to someone about the stones falling from the sky. Go and see her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528021
+    m_Localized: Kill 15 Steppe Wolfhounds (Village Outskirts)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528022
+    m_Localized: "My grandmother told tales of black stones \u201Cfrom the depths\u201D. They say they call beasts and drive them mad. I thought it was just a fairy tale. Destroy one Fuanoh and tell me what you saw."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528023
+    m_Localized: The beasts gathered around the stone? So it's true... The Blacksmith should see that shard. Go and see him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528024
+    m_Localized: Destroy 1 Fuanoh stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528025
+    m_Localized: A Shard for the Smith
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528026
+    m_Localized: This stone shard is strange. Metal heats up on its own next to it. I need wolf claws to grind it down and find out what it's made of. Bring me 5 Wolf Claws.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528027
+    m_Localized: There is a black vein inside, cold as ice and yet it burns. This is not from our world. The Gate Guard should know that the frost around the stones is no accident.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528028
+    m_Localized: Bring 5 Wolf Claws
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528029
+    m_Localized: Frozen Tracks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528030
+    m_Localized: Frost Wolfhounds have appeared on the plains beyond the ring road. Frost remains wherever they tread. Kill 20 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528031
+    m_Localized: "The frost vanished with them. The Old Woman said the stones \u201Cpoint\u201D somewhere into the mountains. Talk to her."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528032
+    m_Localized: Kill 20 Frost Wolfhounds (Wolf Plains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528033
+    m_Localized: The stones fall more and more often. Destroy five of them. When they crumble, watch where their smoke drifts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528034
+    m_Localized: The smoke always drifts north, to the Tiger Mountains... A seal once stood there. Take this book, it will make you stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528035
+    m_Localized: Destroy 5 Fuanoh stones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528036
+    m_Localized: While we watched the mountains, boars ruined half the fields. The village needs food for the winter. Hunt 20 Tusked Boars.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528037
+    m_Localized: The fields are safe. But the road to the mountains leads through the Bear Woods, and it's worse there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528038
+    m_Localized: Kill 20 Tusked Boars (Wolf Plains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528039
+    m_Localized: Forest Bruins ambush everyone on the road to the mountains. Kill 25 of them so the road is safe again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528040
+    m_Localized: The road is clear. The Skill Master was looking for you, he says he knows something about the lord of the pack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528041
+    m_Localized: Kill 25 Forest Bruins (Bear Woods)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528042
+    m_Localized: Silverback was once an ordinary wolf. Then a stone shard pierced his back and he grew into a giant. Defeat him in the north-east and bring me that shard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528043
+    m_Localized: The shard from his back is still pulsing... Take these books and the rune, you will need your skills.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528044
+    m_Localized: Defeat Silverback, Lord of the Pack (north-east)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528045
+    m_Localized: Mountain Patrol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528046
+    m_Localized: In the Tiger Mountains to the north stood the Broken Seal, an altar meant to lock something away. Go there and see what is left of it. I'll mark it on your minimap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528047
+    m_Localized: The altar is broken from the inside? So it wasn't a storm or an earthquake... Someone broke it on purpose.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528048
+    m_Localized: Go to the Broken Seal (Tiger Mountains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528049
+    m_Localized: Wardens of the Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528050
+    m_Localized: The soldiers who were meant to guard the seal have settled there. Now they guard it against us. Kill 20 Broken Seal Wardens.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528051
+    m_Localized: So the wardens broke it themselves... For your courage, take this armour, the finest our armoury has.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528052
+    m_Localized: Kill 20 Broken Seal Wardens (Tiger Mountains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528053
+    m_Localized: The falling stones woke the Rock Colossus in the south-west, an old guardian of the mountains. Defeat it before it reaches the village!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528054
+    m_Localized: The Colossus has fallen! The whole village is talking about it. But the Teleporter claims he feels something beneath us. Go and see him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528055
+    m_Localized: Defeat the Rock Colossus (south-west)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528056
+    m_Localized: What Lies Beneath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528057
+    m_Localized: When I teleport people, I feel a huge emptiness beneath Reeka. As if a whole city lay down there. The Old Woman knows the old legends, ask her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528058
+    m_Localized: Beneath us lies Nevreth, an ancient prison. The seal kept it shut and now it is open. The Teleporter will send you down there, but be careful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528059
+    m_Localized: Talk to the Old Woman (Reeka)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528060
+    m_Localized: Someone is buying up stone shards, and the trail leads through the portal in the south-east corner of Reeka to Soden. Go there and report to the Guard of Soden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528061
+    m_Localized: From Reeka? Good that you're here. The clans have taken our plains and collect every shard that falls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528062
+    m_Localized: Go to the village of Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528063
+    m_Localized: The Red Fangs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528064
+    m_Localized: The Red Fang clan collects stone shards and sells them. Kill 25 of their vagrants so they see Soden won't give in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528065
+    m_Localized: The vagrants fled. The Armourer would like to talk to you, he is interested in the shards.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528066
+    m_Localized: Kill 25 Red Fang Vagrants (Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528067
+    m_Localized: From a shard of a Fuanoh of Ash I can smelt Black Ore, the hardest metal I know. Destroy 3 Fuanohs of Ash and I'll forge you a weapon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528068
+    m_Localized: Here it is, as promised. Ore from the stones is strong... too strong. The Trader knows who buys it from us.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528069
+    m_Localized: Destroy 3 Fuanohs of Ash (Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528070
+    m_Localized: The Shard Trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528071
+    m_Localized: Someone pays me in gold for every piece of Black Ore. Bring me 10 pieces, I'll hand them over and see who comes to collect them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528072
+    m_Localized: A man in a bone mask came for them. The Bone Clan! But first you must get through the Ash Mist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528073
+    m_Localized: Bring 10 Black Ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528074
+    m_Localized: The mist in the canyon is smoke from burning shards. The Ash Mist Warriors guard it. Kill 30 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528075
+    m_Localized: The mist is thinning. Beyond the canyon lie the Bone Clan Heights.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528076
+    m_Localized: Kill 30 Ash Mist Warriors (Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528077
+    m_Localized: The Bone Clan buys up the ore and builds something with it in the heights. Kill 30 of its warriors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528078
+    m_Localized: The warriors have fallen, but the chieftain is still in the heights. Without him the clan will fall apart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528079
+    m_Localized: Kill 30 Bone Clan Warriors (Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528080
+    m_Localized: The Bone Clan Chieftain rules the north-eastern heights. Defeat him and Soden will be free!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528081
+    m_Localized: You found a map of Nevreth and the key to the seal on the chieftain? So he is opening it from the inside! You must tell the Old Woman in Reeka.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528082
+    m_Localized: Defeat the Bone Clan Chieftain (Soden, north-east)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528083
+    m_Localized: The Descent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528084
+    m_Localized: The chieftain's map shows the way into the depths of Nevreth. The Teleporter will send you there. Go down and look around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528085
+    m_Localized: You went down and came back... Someone commands down there. We must know who.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528086
+    m_Localized: Enter the Nevreth Depths (Teleporter)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528087
+    m_Localized: Patrols in the Depths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528088
+    m_Localized: The halls of Nevreth are guarded by Wardens, old prisoners who serve their master. Kill 20 of them and clear the way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528089
+    m_Localized: The Wardens spoke their master's name? Morvak... The one who calls down the stones. He is in the throne hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528090
+    m_Localized: Kill 20 Nevreth Wardens (Nevreth Depths)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528091
+    m_Localized: The Lord of Nevreth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528092
+    m_Localized: Morvak, Lord of Nevreth, calls the stones down upon our realm. Descend to the throne hall and defeat him. Don't go alone, bring a party.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528093
+    m_Localized: The stones have stopped falling... All of Reeka thanks you. From this day you are the Hero of Reeka. And this weapon is yours.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528094
+    m_Localized: Defeat Morvak, Lord of Nevreth (Throne Hall)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528095
+    m_Localized: access to the Nevreth Depths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528096
+    m_Localized: the title Hero of Reeka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528097
+    m_Localized: Nevreth Depths (locked)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528098
+    m_Localized: "Nevreth is sealed. First find out what lies beneath Reeka (quest \u201CWhat Lies Beneath\u201D)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528099
+    m_Localized: '<b>Windows:</b> I = inventory, C = character, K = skills, L = quests, H = this help, Esc = menu
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528100
+    m_Localized: '<b>Horse:</b> Ctrl+G or right-click the Silver Medal. <b>Party and duel:</b> right-click a player
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528101
+    m_Localized: "\u2022 NPCs with <b>!</b> above their head give quests, <b>?</b> = hand in a quest. Quest log: L.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528102
+    m_Localized: 'Compared to equipped: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528103
+    m_Localized: Nothing equipped in this slot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528104
+    m_Localized: Same stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528105
+    m_Localized: 'Goal: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528106
+    m_Localized: 'Next quest from level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528107
+    m_Localized: "Done \u2013 go to: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528108
+    m_Localized: Kill Tusked Boars (Wolf Plains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528109
+    m_Localized: You have completed every story quest. The whole realm thanks you, hero!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528110
+    m_Localized: I have no quest for you right now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528111
+    m_Localized: 'Your quest: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528112
+    m_Localized: 'Hand it in to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528113
+    m_Localized: 'Your next quest is from: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528114
+    m_Localized: 'from level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528115
+    m_Localized: Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528116
+    m_Localized: The story is complete.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528117
+    m_Localized: You are the Hero of Reeka!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528118
+    m_Localized: "New quest \u2013 go to: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528119
+    m_Localized: 'Available from level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528120
+    m_Localized: Side quests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528121
+    m_Localized: "Boars in the Pasture \u2013 completed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528122
+    m_Localized: "Boars in the Pasture \u2013 new quest from the Stablemaster (Reeka)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528123
+    m_Localized: "Boars in the Pasture \u2013 from level "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528124
+    m_Localized: Chapters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528125
+    m_Localized: Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528126
+    m_Localized: Item comparison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528127
+    m_Localized: Quest complete!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528128
+    m_Localized: Orc Scout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528129
+    m_Localized: Orc Slinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528130
+    m_Localized: Orc Warrior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528131
+    m_Localized: Orc Hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528132
+    m_Localized: Orc Berserker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528133
+    m_Localized: Orc Shaman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528134
+    m_Localized: Orc Crusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528135
+    m_Localized: Orc Veteran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528136
+    m_Localized: Orc Raider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528137
+    m_Localized: Orc Temple Guardian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528138
+    m_Localized: Blood Priest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528139
+    m_Localized: Temple Doombringer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528140
+    m_Localized: Gorthak, Orc Warlord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528141
+    m_Localized: Fuanoh of War
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528142
+    m_Localized: Fuanoh of Blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528143
+    m_Localized: Fuanoh of Ruin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528144
+    m_Localized: Fuanoh of the Curse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528145
+    m_Localized: ' EXP from the chest.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528146
+    m_Localized: ' yet (skill points from level 5, window V).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528147
+    m_Localized: 'Side quest: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528148
+    m_Localized: " \u2013 reward: a horse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528149
+    m_Localized: "New side quest \u201CBoars in the Pasture\u201D \u2013 go to: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528150
+    m_Localized: "The gate of the Puertono temple is sealed. Distant drums echo from inside\u2026 One day the road will lead on through here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528151
+    m_Localized: "Chapter 5 \u2013 Valley of Orcs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528152
+    m_Localized: A Voice from the Valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528153
+    m_Localized: "Since Morvak fell, I sense a new place when I teleport. A valley beyond the mountains with a huge temple in the middle. The orcs call it Puertono. I'll send you there \u2013 look around and come back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528154
+    m_Localized: So it's true. The whole valley belongs to the orcs, and they pray to something in the temple. The Soden Guard knows more about them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528155
+    m_Localized: Go to the Valley of Orcs (Teleporter, Lv 35+)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528156
+    m_Localized: Scouts on the Rim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528157
+    m_Localized: Orc scouts already come all the way to our walls. The valley rim is full of them. Kill 30 so they don't learn where we stand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528158
+    m_Localized: "The scouts have pulled back. The Weapon Master was asking about the stones from the valley \u2013 go see him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528159
+    m_Localized: Kill 30 Orc Scouts (Valley Rim)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528160
+    m_Localized: Stones of War
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528161
+    m_Localized: "The orcs forge their weapons by the Fuanoh stones \u2013 it makes the metal harder. Destroy 3 Fuanohs of War on the valley rim so they have nowhere to forge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528162
+    m_Localized: Without the stones their weapons crack. Here's something from my workshop. The Gate Guard in Reeka wanted news from the valley.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528163
+    m_Localized: Destroy 3 Fuanohs of War (Valley Rim)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528164
+    m_Localized: Hunters in the Ravine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528165
+    m_Localized: Orc hunters shoot from the Totem Ravine at anyone heading to the temple. Kill 30 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528166
+    m_Localized: The ravine is easier to pass now. But the Old Woman says the shamans there summon the spirits of the stones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528167
+    m_Localized: Kill 30 Orc Hunters (Totem Ravine)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528168
+    m_Localized: Shamans and Totems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528169
+    m_Localized: The ravine shamans gather the smoke of shattered stones into their totems. Kill 25 Orc Shamans before they gather enough.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528170
+    m_Localized: "The smoke is gone. Their totems bore the same signs as the seal in the Tiger Mountains\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528171
+    m_Localized: Kill 25 Orc Shamans (Totem Ravine)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528172
+    m_Localized: Blood Stones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528173
+    m_Localized: "The Fuanohs of Blood and Ruin give the orcs strength. Destroy 4 stones in the valley \u2013 any of them, as long as there are fewer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528174
+    m_Localized: Can you feel the valley weakening? Now the Blood Tusk veterans and their warlord.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528175
+    m_Localized: Destroy 4 Fuanoh stones (Valley of Orcs)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528176
+    m_Localized: Blood Tusks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528177
+    m_Localized: Veterans of the Blood Tusk clan hold the camps around the temple. Kill 30 Orc Veterans.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528178
+    m_Localized: The camps are burning. Only the one who leads them remains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528179
+    m_Localized: Kill 30 Orc Veterans (Blood Tusk Camps)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528180
+    m_Localized: Warlord Gorthak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528181
+    m_Localized: "Gorthak, the orc warlord, holds a fortified camp in the northeast of the valley. Defeat him \u2013 bring a party."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528182
+    m_Localized: Gorthak has fallen! On him you found a black ore key bearing the temple's sign. The Old Woman in Reeka will know what to do with it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528183
+    m_Localized: Defeat Gorthak, Orc Warlord (Valley of Orcs, northeast)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528184
+    m_Localized: The Temple Gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528185
+    m_Localized: "That key\u2026 it's half of a seal. Go to the gate of the Puertono temple in the middle of the valley and see if it fits."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528186
+    m_Localized: "It doesn't fit \u2013 the gate is sealed from the inside, just like Nevreth once was. Something big lies behind it. When the time comes, we will open it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528187
+    m_Localized: Go to the gate of the Puertono temple (valley centre)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528188
+    m_Localized: Temple Guardians
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528189
+    m_Localized: The orc temple guardians sense someone is interested in the gate. Kill 30 of them so the temple stays as it is until we open it ourselves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528190
+    m_Localized: "The temple foothills are silent. The valley is calm for now\u2026 But your road continues beyond that gate. Soon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528191
+    m_Localized: Kill 30 Orc Temple Guardians (Temple Foothills)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528192
+    m_Localized: "Welcome to the Puertono temple. All around us lies the Valley of Orcs \u2013 the strongest are near the temple, they grow weaker toward the rim. Where shall I send you?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528193
+    m_Localized: I can send you to another village of the realm, to the Valley of Orcs (from level 35), or down into the Nevreth Underground (from level 20). Where do you wish to travel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528194
+    m_Localized: "Valley of Orcs \u2013 Puertono"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528195
+    m_Localized: Puertono Temple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528196
+    m_Localized: Temple Foothills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528197
+    m_Localized: Blood Tusk Camps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528198
+    m_Localized: Totem Ravine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528199
+    m_Localized: Valley Rim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528200
+    m_Localized: "Different game version \u2013 the server has version "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528201
+    m_Localized: Equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528202
+    m_Localized: Use Protection Scroll (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528203
+    m_Localized: Valley of Orcs (from Lv 35)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528204
+    m_Localized: 'To: Valley of Orcs (Lv 35+)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528205
+    m_Localized: 'To: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528206
+    m_Localized: I'll let you into the Valley of Orcs from level 35. The orcs there spare no one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528207
+    m_Localized: The strongest orcs are by the temple. Follow the roads out to the valley rim, where they are weaker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528208
+    m_Localized: '<b>Windows:</b> I = inventory, C = character, V = skills, N = quests, M = map, H = this help, F3 = performance, Esc = menu
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528209
+    m_Localized: '<b>Left Alt</b> (hold) = names of all characters and monsters nearby
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528210
+    m_Localized: '<b>Inventory:</b> LMB = pick up/place item (or drag), RMB = use / equip / sell
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528211
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528212
+    m_Localized: NPC with a quest for you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528213
+    m_Localized: Fuanoh stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528214
+    m_Localized: Portal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528215
+    m_Localized: M = close map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528216
+    m_Localized: "Do you want item tooltips to show how much better or worse they are than what you have equipped? (green = better, red = worse)\n\nYou can change this any time in Menu \u2192 Settings."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528217
+    m_Localized: Yes, turn on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528218
+    m_Localized: No, thanks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528219
+    m_Localized: Item comparison is on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528220
+    m_Localized: Item comparison is off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528221
+    m_Localized: 'Keep new resolution (reverts in '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528222
+    m_Localized: Camera shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528223
+    m_Localized: Screen effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528224
+    m_Localized: Graphics quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528225
+    m_Localized: low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528226
+    m_Localized: medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528227
+    m_Localized: high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528228
+    m_Localized: Shadows, view distance of details and monsters, ground detail.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528229
+    m_Localized: 'Monsters: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528230
+    m_Localized: 'Draw calls: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528231
+    m_Localized: 'Quality: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1630528232
+    m_Localized: "LMB = buy (Shift = 10\xD7), drag an item here = sell"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

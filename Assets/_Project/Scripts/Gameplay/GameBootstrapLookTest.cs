@@ -1,0 +1,83 @@
+using System.Collections;
+using UnityEngine;
+
+namespace M2
+{
+    /// <summary>Rychlý vizuální test (-featuretest &lt;složka&gt; -looktest): kůň v klidu a ve cvalu, země na všech mapách.</summary>
+    public partial class GameBootstrap
+    {
+        IEnumerator LookTest(string dir, System.Text.StringBuilder log)
+        {
+            var ch = player.ch;
+            // obchod (mřížka), kovář (2 × 1), slot zbraně, panel F3
+            GameUI.ShowStats = true;
+            foreach (var n in world.npcs)
+                if (n != null && n.kind == NpcKind.WeaponShop && WorldMap.At(n.transform.position).index == 0)
+                { player.TeleportTo(n.transform.position + n.transform.forward * 3f, n.transform.eulerAngles.y + 180f); gameUI.TestOpenShop(n); break; }
+            yield return Shot(dir, "u00_shop_grid", 1.5f);
+            gameUI.TestOpenShop(null);
+            foreach (var n in world.npcs)
+                if (n != null && n.kind == NpcKind.Blacksmith && WorldMap.At(n.transform.position).index == 0)
+                { player.TeleportTo(n.transform.position + n.transform.forward * 3f, n.transform.eulerAngles.y + 180f); gameUI.TestOpenSmith(ch.data.equipment[0], n); break; }
+            yield return Shot(dir, "u01_smith_2x1", 0.8f);
+            gameUI.TestOpenSmith(null);
+            GameUI.ShowStats = false;
+            // ikony materiálů a lektvarů v inventáři + jejich tvary na zemi
+            {
+                var ids = new[] { "red_potion_s", "red_potion_m", "red_potion_l", "blue_potion_l", "mat_wolf_claw", "mat_boar_tusk", "mat_bear_gall", "mat_black_ore", "enchant_item", "reinforce_item", "blessing_scroll", "skill_book", "precious_gem" };
+                foreach (var id in ids) ch.inv.Add(new ItemInstance(id, 3));
+                var pt = player.transform;
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    float row = i < 7 ? 0f : 1f, col = i < 7 ? i - 3f : i - 10f;
+                    world.SpawnDrop(new ItemInstance(ids[i]), 0, pt.position - pt.forward * (1.2f + row * 0.9f) + pt.right * col * 0.6f, 0);
+                }
+                gameUI.TestShowInv(true);
+                yield return Shot(dir, "u02_items", 1.2f);
+                gameUI.TestShowInv(false);
+            }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-uionly") >= 0) yield break;
+            ch.inv.Add(new ItemInstance("horse_medal"));
+            var medal = ch.FindItem("horse_medal");
+            if (medal != null) player.UseItem(medal);
+            yield return new WaitForSeconds(0.3f);
+            if (!player.Mounted) player.ToggleMount();
+            yield return new WaitForSeconds(0.3f);
+            var horse = player.GetComponentInChildren<QuadrupedRig>();
+            log.AppendLine("mounted=" + player.Mounted + " horseNeck=" + (horse != null && horse.neck != null) + " shins=" + (horse != null && horse.shins[0] != null));
+            var start = WorldMap.All[0].townSpawn + new Vector3(0, 0, 70f);
+            player.TeleportTo(start, 90f);
+            camRig.yaw = 0f; camRig.pitch = 12f; camRig.distance = 5.5f;
+            yield return Shot(dir, "l00_horse_idle", 2.5f);
+            MoveDestField.SetValue(player, (Vector3?)(start + Vector3.right * 200f));
+            for (int i = 0; i < 4; i++) { camRig.yaw = 0f; yield return Shot(dir, "l01_horse_run_" + i, i == 0 ? 1.0f : 0.13f); }
+            MoveDestField.SetValue(player, null);
+            player.ToggleMount();
+            // bloom: vypnuto / jemný / výrazný v Nevrethu (pochodně) a na louce (obloha nesmí zářit)
+            {
+                gameUI.TestSettings(false); gameUI.TestClose();
+                int keep = GfxQuality.Bloom;
+                var spots = new System.Collections.Generic.List<(string, Vector3)>();
+                foreach (var m in WorldMap.All) if (m.IsDungeon) { spots.Add(("nevreth", m.townSpawn)); break; }
+                spots.Add(("meadow", WorldMap.All[0].origin + new Vector3(110f, 0, 130f)));
+                foreach (var (nm, pos) in spots)
+                {
+                    player.TeleportTo(pos, 0f);
+                    camRig.yaw = 0f; camRig.pitch = 10f; camRig.distance = 6f;
+                    for (int i = 0; i < 3; i++) { GfxQuality.Bloom = i; yield return Shot(dir, "b_" + nm + "_" + i, i == 0 ? 2f : 0.6f); }
+                }
+                GfxQuality.Bloom = keep;
+            }
+            // země zblízka i zdálky na každé mapě
+            foreach (var m in WorldMap.All)
+            {
+                var p = m.IsDungeon ? m.townSpawn : m.origin + new Vector3(110f, 0, 130f);
+                player.TeleportTo(p, 45f);
+                camRig.yaw = 45f; camRig.pitch = 35f; camRig.distance = 7f;
+                yield return Shot(dir, "l1" + m.index + "_ground_near", 2f);
+                if (!m.IsDungeon) { camRig.pitch = 20f; camRig.distance = 22f; yield return Shot(dir, "l1" + m.index + "_ground_far", 0.8f); }
+            }
+        }
+    }
+}
+

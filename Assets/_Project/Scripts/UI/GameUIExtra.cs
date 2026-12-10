@@ -1,0 +1,147 @@
+using UnityEngine;
+
+namespace M2
+{
+    /// <summary>
+    /// Další části herního UI: velká mapa lokace (M), otázka na porovnání předmětů u nové postavy
+    /// a jména všech postav v okolí při držení levého Altu.
+    /// </summary>
+    public partial class GameUI
+    {
+        // ---------- velká mapa (M) ----------
+        bool showBigMap;
+        public bool TestBigMap { get => showBigMap; set => showBigMap = value; }
+        // ---------- přístup pro testy ----------
+        public Rect TestInvRect => invRect;
+        public static float TestEquipAreaH => EquipAreaH;
+        public void TestOpenShop(Npc n) { shopNpc = n; showInv = n != null; }
+        public void TestShowInv(bool on) { showInv = on; }
+        public void TestOpenSmith(ItemInstance it, Npc smith = null) { if (smith != null) smithNpc = smith; showSmith = it != null; smithItem = it; showInv = it != null; }
+        public static Rect TestEquipSlot(int i) => equipLayout[i];
+        public ItemInstance TestSmithItem => smithItem;
+        public bool TestSmithBless => smithUseBless;
+        public void TestShowComparePrompt() { showComparePrompt = true; }
+        public void TestCloseSmith() { showSmith = false; }
+
+        /// <summary>Okno kováře: vždy prázdné políčko a vypnutý Svitek ochrany (předmět ze stejného okna nezůstává „zaseknutý“).</summary>
+        public void OpenSmith(Npc n) { showSmith = true; smithNpc = n; smithItem = null; smithUseBless = false; smithResult = ""; dialogNpc = null; showInv = true; }
+
+        /// <summary>Levý Alt: jména všech NPC a monster v okolí (do AltRange metrů).</summary>
+        public const float AltRange = 40f;
+        public bool AltNames => player != null && !ChatFocused && (In.Key(KeyCode.LeftAlt) || testAltNames);
+        public bool testAltNames;
+
+        void DrawBigMap()
+        {
+            var map = WorldMap.At(player.transform.position);
+            if (map == null || map.minimapTex == null) { showBigMap = false; return; }
+            float size = Mathf.Min(H - 170f, 620f);
+            var frame = new Rect(W / 2 - size / 2 - 12, H / 2 - size / 2 - 44, size + 24, size + 84);
+            Window(ref frame, 14, map.index == Dungeon.MapIndex ? Loc.T("Podzemí Nevreth") : map.mapName, ref showBigMap);
+            var r = new Rect(frame.x + 12, frame.y + 32, size, size);
+            float mapSize = map.MapSize;
+            GUI.DrawTexture(r, map.minimapTex);
+            UIStyle.DrawBorder(r, new Color(0.55f, 0.42f, 0.22f));
+            float k = size / mapSize;
+            Vector2 ToMap(Vector3 wp) => new Vector2(r.x + (wp.x - map.origin.x + mapSize / 2f) * k, r.yMax - (wp.z - map.origin.z + mapSize / 2f) * k);
+            bool repaint = Event.current.type == EventType.Repaint;
+            bool blink = Mathf.Repeat(Time.unscaledTime, 0.8f) < 0.45f;
+
+            // kameny Fuanoh
+            if (repaint)
+                foreach (var m in World.I.monsters.Values)
+                {
+                    if (m == null || m.dead || !m.def.isMetin || WorldMap.At(m.transform.position) != map) continue;
+                    var p = ToMap(m.transform.position);
+                    UIStyle.Fill(new Rect(p.x - 4, p.y - 4, 8, 8), new Color(0.15f, 0.05f, 0.2f));
+                    UIStyle.Fill(new Rect(p.x - 3, p.y - 3, 6, 6), new Color(0.8f, 0.35f, 1f));
+                }
+            // portály
+            foreach (var po in Portal.All)
+            {
+                if (po == null || WorldMap.At(po.transform.position) != map) continue;
+                var p = ToMap(po.transform.position);
+                UIStyle.Fill(new Rect(p.x - 5, p.y - 5, 10, 10), new Color(0.5f, 0.9f, 1f));
+                UIStyle.Shadow(new Rect(p.x - 90, p.y + 5, 180, 16), po.label, UIStyle.labelCenter, new Color(0.6f, 0.9f, 1f));
+            }
+            // NPC: tečka a jméno; NPC s úkolem, který teď můžeš dělat (! nebo ?), bliká
+            foreach (var n in World.I.npcs)
+            {
+                if (n == null || WorldMap.At(n.transform.position) != map) continue;
+                var p = ToMap(n.transform.position);
+                var mk = Quests.MarkFor(n, player.ch);
+                bool quest = mk == Quests.Mark.Available || mk == Quests.Mark.Ready;
+                Color c = quest ? (blink ? new Color(1f, 0.9f, 0.2f) : new Color(1f, 0.55f, 0.1f)) : new Color(0.4f, 0.8f, 1f);
+                float s = quest ? 8 : 6;
+                UIStyle.Fill(new Rect(p.x - s / 2 - 1, p.y - s / 2 - 1, s + 2, s + 2), new Color(0, 0, 0, 0.7f));
+                UIStyle.Fill(new Rect(p.x - s / 2, p.y - s / 2, s, s), c);
+                if (quest) UIStyle.Shadow(new Rect(p.x - 10, p.y - 24, 20, 18), "<b>" + MarkText(mk) + "</b>", UIStyle.labelCenter, blink ? MarkColor(mk) : new Color(1f, 0.55f, 0.1f));
+            }
+            // jména NPC až nakonec (nad tečkami); u blízkých NPC ve vesnici se jména střídají, aby se nepřekrývala
+            int idx = 0;
+            foreach (var n in World.I.npcs)
+            {
+                if (n == null || WorldMap.At(n.transform.position) != map) continue;
+                var p = ToMap(n.transform.position);
+                bool up = (idx++ % 2) == 0;
+                UIStyle.Shadow(new Rect(p.x - 60, up ? p.y - 17 - (Quests.MarkFor(n, player.ch) != Quests.Mark.None ? 12 : 0) : p.y + 3, 120, 14), n.npcName, UIStyle.labelSmallCenter, new Color(0.75f, 0.92f, 1f));
+            }
+            // cíl „dojdi na místo“
+            var cq = Quests.Current(player.ch.data);
+            if (cq != null && player.ch.data.questAccepted && cq.type == QuestType.Goto && cq.target == "seal" && player.ch.data.questProgress < 1 && map.index == 0)
+            {
+                var p = ToMap(Quests.SealPos);
+                UIStyle.Shadow(new Rect(p.x - 10, p.y - 10, 20, 20), "<b>X</b>", UIStyle.labelCenter, blink ? new Color(1f, 0.85f, 0.25f) : new Color(1f, 0.55f, 0.1f));
+            }
+            // ostatní hráči
+            foreach (var a in World.I.avatars)
+            {
+                if (a == null || a == player || WorldMap.At(a.transform.position) != map) continue;
+                var p = ToMap(a.transform.position);
+                UIStyle.Fill(new Rect(p.x - 3, p.y - 3, 6, 6), new Color(0.15f, 0.65f, 0.2f));
+            }
+            // hráč – světle zelená tečka
+            PlayerDot(ToMap(player.transform.position), 14f);
+            // legenda
+            float ly = r.yMax + 8, lx = r.x;
+            void Legend(Color c, string t) { UIStyle.Fill(new Rect(lx, ly + 5, 8, 8), c); GUI.Label(new Rect(lx + 12, ly, 150, 18), t, UIStyle.labelSmall); lx += 24 + UIStyle.labelSmall.CalcSize(new GUIContent(t)).x; }
+            Legend(new Color(0.55f, 1f, 0.45f), Loc.T("Ty"));
+            Legend(new Color(0.4f, 0.8f, 1f), Loc.T("NPC"));
+            Legend(new Color(1f, 0.85f, 0.2f), Loc.T("NPC s úkolem pro tebe"));
+            Legend(new Color(0.8f, 0.35f, 1f), Loc.T("Kámen Fuanoh"));
+            Legend(new Color(0.5f, 0.9f, 1f), Loc.T("Portál"));
+            GUI.Label(new Rect(r.x, ly + 18, r.width, 18), Loc.T("M = zavřít mapu"), UIStyle.labelSmall);
+        }
+
+        // ---------- otázka na porovnání předmětů (první postava) ----------
+        bool showComparePrompt;
+        public bool TestComparePrompt => showComparePrompt;
+
+        public void MaybeAskCompare()
+        {
+            if (!SettingsUI.CompareAsked && player != null && player.ch.data.playTimeSeconds < 5) showComparePrompt = true;
+        }
+
+        void DrawComparePrompt()
+        {
+            var r = new Rect(W / 2 - 210, H / 2 - 110, 420, 190);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            GUI.Label(new Rect(r.x, r.y + 8, r.width, 22), Loc.T("Porovnání předmětů"), UIStyle.title);
+            GUI.Label(new Rect(r.x + 18, r.y + 40, r.width - 36, 90),
+                Loc.T("Chceš u předmětů v popisku vidět, o kolik jsou lepší nebo horší než to, co máš nasazené? (zeleně lepší, červeně horší)\n\nKdykoliv to můžeš změnit v Menu → Nastavení."), UIStyle.label);
+            if (GUI.Button(new Rect(r.x + 40, r.yMax - 44, 150, 30), Loc.T("Ano, zapnout"), UIStyle.button)) AnswerCompare(true);
+            if (GUI.Button(new Rect(r.xMax - 190, r.yMax - 44, 150, 30), Loc.T("Ne, děkuji"), UIStyle.button)) AnswerCompare(false);
+        }
+
+        public void AnswerCompare(bool yes)
+        {
+            SettingsUI.CompareItems = yes;
+            SettingsUI.CompareAsked = true;
+            PlayerPrefs.Save();
+            showComparePrompt = false;
+            player.ch.Msg(yes ? Loc.T("Porovnání předmětů je zapnuté.") : Loc.T("Porovnání předmětů je vypnuté."), new Color(0.8f, 0.95f, 1f));
+        }
+    }
+}

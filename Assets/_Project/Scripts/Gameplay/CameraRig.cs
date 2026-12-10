@@ -1,0 +1,105 @@
+using UnityEngine;
+
+namespace M2
+{
+    /// <summary>Kamera jako v Metin2: orbit kolem hráče, pravé tlačítko otáčí, kolečko/R/F zoom, Q/E otočení, T/G náklon.</summary>
+    public class CameraRig : MonoBehaviour
+    {
+        public Transform target;
+        public float yaw = 0f, pitch = 28f, distance = 9f;
+        public Camera cam;
+        public bool menuMode;
+        float menuT;
+        // otáčení pravým tlačítkem: začne jen mimo UI (PTM na předmět v inventáři kamerou neotočí);
+        // po prvním pohybu se kurzor zamkne na místě a po puštění se vrátí tam, kde byl
+        bool rmbHeld; float rmbMoved; Vector2 lockPos;
+        public static bool Rotating { get; private set; }
+        public static Vector2 RotateCursorPos { get; private set; }
+        /// <summary>Otřes kamery (zásah, kritický úder, výbuch kamene…): síla v metrech, doznívá.</summary>
+        public static float shake;
+        public static void Shake(float amount) { if (SettingsUI.CameraShake) shake = Mathf.Max(shake, amount); }
+
+        void Awake() { cam = GetComponent<Camera>(); }
+
+        void LateUpdate()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (menuMode)
+            {
+                // pomalý průlet nad vesnicí v menu
+                menuT += dt * 0.05f;
+                Vector3 c = new Vector3(0, 0, 0);
+                Vector3 p = c + new Vector3(Mathf.Sin(menuT) * 30f, 16f, Mathf.Cos(menuT) * 30f);
+                transform.position = p;
+                transform.rotation = Quaternion.LookRotation(c + Vector3.up * 2f - p);
+                return;
+            }
+            if (target == null) return;
+            bool typing = GameUI.I != null && GameUI.I.ChatFocused;
+            if (In.MouseDown(1) && (GameUI.I == null || !GameUI.I.MouseOverUI)) { rmbHeld = true; rmbMoved = 0f; lockPos = In.MousePos; }
+            if (rmbHeld && In.Mouse(1))
+            {
+                Vector2 d = In.MouseDelta;
+                rmbMoved += d.magnitude;
+                if (rmbMoved > 4f)
+                {
+                    if (!Rotating)
+                    {
+                        Rotating = true; RotateCursorPos = lockPos;
+                        Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+                    }
+                    yaw += d.x * 0.3f;
+                    pitch = Mathf.Clamp(pitch - d.y * 0.2f, 5f, 75f);
+                }
+            }
+            else if (rmbHeld) EndRotate();
+            if (!typing)
+            {
+                if (In.Key(KeyCode.Q)) yaw -= 90f * dt;
+                if (In.Key(KeyCode.E)) yaw += 90f * dt;
+                if (In.Key(KeyCode.R)) distance -= 8f * dt;
+                if (In.Key(KeyCode.F)) distance += 8f * dt;
+                if (In.Key(KeyCode.T)) pitch = Mathf.Clamp(pitch + 40f * dt, 5f, 75f);
+                if (In.Key(KeyCode.G) && !In.Ctrl) pitch = Mathf.Clamp(pitch - 40f * dt, 5f, 75f);
+            }
+            if (GameUI.I == null || !GameUI.I.MouseOverUI)
+                distance -= In.Scroll * 1.2f;
+            distance = Mathf.Clamp(distance, 3f, 18f);
+
+            Vector3 focus = target.position + Vector3.up * 1.5f;
+            Quaternion rot = Quaternion.Euler(pitch, yaw, 0);
+            Vector3 pos = focus - rot * Vector3.forward * distance;
+            // podzemí: kamera nesmí zajet do skály za stěnou chodby – přiblížit ji
+            if (Dungeon.In(target.position) && Dungeon.Walkable(target.position, 0.1f))
+                for (float d = distance; d > 2.5f; d -= 0.5f)
+                {
+                    pos = focus - rot * Vector3.forward * d;
+                    if (pos.y > Dungeon.RockHeight + 1.5f || Dungeon.Walkable(pos, 0.6f)) break;
+                }
+            if (WorldMap.I != null)
+            {
+                float gh = WorldMap.HeightAt(pos.x, pos.z) + 0.6f;
+                if (pos.y < gh) pos.y = gh;
+            }
+            transform.position = pos;
+            transform.rotation = Quaternion.LookRotation(focus - pos);
+            if (shake > 0.001f)
+            {
+                float t = Time.time * 38f;
+                transform.position += transform.rotation * new Vector3(Mathf.PerlinNoise(t, 1.3f) - 0.5f, Mathf.PerlinNoise(2.7f, t) - 0.5f, 0f) * shake * 2f;
+                shake = Mathf.MoveTowards(shake, 0f, dt * (0.6f + shake * 6f));
+            }
+        }
+
+        void EndRotate()
+        {
+            rmbHeld = false;
+            if (!Rotating) return;
+            Rotating = false;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            In.WarpMouse(lockPos);
+        }
+
+        void OnDisable() { if (Rotating) EndRotate(); }
+    }
+}
