@@ -114,6 +114,21 @@ namespace M2
                 gameUI.TestBigMap = true;
                 yield return Shot(dir, "v124_bigmap_reeka", 1f);
                 gameUI.TestBigMap = false;
+                // šipka hráče musí zůstat ve středu minimapy i při natočení a zvětšeném UI
+                {
+                    int keepScale = SettingsUI.UiScaleIndex;
+                    foreach (var (sc, yaw) in new[] { (1, 135f), (3, 250f) })
+                    {
+                        SettingsUI.UiScaleIndex = sc;
+                        player.TeleportTo(WorldMap.All[0].origin + new Vector3(0, 0, 8f), yaw);
+                        camRig.yaw = yaw;
+                        yield return Shot(dir, "v124_arrow_s" + sc + "_y" + (int)yaw, 1.5f);
+                        gameUI.TestBigMap = true;
+                        yield return Shot(dir, "v124_arrow_big_s" + sc + "_y" + (int)yaw, 0.8f);
+                        gameUI.TestBigMap = false;
+                    }
+                    SettingsUI.UiScaleIndex = keepScale;
+                }
                 SettingsUI.TestTab(2); gameUI.TestSettings(true);
                 yield return Shot(dir, "v124_settings_controls", 1f);
                 gameUI.TestSettings(false); gameUI.TestClose(); SettingsUI.TestTab(0);

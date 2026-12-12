@@ -151,6 +151,7 @@ namespace M2
             SettingsUI.CompareAsked = true;
             PlayerPrefs.Save();
             showComparePrompt = false;
+            if (helpOnStart) { showHelp = true; helpOnStart = false; }
             player.ch.Msg(yes ? Loc.T("Porovnání předmětů je zapnuté.") : Loc.T("Porovnání předmětů je vypnuté."), new Color(0.8f, 0.95f, 1f));
         }
     }

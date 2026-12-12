@@ -168,6 +168,38 @@ namespace M2
                 yield return Events(Ev(EventType.MouseDown, h6), Ev(EventType.MouseDrag, (h6 + mid) / 2f), Ev(EventType.MouseUp, mid));
                 log.AppendLine("Hotbar drag-out clears slot: " + (hb[6] == null && gameUI.TestDragState == 0 ? "OK" : "FAIL (slot " + (hb[6] != null ? "kept" : "empty") + ", drag=" + gameUI.TestDragState + ")"));
             }
+            // v0.12.4: Enter na prázdný chat ho zavře (a stejný stisk ho z Input Systemu znovu neotevře)
+            {
+                gameUI.TestOpenChat();
+                yield return new WaitForSecondsRealtime(0.4f);
+                bool opened = gameUI.ChatFocused;
+                gameUI.testKey = KeyCode.Return;
+                gameUI.testEvents.Enqueue((EventType.KeyDown, Vector2.zero));
+                while (gameUI.testEvents.Count > 0) yield return null;
+                bool closed = !gameUI.ChatFocused;
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (kb != null)
+                {
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Enter));
+                    yield return null; yield return null;
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                }
+                for (int i = 0; i < 10; i++) yield return null;
+                bool stays = !gameUI.ChatFocused;
+                log.AppendLine("Chat Enter on empty: opened=" + opened + " closed=" + closed + " staysClosed=" + stays + " keyboard=" + (kb != null) + (opened && closed && stays ? " OK" : " FAIL"));
+                // nápověda při prvním vstupu postavy: stará postava ne, nová ano
+                gameUI.TestClose();
+                gameUI.HelpOnStart();
+                bool oldNo = !gameUI.TestHelpShown;
+                var pt = ch.data.playTimeSeconds; ch.data.playTimeSeconds = 0;
+                bool cmp = SettingsUI.CompareAsked; SettingsUI.CompareAsked = true;
+                gameUI.HelpOnStart();
+                bool newYes = gameUI.TestHelpShown;
+                ch.data.playTimeSeconds = pt; SettingsUI.CompareAsked = cmp;
+                yield return Shot(dir, "f124_help_first_start", 0.5f);
+                gameUI.TestClose();
+                log.AppendLine("Help on first start: old char hidden=" + oldNo + " new char shown=" + newYes + (oldNo && newYes ? " OK" : " FAIL"));
+            }
             // v0.12.4: přebindování kláves (logika: výchozí Ctrl+F3, kolize, návrat na výchozí)
             {
                 Keybinds.ResetAll();

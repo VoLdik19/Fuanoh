@@ -55,6 +55,7 @@ namespace M2
             player = p;
             p.ch.OnMessage += (s, c) => AddChat(s, c);
             showComparePrompt = false; MaybeAskCompare();
+            HelpOnStart();
             invRect = new Rect(0, 0, 190, 584);
             storeRect = new Rect(0, 0, 190, 400);
             charRect = new Rect(10, 70, 240, 360);
@@ -110,7 +111,7 @@ namespace M2
                 if (Keybinds.Down(Act.Quests)) { showQuestLog = !showQuestLog; WindowSound(); }
                 if (Keybinds.Down(Act.Map)) { showBigMap = !showBigMap; WindowSound(); }
                 if (Keybinds.Down(Act.PerfPanel)) ShowStats = !ShowStats;
-                if (In.KeyDown(KeyCode.Escape))
+                if (In.KeyDown(KeyCode.Escape) && Time.unscaledTime - chatClosedAt > 0.25f)
                 {
                     if (drag != DragKind.None) drag = DragKind.None;
                     else if (Trade.Active) Trade.Cancel();
@@ -120,7 +121,8 @@ namespace M2
                     else if (showInv || showChar || showSkills || showHelp || showQuestLog) { showInv = showChar = showSkills = showHelp = showQuestLog = false; }
                     else showEsc = !showEsc;
                 }
-                if (In.KeyDown(KeyCode.Return) || In.KeyDown(KeyCode.KeypadEnter)) focusChatNext = true;
+                // Enter, kterým se chat právě zavřel, ho nesmí hned znovu otevřít (IMGUI a Input System hlásí stisk v jiném snímku)
+                if ((In.KeyDown(KeyCode.Return) || In.KeyDown(KeyCode.KeypadEnter)) && Time.unscaledTime - chatClosedAt > 0.25f) focusChatNext = true;
             }
             // zavřít obchod, když hráč odejde
             var near = shopNpc ?? dialogNpc;
@@ -227,7 +229,8 @@ namespace M2
             {
                 var saved = new Event(Event.current);
                 var (t, pos) = testEvents.Dequeue();
-                try { var ev = new Event(saved) { type = t, button = 0, clickCount = 1 }; GUIPass(ev, pos); } finally { Event.current = saved; }
+                try { var ev = new Event(saved) { type = t, button = 0, clickCount = 1 };
+                if (t == EventType.KeyDown) { ev.keyCode = testKey; ev.character = '\0'; } GUIPass(ev, pos); } finally { Event.current = saved; }
             }
         }
 
@@ -610,6 +613,7 @@ namespace M2
             {
                 focusChatNext = false;
                 ChatFocused = true;
+                chatOpenedAt = Time.unscaledTime;
             }
             if (ChatFocused)
             {
@@ -619,21 +623,37 @@ namespace M2
                 var e = Event.current;
                 if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
                 {
-                    SubmitChat();
+                    // Enter, který chat otevřel, může do IMGUI dorazit o snímek později – ten chat hned nezavře
+                    if (Time.unscaledTime - chatOpenedAt > 0.15f) SubmitChat();
                     e.Use();
                     return;
                 }
-                if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { ChatFocused = false; chatInput = ""; e.Use(); return; }
+                if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { ChatFocused = false; chatInput = ""; chatClosedAt = Time.unscaledTime; e.Use(); return; }
                 chatInput = GUI.TextField(r, chatInput, 120, UIStyle.textField);
                 GUI.FocusControl("chat");
             }
         }
 
+        float chatClosedAt = -1f;
+        bool helpOnStart;
+        float chatOpenedAt = -1f;
+        public void TestOpenChat() { focusChatNext = true; }
+        public KeyCode testKey = KeyCode.Return;
+
+        /// <summary>Nápověda s ovládáním při prvním vstupu postavy do hry (až po případné otázce na porovnání předmětů).</summary>
+        public void HelpOnStart()
+        {
+            helpOnStart = player.ch.data.playTimeSeconds < 5;
+            showHelp = helpOnStart && !showComparePrompt;
+            if (showHelp) helpOnStart = false;
+        }
+        public bool TestHelpShown => showHelp;
         void SubmitChat()
         {
             string t = chatInput.Trim();
             chatInput = "";
             ChatFocused = false;
+            chatClosedAt = Time.unscaledTime;
             GUI.FocusControl(null);
             if (t.Length == 0) return;
             if (t.StartsWith("/"))
@@ -738,8 +758,9 @@ namespace M2
         /// <summary>Hráč na mapě: šipka natočená podle směru postavy (sever nahoře).</summary>
         public static void PlayerArrow(Vector2 c, float size, float yaw)
         {
+            // otočení kolem středu v souřadnicích UI (RotateAroundPivot ignoruje zvětšení UI a šipka pak ujížděla)
             var m = GUI.matrix;
-            GUIUtility.RotateAroundPivot(yaw, c);
+            GUI.matrix = m * Matrix4x4.TRS(c, Quaternion.Euler(0, 0, yaw), Vector3.one) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);
             var rr = new Rect(c.x - size / 2f, c.y - size / 2f, size, size);
             GUI.color = new Color(0, 0, 0, 0.55f);
             GUI.DrawTexture(new Rect(rr.x + 1, rr.y + 1, size, size), MapOverlay.ArrowIcon);
@@ -1597,7 +1618,7 @@ namespace M2
 
         void DrawEsc()
         {
-            var r = new Rect(W / 2 - 120, H / 2 - 186, 240, 364);
+            var r = new Rect(W / 2 - 120, H / 2 - 168, 240, 328);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             Mark(r);
@@ -1605,8 +1626,6 @@ namespace M2
             float y = r.y + 40;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Pokračovat"), UIStyle.button)) showEsc = false; y += 36;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Uložit"), UIStyle.button)) { player.Save(); AddChat(Loc.T("Postava uložena."), UIStyle.goldC); showEsc = false; }
-            y += 36;
-            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Ovládání") + " (" + K(Act.Help) + ")", UIStyle.button)) { showHelp = true; showEsc = false; }
             y += 36;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Nastavení"), UIStyle.button)) { OpenSettings(); showEsc = false; }
             y += 36;
