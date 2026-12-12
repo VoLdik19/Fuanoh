@@ -134,6 +134,9 @@ namespace M2
                     if (Mathf.Abs(mid) < gateHalf) continue;
                     Vector3 lp = rot * new Vector3(mid, 0, R);
                     Vector3 p = map.Ground(o + lp);
+                    // v0.12.3: dílec hradby z Blenderu, barva kamene se střídá jako dřív
+                    var wm = Props.Place("soden_wall", parent, p + Vector3.down * 0.3f, side * 90f, 1f, ((int)(t / seg) % 2 == 0) ? wallStone : wallStone * 0.94f);
+                    if (wm != null) { Props.Box(wm, new Vector3(0, 2f, 0), new Vector3(seg + 0.05f, 4f, 1.4f)); continue; }
                     var wseg = Res.Prim(PrimitiveType.Cube, parent, p + Vector3.up * (h / 2f - 0.3f), new Vector3(seg + 0.05f, h, 1.4f), ((int)(t / seg) % 2 == 0) ? wallStone : wallStone * 0.94f, true);
                     wseg.transform.rotation = rot;
                     // cimbuří
@@ -145,6 +148,13 @@ namespace M2
                 }
                 // brána
                 Vector3 gc = map.Ground(o + rot * new Vector3(0, 0, R));
+                var sg = Props.Place("soden_gate", parent, gc, side * 90f + 180f, 1f, roofBlue);
+                if (sg != null)
+                {
+                    Props.Box(sg, new Vector3(-5.6f, 3f, 0), new Vector3(2f, 6f, 2.2f));
+                    Props.Box(sg, new Vector3(5.6f, 3f, 0), new Vector3(2f, 6f, 2.2f));
+                    continue;
+                }
                 var gate = new GameObject("SodenGate").transform;
                 gate.SetParent(parent, false);
                 gate.position = gc;
@@ -164,9 +174,14 @@ namespace M2
                 for (int sz = -1; sz <= 1; sz += 2)
                 {
                     Vector3 p = map.Ground(o + new Vector3(sx * R, 0, sz * R));
-                    Res.Prim(PrimitiveType.Cube, parent, p + Vector3.up * 3.5f, new Vector3(4f, 7f, 4f), wallDark, true);
-                    Res.Prim(PrimitiveType.Cube, parent, p + Vector3.up * 7.3f, new Vector3(4.6f, 0.6f, 4.6f), wallStone);
-                    Res.MeshObj("towerRoof", Res.Roof(), parent, p + Vector3.up * 7.6f, new Vector3(5.6f, 2.2f, 5.6f), Res.Lit(roofYellow, 0.35f));
+                    var tw = Props.Place("soden_tower", parent, p, 0f, 1f, roofYellow);
+                    if (tw != null) Props.Box(tw, new Vector3(0, 3.5f, 0), new Vector3(4f, 7f, 4f));
+                    else
+                    {
+                        Res.Prim(PrimitiveType.Cube, parent, p + Vector3.up * 3.5f, new Vector3(4f, 7f, 4f), wallDark, true);
+                        Res.Prim(PrimitiveType.Cube, parent, p + Vector3.up * 7.3f, new Vector3(4.6f, 0.6f, 4.6f), wallStone);
+                        Res.MeshObj("towerRoof", Res.Roof(), parent, p + Vector3.up * 7.6f, new Vector3(5.6f, 2.2f, 5.6f), Res.Lit(roofYellow, 0.35f));
+                    }
                     VillageBuilder.AddLight(root, p + Vector3.up * 8f, new Color(1f, 0.7f, 0.4f), 10f, 1.2f);
                 }
         }
@@ -254,6 +269,8 @@ namespace M2
             // doupě Bestiálního kapitána: kruh kůlů s lebkami a ohniště
             foreach (var lair in map.bossLairs)
             {
+                if (Props.Has("lair_totem")) VillageBuilder.LairDecor(parent, map, lair, 14f, new Color(0.5f, 0.46f, 0.4f), 1);
+                else
                 for (int i = 0; i < 12; i++)
                 {
                     float a = i * 30f * Mathf.Deg2Rad;

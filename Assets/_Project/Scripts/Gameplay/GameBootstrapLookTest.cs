@@ -68,6 +68,67 @@ namespace M2
                 }
                 GfxQuality.Bloom = keep;
             }
+            // v0.12.3 (S5): budovy z Blenderu – domy a brána Reeky, ohrada, hradby, brána a věž Sodenu
+            {
+                gameUI.TestSettings(false); gameUI.TestClose();
+                var reeka = WorldMap.All[0];
+                float R = WorldMap.VillageRadius;
+                var spots = new System.Collections.Generic.List<(string, Vector3, float, float, float)>
+                {
+                    ("s5_reeka_houses", reeka.origin + new Vector3(0, 0, 6f), 25f, 22f, 16f),
+                    ("s5_reeka_gate", reeka.origin + new Vector3(0, 0, R - 12f), 0f, 12f, 9f),
+                    ("s5_paddock", reeka.origin + new Vector3(-29f, 0, 0f), 0f, 25f, 11f),
+                };
+                foreach (var m in WorldMap.All)
+                    if (m.villageMusic == "soden_rock_village")
+                    {
+                        spots.Add(("s5_soden_gate", m.origin + new Vector3(0, 0, m.villageRadius - 14f), 0f, 12f, 12f));
+                        spots.Add(("s5_soden_tower", m.origin + new Vector3(m.villageRadius - 12f, 0, m.villageRadius - 12f), 45f, 15f, 12f));
+                        spots.Add(("s5_soden_houses", m.origin + new Vector3(0, 0, -4f), 160f, 22f, 16f));
+                    }
+                foreach (var (nm, pos, yaw, pitch, dist) in spots)
+                {
+                    player.TeleportTo(pos, yaw);
+                    camRig.yaw = yaw; camRig.pitch = pitch; camRig.distance = dist;
+                    yield return Shot(dir, nm, 2f);
+                }
+            }
+            // v0.12.4: doupata bossů, zlomená pečeť, minimapa a velká mapa, záložka Ovládání
+            {
+                gameUI.TestSettings(false); gameUI.TestClose();
+                var spots = new System.Collections.Generic.List<(string, Vector3, float, float, float)>
+                {
+                    ("v124_lair_wolf", WorldMap.BossWolfLair + new Vector3(0, 0, -20f), 0f, 30f, 22f),
+                    ("v124_lair_ape", WorldMap.BossApeLair + new Vector3(0, 0, -20f), 0f, 30f, 22f),
+                    ("v124_lair_captain", WorldMap.BossCaptainLair + new Vector3(0, 0, -20f), 0f, 30f, 22f),
+                    ("v124_seal", Quests.SealPos + new Vector3(0, 0, -9f), 0f, 28f, 14f),
+                    ("v124_minimap_reeka", WorldMap.All[0].origin + new Vector3(0, 0, 8f), 0f, 35f, 14f),
+                };
+                foreach (var (nm, pos, yaw, pitch, dist) in spots)
+                {
+                    player.TeleportTo(pos, yaw);
+                    camRig.yaw = yaw; camRig.pitch = pitch; camRig.distance = dist;
+                    yield return Shot(dir, nm, 2.5f);
+                }
+                Debug.Log("[LOOK] map overlay build ms=" + MapOverlay.LastBuildMs);
+                gameUI.TestBigMap = true;
+                yield return Shot(dir, "v124_bigmap_reeka", 1f);
+                gameUI.TestBigMap = false;
+                SettingsUI.TestTab(2); gameUI.TestSettings(true);
+                yield return Shot(dir, "v124_settings_controls", 1f);
+                gameUI.TestSettings(false); gameUI.TestClose(); SettingsUI.TestTab(0);
+            }
+            // v0.12.3 (D2): rozhraní 130 % a barvy pro barvoslepé
+            {
+                int keepScale = SettingsUI.UiScaleIndex; bool keepCb = SettingsUI.ColorBlind;
+                SettingsUI.UiScaleIndex = 3; SettingsUI.ColorBlind = true;
+                player.TeleportTo(WorldMap.All[0].origin + new Vector3(110f, 0, 130f), 0f);
+                camRig.yaw = 0f; camRig.pitch = 30f; camRig.distance = 9f;
+                gameUI.TestOpen(); gameUI.TestSettings(true);
+                yield return Shot(dir, "a11y_ui130", 2f);
+                gameUI.TestSettings(false); gameUI.TestClose();
+                SettingsUI.UiScaleIndex = keepScale; SettingsUI.ColorBlind = keepCb;
+            }
             // země zblízka i zdálky na každé mapě
             foreach (var m in WorldMap.All)
             {

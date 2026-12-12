@@ -55,12 +55,18 @@ namespace M2
             else if (rmbHeld) EndRotate();
             if (!typing)
             {
-                if (In.Key(KeyCode.Q)) yaw -= 90f * dt;
-                if (In.Key(KeyCode.E)) yaw += 90f * dt;
-                if (In.Key(KeyCode.R)) distance -= 8f * dt;
-                if (In.Key(KeyCode.F)) distance += 8f * dt;
-                if (In.Key(KeyCode.T)) pitch = Mathf.Clamp(pitch + 40f * dt, 5f, 75f);
-                if (In.Key(KeyCode.G) && !In.Ctrl) pitch = Mathf.Clamp(pitch - 40f * dt, 5f, 75f);
+                if (Keybinds.Held(Act.CamLeft)) yaw -= 90f * dt;
+                if (Keybinds.Held(Act.CamRight)) yaw += 90f * dt;
+                if (Keybinds.Held(Act.ZoomIn)) distance -= 8f * dt;
+                if (Keybinds.Held(Act.ZoomOut)) distance += 8f * dt;
+                if (Keybinds.Held(Act.TiltUp)) pitch = Mathf.Clamp(pitch + 40f * dt, 5f, 75f);
+                if (Keybinds.Held(Act.TiltDown)) pitch = Mathf.Clamp(pitch - 40f * dt, 5f, 75f);
+                var look = In.PadLook;   // gamepad: pravá páčka otáčí kamerou, s drženým RT přibližuje
+                if (look != Vector2.zero)
+                {
+                    if (In.PadZoomHeld) distance -= look.y * 10f * dt;
+                    else { yaw += look.x * 120f * dt; pitch = Mathf.Clamp(pitch - look.y * 60f * dt, 5f, 75f); }
+                }
             }
             if (GameUI.I == null || !GameUI.I.MouseOverUI)
                 distance -= In.Scroll * 1.2f;

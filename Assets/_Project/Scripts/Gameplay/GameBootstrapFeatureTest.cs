@@ -153,6 +153,32 @@ namespace M2
             yield return Events(Ev(EventType.MouseDown, Cell(d0)), Ev(EventType.MouseUp, Cell(d0)), Ev(EventType.MouseDown, Cell(dTarget)), Ev(EventType.MouseDown, Cell(dTarget)), Ev(EventType.MouseUp, Cell(dTarget)));
             int d1 = SlotOf("round_shield");
             log.AppendLine("Drag D (new item, duplicate MouseDown on drop): " + d0 + " -> " + d1 + (d1 == dTarget ? " OK" : " FAIL"));
+            // v0.12.4: slot rychlé lišty přetažený mimo lištu se vyprázdní; přetažení na jiný slot je prohodí
+            {
+                var hb = ch.data.hotbar;
+                hb[5] = new HotbarEntry { kind = 2, itemId = "round_shield" }; hb[6] = null;
+                yield return null;
+                Vector2 h5 = gameUI.TestHotbarRect(5).center, h6 = gameUI.TestHotbarRect(6).center, mid = gameUI.TestScreenUI / 2f;
+                gameUI.TestCancelDrag(); yield return null;
+                yield return Events(Ev(EventType.MouseDown, h5), Ev(EventType.MouseDrag, (h5 + h6) / 2f), Ev(EventType.MouseUp, h6));
+                bool swapped = hb[5] == null && hb[6] != null;
+                log.AppendLine("Hotbar swap: " + (swapped ? "OK" : "FAIL"));
+                if (hb[6] == null) hb[6] = new HotbarEntry { kind = 2, itemId = "round_shield" };
+                yield return null;
+                yield return Events(Ev(EventType.MouseDown, h6), Ev(EventType.MouseDrag, (h6 + mid) / 2f), Ev(EventType.MouseUp, mid));
+                log.AppendLine("Hotbar drag-out clears slot: " + (hb[6] == null && gameUI.TestDragState == 0 ? "OK" : "FAIL (slot " + (hb[6] != null ? "kept" : "empty") + ", drag=" + gameUI.TestDragState + ")"));
+            }
+            // v0.12.4: přebindování kláves (logika: výchozí Ctrl+F3, kolize, návrat na výchozí)
+            {
+                Keybinds.ResetAll();
+                var pf = Keybinds.Get(Act.PerfPanel);
+                bool defOk = pf.key == KeyCode.F3 && pf.ctrl && !pf.shift && !pf.alt && Keybinds.Get(Act.SlotF3).key == KeyCode.F3 && !Keybinds.Get(Act.SlotF3).ctrl;
+                var clash = Keybinds.Set(Act.Inventory, new Keybinds.Bind(KeyCode.F3, c: true));
+                bool clashOk = clash == Act.PerfPanel && Keybinds.Get(Act.PerfPanel).None && Keybinds.Get(Act.Inventory).key == KeyCode.F3;
+                Keybinds.ResetAll();
+                bool resetOk = Keybinds.Get(Act.Inventory).key == KeyCode.I && Keybinds.Get(Act.PerfPanel).key == KeyCode.F3;
+                log.AppendLine("Keybinds: default Ctrl+F3 " + (defOk ? "OK" : "FAIL") + ", clash " + (clashOk ? "OK" : "FAIL") + ", reset " + (resetOk ? "OK" : "FAIL"));
+            }
             yield return Shot(dir, "f03_inventory_after_drag", 0.6f);
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dragonly") >= 0)
             {

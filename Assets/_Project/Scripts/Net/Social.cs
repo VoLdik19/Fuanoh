@@ -16,6 +16,11 @@ namespace M2
         public int atk;
         public bool crit;
         public bool refl;   // odražený zásah (Odraz) – už se neodráží zpět
+        // obchod (v0.12.3): items/yang/ok = moje strana, items2/yang2/ok2 = druhý hráč, t = zbývající odpočet
+        public ItemInstance[] items, items2;
+        public long yang, yang2;
+        public bool ok, ok2;
+        public float t;
     }
 
     /// <summary>
@@ -55,6 +60,7 @@ namespace M2
         public static void Reset()
         {
             partyIds.Clear(); partyNames.Clear(); duelWith = 0; pending = null;
+            Trade.Reset();
             parties.Clear(); partyOf.Clear(); duelOf.Clear(); invites.Clear();
         }
 
@@ -98,7 +104,7 @@ namespace M2
         {
             var p = pending; pending = null;
             if (p == null) return;
-            string k = p.kind == "party" ? (yes ? "pacc" : "pdec") : (yes ? "dacc" : "ddec");
+            string k = p.kind == "party" ? (yes ? "pacc" : "pdec") : p.kind == "trade" ? (yes ? "tacc" : "tdec") : (yes ? "dacc" : "ddec");
             Send(new SocialMsg { k = k, to = p.from, name = LocalName });
         }
 
@@ -121,7 +127,8 @@ namespace M2
         }
 
         /// <summary>Host doručí zprávu hráči (sobě přímo, jinak po síti).</summary>
-        static void Deliver(int to, SocialMsg m)
+        public static bool HostInDuel(int pid) => duelOf.ContainsKey(pid);
+        public static void Deliver(int to, SocialMsg m)
         {
             if (to == LocalId) Receive(m);
             else Net.I?.HostSendSocial(to, m);
@@ -131,6 +138,7 @@ namespace M2
 
         public static void HostHandle(SocialMsg m)
         {
+            if (m.k != null && m.k[0] == 't' && Trade.HostHandle(m, Deliver)) return;
             switch (m.k)
             {
                 case "pinv":
@@ -241,6 +249,7 @@ namespace M2
         public static void HostPlayerLeft(int pid)
         {
             HostLeaveParty(pid, true);
+            Trade.HostPlayerLeft(pid, Deliver);
             if (duelOf.TryGetValue(pid, out int other)) { duelOf.Remove(pid); duelOf.Remove(other); Deliver(other, new SocialMsg { k = "dend", ids = new[] { 0, pid }, names = new[] { "", NameOf(pid) } }); }
             foreach (var k in new List<long>(invites.Keys)) if ((int)(k >> 32) == pid) invites.Remove(k);
         }
@@ -250,6 +259,7 @@ namespace M2
         {
             var w = World.I;
             var me = w != null ? w.local : null;
+            if (m.k != null && m.k[0] == 't' && Trade.Receive(m)) return;
             switch (m.k)
             {
                 case "info": Info(m.name); break;
@@ -299,6 +309,7 @@ namespace M2
         public static void Tick()
         {
             if (pending != null && Time.time > pending.until) { Answer(false); }
+            Trade.Tick();
             var w = World.I;
             if (duelWith != 0 && w != null && w.local != null)
             {

@@ -75,6 +75,14 @@ namespace M2
             return go;
         }
 
+        /// <summary>Krabicový kolider v lokálních souřadnicích modelu (před natažením měřítkem instance).</summary>
+        public static void Box(GameObject go, Vector3 center, Vector3 size)
+        {
+            if (go == null) return;
+            var bc = go.AddComponent<BoxCollider>();
+            bc.center = center; bc.size = size;
+        }
+
         public static GameObject Place(string id, Transform parent, Vector3 pos, float yaw, float scale, Color tint, float collider = 0f, float colliderHeight = 2f)
             => Place(id, parent, pos, yaw, Vector3.one * scale, tint, collider, colliderHeight);
     }

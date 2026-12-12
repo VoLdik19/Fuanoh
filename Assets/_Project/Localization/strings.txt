@@ -584,9 +584,9 @@ Sdílený všemi postavami. PTM = do inventáře ||| Shared by all characters. R
 Nejdřív předmět sundej do inventáře. ||| Unequip the item into your inventory first.
 Vítej u skladu! Co tu uložíš, to na tebe počká – a dostanou se k tomu i tvé ostatní postavy. Mám pro tebe pět přihrádek. ||| Welcome to the storage! Whatever you leave here will wait for you – and your other characters can reach it too. I have five compartments for you.
 Vyhodil jsi:  ||| You dropped: 
-Použij a vyber dovednost v tieru S: zvýší ji o 1 (S1 → S5). ||| Use it and pick a skill in tier S: raises it by 1 (S1 → S5).
+Použij a vyber dovednost na úrovni 10 až S9: zvýší ji o 1 (10 → S1 … S9 → S10). ||| Use it and pick a skill at level 10 to S9: raises it by 1 (10 → S1 … S9 → S10).
 Cenný drahokam ||| Precious Gem
-Použij a vyber dovednost v tieru G: zvýší ji o 1 (G1 → G5). ||| Use it and pick a skill in tier G: raises it by 1 (G1 → G5).
+Použij a vyber dovednost na úrovni S10 až G5: zvýší ji o 1 (S10 → G1 … G5 → G6). ||| Use it and pick a skill at level S10 to G5: raises it by 1 (S10 → G1 … G5 → G6).
 Nejdřív si u Mistra dovedností vyber cestu dovedností. ||| First choose a skill path at the Skill Master.
 nová úroveň  ||| new level 
  (maximum) |||  (maximum)
@@ -949,7 +949,7 @@ Zlatý náramek ||| Gold Bracelet
 Zlatý náhrdelník ||| Gold Necklace
 Zlaté náušnice ||| Gold Earrings
 Kniha mistrovství ||| Master Book
-Použij a vyber dovednost v tieru P: zvýší ji o 1 (P1 → P5). Dovednost musí být na G5. ||| Use it and pick a skill in tier P: raises it by 1 (P1 → P5). The skill must be at G5.
+Použij a vyber dovednost na úrovni G6 až P2: zvýší ji o 1 (G6 → P1 … P2 → P3). ||| Use it and pick a skill at level G6 to P2: raises it by 1 (G6 → P1 … P2 → P3).
 Strážce spáleniště ||| Ashland Guard
 Střelec spáleniště ||| Ashland Archer
 Orčí pustošitel ||| Orc Ravager
@@ -1066,3 +1066,80 @@ Elixír Pohyblivosti vyprchal. ||| The Elixir of Mobility wore off.
 Elixír Hbitosti ||| Elixir of Agility
 Elixír Pohyblivosti ||| Elixir of Mobility
 na ||| for
+ odmítl obchod. |||  declined the trade.
+ proběhl. |||  is complete.
+ právě obchoduje s někým jiným. |||  is already trading with someone else.
+ s tebou chce obchodovat. |||  wants to trade with you.
+ začal. |||  started.
+ zrušil obchod. |||  cancelled the trade.
+<b>Chat:</b> Enter (příkazy /help, /pos, /save, /online)\n ||| <b>Chat:</b> Enter (commands /help, /pos, /save, /online)\n
+<b>Gamepad:</b> levá páčka = chůze, pravá = kamera (s RT zoom), A = útok, B = sebrat,\n  X/Y/LB/RB = sloty 1–4 (s LT F1–F4), Start = menu, Select = inventář, R3 = kůň\n\n ||| <b>Gamepad:</b> left stick = walk, right stick = camera (zoom with RT), A = attack, B = pick up,\n  X/Y/LB/RB = slots 1–4 (with LT F1–F4), Start = menu, Select = inventory, R3 = horse\n\n
+<b>Obchod:</b> PTM na hráče → Obchodovat, v inventáři PTM = nabídnout předmět\n ||| <b>Trade:</b> right-click a player → Trade, right-click in inventory = offer an item\n
+Barvy pro barvoslepé ||| Colour-blind colours
+Během souboje se obchodovat nedá. ||| You can't trade during a duel.
+Druhý hráč potvrdil. ||| The other player confirmed.
+Druhý hráč se odpojil, obchod byl zrušen. ||| The other player disconnected, the trade was cancelled.
+Hráč je moc daleko (max. 10 m). ||| The player is too far away (max. 10 m).
+Nemáš tolik lun. ||| You don't have that many luns.
+Nemáš v inventáři místo na předměty druhého hráče. ||| You don't have room in your inventory for the other player's items.
+Návrat do menu ||| Back to main menu
+Obchod byl zrušen. ||| The trade was cancelled.
+Obchod nelze začít. ||| The trade can't be started.
+Obchod s hráčem  ||| Trade with 
+Obchodovat ||| Trade
+Okno obchodu je plné. ||| The trade window is full.
+PTM = nabídnout ||| RMB = offer
+PTM v inventáři = nabídnout ||| RMB in inventory = offer
+Potvrdit ||| Confirm
+Přístupnost ||| Accessibility
+Tolik lun neuneseš. ||| You can't carry that many luns.
+Už obchoduješ. ||| You are already trading.
+Velikost UI a písma ||| UI and text size
+Vzdálili jste se od sebe, obchod byl zrušen. ||| You moved apart, the trade was cancelled.
+Výměna za  ||| Exchange in 
+Začal souboj, obchod byl zrušen. ||| A duel started, the trade was cancelled.
+Čeká se na druhého hráče… ||| Waiting for the other player…
+Žádost o obchod odeslána:  ||| Trade request sent: 
+ = zavřít mapu |||  = close map
+<b>Kamera:</b> pravé tlačítko + myš, kolečko nebo {0}/{1} = zoom, {2}/{3} = otočit, {4}/{5} = náklon\n ||| <b>Camera:</b> right button + mouse, wheel or {0}/{1} = zoom, {2}/{3} = rotate, {4}/{5} = tilt\n
+<b>Klávesy</b> si můžeš změnit v Menu → Nastavení → Ovládání.\n ||| <b>Keys</b> can be changed in Menu → Settings → Controls.\n
+<b>Kůň:</b> {0} nebo PTM na Stříbrnou medaili. <b>Parta a souboj:</b> PTM na hráče\n ||| <b>Horse:</b> {0} or right-click the Silver Medal. <b>Party and duel:</b> right-click a player\n
+<b>Okna:</b> {0} = inventář, {1} = postava, {2} = dovednosti, {3} = úkoly, {4} = mapa, {5} = tato nápověda, {6} = panel výkonu, Esc = menu\n ||| <b>Windows:</b> {0} = inventory, {1} = character, {2} = skills, {3} = quests, {4} = map, {5} = this help, {6} = performance panel, Esc = menu\n
+<b>Pohyb:</b> {0} (podle kamery) nebo klik / držení levého tlačítka myši\n ||| <b>Movement:</b> {0} (relative to camera) or click / hold the left mouse button\n
+<b>Rychlé sloty:</b> {0} (PTM na slot = použít, Shift+PTM nebo přetažení mimo lištu = vyprázdnit)\n ||| <b>Quick slots:</b> {0} (right-click a slot = use, Shift+right-click or drag off the bar = clear)\n
+<b>Sebrat předmět:</b> {0} nebo ~ (nebo klik na předmět)\n ||| <b>Pick up item:</b> {0} or ~ (or click the item)\n
+<b>{0}</b> (držet) = jména všech postav a monster v okolí\n ||| <b>{0}</b> (hold) = names of all characters and monsters nearby\n
+<b>Útok:</b> {0} (držením combo 4 úderů) nebo klik na monstrum\n ||| <b>Attack:</b> {0} (hold for a 4-hit combo) or click a monster\n
+• Úkoly dávají NPC s <b>!</b> nad hlavou, <b>?</b> = odevzdat úkol. Přehled úkolů: {0}.\n ||| • Quests are given by NPCs with <b>!</b> above their head, <b>?</b> = hand in. Quest log: {0}.\n
+Chůze doleva ||| Walk left
+Chůze doprava ||| Walk right
+Chůze dopředu ||| Walk forward
+Chůze dozadu ||| Walk backward
+Doupě bosse ||| Boss lair
+Gamepad má pevné rozložení (viz nápověda). ||| The gamepad has a fixed layout (see help).
+Jména v okolí (držet) ||| Nearby names (hold)
+Kamera doleva ||| Camera left
+Kamera doprava ||| Camera right
+Klikni na klávesu a stiskni novou (i s Ctrl, Shift nebo Alt). Esc = zrušit. ||| Click a key and press a new one (Ctrl, Shift or Alt allowed). Esc = cancel.
+Klávesu měla akce „ ||| The key was used by "
+“, ta teď žádnou nemá. ||| ", which now has none.
+Levý Alt ||| Left Alt
+Levý Ctrl ||| Left Ctrl
+Levý Shift ||| Left Shift
+Pravý Alt ||| Right Alt
+Pravý Ctrl ||| Right Ctrl
+Pravý Shift ||| Right Shift
+Mapa ||| Map
+Mezerník ||| Space
+Nasednout / sesednout ||| Mount / dismount
+Náklon dolů ||| Tilt down
+Náklon nahoru ||| Tilt up
+Nápověda ||| Help
+Oddálit ||| Zoom out
+Přiblížit ||| Zoom in
+Panel výkonu ||| Performance panel
+Rychlý slot ||| Quick slot
+Sebrat předmět ||| Pick up item
+Stiskni klávesu… ||| Press a key…
+Výchozí klávesy ||| Default keys
+Útok ||| Attack

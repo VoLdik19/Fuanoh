@@ -21,6 +21,14 @@ namespace M2
         public static bool CameraShake { get => PlayerPrefs.GetInt("camera_shake", 1) == 1; set => PlayerPrefs.SetInt("camera_shake", value ? 1 : 0); }
         /// <summary>Když padne cíl označený levým klikem, hráč sám zaútočí na nejbližší monstrum, které ho napadá (výchozí vypnuto).</summary>
         public static bool AutoTarget { get => PlayerPrefs.GetInt("auto_target", 0) == 1; set => PlayerPrefs.SetInt("auto_target", value ? 1 : 0); }
+        // přístupnost (v0.12.3): velikost celého rozhraní i písma, barvy úrovní monster pro barvoslepé
+        static readonly float[] UiScales = { 0.9f, 1f, 1.15f, 1.3f };
+        static readonly string[] UiScaleNames = { "90 %", "100 %", "115 %", "130 %" };
+        public static int UiScaleIndex { get => Mathf.Clamp(PlayerPrefs.GetInt("ui_scale", 1), 0, UiScales.Length - 1); set => PlayerPrefs.SetInt("ui_scale", value); }
+        public static float UiScale => UiScales[UiScaleIndex];
+        public static bool ColorBlind { get => PlayerPrefs.GetInt("color_blind", 0) == 1; set => PlayerPrefs.SetInt("color_blind", value ? 1 : 0); }
+        /// <summary>Měřítko GUI podle výšky okna a volby velikosti rozhraní.</summary>
+        public static float GuiScale => Mathf.Clamp(Screen.height / 860f * UiScale, 0.7f, 3f);
         public static bool PostFx { get => PlayerPrefs.GetInt("post_fx", 1) == 1; set { PlayerPrefs.SetInt("post_fx", value ? 1 : 0); PostFX.Apply(); } }
 
         /// <summary>Nativní rozlišení monitoru – vyšší rozlišení nenabízíme (okno větší než monitor rozbilo klikání, hlavně na Linuxu).</summary>
@@ -120,7 +128,8 @@ namespace M2
         // výběr, který se použije až tlačítkem „Použít“ (změna rozlišení musí jít najednou)
         static int pendingRes = -1, pendingMode = -1;
 
-        static int tab;   // 0 = Zvuk a hra, 1 = Grafika
+        static int tab;   // 0 = Zvuk a hra, 1 = Grafika, 2 = Ovládání
+        public static void TestTab(int t) { tab = t; }
         static float contentH = 420f;
         static readonly List<DisplayInfo> displays = new List<DisplayInfo>();
         static List<DisplayInfo> Displays() { displays.Clear(); try { Screen.GetDisplayLayout(displays); } catch { } return displays; }
@@ -137,16 +146,65 @@ namespace M2
         public static void Draw(Rect r)
         {
             float x = r.x + 16, w = r.width - 32, y = r.y;
-            float tw = (w - 6) / 2f;
-            string[] tabs = { Loc.T("Zvuk a hra"), Loc.T("Grafika") };
-            for (int i = 0; i < 2; i++)
+            float tw = (w - 12) / 3f;
+            string[] tabs = { Loc.T("Zvuk a hra"), Loc.T("Grafika"), Loc.T("Ovládání") };
+            for (int i = 0; i < 3; i++)
             {
                 var tr = new Rect(x + i * (tw + 6), y, tw, 26);
-                if (GUI.Button(tr, tabs[i], tab == i ? UIStyle.tabOn : UIStyle.tab)) tab = i;
+                if (GUI.Button(tr, tabs[i], tab == i ? UIStyle.tabOn : UIStyle.tab)) { tab = i; Keybinds.CancelCapture(); }
             }
             y += 36;
-            if (tab == 0) DrawGeneral(ref y, x, w); else DrawGraphics(ref y, x, w);
+            if (tab == 0) DrawGeneral(ref y, x, w); else if (tab == 1) DrawGraphics(ref y, x, w); else DrawControls(ref y, x, w);
             contentH = y - r.y + 46f;
+        }
+
+        // ---------- Ovládání (v0.12.4): přebindování kláves ----------
+        static Vector2 bindScroll;
+        static string bindMsg = "";
+        public static int CaptureEndFrame = -1;
+        public static bool EscapeUsedByCapture => Keybinds.Capturing || Time.frameCount == CaptureEndFrame;
+
+        static void DrawControls(ref float y, float x, float w)
+        {
+            if (Keybinds.Capturing && Keybinds.PollCapture(out Act clash))
+            {
+                CaptureEndFrame = Time.frameCount;
+                bindMsg = clash != Act.Count ? Loc.T("Klávesu měla akce „") + Keybinds.Label(clash) + Loc.T("“, ta teď žádnou nemá.") : "";
+                if (Event.current.type == EventType.KeyDown) Event.current.Use();
+            }
+            if (Keybinds.Capturing && Event.current.type == EventType.KeyDown) Event.current.Use();   // klávesa nesmí udělat nic jiného
+            GUI.Label(new Rect(x, y, w, 30), "<color=#aaa>" + Loc.T("Klikni na klávesu a stiskni novou (i s Ctrl, Shift nebo Alt). Esc = zrušit.") + "</color>", UIStyle.labelSmall);
+            y += 30;
+            const float rowH = 25f;
+            int n = (int)Act.Count;
+            float viewH = 330f;
+            var view = new Rect(x, y, w, viewH);
+            var inner = new Rect(0, 0, w - 18, n * rowH + 4);
+            if (Event.current.type == EventType.Repaint) UIStyle.Fill(view, new Color(0f, 0f, 0f, 0.22f));
+            bindScroll = GUI.BeginScrollView(view, bindScroll, inner);
+            for (int i = 0; i < n; i++)
+            {
+                var a = (Act)i;
+                float ry = 2 + i * rowH;
+                if (i % 2 == 0 && Event.current.type == EventType.Repaint) UIStyle.Fill(new Rect(0, ry, inner.width, rowH), new Color(1f, 1f, 1f, 0.03f));
+                GUI.Label(new Rect(8, ry + 2, inner.width - 150, 22), Keybinds.Label(a), UIStyle.label);
+                bool cap = Keybinds.CaptureTarget == a;
+                var b = Keybinds.Get(a);
+                string txt = cap ? "<color=#ffd76a>" + Loc.T("Stiskni klávesu…") + "</color>"
+                    : b.None ? "<color=#ff8866>—</color>"
+                    : (b.Same(Keybinds.Default(a)) ? "" : "<color=#9fe08a>") + Keybinds.Name(b) + (b.Same(Keybinds.Default(a)) ? "" : "</color>");
+                if (GUI.Button(new Rect(inner.width - 138, ry + 1, 134, 22), txt, cap ? UIStyle.tabOn : UIStyle.buttonSmall))
+                {
+                    if (cap) Keybinds.CancelCapture(); else { Keybinds.StartCapture(a); bindMsg = ""; }
+                }
+            }
+            GUI.EndScrollView();
+            y += viewH + 6;
+            if (bindMsg.Length > 0) { GUI.Label(new Rect(x, y, w, 30), "<color=#ffb070>" + bindMsg + "</color>", UIStyle.labelSmall); }
+            y += 30;
+            if (GUI.Button(new Rect(x, y, 170, 26), Loc.T("Výchozí klávesy"), UIStyle.button)) { Keybinds.CancelCapture(); Keybinds.ResetAll(); bindMsg = ""; }
+            GUI.Label(new Rect(x + 180, y + 2, w - 180, 30), "<color=#999>" + Loc.T("Gamepad má pevné rozložení (viz nápověda).") + "</color>", UIStyle.labelSmall);
+            y += 34;
         }
 
         static void DrawGeneral(ref float y, float x, float w)
@@ -165,6 +223,10 @@ namespace M2
             if (Toggle(ref y, x, w, Loc.T("Další cíl sám"), AutoTarget)) AutoTarget = !AutoTarget;
             GUI.Label(new Rect(x, y - 4, w, 30), "<color=#999>" + Loc.T("Když padne cíl označený levým klikem, zaútočíš na nejbližší monstrum, které tě napadá.") + "</color>", UIStyle.labelSmall);
             y += 30;
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Přístupnost")); y += 26;
+            if (Arrows(ref y, x, w, Loc.T("Velikost UI a písma"), UiScaleNames[UiScaleIndex], out int sd) && sd != 0)
+                UiScaleIndex = (UiScaleIndex + sd + UiScales.Length) % UiScales.Length;
+            if (Toggle(ref y, x, w, Loc.T("Barvy pro barvoslepé"), ColorBlind)) ColorBlind = !ColorBlind;
         }
 
         static void DrawGraphics(ref float y, float x, float w)
@@ -242,6 +304,6 @@ namespace M2
         public static float ContentHeight => contentH;
 
         /// <summary>Po zavření okna se nepoužitý výběr rozlišení zahodí.</summary>
-        public static void ResetPending() { pendingRes = pendingMode = -1; PlayerPrefs.Save(); }
+        public static void ResetPending() { pendingRes = pendingMode = -1; Keybinds.CancelCapture(); PlayerPrefs.Save(); }
     }
 }

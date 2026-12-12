@@ -29,7 +29,7 @@ namespace M2
             int id = menuTarget.playerId;
             bool sameParty = Social.InPartyWith(id);
             bool inDuel = Social.duelWith != 0;
-            int rows = 3;
+            int rows = 4;
             var r = new Rect(Mathf.Min(menuPos.x, W - 190), Mathf.Min(menuPos.y, H - 40 - rows * 30), 180, 30 + rows * 30);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
@@ -44,6 +44,10 @@ namespace M2
             y += 30;
             GUI.enabled = !inDuel;
             if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Vyzvat na souboj"), UIStyle.button)) { Social.ChallengeDuel(menuTarget); menuTarget = null; GUI.enabled = true; return; }
+            GUI.enabled = true;
+            y += 30;
+            GUI.enabled = !inDuel && !Trade.Active;
+            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Obchodovat"), UIStyle.button)) { Trade.Invite(menuTarget); menuTarget = null; GUI.enabled = true; return; }
             GUI.enabled = true;
             y += 30;
             if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Zavřít"), UIStyle.button)) { menuTarget = null; return; }
@@ -61,7 +65,7 @@ namespace M2
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             Mark(r);
-            string txt = p.kind == "party" ? p.name + Loc.T(" tě zve do party.") : p.name + Loc.T(" tě vyzývá na souboj!");
+            string txt = p.kind == "party" ? p.name + Loc.T(" tě zve do party.") : p.kind == "trade" ? p.name + Loc.T(" s tebou chce obchodovat.") : p.name + Loc.T(" tě vyzývá na souboj!");
             GUI.Label(new Rect(r.x + 12, r.y + 8, r.width - 24, 22), "<b>" + txt + "</b>", UIStyle.labelCenter);
             GUI.Label(new Rect(r.x + 12, r.y + 28, r.width - 24, 18), "<color=#aaaaaa>" + Mathf.CeilToInt(p.until - Time.time) + " s</color>", UIStyle.labelCenter);
             if (GUI.Button(new Rect(r.x + 30, r.y + 52, 130, 28), Loc.T("Přijmout"), UIStyle.button)) Social.Answer(true);

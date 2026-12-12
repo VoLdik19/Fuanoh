@@ -41,7 +41,7 @@ namespace M2
     public class Net : MonoBehaviour
     {
         public static Net I;
-        public const int Version = 6;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
+        public const int Version = 7;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
         public const int DefaultPort = 7777;
         public NetRole role;
         public bool dedicated;
@@ -237,6 +237,7 @@ namespace M2
         void Update()
         {
             while (newConns.TryDequeue(out var nc)) conns.Add(nc);
+            if (role == NetRole.Host) Trade.HostTick(Social.Deliver);
             int budget = 2000;
             while (budget-- > 0 && inbox.TryDequeue(out var kv))
             {

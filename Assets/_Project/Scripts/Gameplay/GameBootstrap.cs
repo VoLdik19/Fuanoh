@@ -70,6 +70,7 @@ namespace M2
             menu.OnPreview = ShowPreview;
             menu.OnPreviewNew = (job, gender) => ShowPreviewData(PlayerData.CreateNew("", job, gender));
             gameUI.OnLogout = Logout;
+            gameUI.OnMainMenu = () => { Logout(); menu.Show(MenuUI.Screen2.Login); };
             gameUI.OnQuit = Quit;
 
             string[] args = System.Environment.GetCommandLineArgs();
@@ -105,6 +106,13 @@ namespace M2
                 string role = mi + 1 < args.Length ? args[mi + 1] : "host";
                 string dir = mi + 2 < args.Length ? args[mi + 2] : Path.Combine(Application.persistentDataPath, "pvptest");
                 StartCoroutine(PvpSkillTest(role, dir));
+            }
+            else if (System.Array.IndexOf(args, "-tradetest") >= 0)
+            {
+                int mi = System.Array.IndexOf(args, "-tradetest");
+                string role = mi + 1 < args.Length ? args[mi + 1] : "host";
+                string dir = mi + 2 < args.Length ? args[mi + 2] : Path.Combine(Application.persistentDataPath, "tradetest");
+                StartCoroutine(TradeTest(role, dir));
             }
             else if (System.Array.IndexOf(args, "-balancetest") >= 0)
             {

@@ -53,7 +53,7 @@ namespace M2
         {
             if (screen == Screen2.Hidden) return;
             UIStyle.Init();
-            float scale = Mathf.Clamp(UnityEngine.Screen.height / 860f, 0.75f, 2.5f);
+            float scale = SettingsUI.GuiScale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             W = UnityEngine.Screen.width / scale; H = UnityEngine.Screen.height / scale;
             if (showSettings) { DrawMenuSettings(); return; }
@@ -81,7 +81,7 @@ namespace M2
             SettingsUI.Draw(new Rect(r.x, r.y + 34, r.width, r.height - 40));
             if (GUI.Button(new Rect(r.xMax - 22, r.y + 4, 18, 18), "x", UIStyle.buttonSmall)
                 || GUI.Button(new Rect(r.x + r.width / 2 - 60, r.yMax + 8, 120, 28), Loc.T("Zavřít"), UIStyle.button)
-                || (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape))
+                || (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape && !SettingsUI.EscapeUsedByCapture))
             { showSettings = false; SettingsUI.ResetPending(); }
         }
         public void TestMenuSettings(bool open) { showSettings = open; }
@@ -184,6 +184,7 @@ namespace M2
             if (GUI.Button(new Rect(30, H - 60, 120, 30), Loc.T("Zpět"), UIStyle.button)) Show(Screen2.Login);
             if (!string.IsNullOrEmpty(error)) UIStyle.Shadow(new Rect(0, H - 90, W, 20), error, UIStyle.labelCenter, new Color(1f, 0.5f, 0.4f));
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Return && sd != null) StartSelected();
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape) { Event.current.Use(); Show(Screen2.Login); }
         }
 
         void StartSelected()
@@ -247,6 +248,7 @@ namespace M2
             }
             GUI.enabled = true;
             if (GUI.Button(new Rect(x + w / 2 + 6, y, w / 2 - 6, 32), Loc.T("Zrušit"), UIStyle.button)) Show(Screen2.CharSelect);
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape) { Event.current.Use(); Show(Screen2.CharSelect); }
         }
 
         void Server()

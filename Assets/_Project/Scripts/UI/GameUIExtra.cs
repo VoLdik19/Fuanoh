@@ -28,7 +28,7 @@ namespace M2
 
         /// <summary>Levý Alt: jména všech NPC a monster v okolí (do AltRange metrů).</summary>
         public const float AltRange = 40f;
-        public bool AltNames => player != null && !ChatFocused && (In.Key(KeyCode.LeftAlt) || testAltNames);
+        public bool AltNames => player != null && !ChatFocused && (Keybinds.Held(Act.Names) || testAltNames);
         public bool testAltNames;
 
         void DrawBigMap()
@@ -36,17 +36,23 @@ namespace M2
             var map = WorldMap.At(player.transform.position);
             if (map == null || map.minimapTex == null) { showBigMap = false; return; }
             float size = Mathf.Min(H - 170f, 620f);
-            var frame = new Rect(W / 2 - size / 2 - 12, H / 2 - size / 2 - 44, size + 24, size + 84);
+            var frame = new Rect(W / 2 - size / 2 - 12, H / 2 - size / 2 - 44, size + 24, size + 102);
             Window(ref frame, 14, map.index == Dungeon.MapIndex ? Loc.T("Podzemí Nevreth") : map.mapName, ref showBigMap);
             var r = new Rect(frame.x + 12, frame.y + 32, size, size);
             float mapSize = map.MapSize;
-            GUI.DrawTexture(r, map.minimapTex);
-            UIStyle.DrawBorder(r, new Color(0.55f, 0.42f, 0.22f));
+            UIStyle.Fill(r, new Color(0.1f, 0.08f, 0.06f));
+            GUI.DrawTexture(r, MapOverlay.Get(map) ?? map.minimapTex);
+            GUI.DrawTexture(r, MapOverlay.Vignette);
+            UIStyle.DrawBorder(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(0.1f, 0.07f, 0.04f));
+            UIStyle.DrawBorder(r, UIStyle.goldDim);
             float k = size / mapSize;
             Vector2 ToMap(Vector3 wp) => new Vector2(r.x + (wp.x - map.origin.x + mapSize / 2f) * k, r.yMax - (wp.z - map.origin.z + mapSize / 2f) * k);
             bool repaint = Event.current.type == EventType.Repaint;
             bool blink = Mathf.Repeat(Time.unscaledTime, 0.8f) < 0.45f;
 
+            // doupata bossů a zlomená pečeť (ikonky bez textu)
+            foreach (var l in map.bossLairs) { var lp = ToMap(l); GUI.DrawTexture(new Rect(lp.x - 12, lp.y - 12, 24, 24), MapOverlay.LairIcon); }
+            if (map.index == 0) { var sp = ToMap(Quests.SealPos); GUI.DrawTexture(new Rect(sp.x - 11, sp.y - 11, 22, 22), MapOverlay.SealIcon); }
             // kameny Fuanoh
             if (repaint)
                 foreach (var m in World.I.monsters.Values)
@@ -100,17 +106,21 @@ namespace M2
                 var p = ToMap(a.transform.position);
                 UIStyle.Fill(new Rect(p.x - 3, p.y - 3, 6, 6), new Color(0.15f, 0.65f, 0.2f));
             }
-            // hráč – světle zelená tečka
-            PlayerDot(ToMap(player.transform.position), 14f);
+            // hráč – šipka ve směru postavy
+            PlayerArrow(ToMap(player.transform.position), 20f, player.transform.eulerAngles.y);
             // legenda
             float ly = r.yMax + 8, lx = r.x;
-            void Legend(Color c, string t) { UIStyle.Fill(new Rect(lx, ly + 5, 8, 8), c); GUI.Label(new Rect(lx + 12, ly, 150, 18), t, UIStyle.labelSmall); lx += 24 + UIStyle.labelSmall.CalcSize(new GUIContent(t)).x; }
+            void Wrap(string t) { if (lx + 26 + UIStyle.labelSmall.CalcSize(new GUIContent(t)).x > r.xMax) { lx = r.x; ly += 18; } }
+            void Legend(Color c, string t) { Wrap(t); UIStyle.Fill(new Rect(lx, ly + 5, 8, 8), c); GUI.Label(new Rect(lx + 12, ly, 150, 18), t, UIStyle.labelSmall); lx += 24 + UIStyle.labelSmall.CalcSize(new GUIContent(t)).x; }
+            void LegendIcon(Texture2D ic, string t) { Wrap(t); GUI.DrawTexture(new Rect(lx - 2, ly + 1, 14, 14), ic); GUI.Label(new Rect(lx + 14, ly, 150, 18), t, UIStyle.labelSmall); lx += 26 + UIStyle.labelSmall.CalcSize(new GUIContent(t)).x; }
             Legend(new Color(0.55f, 1f, 0.45f), Loc.T("Ty"));
             Legend(new Color(0.4f, 0.8f, 1f), Loc.T("NPC"));
             Legend(new Color(1f, 0.85f, 0.2f), Loc.T("NPC s úkolem pro tebe"));
             Legend(new Color(0.8f, 0.35f, 1f), Loc.T("Kámen Fuanoh"));
             Legend(new Color(0.5f, 0.9f, 1f), Loc.T("Portál"));
-            GUI.Label(new Rect(r.x, ly + 18, r.width, 18), Loc.T("M = zavřít mapu"), UIStyle.labelSmall);
+            if (map.bossLairs.Length > 0) LegendIcon(MapOverlay.LairIcon, Loc.T("Doupě bosse"));
+            if (map.index == 0) LegendIcon(MapOverlay.SealIcon, Loc.T("Zlomená pečeť"));
+            GUI.Label(new Rect(r.x, ly + 18, r.width, 18), Keybinds.Name(Act.Map) + Loc.T(" = zavřít mapu"), UIStyle.labelSmall);
         }
 
         // ---------- otázka na porovnání předmětů (první postava) ----------

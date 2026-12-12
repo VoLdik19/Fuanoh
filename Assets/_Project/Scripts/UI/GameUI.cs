@@ -45,7 +45,7 @@ namespace M2
         bool focusChatNext;
 
         float W, H;
-        public System.Action OnLogout, OnQuit;
+        public System.Action OnLogout, OnQuit, OnMainMenu;
 
         // UI nepoužívá GUILayout ani GUI.Window – vypnutím layoutu odpadne jeden celý průchod OnGUI za snímek
         void Awake() { I = this; useGUILayout = false; }
@@ -101,18 +101,19 @@ namespace M2
             if (player == null) { GameCursor.Set(GameCursor.Kind.Normal); return; }
             GameCursor.Tick(player);
             Outlines.Tick(player);
-            if (!ChatFocused)
+            if (!ChatFocused && !Keybinds.Capturing)
             {
-                if (In.KeyDown(KeyCode.I)) { showInv = !showInv; WindowSound(); }
-                if (In.KeyDown(KeyCode.C)) { showChar = !showChar; WindowSound(); }
-                if (In.KeyDown(KeyCode.V)) { showSkills = !showSkills; WindowSound(); }
-                if (In.KeyDown(KeyCode.H)) { showHelp = !showHelp; WindowSound(); }
-                if (In.KeyDown(KeyCode.N)) { showQuestLog = !showQuestLog; WindowSound(); }
-                if (In.KeyDown(KeyCode.M)) { showBigMap = !showBigMap; WindowSound(); }
-                if (In.KeyDown(KeyCode.F3)) ShowStats = !ShowStats;
+                if (Keybinds.Down(Act.Inventory)) { showInv = !showInv; WindowSound(); }
+                if (Keybinds.Down(Act.Character)) { showChar = !showChar; WindowSound(); }
+                if (Keybinds.Down(Act.Skills)) { showSkills = !showSkills; WindowSound(); }
+                if (Keybinds.Down(Act.Help)) { showHelp = !showHelp; WindowSound(); }
+                if (Keybinds.Down(Act.Quests)) { showQuestLog = !showQuestLog; WindowSound(); }
+                if (Keybinds.Down(Act.Map)) { showBigMap = !showBigMap; WindowSound(); }
+                if (Keybinds.Down(Act.PerfPanel)) ShowStats = !ShowStats;
                 if (In.KeyDown(KeyCode.Escape))
                 {
                     if (drag != DragKind.None) drag = DragKind.None;
+                    else if (Trade.Active) Trade.Cancel();
                     else if (dialogNpc != null || shopNpc != null || showSmith || storeNpc != null) { dialogNpc = null; shopNpc = null; showSmith = false; storeNpc = null; }
                     else if (showSettings) { showSettings = false; SettingsUI.ResetPending(); }
                     else if (showBigMap) showBigMap = false;
@@ -160,6 +161,9 @@ namespace M2
         bool DuplicateOfPickup(Event e) => drag != DragKind.None && Time.unscaledTime - pickupTime < 0.3f && (e.mousePosition - pickupPos).sqrMagnitude < 64f;
         bool DraggedAway(Event e) => (e.mousePosition - pickupPos).sqrMagnitude > 144f;
         public int TestDragState => (int)drag;
+        public Rect TestHotbarRect(int i) => hotbarRects[i];
+        public void TestCancelDrag() { drag = DragKind.None; }
+        public Vector2 TestScreenUI => new Vector2(W, H);
 
         Rect Window(ref Rect r, int id, string title, ref bool open)
         {
@@ -245,16 +249,32 @@ namespace M2
             finally { if (ProfOn) { ProfCalls++; ProfTotal += profSw.ElapsedTicks - pt0; } }
         }
 
+        float lastGuiScale = -1f;
+
+        // v0.12.4: slot rychlé lišty puštěný kamkoliv mimo lištu (do světa i na okno) se vyprázdní
+        readonly Rect[] hotbarRects = new Rect[8];
+        void HotbarDropOutside()
+        {
+            var e = Event.current;
+            if (drag != DragKind.Hotbar || e.button != 0) return;
+            bool drop = (e.type == EventType.MouseDown && !DuplicateOfPickup(e)) || (e.type == EventType.MouseUp && DraggedAway(e));
+            if (!drop) return;
+            foreach (var hr in hotbarRects) if (hr.Contains(e.mousePosition)) return;   // na jiný slot = prohození (řeší lišta)
+            if (dragHotbar >= 0 && dragHotbar < player.ch.data.hotbar.Length) player.ch.data.hotbar[dragHotbar] = null;
+            drag = DragKind.None;
+            e.Use();
+        }
         void GUIPassInner(Event fake, Vector2 fakePos)
         {
             if (player == null) return;
             UIStyle.Init();
-            float scale = Mathf.Clamp(Screen.height / 860f, 0.75f, 2.5f);
+            float scale = SettingsUI.GuiScale;
             UIStyle.Scale = scale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             fakeActive = fake != null; fakePosUI = fakePos;
             if (fake != null) { Event.current = fake; Event.current.mousePosition = fakePos; }
             W = Screen.width / scale; H = Screen.height / scale;
+            if (!Mathf.Approximately(scale, lastGuiScale)) { lastGuiScale = scale; positioned = false; }   // změna velikosti UI = okna znovu na výchozí místa
             if (!positioned)
             {
                 positioned = true;
@@ -263,6 +283,7 @@ namespace M2
                 smithRect.x = invRect.x - smithRect.width - 10;
                 dialogRect.x = W / 2 - dialogRect.width / 2; dialogRect.y = H / 2 - dialogRect.height / 2 - 60;
             }
+            HotbarDropOutside();
             if (Event.current.type == EventType.Repaint) { tipItem = null; tipText = null; }   // bez GUILayout (useGUILayout = false) není událost Layout
             TrackDrag();
 
@@ -288,6 +309,7 @@ namespace M2
             if (showSkills) DrawSkillWindow();
             FakePos();
             if (showInv) DrawInventory();
+            DrawTrade();
             if (storeNpc != null) DrawStorage();
             if (shopNpc != null) DrawShop();
             FakePos();
@@ -435,6 +457,15 @@ namespace M2
         Color LevelColor(int mobLevel)
         {
             int d = mobLevel - player.ch.data.level;
+            if (SettingsUI.ColorBlind)
+            {
+                // paleta bez rozlišování červené a zelené: fialová – oranžová – bílá – modrá – šedá
+                if (d >= 6) return new Color(0.85f, 0.45f, 1f);
+                if (d >= 3) return new Color(1f, 0.62f, 0.1f);
+                if (d >= -3) return new Color(1f, 1f, 0.9f);
+                if (d >= -9) return new Color(0.4f, 0.75f, 1f);
+                return new Color(0.65f, 0.65f, 0.65f);
+            }
             if (d >= 6) return new Color(1f, 0.3f, 0.25f);
             if (d >= 3) return new Color(1f, 0.65f, 0.3f);
             if (d >= -3) return new Color(1f, 1f, 0.85f);
@@ -490,9 +521,10 @@ namespace M2
             // rychlé sloty
             float qx = ex + 132;
             VSep(ex - 9); VSep(qx - 7); VSep(qx + 8 * 38 + 8 + 4);
-            string[] keys = { "1", "2", "3", "4", "F1", "F2", "F3", "F4" };
             for (int i = 0; i < 8; i++)
             {
+                string keyName = Keybinds.Name(Act.Slot1 + i);
+                hotbarRects[i] = new Rect(qx + i * 38 + (i >= 4 ? 8 : 0), by, 36, 36);
                 var r = new Rect(qx + i * 38 + (i >= 4 ? 8 : 0), by, 36, 36);
                 GUI.Box(r, GUIContent.none, UIStyle.slot);
                 var h = ch.data.hotbar[i];
@@ -519,7 +551,7 @@ namespace M2
                         if (r.Contains(Event.current.mousePosition)) tipText = def.name;
                     }
                 }
-                UIStyle.Shadow(new Rect(r.x + 2, r.y, 30, 12), keys[i], UIStyle.labelSmall, new Color(0.8f, 0.8f, 0.7f));
+                UIStyle.Shadow(new Rect(r.x + 2, r.y, 34, 12), keyName, UIStyle.labelSmall, new Color(0.8f, 0.8f, 0.7f));
                 int c = Click(r);
                 if (c == 1)
                 {
@@ -633,17 +665,20 @@ namespace M2
         {
             var map = WorldMap.At(player.transform.position);
             if (map == null || map.minimapTex == null) return;
-            float size = 150;
-            var r = new Rect(W - size - 12, 12, size, size);
-            var frame = new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 30);
+            var mtex = MapOverlay.Get(map) ?? map.minimapTex;
+            float size = 168;
+            var r = new Rect(W - size - 14, 14, size, size);
+            var frame = new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 32);
             UIStyle.DropShadow(frame);
             GUI.Box(frame, GUIContent.none, UIStyle.panel);
             Mark(frame);
             var pp = player.transform.position;
-            float view = 120f; // metrů na šířku
+            float view = MinimapViews[minimapZoom]; // metrů na šířku
             float u = (pp.x - map.origin.x + map.half) / map.MapSize, v = (pp.z - map.origin.z + map.half) / map.MapSize;
             float uw = view / map.MapSize;
-            GUI.DrawTextureWithTexCoords(r, map.minimapTex, new Rect(u - uw / 2, v - uw / 2, uw, uw));
+            UIStyle.Fill(r, new Color(0.1f, 0.08f, 0.06f));
+            GUI.DrawTextureWithTexCoords(r, mtex, new Rect(u - uw / 2, v - uw / 2, uw, uw));
+            GUI.DrawTexture(r, MapOverlay.Vignette);
             // body
             float k = size / view;
             void Dot(Vector3 wp, Color c, float s)
@@ -653,6 +688,15 @@ namespace M2
                 UIStyle.Fill(new Rect(r.center.x + dx - s / 2, r.center.y - dz - s / 2, s, s), c);
             }
             bool repaint = Event.current.type == EventType.Repaint;
+            // doupata bossů a zlomená pečeť – jen ikonky, bez textu
+            void IconAt(Vector3 wp, Texture2D ic, float s)
+            {
+                float dx = (wp.x - pp.x) * k, dz = (wp.z - pp.z) * k;
+                if (Mathf.Abs(dx) > size / 2 - s / 3 || Mathf.Abs(dz) > size / 2 - s / 3) return;
+                GUI.DrawTexture(new Rect(r.center.x + dx - s / 2, r.center.y - dz - s / 2, s, s), ic);
+            }
+            foreach (var l in map.bossLairs) IconAt(l, MapOverlay.LairIcon, 18);
+            if (map.index == 0) IconAt(Quests.SealPos, MapOverlay.SealIcon, 16);
             if (repaint) GUI.DrawTexture(r, MinimapDots(pp, k, size));   // monstra: jedna průhledná textura místo stovek čtverečků
             foreach (var n in World.I.npcs) if (n != null) Dot(n.transform.position, new Color(0.4f, 0.8f, 1f), 4);
             // značky úkolů (! / ?) a cíl „dojdi na místo“
@@ -675,12 +719,33 @@ namespace M2
             }
             foreach (var a in World.I.avatars) if (a != null && a != player) Dot(a.transform.position, new Color(0.15f, 0.65f, 0.2f), 5);
             foreach (var po in Portal.All) if (po != null) Dot(po.transform.position, new Color(0.5f, 0.9f, 1f), 6);
-            // hráč – světle zelená tečka s bílým okrajem
-            PlayerDot(r.center, 11f);
-            UIStyle.DrawBorder(r, new Color(0.55f, 0.42f, 0.22f));
+            // hráč – šipka ve směru pohledu
+            PlayerArrow(r.center, 16f, player.transform.eulerAngles.y);
+            UIStyle.DrawBorder(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(0.1f, 0.07f, 0.04f));
+            UIStyle.DrawBorder(r, UIStyle.goldDim);
+            // přiblížení minimapy
+            var zr = new Rect(r.x + 3, r.yMax - 21, 18, 18);
+            if (GUI.Button(zr, "+", UIStyle.buttonSmall) && minimapZoom > 0) minimapZoom--;
+            if (GUI.Button(new Rect(zr.x + 20, zr.y, 18, 18), "−", UIStyle.buttonSmall) && minimapZoom < MinimapViews.Length - 1) minimapZoom++;
             UIStyle.Shadow(new Rect(frame.x, r.yMax + 4, frame.width, 18), WorldMap.AreaName(pp) + "  (" + (pp.x - map.origin.x).ToString("0") + ", " + (pp.z - map.origin.z).ToString("0") + ")", UIStyle.labelCenter, UIStyle.goldC);
             if (Net.I != null && Net.I.role != NetRole.None)
                 UIStyle.Shadow(new Rect(frame.x - 60, frame.yMax + 2, frame.width + 60, 16), (Net.I.role == NetRole.Host ? Loc.T("Server") : Loc.T("Klient")) + Loc.T(" • hráčů: ") + Net.I.PlayerCount, UIStyle.labelRight, new Color(0.6f, 1f, 0.6f));
+        }
+
+        static readonly float[] MinimapViews = { 70f, 120f, 200f };
+        int minimapZoom = 1;
+
+        /// <summary>Hráč na mapě: šipka natočená podle směru postavy (sever nahoře).</summary>
+        public static void PlayerArrow(Vector2 c, float size, float yaw)
+        {
+            var m = GUI.matrix;
+            GUIUtility.RotateAroundPivot(yaw, c);
+            var rr = new Rect(c.x - size / 2f, c.y - size / 2f, size, size);
+            GUI.color = new Color(0, 0, 0, 0.55f);
+            GUI.DrawTexture(new Rect(rr.x + 1, rr.y + 1, size, size), MapOverlay.ArrowIcon);
+            GUI.color = Color.white;
+            GUI.DrawTexture(rr, MapOverlay.ArrowIcon);
+            GUI.matrix = m;
         }
 
         static Texture2D circleTex;
@@ -1008,6 +1073,7 @@ namespace M2
                 int col = Inventory.ColOf(e.slot), row = Inventory.RowOf(e.slot);
                 var r = new Rect(gx + col * 32, gy + row * 32, 32, 32 * e.item.Def.height);
                 DrawItem(r, e.item);
+                if (Trade.Offered(e) && Event.current.type == EventType.Repaint) { UIStyle.Fill(r, new Color(0f, 0f, 0f, 0.55f)); UIStyle.DrawBorder(r, new Color(0.45f, 1f, 0.45f, 0.8f)); }
                 if (r.Contains(Event.current.mousePosition)) Tip(e.item, shopNpc != null ? e.item.Def.SellPrice * e.item.count : 0, false);
             }
             // kliky do mřížky
@@ -1046,7 +1112,8 @@ namespace M2
                 }
                 else if (cl == 2 && at != null && drag == DragKind.None)
                 {
-                    if (storeNpc != null)
+                    if (Trade.Active) { if (Trade.Offered(at)) Trade.RemoveAt(Trade.mine.IndexOf(at)); else Trade.AddEntry(at); }
+                    else if (storeNpc != null)
                     {
                         if (ch.inv.TransferAuto(storeInv, at)) { SaveSystem.SaveStorage(); ch.Changed(); }
                         else ch.Msg(Loc.T("Sklad je plný."), new Color(1f, 0.5f, 0.4f));
@@ -1057,7 +1124,7 @@ namespace M2
                 }
             }
             UIStyle.Shadow(new Rect(invRect.x + 10, invRect.yMax - 24, invRect.width - 20, 18), Loc.Money(player.ch.data.yang), UIStyle.labelRight, UIStyle.goldC);
-            GUI.Label(new Rect(invRect.x + 12, invRect.yMax - 24, 100, 18), storeNpc != null ? Loc.T("PTM = do skladu") : Loc.T("PTM = použít"), UIStyle.labelSmall);
+            GUI.Label(new Rect(invRect.x + 12, invRect.yMax - 24, 100, 18), Trade.Active ? Loc.T("PTM = nabídnout") : storeNpc != null ? Loc.T("PTM = do skladu") : Loc.T("PTM = použít"), UIStyle.labelSmall);
         }
 
         static readonly string[] Roman = { "I", "II", "III", "IV", "V", "VI" };
@@ -1530,7 +1597,7 @@ namespace M2
 
         void DrawEsc()
         {
-            var r = new Rect(W / 2 - 120, H / 2 - 168, 240, 328);
+            var r = new Rect(W / 2 - 120, H / 2 - 186, 240, 364);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             Mark(r);
@@ -1539,11 +1606,13 @@ namespace M2
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Pokračovat"), UIStyle.button)) showEsc = false; y += 36;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Uložit"), UIStyle.button)) { player.Save(); AddChat(Loc.T("Postava uložena."), UIStyle.goldC); showEsc = false; }
             y += 36;
-            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Ovládání (H)"), UIStyle.button)) { showHelp = true; showEsc = false; }
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Ovládání") + " (" + K(Act.Help) + ")", UIStyle.button)) { showHelp = true; showEsc = false; }
             y += 36;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Nastavení"), UIStyle.button)) { OpenSettings(); showEsc = false; }
             y += 36;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Výběr postavy"), UIStyle.button)) { showEsc = false; OnLogout?.Invoke(); return; }
+            y += 36;
+            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Návrat do menu"), UIStyle.button)) { showEsc = false; OnMainMenu?.Invoke(); return; }
             y += 36;
             // jazyk: přepne se hned
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Jazyk") + ": " + (Loc.English ? "English" : "Čeština"), UIStyle.button))
@@ -1569,27 +1638,32 @@ namespace M2
             if (!open) { showSettings = false; SettingsUI.ResetPending(); }
         }
 
+        static string K(Act a) => Keybinds.Name(a);
+
         void DrawHelp()
         {
-            var r = new Rect(W / 2 - 230, 70, 460, 420);
+            var r = new Rect(W / 2 - 250, 50, 500, 510);
             Window(ref r, 7, Loc.T("Ovládání"), ref showHelp);
             string t =
-                Loc.T("<b>Pohyb:</b> WASD (podle kamery) nebo klik / držení levého tlačítka myši\n") +
-                Loc.T("<b>Útok:</b> mezerník (držením combo 4 úderů) nebo klik na monstrum\n") +
-                Loc.T("<b>Kamera:</b> pravé tlačítko + myš, kolečko nebo R/F = zoom, Q/E = otočit, T/G = náklon\n") +
-                Loc.T("<b>Sebrat předmět:</b> Z nebo ~ (nebo klik na předmět)\n") +
-                Loc.T("<b>Rychlé sloty:</b> 1–4 a F1–F4 (PTM na slot = použít, Shift+PTM = vyprázdnit)\n") +
-                Loc.T("<b>Okna:</b> I = inventář, C = postava, V = dovednosti, N = úkoly, M = mapa, H = tato nápověda, Esc = menu\n") +
-                Loc.T("<b>Levý Alt</b> (držet) = jména všech postav a monster v okolí\n") +
-                Loc.T("<b>Kůň:</b> Ctrl+G nebo PTM na Stříbrnou medaili. <b>Parta a souboj:</b> PTM na hráče\n") +
+                string.Format(Loc.T("<b>Pohyb:</b> {0} (podle kamery) nebo klik / držení levého tlačítka myši\n"), K(Act.MoveUp) + "/" + K(Act.MoveLeft) + "/" + K(Act.MoveDown) + "/" + K(Act.MoveRight)) +
+                string.Format(Loc.T("<b>Útok:</b> {0} (držením combo 4 úderů) nebo klik na monstrum\n"), K(Act.Attack)) +
+                string.Format(Loc.T("<b>Kamera:</b> pravé tlačítko + myš, kolečko nebo {0}/{1} = zoom, {2}/{3} = otočit, {4}/{5} = náklon\n"), K(Act.ZoomIn), K(Act.ZoomOut), K(Act.CamLeft), K(Act.CamRight), K(Act.TiltUp), K(Act.TiltDown)) +
+                string.Format(Loc.T("<b>Sebrat předmět:</b> {0} nebo ~ (nebo klik na předmět)\n"), K(Act.Pickup)) +
+                string.Format(Loc.T("<b>Rychlé sloty:</b> {0} (PTM na slot = použít, Shift+PTM nebo přetažení mimo lištu = vyprázdnit)\n"), K(Act.Slot1) + " " + K(Act.Slot2) + " " + K(Act.Slot3) + " " + K(Act.Slot4) + " " + K(Act.SlotF1) + " " + K(Act.SlotF2) + " " + K(Act.SlotF3) + " " + K(Act.SlotF4)) +
+                string.Format(Loc.T("<b>Okna:</b> {0} = inventář, {1} = postava, {2} = dovednosti, {3} = úkoly, {4} = mapa, {5} = tato nápověda, {6} = panel výkonu, Esc = menu\n"), K(Act.Inventory), K(Act.Character), K(Act.Skills), K(Act.Quests), K(Act.Map), K(Act.Help), K(Act.PerfPanel)) +
+                string.Format(Loc.T("<b>{0}</b> (držet) = jména všech postav a monster v okolí\n"), K(Act.Names)) +
+                string.Format(Loc.T("<b>Kůň:</b> {0} nebo PTM na Stříbrnou medaili. <b>Parta a souboj:</b> PTM na hráče\n"), K(Act.Mount)) +
+                Loc.T("<b>Klávesy</b> si můžeš změnit v Menu → Nastavení → Ovládání.\n") +
                 Loc.T("<b>Inventář:</b> LTM = vzít/položit předmět (nebo přetáhnout), PTM = použít / nasadit / prodat\n") +
-                Loc.T("<b>Chat:</b> Enter (příkazy /help, /pos, /save, /online)\n\n") +
+                Loc.T("<b>Chat:</b> Enter (příkazy /help, /pos, /save, /online)\n") +
+                Loc.T("<b>Obchod:</b> PTM na hráče → Obchodovat, v inventáři PTM = nabídnout předmět\n") +
+                Loc.T("<b>Gamepad:</b> levá páčka = chůze, pravá = kamera (s RT zoom), A = útok, B = sebrat,\n  X/Y/LB/RB = sloty 1–4 (s LT F1–F4), Start = menu, Select = inventář, R3 = kůň\n\n") +
                 Loc.T("<b>Rady:</b>\n") +
                 Loc.T("• Kolem vesnice jsou slabá monstra, čím dál, tím silnější (4 pásma).\n") +
                 Loc.T("• Kameny Fuanoh vyvolávají monstra a dropují knihy dovedností a materiály.\n") +
                 Loc.T("• Statusové body dostaneš za každou čtvrtinu EXP lišty (3 za level).\n") +
                 Loc.T("• U kováře vylepšuješ +0 až +9. Při neúspěchu se předmět zničí,\n  pokud nepoužiješ Svitek ochrany.\n") +
-                Loc.T("• Úkoly dávají NPC s <b>!</b> nad hlavou, <b>?</b> = odevzdat úkol. Přehled úkolů: L.\n") +
+                string.Format(Loc.T("• Úkoly dávají NPC s <b>!</b> nad hlavou, <b>?</b> = odevzdat úkol. Přehled úkolů: {0}.\n"), K(Act.Quests)) +
                 Loc.T("• Bossové: Stříbrohřbet, pán smečky (SV) a Skalní kolos (JZ).");
             GUI.Label(new Rect(r.x + 14, r.y + 32, r.width - 28, r.height - 40), t, UIStyle.label);
         }

@@ -1258,17 +1258,16 @@ namespace M2
             Vector3 input = Vector3.zero;
             if (!typing)
             {
-                if (In.Key(KeyCode.W) || In.Key(KeyCode.UpArrow)) input.z += 1;
-                if (In.Key(KeyCode.S) || In.Key(KeyCode.DownArrow)) input.z -= 1;
-                if (In.Key(KeyCode.A) || In.Key(KeyCode.LeftArrow)) input.x -= 1;
-                if (In.Key(KeyCode.D) || In.Key(KeyCode.RightArrow)) input.x += 1;
-                for (int i = 0; i < 4; i++)
-                {
-                    if (In.KeyDown(KeyCode.Alpha1 + i)) UseHotbar(i);
-                    if (In.KeyDown(KeyCode.F1 + i)) UseHotbar(4 + i);
-                }
-                if (In.KeyDown(KeyCode.Z) || In.KeyDown(KeyCode.BackQuote)) PickupNearest();
-                if (In.Ctrl && In.KeyDown(KeyCode.G)) ToggleMount();
+                bool cap = Keybinds.Capturing;
+                if (Keybinds.Held(Act.MoveUp) || (!cap && In.Key(KeyCode.UpArrow))) input.z += 1;
+                if (Keybinds.Held(Act.MoveDown) || (!cap && In.Key(KeyCode.DownArrow))) input.z -= 1;
+                if (Keybinds.Held(Act.MoveLeft) || (!cap && In.Key(KeyCode.LeftArrow))) input.x -= 1;
+                if (Keybinds.Held(Act.MoveRight) || (!cap && In.Key(KeyCode.RightArrow))) input.x += 1;
+                var pad = In.PadMove;
+                if (pad != Vector2.zero) { input.x += pad.x; input.z += pad.y; }
+                for (int i = 0; i < 8; i++) if (Keybinds.Down(Act.Slot1 + i)) UseHotbar(i);
+                if (Keybinds.Down(Act.Pickup) || (!cap && In.KeyDown(KeyCode.BackQuote))) PickupNearest();
+                if (Keybinds.Down(Act.Mount)) ToggleMount();
             }
 
             // myš
@@ -1338,7 +1337,7 @@ namespace M2
                 else moveDest = null;
             }
 
-            bool spaceAttack = !typing && In.Key(KeyCode.Space);
+            bool spaceAttack = !typing && Keybinds.Held(Act.Attack);
             if (spaceAttack && !Busy)
             {
                 moveDest = null;

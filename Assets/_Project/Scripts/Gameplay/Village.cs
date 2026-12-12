@@ -270,6 +270,27 @@ namespace M2
         static void BrokenSeal(Transform statics, WorldMap map)
         {
             Vector3 c = map.Ground(Quests.SealPos);
+            // v0.12.4: model z Blenderu (plošina, runový kruh, sloupy, roztržený oltář, úlomky krystalu)
+            if (Props.Place("broken_seal", statics, c - Vector3.up * 0.05f, 15f, 0.75f, Color.white) != null)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * Mathf.PI * 2f / 8f;
+                    var pc = new GameObject("SealPillarCol").AddComponent<CapsuleCollider>();
+                    pc.transform.SetParent(statics, false);
+                    pc.transform.position = c + Quaternion.Euler(0, 15f, 0) * new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 3.45f + Vector3.up * 1.2f;
+                    pc.radius = 0.3f; pc.height = 2.4f;
+                }
+                var ac = new GameObject("SealAltarCol").AddComponent<BoxCollider>();
+                ac.transform.SetParent(statics, false);
+                ac.transform.position = c + Vector3.up * 0.7f; ac.transform.rotation = Quaternion.Euler(0, 15f, 0);
+                ac.size = new Vector3(1.9f, 1.2f, 1.1f);
+                var lg2 = new GameObject("SealLight").AddComponent<Light>();
+                lg2.transform.SetParent(statics, false);
+                lg2.transform.position = c + Vector3.up * 1.8f;
+                lg2.type = LightType.Point; lg2.color = new Color(0.6f, 0.3f, 1f); lg2.range = 10f; lg2.intensity = 2.4f;
+                return;
+            }
             var stone = new Color(0.42f, 0.4f, 0.44f);
             var dark = new Color(0.25f, 0.24f, 0.27f);
             Res.Prim(PrimitiveType.Cylinder, statics, c + Vector3.up * 0.1f, new Vector3(7f, 0.2f, 7f), dark, true);
@@ -306,6 +327,18 @@ namespace M2
             void Rail(Vector3 a, Vector3 b)
             {
                 Vector3 m = (a + b) / 2f, d = b - a;
+                if (Props.Has("fence_rail"))
+                {
+                    // v0.12.3: dílce ohrady z Blenderu (2,2 m, natažené na skutečnou délku), každý kopíruje terén
+                    int ns = Mathf.CeilToInt(d.magnitude / 2.2f);
+                    float len = d.magnitude / ns, yaw = Quaternion.LookRotation(d).eulerAngles.y;
+                    for (int i = 0; i < ns; i++)
+                    {
+                        var fr = Props.Place("fence_rail", statics, map.Ground(a + d * (i / (float)ns)), yaw, new Vector3(1f, 1f, len / 2.2f), Color.white);
+                        Props.Box(fr, new Vector3(0, 0.7f, 1.1f), new Vector3(0.25f, 1.4f, 2.2f));
+                    }
+                    return;
+                }
                 for (int k = 0; k < 2; k++)
                 {
                     var r = Res.Prim(PrimitiveType.Cube, statics, map.Ground(m) + Vector3.up * (0.55f + k * 0.45f), new Vector3(0.1f, 0.1f, d.magnitude), wood);
@@ -352,6 +385,10 @@ namespace M2
 
         internal static void House(Transform parent, Vector3 pos, float rotY, Color roof, float w, float d)
         {
+            // v0.12.3: model z Blenderu (zdi 6 × 5 m, natáhne se na šířku a hloubku domu); střecha dostane barvu roof
+            string mid = (Mathf.RoundToInt(pos.x * 7f + pos.z * 3f) & 1) == 0 ? "house_a" : "house_b";
+            var hm = Props.Place(mid, parent, pos, rotY, new Vector3(w / 6f, 1f, d / 5f), roof);
+            if (hm != null) { Props.Box(hm, new Vector3(0, 1.8f, 0), new Vector3(6f, 2.8f, 5f)); return; }
             var h = new GameObject("House").transform;
             h.SetParent(parent, false);
             h.position = pos;
@@ -400,6 +437,13 @@ namespace M2
             {
                 float a = gd * Mathf.Deg2Rad;
                 Vector3 c = map.Ground(new Vector3(Mathf.Sin(a) * R, 0, Mathf.Cos(a) * R));
+                var gm = Props.Place("village_gate", parent, c, gd + 180f, 1f, roofBlue);
+                if (gm != null)
+                {
+                    Props.Box(gm, new Vector3(-4.2f, 2.5f, 0), new Vector3(0.7f, 5f, 0.7f));
+                    Props.Box(gm, new Vector3(4.2f, 2.5f, 0), new Vector3(0.7f, 5f, 0.7f));
+                    continue;
+                }
                 var gate = new GameObject("Gate").transform;
                 gate.SetParent(parent, false);
                 gate.position = c;
@@ -565,7 +609,12 @@ namespace M2
                 var rock = Res.Prim(PrimitiveType.Sphere, parent, new Vector3(x, map.Height(x, z) + s * 0.2f, z), new Vector3(s * 1.3f, s * 0.8f, s), Res.Lit(new Color(0.5f, 0.49f, 0.46f) * (0.8f + (float)rng.NextDouble() * 0.3f)), s > 1f);
                 rock.transform.rotation = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
             }
-            // doupata bossů
+            // doupata bossů (v0.12.4): menhiry se stopami drápů, totemy s lebkou, kosti a ohniště – ne souvislá ohrada
+            if (Props.Has("lair_menhir"))
+            {
+                foreach (var lair in map.bossLairs) LairDecor(parent, map, lair, 13f, new Color(0.45f, 0.43f, 0.41f), 0);
+                return;
+            }
             foreach (var lair in map.bossLairs)
                 for (int i = 0; i < 10; i++)
                 {
@@ -573,6 +622,37 @@ namespace M2
                     Vector3 p = map.Ground(lair + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 13f);
                     Res.Prim(PrimitiveType.Cube, parent, p + Vector3.up * 1.5f, new Vector3(1.2f, 3f + (i % 3), 1.2f), new Color(0.35f, 0.33f, 0.32f)).transform.rotation = Quaternion.Euler(5f, i * 36f, 8f);
                 }
+        }
+
+        /// <summary>
+        /// Ohraničení doupěte bosse: v kruhu se střídají menhiry a totemy s mezerami, uvnitř kosti, u okraje ohniště.
+        /// kind 0 = kamenné (hory), 1 = dřevěné totemy převažují (tábor).
+        /// </summary>
+        internal static void LairDecor(Transform parent, WorldMap map, Vector3 lair, float radius, Color stone, int kind)
+        {
+            var rng = new System.Random(Mathf.RoundToInt(lair.x * 7f + lair.z * 13f));
+            int n = 12;
+            for (int i = 0; i < n; i++)
+            {
+                float a = (i + (float)rng.NextDouble() * 0.3f) * Mathf.PI * 2f / n;
+                Vector3 p = map.Ground(lair + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (radius + (float)rng.NextDouble() * 1.2f));
+                float yaw = -a * Mathf.Rad2Deg - 90f + (float)rng.NextDouble() * 30f - 15f;   // přední strana (drápy) dovnitř
+                bool totem = kind == 1 ? i % 3 != 0 : i % 4 == 2;
+                if (totem) Props.Place("lair_totem", parent, p - Vector3.up * 0.1f, yaw, 1f + (float)rng.NextDouble() * 0.2f, Color.white, 0.2f, 3.2f);
+                else if (i % 4 == 0 && kind == 0) continue;   // mezery – nejde o plot
+                else Props.Place("lair_menhir", parent, p - Vector3.up * 0.2f, yaw, 0.9f + (float)rng.NextDouble() * 0.5f, stone * (0.85f + (float)rng.NextDouble() * 0.3f), 0.55f, 3f);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f, d = 4f + (float)rng.NextDouble() * (radius - 6f);
+                Props.Place("lair_bones", parent, map.Ground(lair + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * d), (float)rng.NextDouble() * 360f, 0.9f + (float)rng.NextDouble() * 0.4f, Color.white);
+            }
+            if (kind == 0)
+            {
+                Vector3 f = map.Ground(lair + new Vector3(radius - 4f, 0, -2f));
+                Props.Place("lair_firepit", parent, f, 0f, 1f, Color.white, 0.9f, 0.5f);
+                AddLight(parent.parent != null ? parent.parent : parent, f + Vector3.up * 1.2f, new Color(1f, 0.5f, 0.2f), 9f, 2f);
+            }
         }
 
         internal static void Tree(Transform parent, Vector3 p, float s, bool conifer, System.Random rng)
