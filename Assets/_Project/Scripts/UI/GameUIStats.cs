@@ -34,7 +34,8 @@ namespace M2
                     foreach (var m in World.I.monsters.Values)
                         if (m != null && !m.dead) { total++; if (m.rig != null && m.rig.lodLevel < 2) vis++; }
                     string ping = Net.I != null && Net.I.role != NetRole.None
-                        ? "\n" + Loc.T("Ping: ") + (Net.I.PingMs >= 0 ? Mathf.RoundToInt(Net.I.PingMs) + " ms" : "…") : "";
+                        ? "\n" + Loc.T("Ping: ") + (Net.I.PingMs >= 0 ? Mathf.RoundToInt(Net.I.PingMs) + " ms" : "…")
+                          + "\n" + Loc.T("Síť: ") + "↑" + Net.I.NetOutKBs.ToString("0.0") + " ↓" + Net.I.NetInKBs.ToString("0.0") + " kB/s" + (Net.I.NetSaving > 0.5f ? Loc.T(" (komprese −") + Mathf.RoundToInt(Net.I.NetSaving) + " %)" : "") : "";
                     stText = (avg > 0 ? Mathf.RoundToInt(1000f / avg) : 0) + " FPS   " + avg.ToString("0.0") + " ms (max " + stWorst.ToString("0.0") + ")"
                         + "\n" + Loc.T("Monstra: ") + vis + " / " + total
                         + "\n" + Loc.T("Kreslení: ") + recDraws.LastValue

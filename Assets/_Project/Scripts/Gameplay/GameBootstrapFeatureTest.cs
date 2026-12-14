@@ -87,6 +87,19 @@ namespace M2
                 yield break;
             }
 
+            // --- S5: zvuky prostředí – smyčky načtené, ve vesnici ruch, u kováře kovárna ---
+            {
+                yield return new WaitForSeconds(0.7f);
+                var am = Ambience.I;
+                bool loaded = am != null && am.Loaded(0) && am.Loaded(1) && am.Loaded(2) && am.Loaded(3) && am.Loaded(4);
+                float vil = am != null ? am.Target(Ambience.Village) : 0f;
+                Npc ambSmith = null; foreach (var n in World.I.npcs) if (n != null && n.kind == NpcKind.Blacksmith) { ambSmith = n; break; }
+                var back = player.transform.position;
+                float forge = 0f;
+                if (ambSmith != null) { player.TeleportTo(ambSmith.transform.position + ambSmith.transform.forward * 3f, 0f); yield return new WaitForSeconds(0.7f); forge = am.Target(Ambience.Forge); player.TeleportTo(back, 0f); yield return null; }
+                log.AppendLine("Ambience: loaded=" + loaded + " village=" + vil.ToString("0.00") + " forge=" + forge.ToString("0.00") + (loaded && vil > 0.3f && forge > 0.5f ? " OK" : " FAIL"));
+            }
+
             // --- porovnání předmětů (otázka u první postavy) a připomínka úkolu od Stájníka ---
             gameUI.TestShowComparePrompt();
             yield return Shot(dir, "f01_compare_prompt", 0.8f);
@@ -295,17 +308,17 @@ namespace M2
             Vector3 field = new Vector3(20f, 0, 40f);
             var rig = player.rig;
             float[] at = { 0.25f, 0.5f, 0.75f };
-            for (int kind = 0; kind < 3; kind++)
+            foreach (int kind in new[] { 0, 1, 2, 11, 12, 13, 14, 15, 16, 17 })   // v0.14.0: i nové série úderů
             {
                 player.TeleportTo(field, 0f);
                 camRig.yaw = -60f; camRig.pitch = 10f; camRig.distance = 5f;
                 yield return new WaitForSeconds(0.5f);
                 for (int i = 0; i < at.Length; i++)
                 {
-                    rig.PlayAttack(kind, 3f);
-                    yield return new WaitForSeconds(at[i] * 3f);
+                    rig.PlayAttack(kind, 2f);
+                    yield return new WaitForSeconds(at[i] * 2f);
                     ScreenCapture.CaptureScreenshot(Path.Combine(dir, "f10_attack" + kind + "_" + i + ".png"));
-                    yield return new WaitForSeconds(3f - at[i] * 3f + 0.2f);
+                    yield return new WaitForSeconds(2f - at[i] * 2f + 0.2f);
                 }
             }
             // chůze

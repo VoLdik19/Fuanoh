@@ -60,6 +60,7 @@ namespace M2
             world.Build();
 
             gameObject.AddComponent<Music>();
+            gameObject.AddComponent<Ambience>();
             SettingsUI.ApplyStartup();   // hlasitost, VSync a limit snímků z nastavení
             GameCursor.Set(GameCursor.Kind.Normal);
             PostFX.Ensure();
@@ -226,7 +227,7 @@ namespace M2
                 if (m == GameMode.Host)
                 {
                     var net = Net.Create();
-                    if (!(menu.relay ? net.StartHostRelay(menu.relayUrl) : net.StartHost(port))) { menu.SetError(net.status); return; }
+                    if (!(menu.relay ? net.StartHostRelay(menu.relayUrl, menu.PublicRoomChosen, data.name, data.level) : net.StartHost(port))) { menu.SetError(net.status); return; }
                 }
                 world.CreateSpawns();
             }

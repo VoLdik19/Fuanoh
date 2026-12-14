@@ -39,6 +39,8 @@ namespace M2
 
         // souboj
         int combo;
+        // v0.14.0 (G3): série 4 úderů podle povolání (čísla = druh animace v HumanoidRig), čtvrtý je dokončovací
+        static readonly int[] WarriorSeries = { 0, 1, 11, 2 }, NinjaSeries = { 12, 1, 13, 14 }, SuraSeries = { 0, 15, 1, 16 }, ShamanSeries = { 7, 8, 17, 9 };
         float attackT = -1f, attackDur, hitAt;
         bool hitDone;
         float comboResetAt;
@@ -1137,23 +1139,23 @@ namespace M2
                 // šaman: švihy vějířem/zvonem kolem sebe (plošný útok), čtvrtý úder je otočka
                 if (Time.time > comboResetAt) combo = 0;
                 attackDur = (combo == 3 ? 0.7f : 0.55f) / speed;
-                int sk = combo == 3 ? 9 : combo % 2 == 0 ? 7 : 8;
+                int sk = ShamanSeries[combo];
                 rig.PlayAttack(sk, attackDur);
                 Sfx.Play(SfxId.Swing, 0.8f);
                 attackT = 0f; hitAt = attackDur * (combo == 3 ? 0.55f : 0.5f); hitDone = false;
-                Net.I?.SendFx(this, sk - 1);
+                Net.I?.SendFx(this, sk <= 9 ? sk - 1 : 100 + sk);
                 return;
             }
             if (Time.time > comboResetAt) combo = 0;
             attackDur = (ch.IsNinja ? 0.4f : 0.52f) / speed;
             if (combo == 3) attackDur *= 1.25f;
-            int kind = combo == 3 ? 2 : combo % 2;
+            int kind = (ch.IsNinja ? NinjaSeries : ch.data.job == DB.JobSura ? SuraSeries : WarriorSeries)[combo];
             rig.PlayAttack(kind, attackDur);
             Sfx.Play(SfxId.Swing, 0.8f);
             attackT = 0f;
-            hitAt = attackDur * 0.5f;
+            hitAt = attackDur * (kind == 16 ? 0.62f : kind == 14 ? 0.55f : 0.5f);
             hitDone = false;
-            Net.I?.SendFx(this, kind + 1);
+            Net.I?.SendFx(this, kind <= 2 ? kind + 1 : 100 + kind);
         }
 
         void UpdateAttack(float dt)
@@ -1488,6 +1490,7 @@ namespace M2
         public static void PlayRemoteFx(HumanoidRig r, Transform t, int fx)
         {
             Vector3 hand = r.weaponHolder != null ? r.weaponHolder.position : t.position + Vector3.up * 1.4f;
+            if (fx >= 100) { if (fx > 117) return; r.PlayAttack(fx - 100, fx == 116 ? 0.65f : 0.5f); if (fx == 117) FX.Ring(t.position, 3f, new Color(0.6f, 0.9f, 1f)); return; }   // v0.14.0: série úderů
             if (fx >= 1 && fx <= 3) r.PlayAttack(fx - 1, 0.5f);
             else if (fx == 5) { r.PlayAttack(6, 0.7f); FX.Arrow(hand, t.position + t.forward * 12f + Vector3.up); }
             else if (fx >= 6 && fx <= 8) { r.PlayAttack(fx + 1, fx == 8 ? 0.7f : 0.55f); FX.Ring(t.position, fx == 8 ? 3.6f : 3f, new Color(0.6f, 0.9f, 1f)); }

@@ -14,9 +14,10 @@ namespace M2
             if (cache.TryGetValue(d.id, out var t) && t != null) return t;
             // zbraně mají ikonu vyrenderovanou z modelu v Blenderu (Tools/blender/fuanoh_weapons.py)
             // helmy, štíty, boty a náramky z Tools/blender/fuanoh_gear.py, brnění z Tools/blender/fuanoh_armor.py
+            // ostatní předměty: stejný model, jaký leží na zemi (Tools/blender/fuanoh_props.py --icons); bez obrázku = kreslená ikona
             string folder = d.type == ItemType.Weapon ? "Icons/Weapons/" :
                 d.type == ItemType.Helmet || d.type == ItemType.Shield || d.type == ItemType.Shoes || d.type == ItemType.Bracelet || d.id == "horse_medal" ? "Icons/Gear/" :
-                d.type == ItemType.Armor ? "Icons/Armor/" : null;
+                d.type == ItemType.Armor ? "Icons/Armor/" : "Icons/Items/";   // v0.14.0: lektvary, materiály, svitky, knihy, šperky z modelů (fuanoh_props.py --icons)
             if (folder != null)
             {
                 var rendered = Resources.Load<Texture2D>(folder + d.id);

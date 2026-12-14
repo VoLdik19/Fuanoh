@@ -1142,3 +1142,42 @@ Hostitel přes internet (kód dostaneš po startu) ||| Online host (you get the 
 Připojení do místnosti  ||| Joining room 
 Pošli kamarádům kód  ||| Send your friends the code 
  – připojí se v menu přes „Připojit se kódem“. |||  – they join from the menu with “Join with code”.
+Přátelé ||| Friends
+… ||| …
+Soukromé zprávy fungují jen ve hře více hráčů. ||| Private messages only work in multiplayer.
+Hráč  ||| Player 
+ není ve hře. |||  is not in the game.
+[Od  ||| [From 
+[Pro  ||| [To 
+Příkazy: /help, /pos, /save, /online, /w jméno text (soukromá zpráva), /r text (odpověď), /pritel jméno ||| Commands: /help, /pos, /save, /online, /w name text (private message), /r text (reply), /friend name
+Použití: /w jméno text ||| Usage: /w name text
+Zatím ti nikdo nepsal. ||| Nobody has messaged you yet.
+Použití: /r text ||| Usage: /r text
+Sám sebe do přátel přidat nejde. ||| You can't add yourself as a friend.
+ už je mezi přáteli. |||  is already your friend.
+Seznam přátel je plný (50). ||| Your friend list is full (50).
+Přidán do přátel:  ||| Added to friends: 
+Odebrán z přátel:  ||| Removed from friends: 
+Přítel  ||| Friend 
+ je online. |||  is online.
+ odešel ze hry. |||  left the game.
+Přidat ||| Add
+Napsat ||| Message
+Odebrat ||| Remove
+Zatím nikdo. Přidej jméno nahoře nebo pravým tlačítkem na hráče → Přidat do přátel. ||| No one yet. Add a name above or right-click a player → Add friend.
+Soukromá zpráva: /w jméno text, odpověď: /r text ||| Private message: /w name text, reply: /r text
+Napsat zprávu ||| Send message
+Přidat do přátel ||| Add friend
+Síť:  ||| Net: 
+ (komprese − |||  (compression −
+Veřejná hra ||| Public game
+Veřejné hry ||| Public games
+Načítám… ||| Loading…
+Relay server nedostupný:  ||| Relay server unreachable: 
+Žádná veřejná hra neběží. Založ ji přes Hostovat + Veřejná hra. ||| No public game is running. Start one with Host + Public game.
+Obnovit ||| Refresh
+Lv  ||| Lv 
+Hráči:  ||| Players: 
+Plno ||| Full
+Připojit ||| Join
+Zvuky prostředí ||| Ambient sounds

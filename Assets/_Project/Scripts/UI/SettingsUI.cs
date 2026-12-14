@@ -216,6 +216,8 @@ namespace M2
             if (!Mathf.Approximately(mu, MusicVol)) { MusicVol = mu; if (Music.I != null) Music.I.SetVolume(mu); }
             float sf = Slider(ref y, x, w, Loc.T("Zvukové efekty"), SfxVol);
             if (!Mathf.Approximately(sf, SfxVol)) { SfxVol = sf; Sfx.volume = sf; }
+            float am = Slider(ref y, x, w, Loc.T("Zvuky prostředí"), Ambience.volume);
+            if (!Mathf.Approximately(am, Ambience.volume)) Ambience.SetVolume(am);
             y += 8;
             UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Hra")); y += 26;
             if (Toggle(ref y, x, w, Loc.T("Porovnání předmětů"), CompareItems)) CompareItems = !CompareItems;

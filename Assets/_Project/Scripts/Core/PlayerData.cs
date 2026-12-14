@@ -122,6 +122,7 @@ namespace M2
         // kůň: úkol u Stájníka (0 = nepřijat, 1 = přijat, 2 = splněn) a jestli hráč právě jede (medaile je pak „u koně“, ne v inventáři)
         public int horseQuest, horseQuestProgress;
         public bool mounted;
+        public List<string> friends = new List<string>();   // v0.14.0: jména přátel (M6)
 
         public static PlayerData CreateNew(string name, int job = 0, int gender = 0)
         {
@@ -143,6 +144,7 @@ namespace M2
 
         public void Sanitize()
         {
+            if (friends == null) friends = new List<string>();
             if (skillLevels == null || skillLevels.Length != (int)SkillId.Count)
             {
                 var n = new int[(int)SkillId.Count];

@@ -102,6 +102,7 @@ namespace M2
             if (player == null) { GameCursor.Set(GameCursor.Kind.Normal); return; }
             GameCursor.Tick(player);
             Outlines.Tick(player);
+            FriendsTick();
             if (!ChatFocused && !Keybinds.Capturing)
             {
                 if (Keybinds.Down(Act.Inventory)) { showInv = !showInv; WindowSound(); }
@@ -111,6 +112,7 @@ namespace M2
                 if (Keybinds.Down(Act.Quests)) { showQuestLog = !showQuestLog; WindowSound(); }
                 if (Keybinds.Down(Act.Map)) { showBigMap = !showBigMap; WindowSound(); }
                 if (Keybinds.Down(Act.PerfPanel)) ShowStats = !ShowStats;
+                if (Keybinds.Down(Act.Friends)) { showFriends = !showFriends; WindowSound(); }
                 if (In.KeyDown(KeyCode.Escape) && Time.unscaledTime - chatClosedAt > 0.25f)
                 {
                     if (drag != DragKind.None) drag = DragKind.None;
@@ -118,6 +120,7 @@ namespace M2
                     else if (dialogNpc != null || shopNpc != null || showSmith || storeNpc != null) { dialogNpc = null; shopNpc = null; showSmith = false; storeNpc = null; }
                     else if (showSettings) { showSettings = false; SettingsUI.ResetPending(); }
                     else if (showBigMap) showBigMap = false;
+                    else if (showFriends) showFriends = false;
                     else if (showInv || showChar || showSkills || showHelp || showQuestLog) { showInv = showChar = showSkills = showHelp = showQuestLog = false; }
                     else showEsc = !showEsc;
                 }
@@ -325,6 +328,7 @@ namespace M2
             if (player.IsDead) DrawDeath();
             if (showEsc) DrawEsc();
             if (showSettings) DrawSettings();
+            DrawFriends();
             DrawPlayerMenu();
             DrawInvitePrompt();
             DrawDragged();
@@ -670,7 +674,23 @@ namespace M2
             var parts = t.Split(' ');
             switch (parts[0].ToLower())
             {
-                case "/help": AddChat(Loc.T("Příkazy: /help, /pos, /save, /online"), UIStyle.goldC); break;
+                case "/help": AddChat(Loc.T("Příkazy: /help, /pos, /save, /online, /w jméno text (soukromá zpráva), /r text (odpověď), /pritel jméno"), UIStyle.goldC); break;
+                case "/w":
+                case "/whisper":
+                case "/š":
+                    if (parts.Length < 3) AddChat(Loc.T("Použití: /w jméno text"), UIStyle.goldC);
+                    else Social.Whisper(parts[1], t.Substring(t.IndexOf(' ', t.IndexOf(' ') + 1) + 1).Trim());
+                    break;
+                case "/r":
+                    if (string.IsNullOrEmpty(Social.lastWhisper)) AddChat(Loc.T("Zatím ti nikdo nepsal."), UIStyle.goldC);
+                    else if (parts.Length < 2) AddChat(Loc.T("Použití: /r text"), UIStyle.goldC);
+                    else Social.Whisper(Social.lastWhisper, t.Substring(t.IndexOf(' ') + 1).Trim());
+                    break;
+                case "/pritel":
+                case "/friend":
+                    if (parts.Length < 2) { showFriends = true; break; }
+                    AddFriend(parts[1]);
+                    break;
                 case "/pos": var p = player.transform.position; AddChat("Pozice: " + p.x.ToString("0") + ", " + p.z.ToString("0") + " (" + WorldMap.AreaName(p) + ")", UIStyle.goldC); break;
                 case "/save": player.Save(); AddChat(Loc.T("Postava uložena."), UIStyle.goldC); break;
                 case "/online": AddChat(Net.I != null && Net.I.role != NetRole.None ? Loc.T("Hráčů online: ") + Net.I.PlayerCount : Loc.T("Hraješ sám (singleplayer)."), UIStyle.goldC); break;

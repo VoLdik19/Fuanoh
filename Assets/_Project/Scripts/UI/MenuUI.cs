@@ -33,6 +33,7 @@ namespace M2
             ip = PlayerPrefs.GetString("last_ip", "127.0.0.1");
             relayUrl = PlayerPrefs.GetString("relay_url", Net.DefaultRelay);
             roomCode = PlayerPrefs.GetString("last_room", "");
+            publicRoom = PlayerPrefs.GetInt("room_public", 0) == 1;
         }
 
         public void Show(Screen2 s)
@@ -100,7 +101,7 @@ namespace M2
         void Login()
         {
             Title(H * 0.14f);
-            var r = new Rect(W / 2 - 170, Mathf.Min(H * 0.33f, H - 470), 340, 452);
+            var r = new Rect(W / 2 - 170, Mathf.Min(H * 0.31f, H - 500), 340, 488);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             float x = r.x + 20, y = r.y + 18, w = r.width - 40;
@@ -122,15 +123,14 @@ namespace M2
             relayUrl = GUI.TextField(new Rect(x + 60, y, w - 60, 22), relayUrl, 120, UIStyle.textField);
             y += 28;
             float hw = w / 2 - 4;
-            if (GUI.Button(new Rect(x, y, hw, 30), Loc.T("Hostovat"), UIStyle.button)) { mode = GameMode.Host; relay = true; PlayerPrefs.SetString("relay_url", relayUrl); Show(Screen2.CharSelect); }
-            GUI.Label(new Rect(x + hw + 8, y + 4, 40, 22), Loc.T("Kód:"), UIStyle.label);
-            roomCode = GUI.TextField(new Rect(x + hw + 48, y + 4, w - hw - 48, 22), roomCode, 6, UIStyle.textField).ToUpperInvariant();
+            if (GUI.Button(new Rect(x, y, hw, 30), Loc.T("Hostovat"), UIStyle.button)) { mode = GameMode.Host; relay = true; PlayerPrefs.SetString("relay_url", relayUrl); PlayerPrefs.SetInt("room_public", publicRoom ? 1 : 0); Show(Screen2.CharSelect); }
+            publicRoom = GUI.Toggle(new Rect(x + hw + 8, y + 5, w - hw - 8, 22), publicRoom, " " + Loc.T("Veřejná hra"), UIStyle.label);
             y += 34;
-            if (GUI.Button(new Rect(x, y, w, 30), Loc.T("Připojit se kódem"), UIStyle.button))
-            {
-                if (roomCode.Trim().Length != 6) error = Loc.T("Kód místnosti má 6 znaků.");
-                else { mode = GameMode.Client; relay = true; PlayerPrefs.SetString("relay_url", relayUrl); PlayerPrefs.SetString("last_room", roomCode); Show(Screen2.CharSelect); }
-            }
+            GUI.Label(new Rect(x, y + 4, 40, 22), Loc.T("Kód:"), UIStyle.label);
+            roomCode = GUI.TextField(new Rect(x + 40, y + 4, hw - 40, 22), roomCode, 6, UIStyle.textField).ToUpperInvariant();
+            if (GUI.Button(new Rect(x + hw + 8, y, w - hw - 8, 30), Loc.T("Připojit se kódem"), UIStyle.button)) JoinCode(roomCode);
+            y += 34;
+            if (GUI.Button(new Rect(x, y, w, 30), (showPublic ? "▶ " : "") + Loc.T("Veřejné hry"), UIStyle.button)) { showPublic = !showPublic; if (showPublic) RefreshPublic(); }
             y += 40;
             if (GUI.Button(new Rect(x + w / 2 - 60, y, 120, 28), Loc.T("Ukončit"), UIStyle.button)) OnQuit?.Invoke();
             // volba jazyka (přepne se hned)
@@ -141,10 +141,93 @@ namespace M2
             if (GUI.Button(enR, "English", UIStyle.button) && !savedEn) Loc.SetLanguage(true);
             UIStyle.DrawBorder(savedEn ? enR : csR, UIStyle.goldC);
             if (!string.IsNullOrEmpty(error)) UIStyle.Shadow(new Rect(0, r.yMax + 10, W, 20), error, UIStyle.labelCenter, new Color(1f, 0.5f, 0.4f));
+            if (showPublic) PublicRooms(new Rect(r.xMax + 12, r.y, Mathf.Min(380, W - r.xMax - 24), r.height));
             UIStyle.Shadow(new Rect(0, H - 24, W, 20), Loc.T("Fuanoh – školní projekt. Hudba, grafika i zvuky jsou vlastní (procedurálně generované)."), UIStyle.labelCenter, new Color(0.7f, 0.7f, 0.7f, 0.8f));
         }
 
         public void SetError(string e) { error = e; }
+
+        // ---------- Veřejné hry (M5, v0.14.0): seznam místností z relay serveru ----------
+        [System.Serializable] public class PublicRoom { public string code, name; public int players, max, level; }
+        [System.Serializable] class PublicList { public PublicRoom[] rooms; }
+        public bool publicRoom;
+        bool showPublic, loadingPublic;
+        PublicRoom[] publicRooms = new PublicRoom[0];
+        string publicStatus = "";
+        Vector2 publicScroll;
+        public bool PublicRoomChosen => publicRoom;
+
+        void JoinCode(string code)
+        {
+            if (code.Trim().Length != 6) { error = Loc.T("Kód místnosti má 6 znaků."); return; }
+            roomCode = code.Trim().ToUpperInvariant();
+            mode = GameMode.Client; relay = true;
+            PlayerPrefs.SetString("relay_url", relayUrl); PlayerPrefs.SetString("last_room", roomCode);
+            Show(Screen2.CharSelect);
+        }
+
+        /// <summary>Adresa HTTP pro relay: wss://x → https://x, ws://x → http://x.</summary>
+        public static string RelayHttp(string url)
+        {
+            url = RelayLink.BaseUrl(url);
+            return url.StartsWith("wss://") ? "https://" + url.Substring(6) : "http://" + url.Substring(5);
+        }
+
+        public void RefreshPublic()
+        {
+            if (loadingPublic) return;
+            StartCoroutine(LoadPublic());
+        }
+
+        System.Collections.IEnumerator LoadPublic()
+        {
+            loadingPublic = true;
+            publicStatus = Loc.T("Načítám…");
+            using (var req = UnityEngine.Networking.UnityWebRequest.Get(RelayHttp(relayUrl) + "/rooms?v=" + Net.Version))
+            {
+                req.timeout = 6;
+                yield return req.SendWebRequest();
+                if (req.result != UnityEngine.Networking.UnityWebRequest.Result.Success) { publicStatus = Loc.T("Relay server nedostupný: ") + req.error; publicRooms = new PublicRoom[0]; }
+                else
+                {
+                    try { publicRooms = JsonUtility.FromJson<PublicList>(req.downloadHandler.text).rooms ?? new PublicRoom[0]; }
+                    catch { publicRooms = new PublicRoom[0]; }
+                    publicStatus = publicRooms.Length == 0 ? Loc.T("Žádná veřejná hra neběží. Založ ji přes Hostovat + Veřejná hra.") : "";
+                }
+            }
+            loadingPublic = false;
+        }
+
+        /// <summary>Test: seznam veřejných her.</summary>
+        public PublicRoom[] PublicRoomsList => publicRooms;
+        public bool PublicLoading => loadingPublic;
+
+        void PublicRooms(Rect r)
+        {
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            float x = r.x + 14, y = r.y + 14, w = r.width - 28;
+            GUI.Label(new Rect(x, y, w - 90, 22), Loc.T("Veřejné hry"), UIStyle.title);
+            if (GUI.Button(new Rect(x + w - 86, y, 86, 24), Loc.T("Obnovit"), UIStyle.buttonSmall)) RefreshPublic();
+            y += 32;
+            if (!string.IsNullOrEmpty(publicStatus)) { GUI.Label(new Rect(x, y, w, 40), publicStatus, UIStyle.label); y += 44; }
+            var view = new Rect(x, y, w, r.yMax - y - 12);
+            float rowH = 44;
+            publicScroll = GUI.BeginScrollView(view, publicScroll, new Rect(0, 0, w - 16, Mathf.Max(view.height, publicRooms.Length * rowH)));
+            for (int i = 0; i < publicRooms.Length; i++)
+            {
+                var pr = publicRooms[i];
+                var row = new Rect(0, i * rowH, w - 16, rowH - 4);
+                GUI.Box(row, GUIContent.none, UIStyle.panel);
+                GUI.Label(new Rect(row.x + 8, row.y + 2, row.width - 100, 20), "<b>" + pr.name + "</b>  " + Loc.T("Lv ") + pr.level, UIStyle.label);
+                GUI.Label(new Rect(row.x + 8, row.y + 20, row.width - 100, 18), Loc.T("Hráči: ") + pr.players + " / " + pr.max + "   " + pr.code, UIStyle.label);
+                bool full = pr.players >= pr.max;
+                GUI.enabled = !full;
+                if (GUI.Button(new Rect(row.xMax - 88, row.y + 7, 82, 26), full ? Loc.T("Plno") : Loc.T("Připojit"), UIStyle.buttonSmall)) JoinCode(pr.code);
+                GUI.enabled = true;
+            }
+            GUI.EndScrollView();
+        }
 
         void CharSelect()
         {

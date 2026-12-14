@@ -21,6 +21,7 @@ namespace M2
         public long yang, yang2;
         public bool ok, ok2;
         public float t;
+        public string text;   // soukromá zpráva (v0.14.0)
     }
 
     /// <summary>
@@ -36,6 +37,7 @@ namespace M2
         public const float ShareRange = 50f;      // do jaké vzdálenosti od zabitého monstra se dělí EXP
         public const float DuelRange = 45f;       // dál od sebe = souboj končí bez vítěze
         public const float PvpScale = 0.5f;       // zásahy mezi hráči jsou slabší, ať souboj chvíli trvá
+        public static readonly Color WhisperColor = new Color(0.95f, 0.6f, 1f);
 
         // ---------- pohled lokálního hráče ----------
         public static readonly List<int> partyIds = new List<int>();
@@ -136,6 +138,27 @@ namespace M2
 
         static void HostInfo(int to, string text) => Deliver(to, new SocialMsg { k = "info", name = text });
 
+        // ---------- Soukromé zprávy (M6, v0.14.0): /w jméno text ----------
+        public const int WhisperMax = 200;
+        /// <summary>Komu jsme naposledy psali / kdo nám naposledy napsal (pro /r).</summary>
+        public static string lastWhisper;
+
+        public static void Whisper(string target, string text)
+        {
+            if (string.IsNullOrEmpty(target) || string.IsNullOrEmpty(text)) return;
+            if (Net.I == null || Net.I.role == NetRole.None) { Info(Loc.T("Soukromé zprávy fungují jen ve hře více hráčů.")); return; }
+            if (text.Length > WhisperMax) text = text.Substring(0, WhisperMax);
+            Send(new SocialMsg { k = "wsp", name = target, text = text });
+        }
+
+        static int HostFindByName(string name)
+        {
+            if (World.I == null || string.IsNullOrEmpty(name)) return 0;
+            foreach (var a in World.I.avatars)
+                if (a != null && a.playerId > 0 && string.Equals(a.playerName, name, System.StringComparison.OrdinalIgnoreCase)) return a.playerId;
+            return 0;
+        }
+
         public static void HostHandle(SocialMsg m)
         {
             if (m.k != null && m.k[0] == 't' && Trade.HostHandle(m, Deliver)) return;
@@ -203,6 +226,16 @@ namespace M2
                 case "pvp":
                     if (duelOf.TryGetValue(m.from, out int opp) && opp == m.to) Deliver(m.to, m);
                     break;
+                case "wsp":
+                    {
+                        if (string.IsNullOrEmpty(m.text)) break;
+                        string text = m.text.Length > WhisperMax ? m.text.Substring(0, WhisperMax) : m.text;
+                        int to = HostFindByName(m.name);
+                        if (to == 0 || to == m.from) { HostInfo(m.from, Loc.T("Hráč ") + m.name + Loc.T(" není ve hře.")); break; }
+                        Deliver(to, new SocialMsg { k = "wsp", from = m.from, name = NameOf(m.from), text = text });
+                        Deliver(m.from, new SocialMsg { k = "wspok", to = to, name = NameOf(to), text = text });
+                        break;
+                    }
                 case "dlost":
                     if (duelOf.TryGetValue(m.from, out int winner)) HostEndDuel(winner, m.from);
                     break;
@@ -263,6 +296,15 @@ namespace M2
             switch (m.k)
             {
                 case "info": Info(m.name); break;
+                case "wsp":
+                    lastWhisper = m.name;
+                    GameUI.I?.AddChat(Loc.T("[Od ") + m.name + "]: " + m.text, WhisperColor);
+                    Sfx.Play(SfxId.Equip, 0.5f);
+                    break;
+                case "wspok":
+                    lastWhisper = m.name;
+                    GameUI.I?.AddChat(Loc.T("[Pro ") + m.name + "]: " + m.text, WhisperColor);
+                    break;
                 case "pinv":
                     pending = new Invite { kind = "party", from = m.from, name = m.name, until = Time.time + 25f };
                     Info(m.name + Loc.T(" tě zve do party."));

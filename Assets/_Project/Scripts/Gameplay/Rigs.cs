@@ -535,10 +535,7 @@ namespace M2
             }
             var ad = DB.Item(armorId);
             SetArmorColor(ad != null ? ad.color : new Color(0.45f, 0.4f, 0.35f));
-            if (ad != null && armorPlus >= 7)
-            {
-                glowObj = Res.Prim(PrimitiveType.Sphere, torso, new Vector3(0, 0.3f, 0), new Vector3(0.75f, 0.95f, 0.55f), Res.Transparent(new Color(0.5f, 0.75f, 1f, 0.12f + (armorPlus - 7) * 0.06f)));
-            }
+            // v0.14.0 (G2): průsvitná koule kolem trupu u +7 až +9 zrušena – zakrývala zbroj; vylepšení ukazuje lesk a jiskry (armorShine, ItemSparkle)
             CollectRenderers();
         }
 
@@ -866,7 +863,19 @@ namespace M2
             CollectRenderers();
         }
 
-        public void PlaySpin(float duration) { spinT = 0f; attackDur = duration; attackKind = 3; attackT = 0f; }
+        public void PlaySpin(float duration) { Snapshot(); spinT = 0f; attackDur = duration; attackKind = 3; attackT = 0f; }
+
+        // v0.14.0 (G3): plynulé přechody – nový úder začíná z pózy, ve které postava právě je (konec předchozího úderu),
+        // a během prvních BlendIn (podíl délky úderu) do své pózy přejde, místo aby skočil.
+        const float BlendIn = 0.16f;
+        Quaternion fromArmL, fromArmR, fromTorso, fromElL = Quaternion.identity, fromElR = Quaternion.identity;
+        void Snapshot()
+        {
+            if (armL == null) return;
+            fromArmL = armL.localRotation; fromArmR = armR.localRotation; fromTorso = torso.localRotation;
+            if (elbowL != null) { fromElL = elbowL.localRotation; fromElR = elbowR.localRotation; }
+        }
+        public override void PlayAttack(int kind, float duration) { Snapshot(); base.PlayAttack(kind, duration); }
 
         /// <summary>Úchyt luku: dítě kořene postavy (svisle, +Z = směr pohledu), každý snímek se přesune do levé ruky.</summary>
         public Transform BowMount
@@ -1122,6 +1131,69 @@ namespace M2
                             elL = -50f;
                         }
                         break;
+                    case 11: // válečník: vodorovný sek nízko kolem sebe s dlouhým výkrokem
+                        {
+                            var mid = Quaternion.Euler(-88f, 5f, 5f);
+                            var a0 = Quaternion.Slerp(armRRot, Quaternion.Euler(-80f, 80f, 30f), wind);
+                            armRRot = swing < 0.5f ? Quaternion.Slerp(a0, mid, swing * 2f) : Quaternion.Slerp(mid, Quaternion.Euler(-80f, -70f, 0f), (swing - 0.5f) * 2f);
+                        }
+                        elR = Mathf.Lerp(Mathf.Lerp(elR, -50f, wind), -8f, swing);
+                        torsoRot = Quaternion.Euler(4f * swing, Mathf.Lerp(Mathf.Lerp(0, 40f, wind), -45f, swing), 0);
+                        armLRot = Quaternion.Euler(-20f, 0, -40f * swing - 15f);
+                        elL = -35f;
+                        lunge = step * 0.9f;
+                        break;
+                    case 12: // ninja: rychlý bod vpřed (nápřah k boku, výpad)
+                        armRRot = Quaternion.Slerp(Quaternion.Slerp(armRRot, Quaternion.Euler(-40f, 20f, 25f), wind), Quaternion.Euler(-92f, -5f, 0f), swing);
+                        elR = Mathf.Lerp(Mathf.Lerp(elR, -110f, wind), -4f, swing);
+                        torsoRot = Quaternion.Euler(0, Mathf.Lerp(Mathf.Lerp(0, 15f, wind), -12f, swing), 0);
+                        armLRot = Quaternion.Euler(-50f, 0, -25f);
+                        elL = -70f;
+                        lunge = step * 1.1f;
+                        break;
+                    case 13: // ninja: sek zespodu nahoru (z podřepu zleva dole doprava nahoru)
+                        armRRot = Quaternion.Slerp(Quaternion.Slerp(armRRot, Quaternion.Euler(-20f, -35f, -10f), wind), Quaternion.Euler(-150f, 40f, 30f), swing);
+                        elR = Mathf.Lerp(Mathf.Lerp(elR, -40f, wind), -15f, swing);
+                        torsoRot = Quaternion.Euler(Mathf.Lerp(12f * wind, -8f, swing), Mathf.Lerp(-20f * wind, 20f, swing), 0);
+                        armLRot = Quaternion.Euler(-35f, 0, -30f);
+                        elL = -60f;
+                        lunge = step * 0.7f * (1f - swing) + 0.2f * step;
+                        break;
+                    case 14: // ninja: dokončení – výskok s rychlou otočkou, obě ruce roztažené
+                        armRRot = Quaternion.Euler(-85f, 0, 75f);
+                        armLRot = Quaternion.Euler(-60f, 0, -70f);
+                        elR = -10f; elL = -20f;
+                        torsoRot = Quaternion.Euler(0, Mathf.Lerp(0, -360f, Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - 0.15f) / 0.7f))), 0);
+                        bob += Mathf.Sin(Mathf.Clamp01((t - 0.1f) / 0.8f) * Mathf.PI) * 0.2f;
+                        kneeLX += 30f * step; kneeRX += 30f * step;
+                        break;
+                    case 15: // sura: úder dlaní levé ruky (temná energie), meč stažený u boku
+                        armRRot = Quaternion.Slerp(armRRot, Quaternion.Euler(-30f, 30f, 20f), Mathf.Max(wind, swing));
+                        elR = Mathf.Lerp(elR, -70f, Mathf.Max(wind, swing));
+                        armLRot = Quaternion.Slerp(Quaternion.Slerp(armLRot, Quaternion.Euler(-60f, 0f, -30f), wind), Quaternion.Euler(-92f, 15f, 0f), swing);
+                        elL = Mathf.Lerp(Mathf.Lerp(elL, -100f, wind), -5f, swing);
+                        torsoRot = Quaternion.Euler(0, Mathf.Lerp(Mathf.Lerp(0, -20f, wind), 25f, swing), 0);
+                        lunge = step * 0.9f;
+                        break;
+                    case 16: // sura: dokončení – sek zespodu nad hlavu a hned celou vahou dolů
+                        {
+                            float rise = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.1f) / 0.35f));
+                            float slam = Mathf.Clamp01((t - 0.5f) / 0.18f); slam = 1f - (1f - slam) * (1f - slam);
+                            armRRot = Quaternion.Slerp(Quaternion.Slerp(Quaternion.Slerp(armRRot, Quaternion.Euler(-25f, -30f, -10f), Mathf.Clamp01(t / 0.1f)), Quaternion.Euler(-165f, 0, 18f), rise), Quaternion.Euler(-50f, 0, 6f), slam);
+                            elR = Mathf.Lerp(Mathf.Lerp(-40f, -95f, rise), -6f, slam);
+                            armLRot = Quaternion.Slerp(Quaternion.Slerp(armLRot, Quaternion.Euler(-150f, 0, -10f), rise), Quaternion.Euler(-30f, 0, -15f), slam);
+                            elL = Mathf.Lerp(-90f * rise, -30f, slam);
+                            torsoRot = Quaternion.Euler(Mathf.Lerp(-12f * rise, 25f, slam), 0, 0);
+                            lunge = slam * 1.2f * (1f - Mathf.Clamp01((t - 0.8f) / 0.2f));
+                        }
+                        break;
+                    case 17: // šaman: rozmáchnutí obou rukou ze zkřížení před tělem do stran
+                        armRRot = Quaternion.Slerp(Quaternion.Slerp(armRRot, Quaternion.Euler(-100f, -40f, 0f), wind), Quaternion.Euler(-70f, 70f, 60f), swing);
+                        armLRot = Quaternion.Slerp(Quaternion.Slerp(armLRot, Quaternion.Euler(-100f, 40f, 0f), wind), Quaternion.Euler(-70f, -70f, -60f), swing);
+                        elR = elL = Mathf.Lerp(-60f * wind, -10f, swing);
+                        torsoRot = Quaternion.Euler(Mathf.Lerp(-5f * wind, 8f, swing), 0, 0);
+                        lunge = step * 0.4f;
+                        break;
                     case 3: // otočka
                         armRRot = Quaternion.Euler(-90f, 0, 80f);
                         elR = -8f;
@@ -1143,13 +1215,15 @@ namespace M2
             if (hitT >= 0f) torsoRot *= Quaternion.Euler(-12f * Mathf.Sin(hitT * Mathf.PI), 0, 0);
             float k = 1f - Mathf.Exp(-dt * 25f);
             bool atk = attackT >= 0f;
-            armL.localRotation = atk && attackKind >= 4 ? armLRot : Quaternion.Slerp(armL.localRotation, armLRot, k);
-            armR.localRotation = atk ? armRRot : Quaternion.Slerp(armR.localRotation, armRRot, k);
-            torso.localRotation = atk || hitT >= 0f ? torsoRot : Quaternion.Slerp(torso.localRotation, torsoRot, k);
+            float bin = atk ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(attackT / BlendIn)) : 1f;
+            bool leftAnim = atk && attackKind >= 4;   // levá ruka se hýbe jen u úderů 4+ (u 0–3 drží postoj)
+            armL.localRotation = leftAnim ? Quaternion.Slerp(fromArmL, armLRot, bin) : Quaternion.Slerp(armL.localRotation, armLRot, k);
+            armR.localRotation = atk ? Quaternion.Slerp(fromArmR, armRRot, bin) : Quaternion.Slerp(armR.localRotation, armRRot, k);
+            torso.localRotation = atk ? Quaternion.Slerp(fromTorso, torsoRot, bin) : hitT >= 0f ? torsoRot : Quaternion.Slerp(torso.localRotation, torsoRot, k);
             if (jointed && elbowL != null)
             {
-                elbowL.localRotation = atk && attackKind >= 4 ? Quaternion.Euler(elL, 0, 0) : Quaternion.Slerp(elbowL.localRotation, Quaternion.Euler(elL, 0, 0), k);
-                elbowR.localRotation = atk ? Quaternion.Euler(elR, 0, 0) : Quaternion.Slerp(elbowR.localRotation, Quaternion.Euler(elR, 0, 0), k);
+                elbowL.localRotation = leftAnim ? Quaternion.Slerp(fromElL, Quaternion.Euler(elL, 0, 0), bin) : Quaternion.Slerp(elbowL.localRotation, Quaternion.Euler(elL, 0, 0), k);
+                elbowR.localRotation = atk ? Quaternion.Slerp(fromElR, Quaternion.Euler(elR, 0, 0), bin) : Quaternion.Slerp(elbowR.localRotation, Quaternion.Euler(elR, 0, 0), k);
                 kneeL.localRotation = Quaternion.Euler(kneeLX, 0, 0);
                 kneeR.localRotation = Quaternion.Euler(kneeRX, 0, 0);
             }

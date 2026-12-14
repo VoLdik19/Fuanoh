@@ -29,7 +29,7 @@ namespace M2
             int id = menuTarget.playerId;
             bool sameParty = Social.InPartyWith(id);
             bool inDuel = Social.duelWith != 0;
-            int rows = 4;
+            int rows = 5;
             var r = new Rect(Mathf.Min(menuPos.x, W - 190), Mathf.Min(menuPos.y, H - 40 - rows * 30), 180, 30 + rows * 30);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
@@ -49,6 +49,10 @@ namespace M2
             GUI.enabled = !inDuel && !Trade.Active;
             if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Obchodovat"), UIStyle.button)) { Trade.Invite(menuTarget); menuTarget = null; GUI.enabled = true; return; }
             GUI.enabled = true;
+            y += 30;
+            bool fr = IsFriend(menuTarget.playerName);
+            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), fr ? Loc.T("Napsat zprávu") : Loc.T("Přidat do přátel"), UIStyle.button))
+            { if (fr) StartWhisper(menuTarget.playerName); else AddFriend(menuTarget.playerName); menuTarget = null; return; }
             y += 30;
             if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Zavřít"), UIStyle.button)) { menuTarget = null; return; }
             // klik mimo menu ho zavře

@@ -44,7 +44,7 @@ namespace M2
     public class Net : MonoBehaviour
     {
         public static Net I;
-        public const int Version = 8;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
+        public const int Version = 9;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
         public const int DefaultPort = 7777;
         public const string DefaultRelay = "ws://127.0.0.1:8765";
         public const float ResumeSeconds = 60f;    // jak dlouho hostitel drží postavu odpojeného hráče a klient zkouší návrat
@@ -86,6 +86,8 @@ namespace M2
         RelayLink hostLink;
         string relayUrl, roomToken;
         public string roomCode;
+        bool hostPublic;
+        float metaT;
         readonly ConcurrentDictionary<int, Conn> relayConns = new ConcurrentDictionary<int, Conn>();
         readonly ConcurrentQueue<string> relayEvents = new ConcurrentQueue<string>();
         volatile bool hostResuming;
@@ -143,10 +145,13 @@ namespace M2
         }
 
         /// <summary>Hostitel přes relay server: založí místnost a dostane kód, kterým se ostatní připojí.</summary>
-        public bool StartHostRelay(string url)
+        public bool StartHostRelay(string url, bool isPublic = false, string roomName = null, int level = 1)
         {
             relayUrl = RelayLink.BaseUrl(url);
-            var link = OpenHostLink(relayUrl + "/host?v=" + Version, out string err);
+            hostPublic = isPublic;
+            string q = "/host?v=" + Version;
+            if (isPublic) q += "&public=1&name=" + Uri.EscapeDataString(roomName ?? "") + "&level=" + level;
+            var link = OpenHostLink(relayUrl + q, out string err);
             if (link == null) { status = Loc.T("Nelze založit místnost: ") + err; Debug.LogWarning(status); return false; }
             running = true;
             role = NetRole.Host;
@@ -409,6 +414,19 @@ namespace M2
         void WriteLine(Conn c, string line)
         {
             if (c == null || c.closed) return;
+            WriteRaw(c, NetCodec.Pack(line), line.Length);
+        }
+
+        // statistika přenosu (F3): znaky před kompresí a skutečně odeslané
+        long statRaw, statSent, statIn;
+        float statT;
+        /// <summary>Odesláno kB/s, přijato kB/s a úspora komprese v % za poslední sekundu.</summary>
+        public float NetOutKBs, NetInKBs, NetSaving;
+
+        void WriteRaw(Conn c, string line, int rawLen)
+        {
+            if (c == null || c.closed) return;
+            statRaw += rawLen; statSent += line.Length;
             try
             {
                 if (c.relayId > 0) { var hl = hostLink; if (hl != null) hl.Send(c.relayId + "|" + line); }
@@ -423,9 +441,15 @@ namespace M2
         void Broadcast(string type, object msg, Conn except = null)
         {
             if (role != NetRole.Host) return;
-            string line = type + " " + JsonUtility.ToJson(msg);
+            BroadcastLine(type + " " + JsonUtility.ToJson(msg), except);
+        }
+
+        /// <summary>Jeden řádek všem: zkomprimuje se jen jednou.</summary>
+        void BroadcastLine(string line, Conn except = null)
+        {
+            string packed = NetCodec.Pack(line);
             foreach (var c in conns)
-                if (c != except && !c.closed && c.playerId != 0) WriteLine(c, line);
+                if (c != except && !c.closed && c.playerId != 0) WriteRaw(c, packed, line.Length);
         }
 
         /// <summary>Zavře spojení (TCP zavře socket, přes relay požádá relay o odpojení hráče).</summary>
@@ -499,6 +523,12 @@ namespace M2
             if (role == NetRole.Host)
             {
                 ExpireGhosts(now);
+                // veřejná místnost: relay ukazuje v seznamu aktuální level hostitele
+                if (hostPublic && hostLink != null && now > metaT && World.I != null && World.I.local != null)
+                {
+                    metaT = now + 15f;
+                    hostLink.Send("#meta " + World.I.local.ch.data.level);
+                }
                 // mrtvá spojení (např. vypadlá Wi-Fi, TCP o tom dlouho neví) – odpojit, postava pak čeká na návrat
                 foreach (var c in conns) if (!c.closed && now - c.lastRecv > SilenceTimeout && (c.relayId == 0 || !hostResuming)) { c.lastRecv = now; CloseConn(c); }
             }
@@ -506,6 +536,14 @@ namespace M2
             {
                 if (reconnecting) ReconnectTick(now);
                 else if (server != null && now - server.lastRecv > SilenceTimeout) { server.lastRecv = now; Debug.Log("Net: server mlčí, spojení se ruší"); CloseConn(server); }
+            }
+            if (Time.realtimeSinceStartup - statT >= 1f)
+            {
+                float dt = Mathf.Max(0.001f, Time.realtimeSinceStartup - statT);
+                statT = Time.realtimeSinceStartup;
+                NetOutKBs = statSent / 1024f / dt; NetInKBs = statIn / 1024f / dt;
+                NetSaving = statRaw > 0 ? 100f * (1f - statSent / (float)statRaw) : 0f;
+                statRaw = statSent = statIn = 0;
             }
             // ping každé 2 s oběma směry (F3 panel): hostitel měří každého klienta, klient server
             pingT -= Time.unscaledDeltaTime;
@@ -616,6 +654,13 @@ namespace M2
         {
             if (role == NetRole.Client && c != server) return;
             if (role == NetRole.None) return;
+            statIn += line.Length;
+            if (line.Length > 0 && line[0] == '~')
+            {
+                // komprimovaný řádek; od hráče max. 256 kB po rozbalení (ochrana proti „zip bombě“)
+                line = NetCodec.Unpack(line, role == NetRole.Host ? 256 * 1024 : 64 * 1024 * 1024);
+                if (line == null) { if (role == NetRole.Host) Cheat(c, "poškozená komprimovaná zpráva"); return; }
+            }
             if (line != "__close") c.lastRecv = Time.realtimeSinceStartup;
             int sp = line.IndexOf(' ');
             string type = sp < 0 ? line : line.Substring(0, sp);
@@ -895,7 +940,7 @@ namespace M2
                 foreach (var id in mobSent.Keys) if (!w.monsters.ContainsKey(id)) gone.Add(id);
                 foreach (var id in gone) mobSent.Remove(id);
             }
-            if (full || mobs.Count > 0) Broadcast("mobs", new MobsMsg { list = mobs.ToArray(), full = full });
+            if (full || mobs.Count > 0) BroadcastLine("mobs " + NetCodec.EncodeMobs(new MobsMsg { list = mobs.ToArray(), full = full }));
         }
 
         readonly Dictionary<int, string> lastLook = new Dictionary<int, string>();
@@ -1038,7 +1083,7 @@ namespace M2
                     }
                 case "mobs":
                     {
-                        var m = JsonUtility.FromJson<MobsMsg>(json);
+                        var m = NetCodec.DecodeMobs(json);
                         var seen = new HashSet<int>();
                         foreach (var s in m.list)
                         {

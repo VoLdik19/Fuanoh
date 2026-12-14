@@ -6,6 +6,74 @@ namespace M2
     /// <summary>Rychlý vizuální test (-featuretest &lt;složka&gt; -looktest): kůň v klidu a ve cvalu, země na všech mapách.</summary>
     public partial class GameBootstrap
     {
+        /// <summary>G2 (v0.14.0): všechna 4 povolání × 2 pohlaví s nejslabší a nejlepší výbavou, zepředu, zezadu a zblízka.</summary>
+        IEnumerator GearLineup(string dir, System.Text.StringBuilder log)
+        {
+            ItemDef Pick(ItemType t, int job, bool top, int kind = -1)
+            {
+                ItemDef best = null;
+                foreach (var it in DB.Items.Values)
+                {
+                    if (it.type != t || !it.AllowsJob(job) || (kind >= 0 && it.weaponKind != kind)) continue;
+                    if (best == null || (top ? it.level > best.level : it.level < best.level)) best = it;
+                }
+                return best;
+            }
+            var pt = player.transform;
+            player.TeleportTo(WorldMap.All[0].origin + new Vector3(110f, 0, 130f), 0f);
+            yield return new WaitForSeconds(0.3f);
+            var hidden = new System.Collections.Generic.List<Renderer>();
+            foreach (var rr in player.GetComponentsInChildren<Renderer>()) if (rr.enabled) { rr.enabled = false; hidden.Add(rr); }
+            var root = new GameObject("GearLineup").transform;
+            var rigs = new System.Collections.Generic.List<Transform>();
+            for (int tier = 0; tier < 2; tier++)
+            {
+                bool top = tier == 1;
+                foreach (Transform c in root) Destroy(c.gameObject);
+                rigs.Clear();
+                var sb = new System.Text.StringBuilder();
+                for (int job = 0; job < 4; job++)
+                    for (int g = 0; g < 2; g++)
+                    {
+                        int i = job * 2 + g;
+                        var go = new GameObject("rig" + i).transform;
+                        go.SetParent(root, false);
+                        go.position = WorldMap.GroundAt(pt.position + pt.forward * 6f + pt.right * (i - 3.5f) * 1.15f);
+                        go.rotation = Quaternion.Euler(0, pt.eulerAngles.y + 180f, 0);
+                        var rig = HumanoidRig.Build(go, Color.gray, new Color(0.25f, 0.2f, 0.18f));
+                        rig.SetJob(job, g);
+                        int kind = job == DB.JobShaman ? (top ? 2 : 1) : job == DB.JobNinja ? (top && g == 1 ? 4 : 3) : -1;
+                        var w = Pick(ItemType.Weapon, job, top, kind);
+                        var ar = Pick(ItemType.Armor, job, top); var he = Pick(ItemType.Helmet, job, top);
+                        var sh = Pick(ItemType.Shield, job, top); var so = Pick(ItemType.Shoes, job, top); var br = Pick(ItemType.Bracelet, job, top);
+                        rig.SetEquipment(w?.id, top ? 9 : 0, ar?.id, top ? 9 : 0, he?.id, sh?.id, so?.id, br?.id);
+                        rigs.Add(go);
+                        if (g == 0) sb.Append(" job" + job + "=" + w?.id + "/" + ar?.id + "/" + he?.id + "/" + (sh != null ? sh.id : "-"));
+                    }
+                log.AppendLine("Gear " + (top ? "top" : "low") + ":" + sb);
+                camRig.yaw = pt.eulerAngles.y; camRig.pitch = 8f; camRig.distance = 3.2f;
+                yield return Shot(dir, top ? "g01_gear_top_front" : "g00_gear_low_front", 1.0f);
+                if (top)
+                {
+                    foreach (var r in rigs) r.rotation = Quaternion.Euler(0, pt.eulerAngles.y, 0);
+                    yield return Shot(dir, "g02_gear_top_back", 0.5f);
+                    foreach (var r in rigs) r.rotation = Quaternion.Euler(0, pt.eulerAngles.y + 150f, 0);
+                    // zblízka po dvojicích (muž + žena jednoho povolání)
+                    camRig.distance = 1.4f;
+                    for (int job = 0; job < 4; job++)
+                    {
+                        for (int i = 0; i < rigs.Count; i++) rigs[i].gameObject.SetActive(i / 2 == job);
+                        var mid = (rigs[job * 2].position + rigs[job * 2 + 1].position) * 0.5f;
+                        foreach (var r in rigs) r.position += pt.right * Vector3.Dot(pt.position - mid, pt.right) + pt.forward * -2.6f;
+                        yield return Shot(dir, "g1" + job + "_gear_top_job" + job, 0.5f);
+                        foreach (var r in rigs) r.position -= pt.right * Vector3.Dot(pt.position - mid, pt.right) + pt.forward * -2.6f;
+                    }
+                }
+            }
+            Destroy(root.gameObject);
+            foreach (var rr in hidden) if (rr != null) rr.enabled = true;
+        }
+
         IEnumerator LookTest(string dir, System.Text.StringBuilder log)
         {
             var ch = player.ch;
@@ -59,6 +127,7 @@ namespace M2
                 foreach (var rr in hidden) if (rr != null) rr.enabled = true;
                 foreach (var g in new System.Collections.Generic.List<GroundItem>(world.drops.Values)) if (g != null) world.RemoveDrop(g.id, true);
             }
+            yield return GearLineup(dir, log);
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-uionly") >= 0) yield break;
             ch.inv.Add(new ItemInstance("horse_medal"));
             var medal = ch.FindItem("horse_medal");

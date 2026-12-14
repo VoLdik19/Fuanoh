@@ -21,8 +21,10 @@ namespace M2
             data.playTimeSeconds = 100;
             data.level = 8;
             data.equipment[0] = new ItemInstance("crescent_sword", 1, 2);
+            yield return null;   // MenuUI.Start načte PlayerPrefs až po startu testu – nastavit menu potom
             menu.relay = true;
             menu.relayUrl = url;
+            menu.publicRoom = host;   // M5: hostitel je veřejný, klient ho najde v seznamu
             float t;
             if (host)
             {
@@ -43,6 +45,9 @@ namespace M2
                 yield return new WaitForSeconds(1f);
                 bool same = rp != null && rp.playerId == cid && !rp.hidden && Net.I.PlayerCount == 2;
                 log.AppendLine("HOST resumed same player=" + same + (same ? " OK" : " FAIL"));
+                // O12: komprese – úspora za poslední sekundu (stav ~700 monster)
+                yield return new WaitForSeconds(1.2f);
+                log.AppendLine("HOST net out=" + Net.I.NetOutKBs.ToString("0.0") + " kB/s saving=" + Net.I.NetSaving.ToString("0") + " %" + (Net.I.NetSaving > 40f ? " OK" : " FAIL"));
                 // teleport klienta: avatar u hostitele se nesmí přesunout daleko
                 float maxJump = 0f; Vector3 basePos = rp != null ? rp.Pos : Vector3.zero;
                 t = 0; while (t < 15f && !Net.I.cheatLog.Contains("pohyb")) { t += Time.deltaTime; if (rp != null) maxJump = Mathf.Max(maxJump, Vector3.Distance(rp.Pos, basePos)); yield return null; }
@@ -54,6 +59,9 @@ namespace M2
                 t = 0; while (t < 20f && !Net.I.cheatLog.Contains("nad strop")) { t += Time.deltaTime; yield return null; }
                 bool capOk = Net.I.cheatLog.Contains("nad strop");
                 log.AppendLine("HOST damage capped=" + capOk + (capOk ? " OK" : " FAIL"));
+                // M6: soukromá zpráva od klienta
+                t = 0; while (t < 20f && Social.lastWhisper != "Klient") { t += Time.deltaTime; yield return null; }
+                log.AppendLine("HOST whisper from=" + Social.lastWhisper + (Social.lastWhisper == "Klient" ? " OK" : " FAIL"));
                 // zahlcení: vyhozen hned, bez čekání na návrat
                 t = 0; while (t < 20f && Net.I.PlayerCount > 1) { t += Time.deltaTime; yield return null; }
                 bool kicked = Net.I.PlayerCount == 1 && Net.I.GhostCount == 0;
@@ -66,7 +74,14 @@ namespace M2
             else
             {
                 t = 0; while (t < 40f && !File.Exists(roomFile)) { t += 0.5f; yield return new WaitForSeconds(0.5f); }
-                menu.roomCode = File.Exists(roomFile) ? File.ReadAllText(roomFile).Trim() : "";
+                string code = File.Exists(roomFile) ? File.ReadAllText(roomFile).Trim() : "";
+                // M5: místnost musí být v seznamu veřejných her
+                menu.RefreshPublic();
+                yield return null;
+                t = 0; while (t < 8f && menu.PublicLoading) { t += Time.deltaTime; yield return null; }
+                var found = System.Array.Find(menu.PublicRoomsList, pr => pr.code == code);
+                menu.roomCode = code;   // menu si při startu načítá poslední kód z PlayerPrefs – nastavit až těsně před připojením
+                log.AppendLine("CLIENT public list=" + menu.PublicRoomsList.Length + " found=" + (found != null ? found.name + " Lv" + found.level + " " + found.players + "/" + found.max : "-") + (found != null && found.name == "Hostitel" && found.level == 8 ? " OK" : " FAIL"));
                 StartGame(-1, data, GameMode.Client, null, 0);
                 t = 0; while (t < 15f && (player == null || player.playerId == 0)) { t += Time.deltaTime; yield return null; }
                 int myId = player != null ? player.playerId : 0;
@@ -101,6 +116,13 @@ namespace M2
                 yield return new WaitForSeconds(3f);
                 // žádný další (nechtěný) výpadek kromě toho vynuceného
                 log.AppendLine("CLIENT resumes total=" + Net.I.resumedCount + " monsters=" + world.monsters.Count + (Net.I.resumedCount == 1 ? " OK" : " FAIL"));
+                // M6: přítel online a soukromá zpráva přes hostitele
+                gameUI.AddFriend("Hostitel");
+                Social.Whisper("Hostitel", "ahoj z klienta");
+                t = 0; while (t < 6f && Social.lastWhisper != "Hostitel") { t += Time.deltaTime; yield return null; }
+                yield return new WaitForSeconds(1.2f);
+                bool wOk = Social.lastWhisper == "Hostitel" && gameUI.IsFriend("hostitel") && gameUI.IsOnline("Hostitel");
+                log.AppendLine("CLIENT whisper echo=" + Social.lastWhisper + " friendOnline=" + gameUI.IsOnline("Hostitel") + (wOk ? " OK" : " FAIL"));
                 // 4) zahlcení zprávami → vyhození bez pokusu o návrat
                 for (int i = 0; i < 900; i++) Net.I.TestSendRaw("zzz", null);
                 t = 0; while (t < 10f && Net.I.role == NetRole.Client) { t += Time.deltaTime; yield return null; }

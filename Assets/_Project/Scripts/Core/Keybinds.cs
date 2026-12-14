@@ -8,7 +8,7 @@ namespace M2
     {
         MoveUp, MoveDown, MoveLeft, MoveRight, Attack, Pickup, Mount,
         Slot1, Slot2, Slot3, Slot4, SlotF1, SlotF2, SlotF3, SlotF4,
-        Inventory, Character, Skills, Quests, Map, Help, PerfPanel, Names,
+        Inventory, Character, Skills, Quests, Map, Help, PerfPanel, Names, Friends,
         CamLeft, CamRight, ZoomIn, ZoomOut, TiltUp, TiltDown,
         Count
     }
@@ -36,7 +36,7 @@ namespace M2
             new Bind(KeyCode.Alpha1), new Bind(KeyCode.Alpha2), new Bind(KeyCode.Alpha3), new Bind(KeyCode.Alpha4),
             new Bind(KeyCode.F1), new Bind(KeyCode.F2), new Bind(KeyCode.F3), new Bind(KeyCode.F4),
             new Bind(KeyCode.I), new Bind(KeyCode.C), new Bind(KeyCode.V), new Bind(KeyCode.N), new Bind(KeyCode.M), new Bind(KeyCode.H),
-            new Bind(KeyCode.F3, c: true), new Bind(KeyCode.LeftAlt),
+            new Bind(KeyCode.F3, c: true), new Bind(KeyCode.LeftAlt), new Bind(KeyCode.O),
             new Bind(KeyCode.Q), new Bind(KeyCode.E), new Bind(KeyCode.R), new Bind(KeyCode.F), new Bind(KeyCode.T), new Bind(KeyCode.G),
         };
 
@@ -255,6 +255,7 @@ namespace M2
                 case Act.Help: return Loc.T("Nápověda");
                 case Act.PerfPanel: return Loc.T("Panel výkonu");
                 case Act.Names: return Loc.T("Jména v okolí (držet)");
+                case Act.Friends: return Loc.T("Přátelé");
                 case Act.CamLeft: return Loc.T("Kamera doleva");
                 case Act.CamRight: return Loc.T("Kamera doprava");
                 case Act.ZoomIn: return Loc.T("Přiblížit");
