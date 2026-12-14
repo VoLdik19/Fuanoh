@@ -195,7 +195,14 @@ namespace M2
             }
             if (s.StartsWith("#leave "))
             {
-                if (int.TryParse(s.Substring(7), out int id) && relayConns.TryRemove(id, out var c)) { c.closed = true; inbox.Enqueue(new KeyValuePair<Conn, string>(c, "__close")); }
+                // "#leave 3 kick" = relay hráče vyhodil (zahlcení) → bez čekání na návrat
+                var p = s.Substring(7).Split(' ');
+                if (int.TryParse(p[0], out int id) && relayConns.TryRemove(id, out var c))
+                {
+                    if (p.Length > 1 && p[1] == "kick") inbox.Enqueue(new KeyValuePair<Conn, string>(c, "__relaykick"));
+                    c.closed = true;
+                    inbox.Enqueue(new KeyValuePair<Conn, string>(c, "__close"));
+                }
                 return;
             }
             if (s.StartsWith("#sync"))
@@ -613,7 +620,7 @@ namespace M2
             int sp = line.IndexOf(' ');
             string type = sp < 0 ? line : line.Substring(0, sp);
             string json = sp < 0 ? "{}" : line.Substring(sp + 1);
-            if (role == NetRole.Host && type != "__close" && c.guard.Flood()) { Kick(c, Loc.T("zahlcení zprávami")); return; }
+            if (role == NetRole.Host && !type.StartsWith("__") && c.guard.Flood()) { Kick(c, Loc.T("zahlcení zprávami")); return; }
             if (type == "ping") { Send(c, "pong", JsonUtility.FromJson<PingMsg>(json)); return; }
             if (type == "pong")
             {
@@ -683,6 +690,9 @@ namespace M2
             var w = World.I;
             switch (type)
             {
+                case "__relaykick":
+                    if (c.playerId != 0 && !c.kicked) { c.kicked = true; SystemChat(c.name + Loc.T(" byl vyhozen: ") + Loc.T("zahlcení zprávami")); }
+                    break;
                 case "__close":
                     conns.Remove(c);
                     if (c.relayId > 0) relayConns.TryRemove(c.relayId, out _);
