@@ -769,34 +769,6 @@ namespace M2
             GUI.matrix = m;
         }
 
-        static Texture2D circleTex;
-        /// <summary>Kulatá tečka hráče (minimapa i velká mapa): bílý okraj, světle zelená výplň.</summary>
-        public static void PlayerDot(Vector2 c, float size)
-        {
-            if (circleTex == null)
-            {
-                const int R = 32;
-                circleTex = new Texture2D(R, R, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
-                var px = new Color32[R * R];
-                for (int yy = 0; yy < R; yy++)
-                    for (int xx = 0; xx < R; xx++)
-                    {
-                        float d = Vector2.Distance(new Vector2(xx + 0.5f, yy + 0.5f), new Vector2(R / 2f, R / 2f)) / (R / 2f);
-                        float a = Mathf.Clamp01((1f - d) * 16f);
-                        Color col = d > 0.72f ? Color.white : new Color(0.55f, 1f, 0.45f);
-                        if (d > 0.62f && d <= 0.72f) col = Color.Lerp(new Color(0.55f, 1f, 0.45f), Color.white, (d - 0.62f) / 0.1f);
-                        col.a = a;
-                        px[yy * R + xx] = col;
-                    }
-                circleTex.SetPixels32(px); circleTex.Apply(false);
-            }
-            var rr = new Rect(c.x - size / 2f, c.y - size / 2f, size, size);
-            GUI.color = new Color(0, 0, 0, 0.5f);
-            GUI.DrawTexture(new Rect(rr.x + 1, rr.y + 1, size, size), circleTex);
-            GUI.color = Color.white;
-            GUI.DrawTexture(rr, circleTex);
-        }
-
         // tečky monster na minimapě: překreslí se 10× za sekundu do malé textury
         Texture2D dotTex; Color32[] dotPx; float dotT;
         const int DotRes = 150;

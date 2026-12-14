@@ -52,7 +52,6 @@ namespace M2
         public static float HeightAt(float x, float z) => At(new Vector3(x, 0, z)).Height(x, z);
         public static Vector3 GroundAt(Vector3 p) { p.y = HeightAt(p.x, p.z); return p; }
 
-        public Vector3 Local(Vector3 p) => p - origin;
 
         /// <summary>Podzemní mapa (chodby vyhloubené ve skále): Podzemí Nevreth a Zapečetěný chrám.</summary>
         public bool IsDungeon => index == Dungeon.MapIndex || index == Temple.MapIndex;

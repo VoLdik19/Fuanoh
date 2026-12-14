@@ -172,7 +172,6 @@ namespace M2
             public long ya, yb;
             public bool oka, okb;
             public float doneAt;
-            public int Other(int id) => id == a ? b : a;
         }
         static readonly Dictionary<int, Session> trades = new Dictionary<int, Session>();
         static readonly Dictionary<long, float> invites = new Dictionary<long, float>();

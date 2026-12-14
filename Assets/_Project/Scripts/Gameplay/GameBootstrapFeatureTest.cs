@@ -16,17 +16,6 @@ namespace M2
             yield return new WaitForSeconds(0.3f);
         }
 
-        IEnumerator MeasureSpeed(System.Text.StringBuilder log, string label, Vector3 from, Vector3 dir)
-        {
-            player.TeleportTo(from, Quaternion.LookRotation(dir).eulerAngles.y);
-            yield return new WaitForSeconds(0.4f);
-            Vector3 a = player.transform.position;
-            MoveDestField.SetValue(player, (Vector3?)(from + dir * 60f));
-            yield return new WaitForSeconds(2f);
-            Vector3 b = player.transform.position; a.y = b.y = 0;
-            MoveDestField.SetValue(player, null);
-            log.AppendLine(label + " speed=" + (Vector3.Distance(a, b) / 2f).ToString("0.00") + " m/s");
-        }
 
         /// <summary>Umělá událost myši (poloha v jednotkách UI).</summary>
         (EventType, Vector2) Ev(EventType t, Vector2 p) => (t, p);

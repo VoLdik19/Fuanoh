@@ -70,13 +70,6 @@ namespace M2
             bloom.scatter.value = b == 2 ? 0.75f : 0.7f;
         }
 
-        /// <summary>Autotest: libovolné hodnoty bloomu (intensity &lt;= 0 = vypnuto).</summary>
-        public static void TestBloom(float intensity, float threshold, float scatter)
-        {
-            if (bloom == null) return;
-            bloom.active = intensity > 0f;
-            bloom.intensity.value = intensity; bloom.threshold.value = threshold; bloom.scatter.value = scatter;
-        }
 
         /// <summary>Hráč dostal zásah: okraje obrazu krátce zčervenají (síla 0–1).</summary>
         public static void Hurt(float amount) { hurt = Mathf.Max(hurt, Mathf.Clamp01(amount)); }

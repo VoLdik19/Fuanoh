@@ -1432,17 +1432,6 @@ namespace M2
             return best < float.MaxValue;
         }
 
-        Monster RaycastMonster()
-        {
-            var hits = Physics.RaycastAll(MouseRay(), 200f, ~0, QueryTriggerInteraction.Collide);
-            Monster best = null; float bd = float.MaxValue;
-            foreach (var h in hits)
-            {
-                var m = h.collider.GetComponent<Monster>();
-                if (m != null && !m.dead && h.distance < bd) { bd = h.distance; best = m; }
-            }
-            return best;
-        }
 
         RemotePlayer RaycastRemote()
         {

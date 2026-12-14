@@ -91,6 +91,7 @@ namespace M2
                 int mi = System.Array.IndexOf(args, "-mptest");
                 string role = mi + 1 < args.Length ? args[mi + 1] : "host";
                 string dir = mi + 2 < args.Length ? args[mi + 2] : Path.Combine(Application.persistentDataPath, "mptest");
+                HostGuard.Relaxed = true;
                 StartCoroutine(MpTest(role, dir));
             }
             else if (System.Array.IndexOf(args, "-mptempletest") >= 0)
@@ -98,6 +99,7 @@ namespace M2
                 int mi = System.Array.IndexOf(args, "-mptempletest");
                 string role = mi + 1 < args.Length ? args[mi + 1] : "host";
                 string dir = mi + 2 < args.Length ? args[mi + 2] : Path.Combine(Application.persistentDataPath, "mptempletest");
+                HostGuard.Relaxed = true;
                 StartCoroutine(TempleMpTest(role, dir));
             }
             else if (System.Array.IndexOf(args, "-pvptest") >= 0)
@@ -105,13 +107,23 @@ namespace M2
                 int mi = System.Array.IndexOf(args, "-pvptest");
                 string role = mi + 1 < args.Length ? args[mi + 1] : "host";
                 string dir = mi + 2 < args.Length ? args[mi + 2] : Path.Combine(Application.persistentDataPath, "pvptest");
+                HostGuard.Relaxed = true;
                 StartCoroutine(PvpSkillTest(role, dir));
+            }
+            else if (System.Array.IndexOf(args, "-nettest") >= 0)
+            {
+                int mi = System.Array.IndexOf(args, "-nettest");
+                string role = mi + 1 < args.Length ? args[mi + 1] : "host";
+                string dir = mi + 2 < args.Length ? args[mi + 2] : Path.Combine(Application.persistentDataPath, "nettest");
+                string url = mi + 3 < args.Length ? args[mi + 3] : Net.DefaultRelay;
+                StartCoroutine(NetTest(role, dir, url));
             }
             else if (System.Array.IndexOf(args, "-tradetest") >= 0)
             {
                 int mi = System.Array.IndexOf(args, "-tradetest");
                 string role = mi + 1 < args.Length ? args[mi + 1] : "host";
                 string dir = mi + 2 < args.Length ? args[mi + 2] : Path.Combine(Application.persistentDataPath, "tradetest");
+                HostGuard.Relaxed = true;
                 StartCoroutine(TradeTest(role, dir));
             }
             else if (System.Array.IndexOf(args, "-balancetest") >= 0)
@@ -202,7 +214,8 @@ namespace M2
             if (m == GameMode.Client)
             {
                 var net = Net.Create();
-                if (!net.StartClient(ip, port, data.name)) { menu.SetError(net.status); return; }
+                bool ok = menu.relay ? net.StartClientRelay(menu.relayUrl, menu.roomCode, data.name) : net.StartClient(ip, port, data.name);
+                if (!ok) { menu.SetError(net.status); return; }
                 world.authority = false;
                 net.OnDisconnected = null;
                 net.OnDisconnected += msg => { gameUI.AddChat(msg, new Color(1f, 0.4f, 0.3f)); StartCoroutine(DelayedLogout(msg)); };
@@ -213,7 +226,7 @@ namespace M2
                 if (m == GameMode.Host)
                 {
                     var net = Net.Create();
-                    if (!net.StartHost(port)) { menu.SetError(net.status); return; }
+                    if (!(menu.relay ? net.StartHostRelay(menu.relayUrl) : net.StartHost(port))) { menu.SetError(net.status); return; }
                 }
                 world.CreateSpawns();
             }
@@ -225,6 +238,7 @@ namespace M2
             menu.Show(MenuUI.Screen2.Hidden);
             gameUI.AddChat(Loc.T("Vítej ve hře Fuanoh, ") + data.name + Loc.T("! Stiskni H pro ovládání."), UIStyle.goldC);
             if (m == GameMode.Host && Net.I != null) gameUI.AddChat(Net.I.status, new Color(0.6f, 1f, 0.6f));
+            if (m == GameMode.Host && Net.I != null && !string.IsNullOrEmpty(Net.I.roomCode)) gameUI.AddChat(Loc.T("Pošli kamarádům kód ") + Net.I.roomCode + Loc.T(" – připojí se v menu přes „Připojit se kódem“."), new Color(0.6f, 1f, 0.6f));
             if (m == GameMode.Client && Net.I != null) gameUI.AddChat(Net.I.status, new Color(0.6f, 1f, 0.6f));
         }
 

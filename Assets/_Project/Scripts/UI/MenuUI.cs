@@ -11,6 +11,9 @@ namespace M2
         public Screen2 screen = Screen2.Login;
         public GameMode mode = GameMode.Single;
         string ip = "127.0.0.1", portStr = "7777";
+        /// <summary>Hra přes internet (relay server s kódem místnosti, v0.13.0).</summary>
+        public bool relay;
+        public string relayUrl = Net.DefaultRelay, roomCode = "";
         string newName = "";
         int newJob, newGender;
         int selected = -1;
@@ -28,6 +31,8 @@ namespace M2
         {
             useGUILayout = false;
             ip = PlayerPrefs.GetString("last_ip", "127.0.0.1");
+            relayUrl = PlayerPrefs.GetString("relay_url", Net.DefaultRelay);
+            roomCode = PlayerPrefs.GetString("last_room", "");
         }
 
         public void Show(Screen2 s)
@@ -95,22 +100,38 @@ namespace M2
         void Login()
         {
             Title(H * 0.14f);
-            var r = new Rect(W / 2 - 170, H * 0.36f, 340, 300);
+            var r = new Rect(W / 2 - 170, Mathf.Min(H * 0.33f, H - 470), 340, 452);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             float x = r.x + 20, y = r.y + 18, w = r.width - 40;
             GUI.Label(new Rect(x, y, w, 20), Loc.T("Vyber režim hry"), UIStyle.title); y += 34;
-            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Hrát sám (singleplayer)"), UIStyle.button)) { mode = GameMode.Single; Show(Screen2.CharSelect); }
+            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Hrát sám (singleplayer)"), UIStyle.button)) { mode = GameMode.Single; relay = false; Show(Screen2.CharSelect); }
             y += 42;
-            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Založit lokální server a hrát"), UIStyle.button)) { mode = GameMode.Host; Show(Screen2.CharSelect); }
+            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Založit lokální server a hrát"), UIStyle.button)) { mode = GameMode.Host; relay = false; Show(Screen2.CharSelect); }
             y += 46;
             GUI.Label(new Rect(x, y, 60, 22), "IP:", UIStyle.label);
             ip = GUI.TextField(new Rect(x + 40, y, 150, 22), ip, 40, UIStyle.textField);
             GUI.Label(new Rect(x + 200, y, 40, 22), Loc.T("Port:"), UIStyle.label);
             portStr = GUI.TextField(new Rect(x + 240, y, w - 240, 22), portStr, 5, UIStyle.textField);
             y += 28;
-            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Připojit se k serveru"), UIStyle.button)) { mode = GameMode.Client; PlayerPrefs.SetString("last_ip", ip); Show(Screen2.CharSelect); }
-            y += 46;
+            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Připojit se k serveru"), UIStyle.button)) { mode = GameMode.Client; relay = false; PlayerPrefs.SetString("last_ip", ip); Show(Screen2.CharSelect); }
+            y += 44;
+            // přes internet: relay server + kód místnosti (bez veřejné IP a přesměrování portů)
+            GUI.Label(new Rect(x, y, w, 20), Loc.T("Přes internet (kód místnosti)"), UIStyle.title); y += 26;
+            GUI.Label(new Rect(x, y, 60, 22), Loc.T("Relay:"), UIStyle.label);
+            relayUrl = GUI.TextField(new Rect(x + 60, y, w - 60, 22), relayUrl, 120, UIStyle.textField);
+            y += 28;
+            float hw = w / 2 - 4;
+            if (GUI.Button(new Rect(x, y, hw, 30), Loc.T("Hostovat"), UIStyle.button)) { mode = GameMode.Host; relay = true; PlayerPrefs.SetString("relay_url", relayUrl); Show(Screen2.CharSelect); }
+            GUI.Label(new Rect(x + hw + 8, y + 4, 40, 22), Loc.T("Kód:"), UIStyle.label);
+            roomCode = GUI.TextField(new Rect(x + hw + 48, y + 4, w - hw - 48, 22), roomCode, 6, UIStyle.textField).ToUpperInvariant();
+            y += 34;
+            if (GUI.Button(new Rect(x, y, w, 30), Loc.T("Připojit se kódem"), UIStyle.button))
+            {
+                if (roomCode.Trim().Length != 6) error = Loc.T("Kód místnosti má 6 znaků.");
+                else { mode = GameMode.Client; relay = true; PlayerPrefs.SetString("relay_url", relayUrl); PlayerPrefs.SetString("last_room", roomCode); Show(Screen2.CharSelect); }
+            }
+            y += 40;
             if (GUI.Button(new Rect(x + w / 2 - 60, y, 120, 28), Loc.T("Ukončit"), UIStyle.button)) OnQuit?.Invoke();
             // volba jazyka (přepne se hned)
             GUI.Label(new Rect(16, H - 74, 200, 20), "Jazyk / Language", UIStyle.label);
@@ -128,7 +149,9 @@ namespace M2
         void CharSelect()
         {
             Title(20);
-            string modeName = mode == GameMode.Single ? Loc.T("Singleplayer") : mode == GameMode.Host ? Loc.T("Server (host) na portu ") + portStr : Loc.T("Připojení k ") + ip + ":" + portStr;
+            string modeName = mode == GameMode.Single ? Loc.T("Singleplayer")
+                : relay ? (mode == GameMode.Host ? Loc.T("Hostitel přes internet (kód dostaneš po startu)") : Loc.T("Připojení do místnosti ") + roomCode)
+                : mode == GameMode.Host ? Loc.T("Server (host) na portu ") + portStr : Loc.T("Připojení k ") + ip + ":" + portStr;
             UIStyle.Shadow(new Rect(0, 92, W, 20), modeName, UIStyle.labelCenter, new Color(0.7f, 0.9f, 1f));
             // seznam slotů vlevo
             var lr = new Rect(30, H * 0.2f, 260, 4 * 70 + 50);

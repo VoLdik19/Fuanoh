@@ -9,13 +9,11 @@
  (máš  ||| (you have
  (od levelu 5) ||| (from level 5)
  <color=#ff6655>(málo)</color> ||| <color=#ff6655>(not enough)</color>
- Použít Svitek ochrany ( ||| Use Scroll of Protection (
  bodů ||| points
  bodů dovedností. ||| skill points.
  byl zničen! ||| was destroyed!
  byly změněny. ||| have been changed.
  je už na maximu. ||| is already at maximum.
- ještě neumíš (bod dovedností od levelu 5, okno K). ||| yet (skill points from level 5, window K).
  s neviditelnosti. ||| s of invisibility.
  se odpojil. ||| disconnected.
  se připojil do hry. ||| joined the game.
@@ -32,16 +30,8 @@
 : ještě se nenabila. ||| : still recharging.
 </color>   (přetáhni ikonu na rychlý slot) ||| </color>   (drag an icon to a quick slot)
 </color>   Vrácené body dovedností:  ||| </color>   Refunded skill points:
-<b>Chat:</b> Enter (příkazy /help, /pos, /save, /online)\n\n ||| <b>Chat:</b> Enter (commands /help, /pos, /save, /online)\n\n
 <b>Dedikovaný server Fuanoh</b>\n ||| <b>Fuanoh dedicated server</b>\n
-<b>Inventář:</b> LTM = vzít/položit předmět, PTM = použít / nasadit / prodat\n ||| <b>Inventory:</b> LMB = pick up/place item, RMB = use / equip / sell\n
-<b>Kamera:</b> pravé tlačítko + myš, kolečko nebo R/F = zoom, Q/E = otočit, T/G = náklon\n ||| <b>Camera:</b> right button + mouse, wheel or R/F = zoom, Q/E = rotate, T/G = tilt\n
-<b>Okna:</b> I = inventář, C = postava, K = dovednosti, H = tato nápověda, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, K = skills, H = this help, Esc = menu\n
-<b>Pohyb:</b> WASD (podle kamery) nebo klik / držení levého tlačítka myši\n ||| <b>Movement:</b> WASD (relative to camera) or click / hold the left mouse button\n
 <b>Rady:</b>\n ||| <b>Tips:</b>\n
-<b>Rychlé sloty:</b> 1–4 a F1–F4 (PTM na slot = použít, Shift+PTM = vyprázdnit)\n ||| <b>Quick slots:</b> 1–4 and F1–F4 (RMB on slot = use, Shift+RMB = clear)\n
-<b>Sebrat předmět:</b> Z nebo ~ (nebo klik na předmět)\n ||| <b>Pick up item:</b> Z or ~ (or click the item)\n
-<b>Útok:</b> mezerník (držením combo 4 úderů) nebo klik na monstrum\n ||| <b>Attack:</b> space (hold for a 4-hit combo) or click a monster\n
 <color=#888>nenaučeno</color> ||| <color=#888>not learned</color>
 <color=#888>— prázdný slot —</color> ||| <color=#888>— empty slot —</color>
 <color=#999999>[Všechna povolání]</color>\n ||| <color=#999999>[All classes]</color>\n
@@ -139,13 +129,11 @@ Fuanoh Popela ||| Fuanoh of Ash
 Fuanoh Soumraku ||| Fuanoh of Dusk
 Fuanoh Šílenství ||| Fuanoh of Madness
 Fuanoh – školní projekt. Hudba, grafika i zvuky jsou vlastní (procedurálně generované). ||| Fuanoh – a school project. Music, graphics and sounds are all original (procedurally generated).
-Fuanohů přibývá. Znič jich 5. ||| More and more Fuanohs appear. Destroy 5 of them.
 Fénixův vějíř ||| Phoenix Fan
 Havraní luk ||| Crow Bow
 Helma ||| Helmet
 Hod blesku ||| Lightning Throw
 Horský drtič ||| Mountain Crusher
-Hotovo – vrať se ke Strážci brány ||| Done – return to the Gate Guard
 Hořící šíp, který u cíle vybuchne. ||| A burning arrow that explodes at the target.
 Hromový zvonek ||| Thunder Bell
 Hrát sám (singleplayer) ||| Play alone (singleplayer)
@@ -165,13 +153,10 @@ Kamufláž skončila. ||| Stealth has ended.
 Kamufláž:  ||| Stealth:
 Kančí kel ||| Boar Tusk
 Kančí rypáci ||| Tusked Boars
-Kančí rypáci ničí pole. Ulov jich 20. ||| Tusked boars are ruining the fields. Hunt 20 of them.
 Kančí rypák ||| Tusked Boar
 Kaňon Popelavé mlhy ||| Ash Mist Canyon
-Kaňonem se šíří bojovníci Popelavé mlhy. Zabij 30 z nich. ||| Ash Mist warriors are spreading through the canyon. Kill 30 of them.
 Klient ||| Client
 Kniha dovedností ||| Skill Book
-Knihu dovedností můžeš použít od levelu 5. ||| You can use a skill book from level 5.
 Kobří dýka ||| Cobra Dagger
 Kostěný klan ||| The Bone Clan
 Koule temnoty zasáhne cíl na dálku. ||| An orb of darkness hits the target from afar.
@@ -187,10 +172,8 @@ Krásný den, že? ||| Lovely day, isn't it?
 Krátký luk ||| Short Bow
 Krátký nůž ||| Short Knife
 Kupkyně ||| Trader
-LTM = koupit (Shift = 10×), PTM v inventáři = prodat ||| LMB = buy (Shift = 10×), RMB in inventory = sell
 Ledový vůdce smečky ||| Frost Pack Leader
 Lektvary, svitky a šperky! Za rozumné ceny, samozřejmě. ||| Potions, scrolls and jewellery! At fair prices, of course.
-Lesní brumláci se přibližují k cestám. Zabij jich 25. ||| Forest bruins are coming close to the roads. Kill 25 of them.
 Lesní brumlák ||| Forest Bruin
 Lovec Kostěného klanu ||| Bone Clan Hunter
 Luk a šípy – boj z dálky (potřebuješ luk). ||| Bow and arrows – ranged combat (needs a bow).
@@ -221,8 +204,6 @@ Mocný úder, který nepřítele odhodí. ||| A mighty blow that knocks the enem
 Modrý lektvar (L) ||| Blue Potion (L)
 Modrý lektvar (M) ||| Blue Potion (S)
 Modrý lektvar (V) ||| Blue Potion (M)
-Mohu tě přenést do jiné vesnice říše. Kam si přeješ cestovat? (Do Sodenu vede i portál v jihovýchodním rohu Reeky.) ||| I can take you to another village of the realm. Where do you wish to travel? (A portal in the south-east corner of Reeka also leads to Soden.)
-Mraziví vlčáci ||| Frost Wolfhounds
 Mrazivý vlčák ||| Frost Wolfhound
 Máš plné HP. ||| Your HP is full.
 Máš plné SP. ||| Your SP is full.
@@ -232,11 +213,6 @@ Měděný náramek ||| Copper Bracelet
 Měděný zvonek ||| Copper Bell
 Měsíční dýka ||| Moon Dagger
 Na cíl a okolí se snese déšť šípů. ||| A shower of arrows falls on the target and its surroundings.
-Na jihozápadě se probudil Skalní kolos. Poraz ho a staň se legendou vesnice! ||| The Rock Colossus has awoken in the south-west. Defeat it and become a legend of the village!
-Na pláních za okružní cestou řádí mraziví vlčáci. Zabij jich 20. ||| Frost wolfhounds roam the plains beyond the ring road. Kill 20 of them.
-Na pláně Sodenu dopadly Fuanohy Popela. Znič 3 z nich. ||| Fuanohs of Ash have fallen on the plains of Soden. Destroy 3 of them.
-Na severovýchodě sídlí obrovský Stříbrohřbet, pán smečky. Poraz ho! ||| The huge Silverback, Lord of the Pack, dwells in the north-east. Defeat him!
-Na výšinách se usadil Kostěný klan. Zabij 30 jeho válečníků. ||| The Bone Clan has settled on the heights. Kill 30 of its warriors.
 Na čas snižuje přijaté zranění. ||| Reduces damage taken for a while.
 Na čas vrací část zranění zpět útočníkovi. ||| Reflects part of the damage back to the attacker for a while.
 Na čas výrazně zrychlí pohyb. ||| Greatly increases movement speed for a while.
@@ -298,7 +274,6 @@ Okolí vesnice ||| Village Outskirts
 Opakovaná střela ||| Repetitive Shot
 Orlí luk ||| Eagle Bow
 Ovládání ||| Controls
-Ovládání (H) ||| Controls (H)
 Pijavá čepel ||| Leeching Blade
 Pijavá čepel vyprchala. ||| Leeching Blade has faded.
 Pijavá čepel: + ||| Leeching Blade: +
@@ -329,7 +304,6 @@ Postoupil jsi na level  ||| You reached level
 Postup:  ||| Progress:
 Runa síly ||| Rune of Power
 Potřebuješ level  ||| You need level
-Použij pro +1 bod dovedností. ||| Use for +1 skill point.
 Povolání: ||| Class:
 Povolání:  ||| Class:
 Požehnání ||| Blessing
@@ -348,7 +322,6 @@ Přetáhni na vybavení: přehodí jeho bonusy. ||| Drag onto equipment: rerolls
 Přetáhni na vybavení: přidá jeden bonus (max 5). ||| Drag onto equipment: adds one bonus (max 5).
 Přetáhni sem zbraň nebo zbroj (nebo PTM na předmět v inventáři). ||| Drag a weapon or armour here (or RMB on an item in your inventory).
 Přetáhni tento předmět na vybavení v inventáři. ||| Drag this item onto equipment in your inventory.
-Přečetl jsi knihu: +1 bod dovedností. ||| You read the book: +1 skill point.
 Při vylepšení u kováře: neúspěch předmět nezničí, jen sníží stupeň o 1. ||| When upgrading at the blacksmith: failure does not destroy the item, it only lowers it by 1.
 Přijat úkol:  ||| Quest accepted:
 Přijmout ||| Accept
@@ -387,7 +360,6 @@ Smazat postavu ||| Delete character
 Sněžný pruhoun ||| Snow Striper
 Soden ||| Soden
 Soustředí se jen na útok: vyšší rychlost útoku a pohybu. ||| Focuses only on attacking: higher attack and movement speed.
-Splnil jsi všechny moje úkoly. Celá vesnice ti děkuje, hrdino! ||| You have completed all my quests. The whole village thanks you, hero!
 Spojení se serverem bylo ukončeno. ||| The connection to the server was closed.
 Statusové body: <color=#f2cc73> ||| Status points: <color=#f2cc73>
 Stařenka ||| Old Woman
@@ -398,7 +370,6 @@ Strach: nepřátelé ti dávají o  ||| Fear: enemies deal
 Strážce Sodenu ||| Guard of Soden
 Strážce Zlomené pečeti ||| Broken Seal Warden
 Strážce brány ||| Gate Guard
-Strážci Zlomené pečeti se usadili v horách. Zabij 20 z nich. ||| Wardens of the Broken Seal have settled in the mountains. Kill 20 of them.
 Stínová dýka ||| Shadow Dagger
 Střelec Popelavé mlhy ||| Ash Mist Archer
 Střelec Rudých tesáků ||| Red Fang Archer
@@ -435,7 +406,6 @@ Tvá nová cesta:  ||| Your new path:
 Tygří hory ||| Tiger Mountains
 Šupinová zbroj ||| Scale Armour
 Tři rychlé šípy za sebou do jednoho cíle. ||| Three quick arrows in a row at one target.
-U lesa se potulují stepní vlčáci. Zbav nás 15 z nich. ||| Steppe wolfhounds roam near the forest. Rid us of 15 of them.
 Ukončit ||| Quit
 Ukončit hru ||| Quit game
 Uložit ||| Save
@@ -444,7 +414,6 @@ Universal Render Pipeline/Unlit ||| Universal Render Pipeline/Unlit
 Uvolni místo v inventáři. ||| Free up space in your inventory.
 Už sis vybral cestu: <b><color=#f2cc73> ||| You have already chosen your path: <b><color=#f2cc73>
 V inventáři není místo. ||| There is no room in your inventory.
-V severovýchodních výšinách Sodenu vládne Náčelník Kostěného klanu. Poraz ho a Soden bude volný! ||| The Chieftain of the Bone Clan rules the north-eastern heights of Soden. Defeat him and Soden will be free!
 Vír čepelí ||| Blade Vortex
 Velitel Zlomené pečeti ||| Broken Seal Commander
 Vesnice Reeka ||| Village of Reeka
@@ -487,9 +456,7 @@ Vějíř ||| Fan
 Vůdce smečky ||| Pack Leader
 Water ||| Water
 Water Soden ||| Water Soden
-Z nebe padají černé kameny – Fuanohy. Zničíš jeden z nich? ||| Black stones are falling from the sky – Fuanohs. Will you destroy one of them?
 Z nebe udeří blesky kolem cíle. ||| Lightning strikes from the sky around the target.
-Za portálem v jihovýchodním rohu leží Soden. Jeho pláně ovládly Rudé tesáky – zabij 25 jejich pobudů. ||| Beyond the portal in the south-east corner lies Soden. Its plains are ruled by the Red Fangs – kill 25 of their vagrants.
 Založit lokální server a hrát ||| Host a local server and play
 Zbraň ||| Weapon
 Zbroj ||| Armour
@@ -521,7 +488,6 @@ nevybráno ||| not chosen
 Duchovní vlna ||| Spirit Wave
 Úder mečem ||| Sword Strike
 Runový bod ||| Rune Point
-Úkol splněn! Vrať se ke Strážci brány. ||| Quest complete! Return to the Gate Guard.
 Úkol „ ||| Quest “
 Úkol:  ||| Quest:
 Úkoly ||| Quests
@@ -535,7 +501,6 @@ Runový bod ||| Rune Point
 Červený lektvar (M) ||| Red Potion (S)
 Červený lektvar (V) ||| Red Potion (M)
 Čistá temná a ohnivá magie z dálky. ||| Pure dark and fire magic from afar.
-Šakali útočí na vesničany, kteří chodí pro dřevo. Zabij jich 10. ||| Jackals attack the villagers who go out for wood. Kill 10 of them.
 Šaman ||| Shaman
 Šance na kritický zásah ||| Critical hit chance
 Šance na luny ||| Luna drop chance
@@ -556,9 +521,7 @@ Runový bod ||| Rune Point
 • Kameny Fuanoh vyvolávají monstra a dropují knihy dovedností a materiály.\n ||| • Fuanoh stones summon monsters and drop skill books and materials.\n
 • Kolem vesnice jsou slabá monstra, čím dál, tím silnější (4 pásma).\n ||| • Weak monsters live near the village, they get stronger further away (4 zones).\n
 • Statusové body dostaneš za každou čtvrtinu EXP lišty (3 za level).\n ||| • You get status points for every quarter of the EXP bar (3 per level).\n
-• Strážce brány má pro tebe úkoly.\n ||| • The Gate Guard has quests for you.\n
 • U kováře vylepšuješ +0 až +9. Při neúspěchu se předmět zničí,\n  pokud nepoužiješ Svitek ochrany.\n ||| • At the blacksmith you upgrade +0 to +9. On failure the item is destroyed,\n  unless you use a Scroll of Protection.\n
-Jiná verze hry. ||| Different game version.
 Příkazy: /help, /pos, /save, /online ||| Commands: /help, /pos, /save, /online
 Hráčů online:  ||| Players online:
 Hraješ sám (singleplayer). ||| You are playing alone (singleplayer).
@@ -641,7 +604,6 @@ Nemáš Stříbrnou medaili. Získáš ji u Stájníka v Reece (od levelu 10). |
 Nasedl jsi na koně. Ctrl+G = sesednout. ||| You mounted your horse. Ctrl+G = dismount.
 Uvolni v inventáři místo pro medaili, jinak nemůžeš sesednout. ||| Free up inventory space for the medal, otherwise you can't dismount.
 Sesedl jsi z koně. ||| You dismounted.
-Mohu tě přenést do jiné vesnice říše, nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat? (Do Sodenu vede i portál v jihovýchodním rohu Reeky.) ||| I can take you to another village of the realm, or down into the Nevreth Depths (from level 20). Where do you wish to travel? (A portal in the south-east corner of Reeka also leads to Soden.)
 Pěšky je to po říši daleko, viď? Mám tu koně pro ty, kdo se osvědčí. ||| The realm is a long way on foot, isn't it? I have horses for those who prove themselves.
 Stájník ||| Stablemaster
 Pozvánka do party odeslána:  ||| Party invite sent:
@@ -793,9 +755,6 @@ vstup do Podzemí Nevreth ||| access to the Nevreth Depths
 titul Hrdina Reeky ||| the title Hero of Reeka
 Podzemí Nevreth (zamčeno) ||| Nevreth Depths (locked)
 Nevreth je zapečetěný. Nejdřív zjisti, co leží pod Reekou (úkol „Co je pod námi“). ||| Nevreth is sealed. First find out what lies beneath Reeka (quest “What Lies Beneath”).
-<b>Okna:</b> I = inventář, C = postava, K = dovednosti, L = úkoly, H = tato nápověda, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, K = skills, L = quests, H = this help, Esc = menu\n
-<b>Kůň:</b> Ctrl+G nebo PTM na Stříbrnou medaili. <b>Parta a souboj:</b> PTM na hráče\n ||| <b>Horse:</b> Ctrl+G or right-click the Silver Medal. <b>Party and duel:</b> right-click a player\n
-• Úkoly dávají NPC s <b>!</b> nad hlavou, <b>?</b> = odevzdat úkol. Přehled úkolů: L.\n ||| • NPCs with <b>!</b> above their head give quests, <b>?</b> = hand in a quest. Quest log: L.\n
 Oproti nasazenému:  ||| Compared to equipped:
 Ve slotu nic nemáš nasazeno. ||| Nothing equipped in this slot.
 Stejné vlastnosti ||| Same stats
@@ -903,15 +862,12 @@ Do: Údolí orků (Lv 30+) ||| To: Valley of Orcs (Lv 30+)
 Do:  ||| To: 
 Do Údolí orků tě pustím až od levelu 30. Orkové tam nikoho nešetří. ||| I'll let you into the Valley of Orcs from level 30. The orcs there spare no one.
 Jsi na okraji údolí, tady jsou orkové nejslabší. Nejsilnější jsou uprostřed u chrámu. Další Teleportéři stojí na severu, východě a západě. ||| You are at the edge of the valley, where the orcs are weakest. The strongest are in the middle by the temple. More Teleporters stand to the north, east and west.
-<b>Okna:</b> I = inventář, C = postava, V = dovednosti, N = úkoly, M = mapa, H = tato nápověda, F3 = výkon, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, V = skills, N = quests, M = map, H = this help, F3 = performance, Esc = menu\n
-<b>Levý Alt</b> (držet) = jména všech postav a monster v okolí\n ||| <b>Left Alt</b> (hold) = names of all characters and monsters nearby\n
 <b>Inventář:</b> LTM = vzít/položit předmět (nebo přetáhnout), PTM = použít / nasadit / prodat\n ||| <b>Inventory:</b> LMB = pick up/place item (or drag), RMB = use / equip / sell\n
 Ty ||| You
 NPC ||| NPC
 NPC s úkolem pro tebe ||| NPC with a quest for you
 Kámen Fuanoh ||| Fuanoh stone
 Portál ||| Portal
-M = zavřít mapu ||| M = close map
 Chceš u předmětů v popisku vidět, o kolik jsou lepší nebo horší než to, co máš nasazené? (zeleně lepší, červeně horší)\n\nKdykoliv to můžeš změnit v Menu → Nastavení. ||| Do you want item tooltips to show how much better or worse they are than what you have equipped? (green = better, red = worse)\n\nYou can change this any time in Menu → Settings.
 Ano, zapnout ||| Yes, turn on
 Ne, děkuji ||| No, thanks
@@ -1025,7 +981,6 @@ Dveře už jsou otevřené. ||| The door is already open.
 Páka přepnuta! Druhou páku musí spolubojovník přepnout současně (do 2 s). ||| Lever pulled! A companion must pull the other lever at the same time (within 2 s).
 Páka přepnuta! Rychle k druhé páce – vydrží jen pár sekund. ||| Lever pulled! Hurry to the other lever – it only holds for a few seconds.
 Popelavá pláň ||| Ash Plain
-<b>Okna:</b> I = inventář, C = postava, V = dovednosti, N = úkoly, M = mapa, H = tato nápověda, Esc = menu\n ||| <b>Windows:</b> I = inventory, C = character, V = skills, N = quests, M = map, H = this help, Esc = menu\n
 Chodba akolytů ||| Acolytes' Corridor
 Síň kněží ||| Priests' Hall
 Kněžská chodba ||| Priests' Corridor
@@ -1092,7 +1047,6 @@ PTM = nabídnout ||| RMB = offer
 PTM v inventáři = nabídnout ||| RMB in inventory = offer
 Potvrdit ||| Confirm
 Přístupnost ||| Accessibility
-Tolik lun neuneseš. ||| You can't carry that many luns.
 Už obchoduješ. ||| You are already trading.
 Velikost UI a písma ||| UI and text size
 Vzdálili jste se od sebe, obchod byl zrušen. ||| You moved apart, the trade was cancelled.
@@ -1143,3 +1097,48 @@ Sebrat předmět ||| Pick up item
 Stiskni klávesu… ||| Press a key…
 Výchozí klávesy ||| Default keys
 Útok ||| Attack
+Nelze založit místnost:  ||| Cannot create room: 
+Místnost přes internet, kód:  ||| Online room, code: 
+relay neodpovídá ||| relay is not responding
+Spojení s relay přerušeno, obnovuji místnost  ||| Relay connection lost, restoring room 
+Spojení s relay obnoveno. ||| Relay connection restored.
+Místnost zanikla – spojení s relay serverem se nepodařilo obnovit. ||| The room is gone – could not reconnect to the relay server.
+Připojeno do místnosti  ||| Connected to room 
+Kód místnosti má 6 znaků. ||| The room code has 6 characters.
+Nelze se připojit k relay serveru:  ||| Cannot connect to the relay server: 
+ byl vyhozen:  |||  was kicked: 
+Spojení přerušeno, obnovuji… ||| Connection lost, reconnecting…
+Spojení obnoveno, čekám na server… ||| Reconnected, waiting for the server…
+Spojení se serverem se nepodařilo obnovit. ||| Could not reconnect to the server.
+Kód místnosti:  ||| Room code: 
+Kopírovat ||| Copy
+Kód místnosti zkopírován. ||| Room code copied.
+Hostitel ztratil spojení, čekám… ||| The host lost connection, waiting…
+Obnovuji spojení…  ||| Reconnecting… 
+zahlcení zprávami ||| message flooding
+podezření na podvádění ||| suspected cheating
+ ztratil spojení, čeká se na jeho návrat… |||  lost connection, waiting for them to return…
+ se vrátil do hry. |||  is back in the game.
+Hostitel ztratil spojení, čekám na jeho návrat… ||| The host lost connection, waiting for them to return…
+Hostitel je zpět. ||| The host is back.
+Připojeno (spojení obnoveno) ||| Connected (connection restored)
+Spojení obnoveno – vítej zpět. ||| Connection restored – welcome back.
+relay odmítl spojení ||| the relay refused the connection
+Hostitel tě odpojil. ||| The host disconnected you.
+Relay odmítl převzetí místnosti. ||| The relay refused to restore the room.
+Místnost s tímto kódem neexistuje. ||| No room with this code exists.
+Hostitel má jinou verzi hry. ||| The host has a different game version.
+Hostitel místnost opustil. ||| The host left the room.
+Příliš velká zpráva. ||| Message too large.
+Relay je plný nebo bylo moc pokusů, zkus to za chvíli. ||| The relay is full or there were too many attempts, try again later.
+Spojení bylo zahlcené. ||| The connection was flooded.
+Spojení s relay serverem bylo přerušeno. ||| The connection to the relay server was lost.
+Přes internet (kód místnosti) ||| Online (room code)
+Relay: ||| Relay:
+Hostovat ||| Host
+Kód: ||| Code:
+Připojit se kódem ||| Join with code
+Hostitel přes internet (kód dostaneš po startu) ||| Online host (you get the code after start)
+Připojení do místnosti  ||| Joining room 
+Pošli kamarádům kód  ||| Send your friends the code 
+ – připojí se v menu přes „Připojit se kódem“. |||  – they join from the menu with “Join with code”.
