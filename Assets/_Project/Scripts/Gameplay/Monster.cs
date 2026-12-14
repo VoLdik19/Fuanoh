@@ -620,13 +620,16 @@ namespace M2
             var b = Measure();
             float size = Mathf.Max(b.size.x, b.size.y, b.size.z);
             float target = d.type == ItemType.Weapon ? 0.75f : d.type == ItemType.Armor ? 0.6f : 0.4f;
-            if (size > 0.01f) go.transform.localScale *= Mathf.Min(1.5f, target / size);
+            // v0.13.1: lektvary a elixíry sdílejí jednu lahvičku a liší se velikostí (S / M / L) – pevné měřítko je nesrovná na stejnou výšku
+            if (d.id.Contains("_potion_")) go.transform.localScale *= PotionScale;
+            else if (size > 0.01f) go.transform.localScale *= Mathf.Min(1.5f, target / size);
             b = Measure();
             go.transform.position += vis.position + Vector3.up * (b.extents.y + 0.08f) - b.center;
             if (d.type == ItemType.Weapon || d.type == ItemType.Armor) ItemSparkle.Attach(go, plus, false);   // vylepšená zbraň a zbroj se třpytí i na zemi
             return true;
         }
 
+        public const float PotionScale = 0.95f;   // velký lektvar ≈ 0,45 m, střední 0,37 m, malý 0,3 m (Tools/blender/fuanoh_props.py POTION_SCALE)
         public const float DespawnSeconds = 300f;   // vše, co leží na zemi, zmizí po 5 minutách
         float magnetAsk;
 

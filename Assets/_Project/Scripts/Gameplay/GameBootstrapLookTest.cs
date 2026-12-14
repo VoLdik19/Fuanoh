@@ -35,6 +35,29 @@ namespace M2
                 gameUI.TestShowInv(true);
                 yield return Shot(dir, "u02_items", 1.2f);
                 gameUI.TestShowInv(false);
+                // v0.13.1: sjednocené modely předmětů na zemi – všechny lektvary (S / M / L), knihy, svitky, šperky a výbava nízké i nejvyšší úrovně
+                foreach (var g in new System.Collections.Generic.List<GroundItem>(world.drops.Values)) if (g != null) world.RemoveDrop(g.id, true);
+                var rows = new[]
+                {
+                    new[] { "red_potion_s", "red_potion_m", "red_potion_l", "blue_potion_s", "blue_potion_m", "blue_potion_l" },
+                    new[] { "green_potion_s", "green_potion_m", "green_potion_l", "purple_potion_s", "purple_potion_m", "purple_potion_l" },
+                    new[] { "skill_book", "master_book", "precious_gem", "town_scroll", "blessing_scroll", "enchant_item" },
+                    new[] { "mat_wolf_claw", "mat_boar_tusk", "mat_bear_gall", "mat_black_ore", "gold_necklace", "silver_earrings" },
+                    new[] { "sword", "seal_sword", "battle_shield", "temple_shield", "monk_plate", "tiger_plate" },
+                };
+                player.TeleportTo(WorldMap.All[0].origin + new Vector3(110f, 0, 130f), 0f);
+                yield return new WaitForSeconds(0.3f);
+                var hidden = new System.Collections.Generic.List<Renderer>();   // postava by zakrývala předměty
+                foreach (var rr in player.GetComponentsInChildren<Renderer>()) if (rr.enabled) { rr.enabled = false; hidden.Add(rr); }
+                for (int r = 0; r < rows.Length; r++)
+                    for (int c = 0; c < rows[r].Length; c++)
+                        world.SpawnDrop(new ItemInstance(rows[r][c]), 0, WorldMap.GroundAt(pt.position + pt.forward * ((3 - r) * 0.85f) + pt.right * (c - 2.5f) * 0.8f), 0);
+                camRig.yaw = pt.eulerAngles.y; camRig.pitch = 45f; camRig.distance = 4.6f;
+                yield return Shot(dir, "u03_ground_models", 1.2f);
+                camRig.pitch = 20f; camRig.distance = 3.0f;
+                yield return Shot(dir, "u04_ground_models_low", 0.6f);
+                foreach (var rr in hidden) if (rr != null) rr.enabled = true;
+                foreach (var g in new System.Collections.Generic.List<GroundItem>(world.drops.Values)) if (g != null) world.RemoveDrop(g.id, true);
             }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-uionly") >= 0) yield break;
             ch.inv.Add(new ItemInstance("horse_medal"));
