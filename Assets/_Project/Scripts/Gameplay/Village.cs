@@ -127,8 +127,8 @@ namespace M2
                     case NpcKind.OldWoman: return Loc.T("Ach, mladý bojovníku… Leccos jsem za ta léta viděla. Jestli lituješ cesty, kterou sis vybral, umím tě ji nechat zapomenout. Ale zadarmo to není.");
                     case NpcKind.Storekeeper: return Loc.T("Vítej u skladu! Co tu uložíš, to na tebe počká – a dostanou se k tomu i tvé ostatní postavy. Mám pro tebe pět přihrádek.");
                     case NpcKind.Teleporter:
-                        if (WorldMap.At(transform.position).IsValley) return Loc.T("Vítej na okraji Údolí orků. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí.");
-                        return Loc.T("Mohu tě přenést do jiné vesnice říše, do Údolí orků (od levelu 30), nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat?");
+                        if (WorldMap.At(transform.position).IsValley) return Loc.T("Vítej na okraji Údolí Puertono. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí.");
+                        return Loc.T("Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30), nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat?");
                     case NpcKind.Stablemaster: return Loc.T("Pěšky je to po říši daleko, viď? Mám tu koně pro ty, kdo se osvědčí.");
                 }
                 return Loc.T("Krásný den, že?");
@@ -260,6 +260,7 @@ namespace M2
             var water = Res.Prim(PrimitiveType.Plane, root, new Vector3(0, World.WaterLevel, 0), new Vector3(50f, 1f, 50f), Res.Transparent(new Color(0.2f, 0.4f, 0.55f, 0.65f)));
             water.name = Loc.T("Water");
 
+            MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

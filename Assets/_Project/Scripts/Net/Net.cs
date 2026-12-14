@@ -940,8 +940,47 @@ namespace M2
                 foreach (var id in mobSent.Keys) if (!w.monsters.ContainsKey(id)) gone.Add(id);
                 foreach (var id in gone) mobSent.Remove(id);
             }
-            if (full || mobs.Count > 0) BroadcastLine("mobs " + NetCodec.EncodeMobs(new MobsMsg { list = mobs.ToArray(), full = full }));
+            if (full || mobs.Count > 0) SendMobsByInterest(mobs, full);
         }
+
+        /// <summary>
+        /// v0.15.0 (O9): každý klient dostane jen monstra do InterestRange od své postavy (dál je stejně nevidí – skryjí se od 180 m).
+        /// Klient bez postavy (právě se připojuje) dostane všechno. Klient při úplném stavu maže jen chybějící monstra uvnitř dosahu.
+        /// </summary>
+        public const float InterestRange = 200f;
+        public int LastMobsSent, LastMobsTotal;
+        void SendMobsByInterest(List<MobNet> mobs, bool full)
+        {
+            LastMobsTotal = mobs.Count;
+            int sent = 0;
+            string all = null; int allRaw = 0;
+            var part = new List<MobNet>(mobs.Count);
+            foreach (var c in conns)
+            {
+                if (c.closed || c.playerId == 0) continue;
+                if (c.avatar == null)
+                {
+                    if (all == null) { string raw = "mobs " + NetCodec.EncodeMobs(new MobsMsg { list = mobs.ToArray(), full = full }); allRaw = raw.Length; all = NetCodec.Pack(raw); }
+                    WriteRaw(c, all, allRaw);
+                    sent += mobs.Count;
+                    continue;
+                }
+                Vector3 cp = c.avatar.transform.position;
+                part.Clear();
+                foreach (var mn in mobs)
+                {
+                    float dx = mn.x - cp.x, dz = mn.z - cp.z;
+                    if (dx * dx + dz * dz <= InterestRange * InterestRange) part.Add(mn);
+                }
+                if (part.Count == 0 && !full) continue;
+                string line = "mobs " + NetCodec.EncodeMobs(new MobsMsg { list = part.ToArray(), full = full });
+                WriteRaw(c, NetCodec.Pack(line), line.Length);
+                sent += part.Count;
+            }
+            LastMobsSent = sent;
+            if (full) { LastFullTotal = mobs.Count; LastFullSent = sent; }
+        }
+        public int LastFullTotal, LastFullSent;
 
         readonly Dictionary<int, string> lastLook = new Dictionary<int, string>();
         readonly Dictionary<int, MobNet> mobSent = new Dictionary<int, MobNet>();
@@ -1097,10 +1136,19 @@ namespace M2
                             if (s.dead) { mob.ClientDie(); continue; }
                             mob.ApplyNetState(new Vector3(s.x, s.y, s.z), s.r, s.hp, s.anim);
                         }
-                        // odebírat chybějící monstra jen podle úplného stavu (rozdílové zprávy obsahují jen změny)
+                        // odebírat chybějící monstra jen podle úplného stavu (rozdílové zprávy obsahují jen změny);
+                        // v0.15.0 (O9): hostitel posílá jen monstra v dosahu, takže mazat jen ta, která jsou zřetelně uvnitř dosahu
                         if (m.full)
+                        {
+                            Vector3 me = w.local != null ? w.local.transform.position : Vector3.zero;
+                            float keep = (InterestRange - 15f) * (InterestRange - 15f);
                             foreach (var kv in new List<KeyValuePair<int, Monster>>(w.monsters))
-                                if (!seen.Contains(kv.Key)) w.RemoveMonster(kv.Value);
+                            {
+                                if (seen.Contains(kv.Key) || kv.Value == null) continue;
+                                var mp = kv.Value.transform.position;
+                                if (w.local == null || (mp.x - me.x) * (mp.x - me.x) + (mp.z - me.z) * (mp.z - me.z) < keep) w.RemoveMonster(kv.Value);
+                            }
+                        }
                         break;
                     }
                 case "mdeath":

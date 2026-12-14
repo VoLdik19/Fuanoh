@@ -91,6 +91,7 @@ namespace M2
             }
             foreach (var m in world.monsters.Values) if (m != null) m.gameObject.SetActive(true);
             log.AppendLine("Decor: " + GfxQuality.TagCounts);
+            log.AppendLine("Merge (O1): renderers merged=" + MeshMerge.Merged + " -> objects=" + MeshMerge.Objects + " skipped=" + MeshMerge.Skipped + " | MapCulling hidden=" + MapCulling.Hidden + "/" + MapCulling.Total);
             // rozpad času UI (3 s na pláních)
             player.TeleportTo(new Vector3(0, 0, 100f), 0f);
             yield return new WaitForSeconds(1f);

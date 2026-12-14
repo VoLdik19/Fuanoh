@@ -103,6 +103,7 @@ namespace M2
             GameCursor.Tick(player);
             Outlines.Tick(player);
             FriendsTick();
+            { var at = GfxQuality.AutoTune(Time.unscaledDeltaTime); if (at != null) AddChat(at, UIStyle.goldC); }
             if (!ChatFocused && !Keybinds.Capturing)
             {
                 if (Keybinds.Down(Act.Inventory)) { showInv = !showInv; WindowSound(); }
@@ -453,9 +454,14 @@ namespace M2
                 var c = n.color; c.a = Mathf.Clamp01(1.3f - n.t);
                 // styl pro každou velikost zvlášť (sudé velikosti) – změna fontSize sdíleného stylu je drahá
                 int size = 2 * Mathf.RoundToInt(9 * n.scale * (n.t < 0.1f ? 1.4f : 1f));
-                if (!numberStyles.TryGetValue(size, out var st)) numberStyles[size] = st = new GUIStyle(UIStyle.number) { fontSize = size };
-                UIStyle.Shadow(new Rect(sp.x - 60, sp.y - 15, 120, 30), n.text, st, c);
+                if (!BatchNumbers)
+                {
+                    if (!numberStyles.TryGetValue(size, out var st)) numberStyles[size] = st = new GUIStyle(UIStyle.number) { fontSize = size };
+                    UIStyle.Shadow(new Rect(sp.x - 60, sp.y - 15, 120, 30), n.text, st, c);
+                }
+                else if (Event.current.type == EventType.Repaint) TextBatch.Add(sp, n.text, c, size);   // v0.15.0 (O3): jedno vykreslení pro všechna čísla
             }
+            if (Event.current.type == EventType.Repaint) TextBatch.Flush(UIStyle.number);
             if (ProfOn) Prof[16] += profSw.ElapsedTicks - wl;
         }
 
@@ -491,20 +497,71 @@ namespace M2
         }
 
         // ---------- Spodní lišta ----------
+        // v0.15.0 (O4): statická část spodní lišty (podklad, linky, rámečky slotů, klávesy, prázdné kuličky EXP) se kreslí jednou
+        // do textury velikosti obrazovky a pak se jen přikreslí; přestaví se při změně rozlišení, zvětšení UI, jazyka nebo kláves.
+        RenderTexture barRT;
+        string barKey, barKeyNames;
+        float barKeyT;
+        public static bool BarCache = true, BatchNumbers = true;
+
+        void BarStatic(Rect bar, float ex, float qx, float rx, float by)
+        {
+            void VSep(float sx)
+            {
+                UIStyle.Fill(new Rect(sx, bar.y + 10, 1, bar.height - 18), new Color(0f, 0f, 0f, 0.55f));
+                UIStyle.Fill(new Rect(sx + 1, bar.y + 10, 1, bar.height - 18), new Color(UIStyle.goldDim.r, UIStyle.goldDim.g, UIStyle.goldDim.b, 0.6f));
+            }
+            GUI.Box(new Rect(-6, bar.y, W + 12, bar.height + 8), GUIContent.none, UIStyle.panel);
+            UIStyle.Separator(new Rect(0, bar.y - 1, W, 3));
+            VSep(ex - 9); VSep(qx - 7); VSep(qx + 8 * 38 + 8 + 4); VSep(rx - 88);
+            for (int i = 0; i < 4; i++) GUI.DrawTexture(new Rect(ex + i * 30, by + 4, 26, 26), UIStyle.ballEmpty);
+            for (int i = 0; i < 8; i++)
+            {
+                var r = new Rect(qx + i * 38 + (i >= 4 ? 8 : 0), by, 36, 36);
+                GUI.Box(r, GUIContent.none, UIStyle.slot);
+                UIStyle.Shadow(new Rect(r.x + 2, r.y, 34, 12), Keybinds.Name(Act.Slot1 + i), UIStyle.labelSmall, new Color(0.8f, 0.8f, 0.7f));
+            }
+        }
+
+        /// <summary>true = statická vrstva je v textuře (nekreslit ji znovu).</summary>
+        bool BarCached(Rect bar, float ex, float qx, float rx, float by)
+        {
+            if (!BarCache || Event.current.type != EventType.Repaint) return BarCache && barRT != null && barKey != null;
+            if (Time.unscaledTime > barKeyT || barKeyNames == null)
+            {
+                barKeyT = Time.unscaledTime + 1f;
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < 8; i++) sb.Append(Keybinds.Name(Act.Slot1 + i)).Append('|');
+                barKeyNames = sb.ToString();
+            }
+            string key = Screen.width + "x" + Screen.height + "@" + UIStyle.Scale + (Loc.English ? "en" : "cz") + barKeyNames;
+            if (barRT == null || key != barKey || !barRT.IsCreated())
+            {
+                if (barRT == null || barRT.width != Screen.width || barRT.height != Screen.height)
+                {
+                    if (barRT != null) barRT.Release();
+                    barRT = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32) { name = "TaskbarCache" };
+                }
+                var prev = RenderTexture.active;
+                RenderTexture.active = barRT;
+                GL.Clear(true, true, new Color(0, 0, 0, 0));
+                BarStatic(bar, ex, qx, rx, by);
+                RenderTexture.active = prev;
+                barKey = key;
+            }
+            GUI.DrawTexture(new Rect(0, 0, W, H), barRT, ScaleMode.StretchToFill, true);
+            return true;
+        }
+
         void DrawTaskbar()
         {
             var ch = player.ch;
             var bar = new Rect(0, H - 62, W, 62);
             // v0.12: lišta přes celou šířku, nahoře zlatá linka s kosočtvercem, oddíly oddělené svislými linkami
-            GUI.Box(new Rect(-6, bar.y, W + 12, bar.height + 8), GUIContent.none, UIStyle.panel);
-            UIStyle.Separator(new Rect(0, bar.y - 1, W, 3));
+            float bx0 = 12, by0 = H - 54, ex0 = bx0 + 226, qx0 = ex0 + 132, rx0 = W - 4 * 80 - 10;
+            bool cached = BarCached(bar, ex0, qx0, rx0, by0);
+            if (!cached && Event.current.type == EventType.Repaint) BarStatic(bar, ex0, qx0, rx0, by0);
             Mark(bar);
-            void VSep(float sx)
-            {
-                if (Event.current.type != EventType.Repaint) return;
-                UIStyle.Fill(new Rect(sx, bar.y + 10, 1, bar.height - 18), new Color(0f, 0f, 0f, 0.55f));
-                UIStyle.Fill(new Rect(sx + 1, bar.y + 10, 1, bar.height - 18), new Color(UIStyle.goldDim.r, UIStyle.goldDim.g, UIStyle.goldDim.b, 0.6f));
-            }
             // HP/SP
             float bx = 12, by = H - 54;
             UIStyle.Bar(new Rect(bx, by, 210, 20), ch.hp / Mathf.Max(1, ch.stats.maxHP), UIStyle.hpTex, Mathf.CeilToInt(ch.hp) + " / " + ch.stats.maxHP);
@@ -516,7 +573,6 @@ namespace M2
             for (int i = 0; i < 4; i++)
             {
                 var r = new Rect(ex + i * 30, by + 4, 26, 26);
-                GUI.DrawTexture(r, UIStyle.ballEmpty);
                 float f = Mathf.Clamp01(frac * 4f - i);
                 if (f > 0f)
                 {
@@ -527,13 +583,10 @@ namespace M2
             UIStyle.Shadow(new Rect(ex, by + 30, 120, 16), "Lv. " + ch.data.level + "  " + (frac * 100f).ToString("0.0") + " %", UIStyle.labelCenter, UIStyle.goldC);
             // rychlé sloty
             float qx = ex + 132;
-            VSep(ex - 9); VSep(qx - 7); VSep(qx + 8 * 38 + 8 + 4);
             for (int i = 0; i < 8; i++)
             {
-                string keyName = Keybinds.Name(Act.Slot1 + i);
                 hotbarRects[i] = new Rect(qx + i * 38 + (i >= 4 ? 8 : 0), by, 36, 36);
                 var r = new Rect(qx + i * 38 + (i >= 4 ? 8 : 0), by, 36, 36);
-                GUI.Box(r, GUIContent.none, UIStyle.slot);
                 var h = ch.data.hotbar[i];
                 if (h != null && h.kind == 1)
                 {
@@ -558,7 +611,6 @@ namespace M2
                         if (r.Contains(Event.current.mousePosition)) tipText = def.name;
                     }
                 }
-                UIStyle.Shadow(new Rect(r.x + 2, r.y, 34, 12), keyName, UIStyle.labelSmall, new Color(0.8f, 0.8f, 0.7f));
                 int c = Click(r);
                 if (c == 1)
                 {
@@ -575,7 +627,6 @@ namespace M2
             }
             // tlačítka
             float rx = W - 4 * 80 - 10;
-            VSep(rx - 88);
             if (GUI.Button(new Rect(rx - 80, by + 4, 76, 30), Loc.T("Úkoly"), UIStyle.button)) showQuestLog = !showQuestLog;
             if (GUI.Button(new Rect(rx, by + 4, 76, 30), Loc.T("Postava"), UIStyle.button)) showChar = !showChar;
             if (GUI.Button(new Rect(rx + 80, by + 4, 76, 30), Loc.T("Inventář"), UIStyle.button)) showInv = !showInv;
@@ -1466,10 +1517,10 @@ namespace M2
                 {
                     if (m == here || m.IsDungeon) continue;
                     bool locked = m.IsValley && player.ch.data.level < WorldMap.ValleyMinLevel;
-                    string label = m.IsValley ? (locked ? Loc.T("Údolí orků (od Lv 30)") : Loc.T("Do: Údolí orků (Lv 30+)")) : Loc.T("Do: ") + m.villageName;
+                    string label = m.IsValley ? (locked ? Loc.T("Údolí Puertono (od Lv 30)") : Loc.T("Do: Údolí Puertono (Lv 30+)")) : Loc.T("Do: ") + m.villageName;
                     if (GUI.Button(new Rect(x, ty, bw, 28), label, UIStyle.button))
                     {
-                        if (locked) { player.ch.Msg(Loc.T("Do Údolí orků tě pustím až od levelu 30. Orkové tam nikoho nešetří."), new Color(1f, 0.6f, 0.4f)); return; }
+                        if (locked) { player.ch.Msg(Loc.T("Do Údolí Puertono tě pustím až od levelu 30. Orkové tam nikoho nešetří."), new Color(1f, 0.6f, 0.4f)); return; }
                         player.TeleportTo(m.townSpawn + new Vector3(Random.Range(-2f, 2f), 0, Random.Range(-2f, 2f)), 0f);
                         player.ch.Msg(Loc.T("Teleportován do: ") + (m.IsValley ? m.mapName : m.villageName), new Color(0.6f, 0.9f, 1f));
                         if (m.IsValley) player.ch.Msg(Loc.T("Jsi na okraji údolí, tady jsou orkové nejslabší. Nejsilnější jsou uprostřed u chrámu. Další Teleportéři stojí na severu, východě a západě."), new Color(1f, 0.85f, 0.5f));

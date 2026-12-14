@@ -76,6 +76,7 @@ namespace M2
             Lap("temple");
             GfxQuality.TagDecor(transform);
             GfxQuality.Apply();
+            MapCulling.Collect(transform);
             Lap("decor");
             BuildTimes = bt.ToString() + " sinceAppStart=" + (Time.realtimeSinceStartup * 1000f).ToString("0") + " ms";
         }
@@ -381,6 +382,7 @@ namespace M2
             if (lodCam == null) return;
             Vector3 c = lodCam.transform.position;
             var camMap = local != null ? WorldMap.At(local.transform.position) : WorldMap.At(c);
+            MapCulling.Show(MapCulling.MapOf(local != null ? local.transform.position : c));
             float far = camMap != null && camMap.IsDungeon ? 90f : GfxQuality.MonsterFar;
             nearCam.Clear();
             sleeping = 0;

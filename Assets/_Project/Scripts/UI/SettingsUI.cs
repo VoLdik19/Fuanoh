@@ -53,6 +53,7 @@ namespace M2
         /// <summary>Při startu hry: hlasitosti a snímková frekvence.</summary>
         public static void ApplyStartup()
         {
+            GfxQuality.AutoDetectOnce();   // v0.15.0 (O11): první spuštění = kvalita podle hardwaru
             AudioListener.volume = Master;
             Sfx.volume = SfxVol;
             if (Music.I != null) Music.I.volume = MusicVol;

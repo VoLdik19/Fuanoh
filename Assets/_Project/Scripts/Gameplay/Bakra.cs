@@ -85,6 +85,7 @@ namespace M2
             Nature(statics, map);
             var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(50f, 1f, 50f), Res.Transparent(new Color(0.25f, 0.42f, 0.5f, 0.7f)));
             water.name = Loc.T("Water Soden");
+            MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

@@ -34,6 +34,10 @@ namespace M2
         {
             if (I != null && I != this) { Destroy(gameObject); return; }
             I = this;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noopt") >= 0)
+            {   // v0.15.0: srovnávací měření – nové optimalizace vypnuté (slučování, skrývání map, dávkování čísel, cache lišty)
+                MeshMerge.Enabled = false; MapCulling.Enabled = false; GameUI.BarCache = false; GameUI.BatchNumbers = false;
+            }
             Loc.Init();   // tabulky Unity Localization před daty hry (DB) – ta se tvoří už v cílovém jazyce
             DB.Init();
             Application.targetFrameRate = 144;

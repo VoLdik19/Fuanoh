@@ -846,8 +846,8 @@ Strážci chrámu ||| Temple Guardians
 Chrámoví strážci orků cítí, že se o bránu někdo zajímá. Zabij 30 z nich, ať chrám zůstane, kde je, dokud ho neotevřeme my. ||| The orc temple guardians sense someone is interested in the gate. Kill 30 of them so the temple stays as it is until we open it ourselves.
 Předhůří chrámu je tiché. Teď odnes klíč ke Stařence – ona ví, co je za tou pečetí. ||| The temple foothills are silent. Now take the key to the Old Woman – she knows what lies behind that seal.
 Zabij 30 Chrámových strážců orků (Chrámové předhůří) ||| Kill 30 Orc Temple Guardians (Temple Foothills)
-Vítej na okraji Údolí orků. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí. ||| Welcome to the edge of the Valley of Orcs. The orcs are weakest here and grow stronger towards the temple in the middle. I can send you to the villages or to the other camps in the valley.
-Mohu tě přenést do jiné vesnice říše, do Údolí orků (od levelu 30), nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat? ||| I can send you to another village of the realm, to the Valley of Orcs (from level 30), or down into the Nevreth Underground (from level 20). Where do you wish to travel?
+Vítej na okraji Údolí Puertono. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí. ||| Welcome to the edge of the Puertono Valley. The orcs are weakest here and grow stronger towards the temple in the middle. I can send you to the villages or to the other camps in the valley.
+Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30), nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat? ||| I can send you to another village of the realm, to the Puertono Valley (from level 30), or down into the Nevreth Underground (from level 20). Where do you wish to travel?
 Údolí orků – Puertono ||| Valley of Orcs – Puertono
 Chrám Puertono ||| Puertono Temple
 Chrámové předhůří ||| Temple Foothills
@@ -857,10 +857,10 @@ Okraj údolí ||| Valley Rim
 Jiná verze hry – server má verzi  ||| Different game version – the server has version 
 Vybavení ||| Equipment
 Použít Svitek ochrany ( ||| Use Protection Scroll (
-Údolí orků (od Lv 30) ||| Valley of Orcs (from Lv 30)
-Do: Údolí orků (Lv 30+) ||| To: Valley of Orcs (Lv 30+)
+Údolí Puertono (od Lv 30) ||| Puertono Valley (from Lv 30)
+Do: Údolí Puertono (Lv 30+) ||| To: Puertono Valley (Lv 30+)
 Do:  ||| To: 
-Do Údolí orků tě pustím až od levelu 30. Orkové tam nikoho nešetří. ||| I'll let you into the Valley of Orcs from level 30. The orcs there spare no one.
+Do Údolí Puertono tě pustím až od levelu 30. Orkové tam nikoho nešetří. ||| I'll let you into the Puertono Valley from level 30. The orcs there spare no one.
 Jsi na okraji údolí, tady jsou orkové nejslabší. Nejsilnější jsou uprostřed u chrámu. Další Teleportéři stojí na severu, východě a západě. ||| You are at the edge of the valley, where the orcs are weakest. The strongest are in the middle by the temple. More Teleporters stand to the north, east and west.
 <b>Inventář:</b> LTM = vzít/položit předmět (nebo přetáhnout), PTM = použít / nasadit / prodat\n ||| <b>Inventory:</b> LMB = pick up/place item (or drag), RMB = use / equip / sell\n
 Ty ||| You
@@ -1181,3 +1181,6 @@ Hráči:  ||| Players:
 Plno ||| Full
 Připojit ||| Join
 Zvuky prostředí ||| Ambient sounds
+Hra běžela pomalu ( ||| The game was running slowly (
+ ms na snímek), kvalita grafiky snížena na:  |||  ms per frame), graphics quality lowered to: 
+. Změníš ji v Nastavení → Grafika. ||| . You can change it in Settings → Graphics.

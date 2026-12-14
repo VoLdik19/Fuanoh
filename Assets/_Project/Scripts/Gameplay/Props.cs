@@ -61,6 +61,7 @@ namespace M2
                 r.sharedMaterials = ms;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
+            Settle(go, id, pos, yaw);
             if (collider > 0f)
             {
                 var holder = new GameObject("col");
@@ -73,6 +74,68 @@ namespace M2
                 c.height = Mathf.Max(colliderHeight, collider * 2f);
             }
             return go;
+        }
+
+        // ------------------------------------------------------------------ usazení na terén (v0.15.0)
+        public static bool SettleEnabled = true;
+        public static int Settled;
+
+        /// <summary>Jak model sedí na zemi: max. náklon podle svahu (°), zapuštění pod zem (m + podíl výšky), poloměr „nohy“ (m).
+        /// Budovy, brány, zdi a pochodně na zdech se neusazují (stojí tam, kam je kód postavil).</summary>
+        static bool SettleRule(string id, out float tilt, out float sink, out float sinkH, out float foot)
+        {
+            tilt = 0f; sink = 0.03f; sinkH = 0f; foot = 99f;
+            if (id.StartsWith("house_") || id.StartsWith("soden_") || id == "village_gate" || id == "wall_torch" || id == "broken_seal" || id == "fence_rail") return false;
+            if (id.StartsWith("rock_") && id != "rock_spire") { tilt = 32f; sink = 0.05f; sinkH = 0.07f; }               // kameny: přilnou ke svahu
+            else if (id.StartsWith("tree_")) { sink = 0.12f; foot = 0.5f; }                                              // stromy rostou kolmo vzhůru
+            else if (id == "palisade_stake") { sink = 0.25f; foot = 0.2f; }                                              // kůly zaražené do země
+            else if (id == "rock_spire" || id.StartsWith("pillar_") || id == "lair_menhir" || id == "lair_totem" || id == "orc_statue") { sink = 0.1f; sinkH = 0.02f; }
+            else { tilt = 12f; }                                                                                         // sudy, bedny, pytle, seno, kosti, ohniště
+            return true;
+        }
+
+        /// <summary>
+        /// Usadí model na terén: navzorkuje výšku země pod jeho půdorysem (střed + 8 bodů), nakloní ho podle svahu
+        /// (jen do limitu – strom ani sloup se nenakloní) a spustí ho tak nízko, aby žádný okraj spodku nevisel ve vzduchu.
+        /// Objekty postavené mimo terén (na plošině, ve zdi, výš než 0,6 m nad zemí) se nechají být.
+        /// </summary>
+        static void Settle(GameObject go, string id, Vector3 pos, float yaw)
+        {
+            if (!SettleEnabled || WorldMap.All == null || WorldMap.All.Count == 0) return;
+            if (!SettleRule(id, out float tilt, out float sink, out float sinkH, out float foot)) return;
+            var map = WorldMap.At(pos);
+            if (map == null) return;
+            float h0 = map.Height(pos.x, pos.z);
+            if (Mathf.Abs(pos.y - h0) > 0.6f) return;
+            var rs = go.GetComponentsInChildren<MeshRenderer>(true);
+            if (rs.Length == 0) return;
+            var b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            float ex = Mathf.Clamp(b.extents.x * 0.8f, 0.1f, foot), ez = Mathf.Clamp(b.extents.z * 0.8f, 0.1f, foot);
+            float bottom = b.min.y - pos.y;   // spodek modelu vůči jeho počátku (obvykle 0)
+            // vzorky: střed, 4 hrany a 4 rohy půdorysu
+            var off = new Vector2[] { new Vector2(ex, 0), new Vector2(-ex, 0), new Vector2(0, ez), new Vector2(0, -ez),
+                                      new Vector2(ex, ez) * 0.85f, new Vector2(-ex, ez) * 0.85f, new Vector2(ex, -ez) * 0.85f, new Vector2(-ex, -ez) * 0.85f };
+            var hs = new float[off.Length];
+            for (int i = 0; i < off.Length; i++) hs[i] = map.Height(pos.x + off[i].x, pos.z + off[i].y);
+            Vector3 n = Vector3.up;
+            if (tilt > 0f)
+            {
+                float dx = (hs[0] - hs[1]) / (2f * ex), dz = (hs[2] - hs[3]) / (2f * ez);
+                n = new Vector3(-dx, 1f, -dz).normalized;
+                float ang = Vector3.Angle(Vector3.up, n);
+                if (ang > tilt) n = Vector3.Slerp(Vector3.up, n, tilt / ang);
+            }
+            // rovina spodku modelu (prochází středem) vs. skutečná země: kde je země níž, model by visel → spustit níž
+            float under = 0f;
+            for (int i = 0; i < off.Length; i++)
+            {
+                float pred = h0 - (n.x * off[i].x + n.z * off[i].y) / n.y;
+                under = Mathf.Max(under, pred - hs[i]);
+            }
+            go.transform.rotation = Quaternion.FromToRotation(Vector3.up, n) * Quaternion.Euler(0, yaw, 0);
+            go.transform.position = new Vector3(pos.x, h0 - bottom - under - sink - sinkH * b.size.y, pos.z);
+            Settled++;
         }
 
         /// <summary>Krabicový kolider v lokálních souřadnicích modelu (před natažením měřítkem instance).</summary>

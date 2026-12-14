@@ -34,6 +34,55 @@ namespace M2
                         if (feat != null && feat.GetType().Name == "ScreenSpaceAmbientOcclusion") feat.SetActive(on);
         }
 
+        // ---------- v0.15.0 (O11): automatická volba kvality při prvním spuštění ----------
+        public static string AutoReason = "";
+        /// <summary>Integrovaná grafika podle jména (Intel UHD/Iris, AMD Radeon Graphics/Vega v APU, Apple ne – ta je rychlá).</summary>
+        public static bool IsIntegrated(string gpu)
+        {
+            gpu = (gpu ?? "").ToLowerInvariant();
+            return gpu.Contains("intel") || gpu.Contains("uhd") || gpu.Contains("iris") || gpu.Contains("vega") || gpu.Contains("radeon(tm) graphics") || gpu.Contains("radeon graphics") || gpu.Contains("llvmpipe") || gpu.Contains("microsoft basic");
+        }
+
+        /// <summary>Odhad z hardwaru: 0 nízká, 1 střední, 2 vysoká.</summary>
+        public static int Guess(string gpu, int vramMB, int cpus, int ramMB)
+        {
+            if (gpu != null && (gpu.ToLowerInvariant().Contains("llvmpipe") || gpu.ToLowerInvariant().Contains("microsoft basic"))) return 0;
+            if (IsIntegrated(gpu)) return vramMB >= 2048 && cpus >= 8 ? 1 : 0;
+            if (vramMB < 2000 || ramMB < 6000 || cpus < 4) return 1;
+            return 2;
+        }
+
+        /// <summary>Při startu: pokud hráč kvalitu ještě nikdy nevybíral, zvolit ji podle hardwaru.</summary>
+        public static void AutoDetectOnce()
+        {
+            if (PlayerPrefs.HasKey("gfx_quality")) return;
+            int l = Guess(SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize, SystemInfo.processorCount, SystemInfo.systemMemorySize);
+            PlayerPrefs.SetInt("gfx_quality", l);
+            PlayerPrefs.SetInt("gfx_auto", 1);   // po prvních sekundách hry se ještě ověří podle skutečných snímků
+            if (l == 0) PlayerPrefs.SetInt("gfx_ao", 0);
+            AutoReason = SystemInfo.graphicsDeviceName + ", " + SystemInfo.graphicsMemorySize + " MB → " + Name(l);
+        }
+
+        static float autoT, autoSum; static int autoN;
+        /// <summary>Ve hře (první spuštění): 8 s měří snímky; průměr nad 25 ms (pod 40 FPS) sníží kvalitu o stupeň a vypne AO. Jednorázově.</summary>
+        public static string AutoTune(float dt)
+        {
+            if (PlayerPrefs.GetInt("gfx_auto", 0) != 1) return null;
+            autoT += dt;
+            if (autoT < 3f) return null;          // načítání a první snímky nepočítat
+            autoSum += dt; autoN++;
+            if (autoT < 11f) return null;
+            PlayerPrefs.SetInt("gfx_auto", 0);
+            float avg = autoSum / Mathf.Max(1, autoN) * 1000f;
+            if (avg > 25f && Level > 0)
+            {
+                PlayerPrefs.SetInt("gfx_ao", 0);
+                Level = Level - 1;
+                return Loc.T("Hra běžela pomalu (") + avg.ToString("0") + Loc.T(" ms na snímek), kvalita grafiky snížena na: ") + Name(Level) + Loc.T(". Změníš ji v Nastavení → Grafika.");
+            }
+            return null;
+        }
+
         public static string Name(int l) => l == 0 ? Loc.T("nízká") : l == 1 ? Loc.T("střední") : Loc.T("vysoká");
 
         /// <summary>Vzdálenost, za kterou se monstra skryjí (World.UpdateLod).</summary>
@@ -58,16 +107,33 @@ namespace M2
                 if (t.name != "Static" && t.name != "NevrethStatic") continue;
                 foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
                 {
+                    if (!r.enabled || r.transform.parent != null && r.transform.parent.name == "Merged") continue;   // sloučené kusy už mají vrstvu (MeshMerge)
                     var s = r.bounds.size;
                     float big = Mathf.Max(s.x, s.y, s.z);
                     if (big < 0.7f) { r.shadowCastingMode = ShadowCastingMode.Off; noShadow++; }
-                    if (big < 1.6f) { r.gameObject.layer = DecorSmall; small++; }
-                    else if (big < 4.5f) { r.gameObject.layer = DecorMid; mid++; }
+                    if (big < 1.6f) { r.gameObject.layer = DecorSmall; small++; if (r.shadowCastingMode != ShadowCastingMode.Off) smallShadow.Add(r); }
+                    else if (big < 4.5f) { r.gameObject.layer = DecorMid; mid++; if (r.shadowCastingMode != ShadowCastingMode.Off) midShadow.Add(r); }
                 }
             }
             TagCounts = "decorSmall=" + small + " decorMid=" + mid + " noShadow=" + noShadow;
         }
         public static string TagCounts = "";
+
+        // v0.15.0 (O7): stíny drobností podle kvality – nízká: drobné ani střední dekorace (sudy, seno, kameny, keře) stín nevrhají,
+        // střední: jen drobné ne, vysoká: jako dřív
+        static readonly List<Renderer> smallShadow = new List<Renderer>(), midShadow = new List<Renderer>();
+        /// <summary>Sloučené kusy drobností (MeshMerge): vrstva pro dohled a stín podle kvality.</summary>
+        public static void RegisterMergedDecor(Renderer r, int size)
+        {
+            if (size == 0) { r.gameObject.layer = DecorSmall; if (r.shadowCastingMode != ShadowCastingMode.Off) smallShadow.Add(r); }
+            else if (size == 1) { r.gameObject.layer = DecorMid; if (r.shadowCastingMode != ShadowCastingMode.Off) midShadow.Add(r); }
+        }
+
+        static void ApplyDecorShadows(int l)
+        {
+            foreach (var r in smallShadow) if (r != null) r.shadowCastingMode = l >= 2 ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            foreach (var r in midShadow) if (r != null) r.shadowCastingMode = l >= 1 ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        }
 
         public static void Apply()
         {
@@ -98,6 +164,7 @@ namespace M2
                 cam.layerCullDistances = d;
                 cam.layerCullSpherical = true;
             }
+            ApplyDecorShadows(l);
             terrainMats.RemoveAll(m => m == null);
             foreach (var m in terrainMats) ApplyTerrain(m);
         }

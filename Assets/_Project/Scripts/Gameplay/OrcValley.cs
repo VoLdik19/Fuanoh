@@ -107,6 +107,7 @@ namespace M2
             var seal = new GameObject("TempleSeal").AddComponent<TempleSeal>();
             seal.transform.SetParent(root, false);
             seal.transform.position = TempleStairs;
+            MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 
@@ -212,6 +213,9 @@ namespace M2
 
         static void Statue(Transform s, Vector3 p, int side)
         {
+            // v0.15.0: socha orčího válečníka ze Sculpty (sokl s runami, nárameníky s hroty, kly, sekera opřená o sokl)
+            var m = Props.Place("orc_statue", s, p, 180f + side * 8f, 1f, new Color(0.56f, 0.58f, 0.53f));
+            if (m != null) { Props.Box(m, new Vector3(0, 1f, 0), new Vector3(3.4f, 2f, 3.4f)); return; }
             Res.Prim(PrimitiveType.Cube, s, p + new Vector3(0, 1f, 0), new Vector3(3.2f, 2f, 3.2f), basaltDark, true);
             Color st = new Color(0.4f, 0.42f, 0.38f);
             Vector3 b = p + new Vector3(0, 2f, 0);
@@ -343,8 +347,18 @@ namespace M2
                 float a = ang * Mathf.Deg2Rad;
                 Vector3 p = map.Ground(c + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * 9.5f);
                 float h = 2.4f + (float)rng.NextDouble() * 0.9f;
+                Color wc = wood * (0.85f + (float)rng.NextDouble() * 0.3f);
+                float tx = (float)rng.NextDouble() * 8f - 4f, tz = (float)rng.NextDouble() * 8f - 4f;
+                // v0.15.0: kůl ze Sculpty (osekaný kmen, ostrý opálený hrot, provazové vazby); stejné rozmístění, výška i náklon
+                var stake = Props.Place("palisade_stake", s, p, (float)rng.NextDouble() * 360f, new Vector3(0.95f, (h + 0.2f) / 2.72f, 0.95f), wc * 1.15f, 0.2f, h);
+                if (stake != null)
+                {
+                    stake.transform.rotation = Quaternion.Euler(tx, 0, tz) * stake.transform.rotation;
+                    if (i % 5 == 2) Res.Prim(PrimitiveType.Sphere, s, p + Vector3.up * (h + 0.15f), new Vector3(0.34f, 0.38f, 0.36f), bone);
+                    continue;
+                }
                 var st = Res.Prim(PrimitiveType.Cylinder, s, p + Vector3.up * (h / 2f - 0.2f), new Vector3(0.36f, h / 2f, 0.36f), wood * (0.85f + (float)rng.NextDouble() * 0.3f), true);
-                st.transform.rotation = Quaternion.Euler((float)rng.NextDouble() * 8f - 4f, 0, (float)rng.NextDouble() * 8f - 4f);
+                st.transform.rotation = Quaternion.Euler(tx, 0, tz);
                 Res.MeshObj("tip", Res.Cone(), s, p + Vector3.up * (h - 0.2f), new Vector3(0.36f, 0.5f, 0.36f), Res.Lit(wood * 0.8f));
                 if (i % 5 == 2) Res.Prim(PrimitiveType.Sphere, s, p + Vector3.up * (h + 0.25f), new Vector3(0.34f, 0.38f, 0.36f), bone);
             }

@@ -370,6 +370,7 @@ namespace M2
             for (int i = 0; i < 2; i++) levers[i] = TempleLever.Create(root, W(LeverLocal[i]), i);
             TrapNozzles(statics);
             new GameObject("TempleRuntime").AddComponent<TempleRuntime>().transform.SetParent(root, false);
+            MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

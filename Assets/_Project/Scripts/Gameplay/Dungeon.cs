@@ -164,6 +164,7 @@ namespace M2
             Vector3 home = reeka.townSpawn + new Vector3(-6f, 0, -14f);
             Portal.Create(root, W(ExitLocal.x, ExitLocal.z), home, Loc.T("Východ do Reeky"));
             Portal.Create(root, W(BossExitLocal.x, BossExitLocal.z), home, Loc.T("Východ do Reeky"));
+            MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

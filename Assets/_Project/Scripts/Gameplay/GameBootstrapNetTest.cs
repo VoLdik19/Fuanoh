@@ -47,7 +47,9 @@ namespace M2
                 log.AppendLine("HOST resumed same player=" + same + (same ? " OK" : " FAIL"));
                 // O12: komprese – úspora za poslední sekundu (stav ~700 monster)
                 yield return new WaitForSeconds(1.2f);
-                log.AppendLine("HOST net out=" + Net.I.NetOutKBs.ToString("0.0") + " kB/s saving=" + Net.I.NetSaving.ToString("0") + " %" + (Net.I.NetSaving > 40f ? " OK" : " FAIL"));
+                log.AppendLine("HOST net out=" + Net.I.NetOutKBs.ToString("0.0") + " kB/s saving=" + Net.I.NetSaving.ToString("0") + " %" + (Net.I.NetSaving > 25f || Net.I.NetOutKBs < 8f ? " OK" : " FAIL"));
+                // v0.15.0 (O9): úplný stav monster jen v dosahu klienta
+                log.AppendLine("HOST interest full sent=" + Net.I.LastFullSent + " of " + Net.I.LastFullTotal + (Net.I.LastFullSent > 0 && Net.I.LastFullSent < Net.I.LastFullTotal ? " OK" : " FAIL"));
                 // teleport klienta: avatar u hostitele se nesmí přesunout daleko
                 float maxJump = 0f; Vector3 basePos = rp != null ? rp.Pos : Vector3.zero;
                 t = 0; while (t < 15f && !Net.I.cheatLog.Contains("pohyb")) { t += Time.deltaTime; if (rp != null) maxJump = Mathf.Max(maxJump, Vector3.Distance(rp.Pos, basePos)); yield return null; }

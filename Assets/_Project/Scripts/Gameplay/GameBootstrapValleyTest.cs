@@ -80,6 +80,30 @@ namespace M2
             player.TeleportTo(OrcValleyBuilder.TempleStairs + new Vector3(0, 0, -2f), 0f);
             camRig.yaw = 0f; camRig.pitch = 8f; camRig.distance = 9f;
             yield return Shot(dir, "v06_temple_gate", 1.5f);
+            // v0.15.0: sochy orčích válečníků před chrámem (model ze Sculpty)
+            {
+                Vector3 st = WorldMap.GroundAt(WorldMap.All[WorldMap.ValleyIndex].origin + new Vector3(11f, 0, -27f));
+                player.TeleportTo(st, 0f);
+                camRig.yaw = -20f; camRig.pitch = 10f; camRig.distance = 7f;
+                yield return Shot(dir, "v06b_statue", 1.5f);
+            }
+            // v0.15.0: kameny usazené na svahu – nejvíc nakloněný kámen v údolí zblízka
+            {
+                Transform best = null; float bestA = 0f; 
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if ((t.name == "rock_a" || t.name == "rock_b") && WorldMap.At(t.position) == vm && !OrcValleyBuilder.NearCamp(t.position - vm.origin, 30f))
+                    {
+                        float ang = Vector3.Angle(Vector3.up, t.up);
+                        if (ang > bestA && t.lossyScale.y > 0.8f) { bestA = ang; best = t; }
+                    }
+                log.AppendLine("Props settled=" + Props.Settled + " steepest rock tilt=" + bestA.ToString("0.0"));
+                if (best != null)
+                {
+                    player.TeleportTo(WorldMap.GroundAt(best.position + new Vector3(3f, 0, -3f)), 0f);
+                    camRig.yaw = -45f; camRig.pitch = 38f; camRig.distance = 9f;
+                    yield return Shot(dir, "v06c_rock_slope", 1.2f);
+                }
+            }
 
             gameUI.TestBigMap = true;
             yield return Shot(dir, "v07_big_map", 1f);
