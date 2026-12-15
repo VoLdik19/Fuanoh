@@ -305,13 +305,32 @@ namespace M2
             SkillFX.HitSpark(pos, dir, kind, wc, crit);
         }
 
+        /// <summary>v0.18.0 (U1): právě probíhá poslední úder série (silnější odezva zásahu).</summary>
+        public static bool HeavyHit;
+        public static int TestHitStops;
+
+        /// <summary>Zvuk zásahu podle cíle: kámen (Metin, golem), kov (vojáci, orkové, bossové chrámu), jinak maso.</summary>
+        public static SfxId HitSound(MobDef d)
+        {
+            if (d.isMetin || d.model == ModelKind.Golem) return SfxId.HitStone;
+            if (d.model == ModelKind.Soldier || d.model == ModelKind.TempleBoss || d.orc) return SfxId.HitMetal;
+            return SfxId.HitFlesh;
+        }
+
         /// <summary>Lokální hráč zasáhl monstrum. Na klientovi se zásah posílá hostu.</summary>
         public void HitMonster(Monster m, int dmg, bool crit, Avatar attacker, float knock)
         {
             if (m == null || m.dead) return;
             FX.Number(m.transform.position + Vector3.up * (m.def.isMetin ? 4.5f : 1.8f * m.def.scale), dmg.ToString(), crit ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.95f, 0.8f), crit ? 1.4f : 1f);
-            Sfx.Play(crit ? SfxId.Crit : SfxId.Hit, 0.8f);
-            if (attacker is LocalPlayer) CameraRig.Shake(crit ? 0.1f : 0.035f);
+            // v0.18.0 (U1): zvuk podle cíle, hit-stop a otřes u kritu a posledního úderu série
+            Sfx.PlayVaried(HitSound(m.def), 0.75f, 0.08f);
+            if (crit) Sfx.Play(SfxId.Crit, 0.45f);
+            if (attacker is LocalPlayer lpa)
+            {
+                bool heavy = crit || HeavyHit;
+                CameraRig.Shake(heavy ? 0.12f : 0.03f);
+                if (heavy) { m.rig.HitStop(m.def.isMetin ? 0.05f : 0.085f); lpa.rig.HitStop(0.07f); TestHitStops++; }
+            }
             HitFx(m.transform.position + Vector3.up * (m.def.isMetin ? 1.6f : 1f * m.def.scale), attacker, crit);
             if (authority) m.ApplyDamage(dmg, attacker, knock);
             else

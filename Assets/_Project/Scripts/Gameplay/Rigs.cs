@@ -19,6 +19,9 @@ namespace M2
         readonly List<int> rendSlots = new List<int>();
         MaterialPropertyBlock mpb;
         float flash;
+        /// <summary>v0.18.0 (U1): krátké zastavení animace při silném zásahu (hit-stop), v sekundách.</summary>
+        public float hitStop;
+        public void HitStop(float s) { if (SettingsUI.CameraShake) hitStop = Mathf.Max(hitStop, s); }
 
         public bool Attacking => attackT >= 0f;
 
@@ -120,6 +123,7 @@ namespace M2
         protected virtual void LateUpdate()
         {
             float dt = Time.deltaTime;
+            if (hitStop > 0f) { hitStop -= dt; dt *= 0.05f; }
             if (lodLevel > 0)
             {
                 if (lodLevel >= 2)
@@ -146,7 +150,7 @@ namespace M2
                 {
                     if (rends[i] == null) continue;
                     if (flash <= 0f) { rends[i].SetPropertyBlock(null, rendSlots[i]); continue; }
-                    mpb.SetColor("_BaseColor", Color.Lerp(baseColors[i], new Color(1f, 0.85f, 0.85f), flash));
+                    mpb.SetColor("_BaseColor", Color.Lerp(baseColors[i], new Color(1.6f, 1.55f, 1.5f), flash));   // v0.18.0 (U1): zbělá
                     rends[i].SetPropertyBlock(mpb, rendSlots[i]);
                 }
             }
@@ -1263,7 +1267,7 @@ namespace M2
             body.localPosition = new Vector3(0, 0.95f + bob, 0);
             legL.localRotation = Quaternion.Euler(legLX, 0, legLZ);
             legR.localRotation = Quaternion.Euler(legRX, 0, legRZ);
-            if (hitT >= 0f) torsoRot *= Quaternion.Euler(-12f * Mathf.Sin(hitT * Mathf.PI), 0, 0);
+            if (hitT >= 0f) torsoRot *= Quaternion.Euler(-17f * Mathf.Sin(hitT * Mathf.PI), 0, 0);
             float k = 1f - Mathf.Exp(-dt * 25f);
             bool atk = attackT >= 0f;
             float bin = atk ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(attackT / BlendIn)) : 1f;
@@ -1467,7 +1471,7 @@ namespace M2
                 lunge = t < 0.4f ? -t / 0.4f * 0.3f : Mathf.Sin((t - 0.4f) / 0.6f * Mathf.PI) * 0.5f;
                 headPitch += t < 0.4f ? -25f * t / 0.4f : Mathf.Lerp(-25f, 20f, (t - 0.4f) / 0.6f);
             }
-            if (hitT >= 0f) lunge -= Mathf.Sin(hitT * Mathf.PI) * 0.2f;
+            if (hitT >= 0f) lunge -= Mathf.Sin(hitT * Mathf.PI) * 0.32f;
             body.localPosition = new Vector3(0, bodyBaseY + bob, lunge);
             head.localRotation = Quaternion.Euler(headPitch, 0, 0);
         }

@@ -266,7 +266,13 @@ namespace M2
                 if (!Free(x, z, 3.5f)) continue;
                 Vector3 p = map.Ground(o + new Vector3(x, 0, z));
                 float s = 0.5f + (float)rng.NextDouble() * 0.5f;
-                Res.Prim(PrimitiveType.Sphere, parent, p + Vector3.up * 0.3f * s, new Vector3(1.4f, 0.8f, 1.4f) * s, Res.Lit(new Color(0.55f, 0.5f, 0.25f) * (0.85f + (float)rng.NextDouble() * 0.3f)));
+                Color bc = new Color(0.55f, 0.5f, 0.25f) * (0.85f + (float)rng.NextDouble() * 0.3f);
+                // v0.18.0: keř z Blenderu (větvičky + chomáče listí; suchý trnitý / s listím) místo hladké koule
+                double v = rng.NextDouble();
+                string bid = v < 0.5 ? "bush_dry" : v < 0.75 ? "bush_a" : "bush_b";
+                if (bid != "bush_dry") bc = Color.Lerp(bc, new Color(0.42f, 0.5f, 0.24f), 0.5f);
+                if (Props.Place(bid, parent, p, (float)rng.NextDouble() * 360f, 0.55f + s * 0.6f, bc * 1.35f) != null) continue;
+                Res.Prim(PrimitiveType.Sphere, parent, p + Vector3.up * 0.3f * s, new Vector3(1.4f, 0.8f, 1.4f) * s, Res.Lit(bc));
             }
             // doupě Bestiálního kapitána: kruh kůlů s lebkami a ohniště
             foreach (var lair in map.bossLairs)
@@ -282,8 +288,11 @@ namespace M2
                     Res.Prim(PrimitiveType.Sphere, parent, p + Vector3.up * (3.9f + (i % 3) * 0.6f), new Vector3(0.45f, 0.5f, 0.5f), new Color(0.85f, 0.82f, 0.7f));
                 }
                 Vector3 fire = map.Ground(lair + new Vector3(0, 0, -6f));
-                Res.Prim(PrimitiveType.Cylinder, parent, fire + Vector3.up * 0.15f, new Vector3(1.6f, 0.15f, 1.6f), new Color(0.25f, 0.22f, 0.2f));
-                Res.Prim(PrimitiveType.Sphere, parent, fire + Vector3.up * 0.5f, new Vector3(0.9f, 0.7f, 0.9f), Res.Emissive(new Color(1f, 0.45f, 0.1f), 3f));
+                if (Props.Place("lair_firepit", parent, fire, 0f, 1.15f, Color.white, 0.9f, 0.5f) == null)   // v0.18.0: ohniště z kamenů a polen místo koule
+                {
+                    Res.Prim(PrimitiveType.Cylinder, parent, fire + Vector3.up * 0.15f, new Vector3(1.6f, 0.15f, 1.6f), new Color(0.25f, 0.22f, 0.2f));
+                    Res.Prim(PrimitiveType.Sphere, parent, fire + Vector3.up * 0.5f, new Vector3(0.9f, 0.7f, 0.9f), Res.Emissive(new Color(1f, 0.45f, 0.1f), 3f));
+                }
                 VillageBuilder.AddLight(parent.parent, fire + Vector3.up * 1.5f, new Color(1f, 0.5f, 0.2f), 12f, 2.5f);
             }
         }

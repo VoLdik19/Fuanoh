@@ -253,6 +253,7 @@ namespace M2
 
         static void Brazier(Transform s, Vector3 p, float k)
         {
+            if (Props.Place("tele_brazier", s, p, 0f, k * 1.15f, Color.white, 0.45f * k, 1.2f * k) != null) return;   // v0.18.0: kamenná mísa místo „hříbku“
             Res.Prim(PrimitiveType.Cylinder, s, p + new Vector3(0, 0.6f * k, 0), new Vector3(0.35f, 0.6f, 0.35f) * k, bronze * 0.7f);
             Res.Prim(PrimitiveType.Cylinder, s, p + new Vector3(0, 1.3f * k, 0), new Vector3(1.4f, 0.2f, 1.4f) * k, bronze);
             Res.Prim(PrimitiveType.Sphere, s, p + new Vector3(0, 1.6f * k, 0), new Vector3(1.1f, 0.8f, 1.1f) * k, Res.Emissive(new Color(1f, 0.45f, 0.12f), 3f));
@@ -304,6 +305,7 @@ namespace M2
 
         static void Bones(Transform s, Vector3 p, System.Random rng)
         {
+            if (Props.Place("lair_bones", s, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.3f, Color.white) != null) return;   // v0.18.0
             for (int k = 0; k < 4; k++)
             {
                 var b = Res.Prim(PrimitiveType.Capsule, s, p + new Vector3((float)rng.NextDouble() - 0.5f, 0.08f, (float)rng.NextDouble() - 0.5f), new Vector3(0.12f, 0.45f, 0.12f), bone * 0.9f);
@@ -320,28 +322,39 @@ namespace M2
             Vector3 G(float x, float z) => map.Ground(map.origin + new Vector3(x, 0, z));
             Vector3 c = G(l.x, l.z);
             float face = Mathf.Atan2(-l.x, -l.z) * Mathf.Rad2Deg;   // čelem do údolí (k chrámu)
-            Res.Prim(PrimitiveType.Cylinder, s, c + Vector3.up * 0.02f, new Vector3(9f, 0.05f, 9f), new Color(0.34f, 0.32f, 0.3f));
-            Res.Prim(PrimitiveType.Cylinder, s, c + Vector3.up * 0.05f, new Vector3(4.2f, 0.04f, 4.2f), new Color(0.3f, 0.34f, 0.5f));
-            Res.Prim(PrimitiveType.Cylinder, s, c + Vector3.up * 0.07f, new Vector3(3.2f, 0.04f, 3.2f), Res.Emissive(new Color(0.35f, 0.55f, 1f), 0.8f));
-            for (int k = 0; k < 8; k++)
-            {
-                float a = (k * 45f + 22.5f) * Mathf.Deg2Rad;
-                var p = G(l.x + Mathf.Cos(a) * 5.2f, l.z + Mathf.Sin(a) * 5.2f);
-                Res.Prim(PrimitiveType.Cube, s, p + Vector3.up * 0.45f, new Vector3(0.6f, 0.9f, 0.6f), new Color(0.4f, 0.38f, 0.36f), true).transform.rotation = Quaternion.Euler(0, k * 45f, 0);
-            }
             var rot = Quaternion.Euler(0, face, 0);
-            for (int sx = -1; sx <= 1; sx += 2)
+            // v0.18.0: osmiboká kamenná platforma s dlažbou a runovým kruhem, runové sloupky a kamenné mísy s ohněm (modely z Blenderu)
+            float top = 0f;
+            var dais = Props.Place("tele_dais", s, c - Vector3.up * 0.04f, face + 22.5f, 1f, Color.white);
+            if (dais != null)
             {
-                var p = map.Ground(c + rot * new Vector3(sx * 3.2f, 0, 2.2f));
-                Res.Prim(PrimitiveType.Cylinder, s, p + Vector3.up * 0.4f, new Vector3(0.7f, 0.4f, 0.7f), new Color(0.25f, 0.23f, 0.22f), true);
-                Res.Prim(PrimitiveType.Sphere, s, p + Vector3.up * 0.95f, new Vector3(0.5f, 0.6f, 0.5f), Res.Emissive(new Color(1f, 0.55f, 0.2f), 2.5f));
-                VillageBuilder.AddLight(root, p + Vector3.up * 1.6f, new Color(1f, 0.6f, 0.3f), 11f, 1.8f);
+                top = 0.18f;
+                Props.Box(dais, new Vector3(0, 0.1f, 0), new Vector3(8.2f, 0.2f, 8.2f));
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = (k * 45f + 22.5f) * Mathf.Deg2Rad;
+                    var p = G(l.x + Mathf.Cos(a) * 5.3f, l.z + Mathf.Sin(a) * 5.3f);
+                    Props.Place("tele_stone", s, p, -a * Mathf.Rad2Deg - 90f, 1f, Color.white, 0.32f, 1.6f);
+                }
+                for (int sx = -1; sx <= 1; sx += 2)
+                {
+                    var p = c + rot * new Vector3(sx * 3.0f, 0, 2.0f);
+                    p.y = c.y + top;
+                    Props.Place("tele_brazier", s, p, face, 1f, Color.white, 0.4f, 1f);
+                    VillageBuilder.AddLight(root, p + Vector3.up * 1.7f, new Color(1f, 0.6f, 0.3f), 11f, 1.8f);
+                }
+            }
+            else
+            {
+                Res.Prim(PrimitiveType.Cylinder, s, c + Vector3.up * 0.02f, new Vector3(9f, 0.05f, 9f), new Color(0.34f, 0.32f, 0.3f));
+                Res.Prim(PrimitiveType.Cylinder, s, c + Vector3.up * 0.07f, new Vector3(3.2f, 0.04f, 3.2f), Res.Emissive(new Color(0.35f, 0.55f, 1f), 0.8f));
             }
             var pole = map.Ground(c + rot * new Vector3(0, 0, -3.6f));
+            pole.y = Mathf.Max(pole.y, c.y + top);
             Res.Prim(PrimitiveType.Cylinder, s, pole + Vector3.up * 2.2f, new Vector3(0.12f, 2.2f, 0.12f), new Color(0.35f, 0.24f, 0.14f));
             var flag = Res.Prim(PrimitiveType.Cube, s, pole + Vector3.up * 3.6f + rot * new Vector3(0.6f, 0, 0), new Vector3(1.1f, 1.4f, 0.04f), new Color(0.22f, 0.32f, 0.7f));
             flag.transform.rotation = rot;
-            var npc = Npc.Create(root, NpcKind.Teleporter, Loc.T("Teleportér"), c + rot * new Vector3(0, 0, -1.2f), face, new Color(0.25f, 0.3f, 0.6f), null, "npc_teleporter");
+            var npc = Npc.Create(root, NpcKind.Teleporter, Loc.T("Teleportér"), c + rot * new Vector3(0, 0, -1.2f) + Vector3.up * top, face, new Color(0.25f, 0.3f, 0.6f), null, "npc_teleporter");
             w.npcs.Add(npc);
         }
 
@@ -367,8 +380,8 @@ namespace M2
                 if (stake != null)
                 {
                     stake.transform.rotation = Quaternion.Euler(tx, 0, tz) * stake.transform.rotation;
-                    if (i % 5 == 2) Res.Prim(PrimitiveType.Sphere, s, p + Vector3.up * (h + 0.15f), new Vector3(0.34f, 0.38f, 0.36f), bone);
-                    continue;
+                    continue;   // v0.18.0: bez kostěné „tečky“ na hrotu
+
                 }
                 var st = Res.Prim(PrimitiveType.Cylinder, s, p + Vector3.up * (h / 2f - 0.2f), new Vector3(0.36f, h / 2f, 0.36f), wood * (0.85f + (float)rng.NextDouble() * 0.3f), true);
                 st.transform.rotation = Quaternion.Euler(tx, 0, tz);
@@ -382,6 +395,8 @@ namespace M2
                 float a = (face + 120f + i * (240f / tents)) * Mathf.Deg2Rad;
                 Vector3 p = map.Ground(c + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * 5.6f);
                 float k = 0.9f + (float)rng.NextDouble() * 0.3f;
+                // v0.18.0: šestiboký stan z kůží (tyče nad vrcholem, švy, vchod s chlopní ke středu tábora)
+                if (Props.Place("orc_tent", s, p, a * Mathf.Rad2Deg + 180f + (float)rng.NextDouble() * 20f - 10f, k * 0.92f, hide * (0.95f + (float)rng.NextDouble() * 0.35f), 1.5f * k, 2.4f) != null) continue;
                 Res.MeshObj("tent", Res.Cone(), s, p - Vector3.up * 0.1f, new Vector3(3.6f, 3.4f, 3.6f) * k, Res.Lit(hide * (0.8f + (float)rng.NextDouble() * 0.3f)));
                 Res.Prim(PrimitiveType.Cylinder, s, p + Vector3.up * 1.4f * k, new Vector3(1.6f, 1.4f, 1.6f) * k, hide * 0.75f, true).GetComponent<Renderer>().enabled = false;
                 for (int q = -1; q <= 1; q += 2)
@@ -389,6 +404,19 @@ namespace M2
                     var pole = Res.Prim(PrimitiveType.Cylinder, s, p + new Vector3(q * 0.18f, 3.5f * k, 0), new Vector3(0.08f, 0.5f, 0.08f), wood);
                     pole.transform.rotation = Quaternion.Euler(0, 0, q * 18f);
                 }
+            }
+            // v0.18.0: ohniště, totem, stojan na oštěpy a kosti jako modely z Blenderu (kosti leží na zemi, hroty sedí na ratištích)
+            float Face(Vector3 at) { Vector3 d = c - at; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+            if (Props.Has("orc_totem"))
+            {
+                Props.Place("lair_firepit", s, c, (float)rng.NextDouble() * 360f, 1.15f, Color.white, 1f, 0.5f);
+                Vector3 tp = map.Ground(c + Quaternion.Euler(0, face, 0) * new Vector3(2.6f, 0, 3.2f));
+                Props.Place("orc_totem", s, tp, Face(tp), 1.05f, Color.white, 0.4f, 3.5f);
+                Vector3 rp = map.Ground(c + Quaternion.Euler(0, face, 0) * new Vector3(-3.2f, 0, 2.6f));
+                Props.Place("spear_rack", s, rp, Face(rp), 1f, Color.white, 0.5f, 1.4f);
+                Vector3 bp = map.Ground(c + Quaternion.Euler(0, face, 0) * new Vector3(0.5f, 0, -3.4f));
+                Props.Place("lair_bones", s, bp, (float)rng.NextDouble() * 360f, 0.8f, Color.white);
+                return;
             }
             // ohniště
             Res.Prim(PrimitiveType.Cylinder, s, c + Vector3.up * 0.1f, new Vector3(1.8f, 0.12f, 1.8f), new Color(0.22f, 0.2f, 0.19f));
@@ -436,6 +464,18 @@ namespace M2
             Vector3 c = map.Ground(map.origin + WorldMap.BossWarlordLocal);
             var rng = new System.Random(31337);
             float face = Mathf.Atan2(-WorldMap.BossWarlordLocal.x, -WorldMap.BossWarlordLocal.z) * Mathf.Rad2Deg;
+            // v0.18.0: palisáda z úseků (7 osekaných kůlů s opálenými hroty, vázané příčky, kly) místo kvádrů s koulemi
+            if (Props.Has("orc_palisade"))
+            {
+                for (float ang = face + 22f; ang <= face + 338f; ang += 11.6f)
+                {
+                    float a = ang * Mathf.Deg2Rad;
+                    Vector3 p = map.Ground(c + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * 16f);
+                    var seg = Props.Place("orc_palisade", s, p, ang + (float)rng.NextDouble() * 4f - 2f, new Vector3(1f, 0.95f + (float)rng.NextDouble() * 0.15f, 1f), Color.white);
+                    Props.Box(seg, new Vector3(0, 1.8f, 0), new Vector3(3.3f, 3.6f, 0.45f));
+                }
+            }
+            else
             for (int i = 0; i < 26; i++)
             {
                 float ang = face + 25f + i * 12.4f;

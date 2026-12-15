@@ -19,6 +19,10 @@ namespace M2
         /// <summary>Hráč už dostal otázku na porovnání předmětů (při první postavě).</summary>
         public static bool CompareAsked { get => PlayerPrefs.GetInt("compare_asked", 0) == 1; set => PlayerPrefs.SetInt("compare_asked", value ? 1 : 0); }
         public static bool CameraShake { get => PlayerPrefs.GetInt("camera_shake", 1) == 1; set => PlayerPrefs.SetInt("camera_shake", value ? 1 : 0); }
+        /// <summary>v0.18.0 (U2): kamera se při běhu pomalu natáčí za postavu (výchozí vypnuto).</summary>
+        public static bool QuestArrow { get => PlayerPrefs.GetInt("quest_arrow", 1) == 1; set => PlayerPrefs.SetInt("quest_arrow", value ? 1 : 0); }
+        public static bool Tips { get => PlayerPrefs.GetInt("tips", 1) == 1; set => PlayerPrefs.SetInt("tips", value ? 1 : 0); }
+        public static bool CameraFollow { get => PlayerPrefs.GetInt("camera_follow", 0) == 1; set => PlayerPrefs.SetInt("camera_follow", value ? 1 : 0); }
         /// <summary>Když padne cíl označený levým klikem, hráč sám zaútočí na nejbližší monstrum, které ho napadá (výchozí vypnuto).</summary>
         public static bool AutoTarget { get => PlayerPrefs.GetInt("auto_target", 0) == 1; set => PlayerPrefs.SetInt("auto_target", value ? 1 : 0); }
         // přístupnost (v0.12.3): velikost celého rozhraní i písma, barvy úrovní monster pro barvoslepé
@@ -223,6 +227,9 @@ namespace M2
             UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Hra")); y += 26;
             if (Toggle(ref y, x, w, Loc.T("Porovnání předmětů"), CompareItems)) CompareItems = !CompareItems;
             if (Toggle(ref y, x, w, Loc.T("Otřesy kamery"), CameraShake)) CameraShake = !CameraShake;
+            if (Toggle(ref y, x, w, Loc.T("Kamera se natáčí za postavou"), CameraFollow)) CameraFollow = !CameraFollow;
+            if (Toggle(ref y, x, w, Loc.T("Šipka k cíli úkolu"), QuestArrow)) QuestArrow = !QuestArrow;
+            if (Toggle(ref y, x, w, Loc.T("Tipy v pravou chvíli"), Tips)) Tips = !Tips;
             if (Toggle(ref y, x, w, Loc.T("Další cíl sám"), AutoTarget)) AutoTarget = !AutoTarget;
             GUI.Label(new Rect(x, y - 4, w, 30), "<color=#999>" + Loc.T("Když padne cíl označený levým klikem, zaútočíš na nejbližší monstrum, které tě napadá.") + "</color>", UIStyle.labelSmall);
             y += 30;

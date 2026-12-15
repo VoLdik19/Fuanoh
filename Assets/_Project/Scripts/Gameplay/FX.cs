@@ -125,6 +125,17 @@ namespace M2
             fx.parts.Add(new Particle { t = g.transform, v = Vector3.zero, life = 0, max = 0.5f, mat = mat, c = c, grow = true, size = radius * 2f });
         }
 
+        /// <summary>v0.18.0 (U7): varování na zemi před silným útokem bosse – červený kruh, který se do dopadu vyplní.</summary>
+        public static void Telegraph(Vector3 pos, float radius, float warn)
+        {
+            if (!Application.isPlaying) return;
+            var g = new GameObject("telegraph");
+            g.transform.position = WorldMap.GroundAt(pos) + Vector3.up * 0.07f;
+            Res.MeshObj("edge", Temple.Annulus(Mathf.Max(0f, radius - 0.3f), radius), g.transform, Vector3.zero, Vector3.one, Res.Transparent(new Color(1f, 0.22f, 0.12f, 0.7f)));
+            var fill = Res.MeshObj("fill", Temple.Annulus(0f, radius), g.transform, Vector3.up * 0.01f, Vector3.one, Res.Transparent(new Color(1f, 0.2f, 0.1f, 0.3f))).transform;
+            g.AddComponent<TelegraphFx>().Init(fill, warn);
+        }
+
         /// <summary>Oblouk seku meče před postavou.</summary>
         public static void Slash(Transform owner, float radius, float angle, Color c)
         {
@@ -456,6 +467,20 @@ namespace M2
                     if (hit.Add(m)) owner.HitOne(m, mul, 0.5f, c, 6);
             if (owner != null && World.I != null && !hitPlayer && owner.DuelHits(transform.position, 1.6f, 180f, mul)) hitPlayer = true;
             if (dist >= Range) { FX.Burst(transform.position, c, 14, 4f); Destroy(gameObject); }
+        }
+    }
+
+    /// <summary>Vyplňování kruhu varování (FX.Telegraph), po dopadu zmizí.</summary>
+    public class TelegraphFx : MonoBehaviour
+    {
+        Transform fill; float t, warn;
+        public void Init(Transform f, float w) { fill = f; warn = Mathf.Max(0.1f, w); fill.localScale = new Vector3(0.05f, 1f, 0.05f); }
+        void Update()
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / warn);
+            if (fill != null) fill.localScale = new Vector3(Mathf.Max(0.05f, k), 1f, Mathf.Max(0.05f, k));
+            if (t > warn + 0.15f) Destroy(gameObject);
         }
     }
 }

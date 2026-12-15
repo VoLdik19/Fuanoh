@@ -9,6 +9,7 @@ namespace M2
         AudioSource a, b;
         string current;
         public float volume = 0.45f;
+        float fightMix;
         float checkT;
 
         void Awake()
@@ -35,7 +36,10 @@ namespace M2
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            a.volume = Mathf.MoveTowards(a.volume, volume, dt * 0.4f);
+            // v0.18.0 (U9): v boji se hudba plynule zesílí, po boji vrátí
+            bool fight = World.I != null && World.I.local != null && World.I.local.InCombat;
+            fightMix = Mathf.MoveTowards(fightMix, fight ? 1f : 0f, dt * (fight ? 0.8f : 0.25f));
+            a.volume = Mathf.MoveTowards(a.volume, Mathf.Min(1f, volume * (1f + 0.35f * fightMix)), dt * 0.4f);
             b.volume = Mathf.MoveTowards(b.volume, 0f, dt * 0.4f);
             if (b.volume <= 0f && b.isPlaying) b.Stop();
 

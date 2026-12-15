@@ -232,6 +232,13 @@ namespace M2
             return q.target == m.id;
         }
 
+        /// <summary>v0.18.0 (U1): NPC daného druhu na mapě (null, když mapa ještě není postavená).</summary>
+        public static Npc FindNpc(NpcKind k, int map)
+        {
+            if (World.I != null) foreach (var n in World.I.npcs) if (Is(n, k, map)) return n;
+            return null;
+        }
+
         static bool Is(Npc n, NpcKind k, int map) => n != null && n.kind == k && WorldMap.At(n.transform.position).index == map;
         public static bool IsGiver(QuestDef q, Npc n) => Is(n, q.giver, q.giverMap);
         public static bool IsTurnIn(QuestDef q, Npc n) => Is(n, q.turnIn, q.turnInMap);

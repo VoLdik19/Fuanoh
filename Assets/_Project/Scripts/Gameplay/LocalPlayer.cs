@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace M2
@@ -94,7 +95,11 @@ namespace M2
             }
             p.TeleportTo(start, data.hasPosition ? data.rotY : 0f);
             p.ch.OnChanged += p.OnCharChanged;
-            p.ch.OnLevelUp += () => { FX.LevelUp(p.transform.position); Sfx.Play(SfxId.LevelUp); p.level = p.ch.data.level; Net.I?.SendPlayerState(p, true); };
+            p.ch.OnLevelUp += () =>
+            {
+                FX.LevelUp(p.transform.position); Sfx.Play(SfxId.LevelUp); p.level = p.ch.data.level; Net.I?.SendPlayerState(p, true);
+                GameUI.I?.BigBanner(Loc.T("Nový level!"), Loc.T("Dosáhl jsi levelu ") + p.ch.data.level, new Color(1f, 0.85f, 0.35f));   // v0.18.0 (U8)
+            };
             cam.target = go.transform;
             cam.yaw = go.transform.eulerAngles.y;
             World.I.local = p;
@@ -136,6 +141,8 @@ namespace M2
 
         public void TeleportTo(Vector3 p, float rotY)
         {
+            // v0.18.0 (U8): přesun dál než o kus (portál, teleportér, oživení ve vesnici) zakryje krátké ztmavení
+            if (Flat(p - transform.position).magnitude > 25f) GameUI.I?.FadeIn(0.75f);
             World.I?.EnsureMapAt(p);   // v0.17.0 (O2): cílová mapa se postaví při prvním vstupu
             cc.enabled = false;
             p.y = WorldMap.HeightAt(p.x, p.z) + 0.1f;
@@ -274,6 +281,7 @@ namespace M2
         public void DropItem(InvEntry e)
         {
             if (e == null || IsDead || !ch.data.inventory.Contains(e)) return;
+            if (e.item.locked) { ch.Msg(Loc.T("Předmět je zamčený (Ctrl + PTM odemkne)."), new Color(1f, 0.75f, 0.4f)); return; }
             var it = e.item;
             ch.data.inventory.Remove(e);
             Vector3 pos = WorldMap.GroundAt(transform.position + transform.forward * 1.2f + new Vector3(Random.Range(-0.3f, 0.3f), 0, Random.Range(-0.3f, 0.3f)));
@@ -710,8 +718,9 @@ namespace M2
             int atk = ch.DamageVs(PvpDummy, mul * Social.PvpScale, out bool crit);
             Social.SendPvpHit(o.playerId, atk, crit);
             o.rig.Flash();
-            Sfx.Play(crit ? SfxId.Crit : SfxId.Hit, 0.8f);
-            CameraRig.Shake(crit ? 0.1f : 0.035f);
+            Sfx.PlayVaried(SfxId.HitMetal, 0.75f, 0.08f);
+            if (crit) { Sfx.Play(SfxId.Crit, 0.45f); o.rig.HitStop(0.085f); rig.HitStop(0.07f); }
+            CameraRig.Shake(crit ? 0.12f : 0.03f);
             World.HitFx(o.Pos + Vector3.up, this, crit);   // v0.17.0 (G1)
             lastCombatTime = Time.time;
         }
@@ -739,6 +748,45 @@ namespace M2
             Net.I?.SendPlayerState(this, true);
         }
 
+        // ---------- v0.18.0 (U3): chůze s hledáním cesty ----------
+        List<Vector3> path; int pathI; bool planned; Vector3 pathGoal; float pathAt, progT; Vector3 progPos;
+        public static int TestPathPlans;
+        public int PathPoints => path != null ? path.Count : 0;
+
+        /// <summary>Směr k cíli: rovně, když je volno, jinak po nalezené cestě kolem překážek. Vector3.zero = dál to nejde (cíl je v překážce).</summary>
+        Vector3 Steer(Vector3 goal)
+        {
+            Vector3 pos = transform.position;
+            Vector3 to = Flat(goal - pos);
+            bool replan = !planned || (Flat(goal - pathGoal).magnitude > 1.5f && Time.time - pathAt > 0.4f);
+            // zaseknutí: za 0,6 s skoro žádný posun → hledat cestu znovu (i když se rovná čára zdála volná)
+            progT += Time.deltaTime;
+            bool stuck = false;
+            if (progT > 0.6f) { stuck = Flat(pos - progPos).magnitude < 0.25f && planned; progT = 0f; progPos = pos; }
+            if (replan || stuck)
+            {
+                planned = true; pathGoal = goal; pathAt = Time.time; path = null; pathI = 0;
+                if (to.magnitude > 1.2f && (stuck || !PathFind.Clear(pos, goal, 0.35f)))
+                {
+                    path = PathFind.Find(pos, goal, 0.4f);
+                    TestPathPlans++;
+                    if (path != null && path.Count > 0) pathI = 0; else path = null;
+                }
+            }
+            if (path == null) return to.magnitude > 0.05f ? to / to.magnitude : Vector3.zero;
+            while (pathI < path.Count - 1 && Flat(path[pathI] - pos).magnitude < 0.45f) pathI++;
+            var t = Flat(path[pathI] - pos);
+            if (pathI == path.Count - 1 && t.magnitude < 0.35f)
+            {
+                // konec cesty: cíl samotný může být v překážce (klik na dům) – dál nepokračovat
+                path = null;
+                return PathFind.Clear(pos, goal, 0.35f) ? to.normalized : Vector3.zero;
+            }
+            return t.normalized;
+        }
+
+        void ResetPath() { planned = false; path = null; }
+
         // ---------- kroky podle povrchu ----------
         float stepT, waterT;
 
@@ -762,6 +810,14 @@ namespace M2
         /// <summary>Povrch pod nohama: kámen (podzemí, hory, Soden), hlína (cesty, Reeka), jinak tráva.</summary>
         public static SfxId SurfaceStep(Vector3 p)
         {
+            // v0.18.0 (U9): stojí-li postava na objektu (plošina, schody, podlaha), rozhoduje on – dřevo podle jména, jinak kámen
+            if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var gh, 1.2f, ~((1 << 2) | (1 << 4) | (1 << 5)), QueryTriggerInteraction.Ignore)
+                && !(gh.collider is CharacterController) && !gh.collider.gameObject.name.StartsWith("Terrain "))
+            {
+                string n = gh.collider.gameObject.name.ToLowerInvariant();
+                if (n.Contains("wood") || n.Contains("plank") || n.Contains("deck") || n.Contains("board") || n.Contains("dock") || n.Contains("stage") || n.Contains("bridge")) return SfxId.StepWood;
+                return SfxId.StepStone;
+            }
             var m = WorldMap.At(p);
             if (m == null) return SfxId.StepGrass;
             if (m.IsDungeon) return SfxId.StepStone;
@@ -894,7 +950,10 @@ namespace M2
             if (q.unlocksTemple) ch.Msg(Loc.T("Pečeť chrámu Puertono se rozzářila rudě – teď tě pustí dovnitř (od Lv 50)."), new Color(1f, 0.55f, 0.45f));
             if (q.sealTitle) ch.Msg(Loc.T("Získal jsi titul: Strážce pečeti!"), new Color(1f, 0.8f, 0.3f));
             Sfx.Play(SfxId.QuestComplete);
-            GameUI.I?.QuestBanner(Loc.T("Úkol splněn!"), q.title);
+            var next = Quests.Current(d);
+            if (q.chapter > 0 && (next == null || next.chapter != q.chapter))   // v0.18.0 (U8): poslední úkol kapitoly
+                GameUI.I?.BigBanner(Loc.T("Kapitola ") + q.chapter + Loc.T(" dokončena"), q.title, new Color(1f, 0.7f, 0.35f));
+            else GameUI.I?.QuestBanner(Loc.T("Úkol splněn!"), q.title);
             FX.LevelUp(transform.position);
             ch.AddExp(q.rewardExp);
             ch.Changed();
@@ -1166,7 +1225,8 @@ namespace M2
                     {
                         FX.Ring(transform.position, 3.6f, c);
                         FX.Burst(transform.position + Vector3.up, c, 18, 4f);
-                        DoHits(3.6f, 180f, 1.3f, 1.2f, c, 4);
+                        World.HeavyHit = true;
+                        try { DoHits(3.6f, 180f, 1.3f, 1.2f, c, 4); } finally { World.HeavyHit = false; }
                     }
                     else
                     {
@@ -1179,7 +1239,9 @@ namespace M2
                 {
                     bool finisher = combo == 3;
                     if (finisher) SkillFX.Finisher(transform, rig.BasicTrailColor);   // v0.17.0 (G1)
-                    DoHits(finisher ? 3.2f : 2.9f, 65f, finisher ? 1.35f : 1f, finisher ? 1.2f : 0.25f, new Color(1f, 1f, 0.9f), 0);
+                    World.HeavyHit = finisher;
+                    try { DoHits(finisher ? 3.2f : 2.9f, 65f, finisher ? 1.35f : 1f, finisher ? 1.2f : 0.25f, new Color(1f, 1f, 0.9f), 0); }
+                    finally { World.HeavyHit = false; }
                 }
             }
             if (attackT >= attackDur)
@@ -1277,26 +1339,26 @@ namespace M2
             float speed = 5.2f * ch.stats.moveSpeed / 100f * (Mounted ? 1.7f : 1f);
             if (input.sqrMagnitude > 0f)
             {
-                moveDest = null; attackTarget = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null;
+                moveDest = null; attackTarget = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null; ResetPath();
                 Quaternion yaw = Quaternion.Euler(0, cam.yaw, 0);
                 move = yaw * input.normalized;
             }
             else if (attackTarget != null)
             {
                 float d = attackTarget.Dist(transform.position) - attackTarget.radius;
-                if (d > (RangedAttack ? 9f : 2.3f)) move = Flat(attackTarget.transform.position - transform.position).normalized;
+                if (d > (RangedAttack ? 9f : 2.3f)) move = Steer(attackTarget.transform.position);
                 else { FaceTo(attackTarget.transform.position, dt * 15f); if (!Busy) StartAttack(); }
             }
             else if (pvpTarget != null)
             {
                 float d = Flat(pvpTarget.Pos - transform.position).magnitude;
-                if (d > (RangedAttack ? 9f : 2.0f)) move = Flat(pvpTarget.Pos - transform.position).normalized;
+                if (d > (RangedAttack ? 9f : 2.0f)) move = Steer(pvpTarget.Pos);
                 else { FaceTo(pvpTarget.Pos, dt * 15f); if (!Busy && Social.DuelActive) StartAttack(); }
             }
             else if (chestTarget != null)
             {
                 Vector3 to = Flat(chestTarget.transform.position - transform.position);
-                if (to.magnitude > 2.2f) move = to.normalized;
+                if (to.magnitude > 2.2f) move = Steer(chestTarget.transform.position);
                 else
                 {
                     FaceTo(chestTarget.transform.position, 1f);
@@ -1308,19 +1370,19 @@ namespace M2
             else if (talkTarget != null)
             {
                 Vector3 to = Flat(talkTarget.transform.position - transform.position);
-                if (to.magnitude > 2.5f) move = to.normalized;
+                if (to.magnitude > 2.5f) move = Steer(talkTarget.transform.position);
                 else { FaceTo(talkTarget.transform.position, 1f); GameUI.I?.OpenNpc(talkTarget); talkTarget = null; }
             }
             else if (pickTarget != null)
             {
                 Vector3 to = Flat(pickTarget.transform.position - transform.position);
-                if (to.magnitude > 1.2f) move = to.normalized;
+                if (to.magnitude > 1.2f) move = Steer(pickTarget.transform.position);
                 else { TryPickup(pickTarget); pickTarget = null; }
             }
             else if (moveDest.HasValue)
             {
                 Vector3 to = Flat(moveDest.Value - transform.position);
-                if (to.magnitude > 0.3f) move = to.normalized;
+                if (to.magnitude > 0.3f) { move = Steer(moveDest.Value); if (move == Vector3.zero) moveDest = null; }
                 else moveDest = null;
             }
 

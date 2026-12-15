@@ -185,7 +185,7 @@ namespace M2
                         float bob = (s1 < 0 ? -s1 : s1) * 0.05f * r.move;
                         float lunge = 0f;
                         if (r.attack >= 0f) { float a = r.attack; lunge = a < 0.4f ? -a / 0.4f * 0.3f : Sin((a - 0.4f) / 0.6f * Mathf.PI) * 0.5f; }
-                        if (r.hit >= 0f) lunge -= Sin(r.hit * Mathf.PI) * 0.2f;
+                        if (r.hit >= 0f) lunge -= Sin(r.hit * Mathf.PI) * 0.32f;
                         t.localPosition = new Vector3(0, b.p + bob, lunge);
                         return;
                     }

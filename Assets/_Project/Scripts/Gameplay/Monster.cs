@@ -57,7 +57,7 @@ namespace M2
         float lastHitTime = -99f;
         // klient: interpolace
         Vector3 netPos; float netRot; bool hasNet;
-        public int netAnim;           // 1 = útok (jednorázově), 2 = slam
+        public int netAnim;           // 1 = útok (jednorázově), 2 = slam, 3 = varování před slamem (v0.18.0)
         /// <summary>Násobky rychlosti pohybu a prodlevy útoku (boss chrámu ve 3. fázi zrychlí).</summary>
         public float speedMul = 1f, cdMul = 1f;
         public float HP01 => def.hp > 0 ? Mathf.Clamp01(hp / (float)def.hp) : 0f;
@@ -215,6 +215,7 @@ namespace M2
             hp = newHp;
             if (anim == 1 && !rig.Attacking) rig.PlayAttack(0, def.attackCooldown * 0.5f);
             if (anim == 2) FX.Ring(transform.position, 6f, new Color(1f, 0.6f, 0.2f));
+            if (anim == 3) { FX.Telegraph(transform.position, 6f, SlamWarnTime); rig.PlayAttack(2, SlamWarnTime + 0.3f); }
         }
 
         public void ClientDie()
@@ -229,7 +230,6 @@ namespace M2
             var w = World.I;
             var wm = Map;
             Vector3 before = transform.position;
-            netAnim = 0;
             attackCd -= dt;
             slamCd -= dt;
             // knockback
@@ -289,10 +289,14 @@ namespace M2
                             hitDelay = dur * 0.5f;
                         }
                     }
-                    if (def.isBoss && slamCd <= 0f && d < 6f)
+                    if (def.isBoss && slamCd <= 0f && d < 6f && slamWarn < 0f)
                     {
+                        // v0.18.0 (U7): boss nejdřív ukáže na zemi, kam dopadne – kdo uteče z kruhu, nedostane zásah
                         slamCd = Random.Range(7f, 10f);
-                        BossSlam();
+                        slamWarn = SlamWarnTime;
+                        rig.PlayAttack(2, SlamWarnTime + 0.3f);
+                        netAnim = 3;
+                        FX.Telegraph(transform.position, 6f, SlamWarnTime);
                     }
                     break;
                 case MobState.Return:
@@ -301,6 +305,12 @@ namespace M2
                     hp = Mathf.Min(def.hp, hp + Mathf.CeilToInt(def.hp * dt * 0.3f));
                     if (Dist(spawnPos) < 1f) { state = MobState.Idle; hp = def.hp; damageBy.Clear(); }
                     break;
+            }
+            if (slamWarn >= 0f)
+            {
+                slamWarn -= dt;
+                speed = 0f;
+                if (slamWarn < 0f) BossSlam();
             }
             if (def.id == Temple.BossId) Temple.BossThink(this, dt);
             if (hitDelay >= 0f)
@@ -314,6 +324,7 @@ namespace M2
             }
             if (speed > 0f)
             {
+                moveTo = SteerTo(moveTo);   // v0.18.0 (U7): obejít domy, ploty a skály
                 Vector3 dir = moveTo - transform.position; dir.y = 0;
                 float len = dir.magnitude;
                 if (len > 0.05f)
@@ -352,10 +363,47 @@ namespace M2
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Mathf.Clamp01(t));
         }
 
+        public const float SlamWarnTime = 1.1f;
+        float slamWarn = -1f;
+        public static int TestTelegraphs;
+
+        // ---- v0.18.0 (U7): obcházení překážek (PathFind), nejvýš 2 hledání cesty za snímek pro všechna monstra
+        List<Vector3> mpath; int mpathI; float mpathAt, clearAt; bool direct = true; Vector3 mpathGoal;
+        static int budgetFrame, budget;
+        public static int TestDetours;
+
+        Vector3 SteerTo(Vector3 goal)
+        {
+            if (!PathFind.Enabled || Map == null || Map.IsDungeon) return goal;
+            Vector3 pos = transform.position;
+            Vector3 fl = goal - pos; fl.y = 0;
+            if (fl.magnitude < 2f) { mpath = null; direct = true; return goal; }
+            float r = Mathf.Clamp(radius * 0.5f, 0.3f, 0.7f);
+            if (Time.time >= clearAt)
+            {
+                clearAt = Time.time + Random.Range(0.45f, 0.75f);
+                direct = PathFind.Clear(pos, goal, r);
+                if (direct) mpath = null;
+            }
+            if (direct) return goal;
+            if (budgetFrame != Time.frameCount) { budgetFrame = Time.frameCount; budget = 2; }
+            Vector3 gd = goal - mpathGoal; gd.y = 0;
+            if ((mpath == null || gd.magnitude > 2.5f) && Time.time >= mpathAt && budget > 0)
+            {
+                budget--; mpathAt = Time.time + 1f;
+                mpath = PathFind.Find(pos, goal, r, 1500); mpathGoal = goal; mpathI = 0;
+                if (mpath != null) TestDetours++;
+            }
+            if (mpath == null || mpath.Count == 0) return goal;
+            while (mpathI < mpath.Count - 1) { Vector3 t = mpath[mpathI] - pos; t.y = 0; if (t.magnitude > 0.6f) break; mpathI++; }
+            return mpath[mpathI];
+        }
+
         void BossSlam()
         {
             rig.PlayAttack(2, 0.9f);
             netAnim = 2;
+            TestTelegraphs++;
             FX.Ring(transform.position, 6f, new Color(1f, 0.6f, 0.2f));
             if (Camera.main != null && (Camera.main.transform.position - transform.position).sqrMagnitude < 30f * 30f) CameraRig.Shake(0.25f);
             foreach (var a in World.I.avatars)
@@ -373,6 +421,11 @@ namespace M2
             if (alertGroup && group != null)
                 foreach (var m in group.members)
                     if (m != null && m != this && !m.dead && m.target == null) m.SetTarget(a, false);
+            // v0.18.0 (U7): celý tábor – i monstra jiných skupin do 12 m, která zrovna nic nedělají
+            if (alertGroup && World.I != null)
+                foreach (var m in World.I.monsters.Values)
+                    if (m != null && m != this && !m.dead && m.target == null && !m.def.isMetin && m.state != MobState.Return && m.Dist(transform.position) < 12f && Mathf.Abs(m.def.level - def.level) <= 10)
+                        m.SetTarget(a, false);
         }
 
         /// <summary>Zásah od hráče (jen autorita).</summary>

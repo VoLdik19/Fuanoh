@@ -15,6 +15,7 @@ UNITY_INSTANCING_BUFFER_END(M2Inst)
 #if defined(LOD_FADE_CROSSFADE)
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 #endif
+#include "M2SeeThrough.hlsl"
 
 #if defined(_PARALLAXMAP)
 #define REQUIRES_TANGENT_SPACE_VIEW_DIR_INTERPOLATOR
@@ -245,6 +246,7 @@ void LitPassFragment(
 #endif
 )
 {
+    M2SeeThrough(input.positionCS);   // v0.18.0 (U2)
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 

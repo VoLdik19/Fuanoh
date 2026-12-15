@@ -62,6 +62,7 @@ namespace M2
         public static void AddEntry(InvEntry e)
         {
             if (!Active || e == null || mine.Contains(e)) return;
+            if (e.item.locked) { Info(Loc.T("Předmět je zamčený (Ctrl + PTM odemkne).")); return; }
             if (mine.Count >= Slots) { Info(Loc.T("Okno obchodu je plné.")); return; }
             mine.Add(e); SendOffer();
         }

@@ -20,6 +20,8 @@ namespace M2
         public int count = 1;
         public int plus;
         public List<ItemBonus> bonuses = new List<ItemBonus>();
+        /// <summary>v0.18.0 (U6): zamčený předmět nejde prodat, zahodit ani nabídnout k obchodu (Ctrl + PTM v inventáři).</summary>
+        public bool locked;
 
         public ItemDef Def => DB.Item(id);
 
@@ -28,7 +30,7 @@ namespace M2
 
         public ItemInstance Clone()
         {
-            var c = new ItemInstance(id, count, plus);
+            var c = new ItemInstance(id, count, plus) { locked = locked };
             foreach (var b in bonuses) c.bonuses.Add(new ItemBonus(b.type, b.value));
             return c;
         }
@@ -121,6 +123,8 @@ namespace M2
         public long templeBossReadyAt; // v0.10: unixový čas, od kdy smí do svatyně ke Kharzulovi (30 min po jeho pádu)
         // kůň: úkol u Stájníka (0 = nepřijat, 1 = přijat, 2 = splněn) a jestli hráč právě jede (medaile je pak „u koně“, ne v inventáři)
         public int horseQuest, horseQuestProgress;
+        /// <summary>v0.18.0 (U5): tipy, které už postava viděla (starý save = null → doplní se v GameUI.UpdateTips).</summary>
+        public List<string> tips;
         public bool mounted;
         public List<string> friends = new List<string>();   // v0.14.0: jména přátel (M6)
 

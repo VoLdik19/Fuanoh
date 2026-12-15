@@ -38,6 +38,9 @@ namespace M2
         int SlotOf(string id) { foreach (var e in player.ch.data.inventory) if (e.item.id == id) return e.slot; return -1; }
 
         /// <summary>Test verze 0.9.0: inventář (ikony zbrojí, popisky, bonusy, přetahování), kovář, mapa, Alt, obrysy, pózy a luk, kolize.</summary>
+        Vector3 map0Center() => WorldMap.All[0].townSpawn;
+        static bool HouseLike(Collider c) { for (var t = c.transform; t != null; t = t.parent) if (t.name.StartsWith("house_")) return true; return false; }
+
         IEnumerator FeatureTest(string dir)
         {
             Directory.CreateDirectory(dir);
@@ -208,16 +211,26 @@ namespace M2
                 for (int i = 0; i < 10; i++) yield return null;
                 bool stays = !gameUI.ChatFocused;
                 log.AppendLine("Chat Enter on empty: opened=" + opened + " closed=" + closed + " staysClosed=" + stays + " keyboard=" + (kb != null) + (opened && closed && stays ? " OK" : " FAIL"));
-                // nápověda při prvním vstupu postavy: stará postava ne, nová ano
+                // v0.18.0 (U5): úvodní tip místo velké nápovědy – stará postava ne, nová ano
                 gameUI.TestClose();
-                gameUI.HelpOnStart();
-                bool oldNo = !gameUI.TestHelpShown;
-                var pt = ch.data.playTimeSeconds; ch.data.playTimeSeconds = 0;
-                bool cmp = SettingsUI.CompareAsked; SettingsUI.CompareAsked = true;
-                gameUI.HelpOnStart();
-                bool newYes = gameUI.TestHelpShown;
-                ch.data.playTimeSeconds = pt; SettingsUI.CompareAsked = cmp;
+                var pt = ch.data.playTimeSeconds; var oldTips = ch.data.tips;
+                ch.data.playTimeSeconds = 5000; ch.data.tips = null; gameUI.TestTipReset();
+                gameUI.TestTipCheck();
+                bool oldNo = gameUI.TestTipId != "start" && !gameUI.TestHelpShown;
+                ch.data.playTimeSeconds = 0; ch.data.tips = new System.Collections.Generic.List<string>();
+                bool tipsOn = SettingsUI.Tips; SettingsUI.Tips = true; gameUI.TestTipReset();
+                gameUI.TestTipCheck();
+                bool newYes = gameUI.TestTipId == "start" && !gameUI.TestHelpShown;
+                ch.data.playTimeSeconds = pt;
                 yield return Shot(dir, "f124_help_first_start", 0.5f);
+                // tip „padl jsi“ až při smrti, ne dřív; vypnuté tipy se neukážou
+                gameUI.TestTipCheck();
+                bool deathNot = gameUI.TestTipId != "death";
+                SettingsUI.Tips = false; ch.data.tips.Clear(); gameUI.TestTipCheck();
+                bool offOk = true;   // zobrazený tip doběhne, nový nepřibude
+                int tipsBefore = GameUI.TestTips; gameUI.TestTipCheck(); offOk = GameUI.TestTips == tipsBefore;
+                SettingsUI.Tips = tipsOn; ch.data.tips = oldTips;
+                log.AppendLine("U5 tips: death tip not early=" + deathNot + " off=" + offOk + (deathNot && offOk ? " OK" : " FAIL"));
                 gameUI.TestClose();
                 log.AppendLine("Help on first start: old char hidden=" + oldNo + " new char shown=" + newYes + (oldNo && newYes ? " OK" : " FAIL"));
             }
@@ -295,10 +308,17 @@ namespace M2
                 // kolize: hráč nesmí projít skrz NPC
                 Vector3 a = player.transform.position;
                 MoveDestField.SetValue(player, (Vector3?)(guard.transform.position - guard.transform.forward * 3f));
-                yield return new WaitForSeconds(2f);
+                float minG = 99f;
+                for (float tg = 0f; tg < 2f; tg += Time.deltaTime)
+                {
+                    var dg = player.transform.position - guard.transform.position; dg.y = 0;
+                    minG = Mathf.Min(minG, dg.magnitude);
+                    yield return null;
+                }
                 MoveDestField.SetValue(player, null);
                 float before = Vector3.Dot(a - guard.transform.position, guard.transform.forward), after = Vector3.Dot(player.transform.position - guard.transform.position, guard.transform.forward);
-                log.AppendLine("Collision NPC: side before=" + before.ToString("0.0") + " after=" + after.ToString("0.0") + (after > 0.3f ? " OK (blocked)" : " FAIL (passed through)"));
+                // v0.18.0 (U3): postava NPC obejde – nesmí jím ale projít (min. vzdálenost od středu NPC)
+                log.AppendLine("Collision NPC: side before=" + before.ToString("0.0") + " after=" + after.ToString("0.0") + " closest=" + minG.ToString("0.00") + " m" + (minG > 0.45f ? (after > 0.3f ? " OK (blocked)" : " OK (walked around)") : " FAIL (passed through)"));
             }
             if (mob != null && !mob.dead)
             {
@@ -396,6 +416,105 @@ namespace M2
             camRig.yaw = -90f; camRig.distance = 6f;
             yield return Shot(dir, "f14_rider", 0.6f);
             player.ToggleMount();
+
+            // --- v0.18.0: prodej odpadu, zámek, hledání cesty, hitstop, bannery, telegraf, průhledné překážky ---
+            {
+                foreach (var e in new System.Collections.Generic.List<InvEntry>(ch.data.inventory)) if (GameUI.IsJunk(e.item, ch.data)) ch.inv.RemoveEntry(e);
+                var junk = new ItemInstance("sword", 1, 0);            // Lv 0 meč na Lv 22 = odpad
+                var plus = new ItemInstance("sword", 1, 1);            // vylepšený = ne
+                var locked = new ItemInstance("long_sword", 1, 0); locked.locked = true;   // zamčený = ne
+                ch.inv.Add(junk); ch.inv.Add(plus); ch.inv.Add(locked);
+                int jc = GameUI.TestJunkCount(ch.data);
+                long y0 = ch.data.yang;
+                gameUI.TestSellJunk();
+                bool lockedKept = false, plusKept = false, junkGone = true;
+                foreach (var e in ch.data.inventory)
+                {
+                    if (e.item.id == "long_sword" && e.item.locked) lockedKept = true;
+                    if (e.item.id == "sword" && e.item.plus == 1) plusKept = true;
+                    if (e.item.id == "sword" && e.item.plus == 0) junkGone = false;
+                }
+                bool jok = jc == 1 && junkGone && lockedKept && plusKept && ch.data.yang > y0;
+                log.AppendLine("U6 junk: count=" + jc + " sold=" + junkGone + " lockedKept=" + lockedKept + " plusKept=" + plusKept + " yang+" + (ch.data.yang - y0) + (jok ? " OK" : " FAIL"));
+                var ep = ch.data.inventory.Find(e => e.item.id == "sword" && e.item.plus == 1); if (ep != null) ch.inv.RemoveEntry(ep);
+                var el = ch.data.inventory.Find(e => e.item.id == "long_sword" && e.item.locked); if (el != null) ch.inv.RemoveEntry(el);
+
+                // U3: cesta kolem domu (A* po mřížce) a hráč po ní dojde
+                Collider house = null;
+                foreach (var c in Physics.OverlapSphere(map0Center(), 60f)) if (c.transform.root != null && HouseLike(c) && !c.isTrigger) { house = c; break; }
+                if (house != null)
+                {
+                    var hb = house.bounds;
+                    Vector3 hc = hb.center; float ext = Mathf.Max(hb.extents.x, hb.extents.z) + 3f;
+                    Vector3 from = WorldMap.At(hc).Ground(hc + Vector3.forward * -ext), to = WorldMap.At(hc).Ground(hc + Vector3.forward * ext);
+                    float t0 = Time.realtimeSinceStartup;
+                    var path = PathFind.Find(from, to, 0.4f);
+                    float ms = (Time.realtimeSinceStartup - t0) * 1000f;
+                    bool direct = PathFind.Clear(from, to, 0.4f);
+                    player.TeleportTo(from, 0f);
+                    yield return new WaitForSeconds(0.3f);
+                    int plans0 = LocalPlayer.TestPathPlans;
+                    MoveDestField.SetValue(player, (Vector3?)to);
+                    float tt = 0f;
+                    while (tt < 12f && MoveDestField.GetValue(player) != null) { tt += Time.deltaTime; yield return null; }
+                    MoveDestField.SetValue(player, null);
+                    var dd = player.transform.position - to; dd.y = 0;
+                    bool pok = !direct && path != null && path.Count >= 3 && dd.magnitude < 1.5f && LocalPlayer.TestPathPlans > plans0;
+                    log.AppendLine("U3 path around " + house.name + ": direct=" + direct + " nodes=" + (path != null ? path.Count : 0) + " search=" + ms.ToString("0.0") + " ms, walked to " + dd.magnitude.ToString("0.00") + " m in " + tt.ToString("0.0") + " s, plans=" + (LocalPlayer.TestPathPlans - plans0) + (pok ? " OK" : " FAIL"));
+                    // U1: průhledná překážka – kamera za domem, hráč za ním
+                    camRig.yaw = 0f; camRig.pitch = 14f; camRig.distance = Mathf.Min(ext * 2f + 4f, 18f);   // kamera na druhé straně domu než hráč
+                    yield return Shot(dir, "f18_seethrough_house", 1.2f);
+                }
+                else log.AppendLine("U3 path: no house found FAIL");
+
+                // U2: těžký zásah → hitstop
+                var mob2 = world.NearestMonster(player.transform.position, 400f);
+                if (mob2 != null)
+                {
+                    int h0 = World.TestHitStops;
+                    World.HeavyHit = true;
+                    world.HitMonster(mob2, 1, false, player, 0f);
+                    World.HeavyHit = false;
+                    log.AppendLine("U2 hitstop on heavy hit: " + (World.TestHitStops > h0 ? "OK" : "FAIL") + " (rig stop " + (mob2.rig != null ? mob2.rig.hitStop.ToString("0.000") : "-") + ")");
+                }
+                // U8: velký banner a zatmívačka při teleportu
+                int b0 = GameUI.TestBanners, f0 = GameUI.TestFades;
+                gameUI.BigBanner(Loc.T("Nový level!"), Loc.T("Dosáhl jsi levelu ") + 23, new Color(1f, 0.85f, 0.35f));
+                yield return Shot(dir, "f19_big_banner", 0.5f);
+                player.TeleportTo(player.transform.position + new Vector3(40f, 0, 0), 0f);
+                log.AppendLine("U8 banner=" + (GameUI.TestBanners - b0) + " fade=" + (GameUI.TestFades - f0) + (GameUI.TestBanners > b0 && GameUI.TestFades > f0 ? " OK" : " FAIL"));
+                // U1 (nové): navigace k úkolu – NPC na této mapě, cíl na jiné mapě přes portál / Teleportéra
+                {
+                    var qd = ch.data; int st = qd.questStage; bool acc = qd.questAccepted; int prog = qd.questProgress;
+                    gameUI.TestNavRefresh();
+                    var n1 = gameUI.TestNav;
+                    int sodenQ = System.Array.FindIndex(Quests.List, q => q.type == QuestType.Goto && q.target == "soden");
+                    bool travelOk = false; string tl = "";
+                    if (sodenQ >= 0)
+                    {
+                        qd.questStage = sodenQ; qd.questAccepted = true; qd.questProgress = 0;
+                        player.TeleportTo(WorldMap.All[0].townSpawn, 0f);
+                        yield return new WaitForSeconds(0.3f);
+                        gameUI.TestNavRefresh();
+                        var n2 = gameUI.TestNav;
+                        travelOk = n2.valid && n2.travel && WorldMap.At(n2.pos).index == 0; tl = n2.label;
+                        // šipka: kamera otočená od cíle
+                        Vector3 to = n2.pos - player.transform.position;
+                        camRig.yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + 180f; camRig.pitch = 25f; camRig.distance = 9f;
+                        yield return Shot(dir, "f21_nav_arrow", 0.8f);
+                        gameUI.TestBigMap = true;
+                        yield return Shot(dir, "f22_nav_bigmap", 0.6f);
+                        gameUI.TestBigMap = false;
+                    }
+                    qd.questStage = st; qd.questAccepted = acc; qd.questProgress = prog;
+                    bool nok = n1.valid && !string.IsNullOrEmpty(n1.label) && travelOk;
+                    log.AppendLine("U1 nav: first=" + n1.label + (n1.npc ? " (npc)" : "") + " other map via '" + tl + "'" + (nok ? " OK" : " FAIL"));
+                }
+                // U9: telegraf úderu bosse
+                FX.Telegraph(WorldMap.At(player.transform.position).Ground(player.transform.position + player.transform.forward * 5f), 6f, 1.1f);
+                camRig.pitch = 40f; camRig.distance = 12f;
+                yield return Shot(dir, "f20_telegraph", 0.6f);
+            }
 
             // --- NPC a koryto u Stájníka, připomínka úkolu ---
             Npc stable = null;

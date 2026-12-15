@@ -244,7 +244,7 @@ Shader "M2/LitVC"
             // -------------------------------------
             // Shader Stages
             #pragma vertex DepthOnlyVertex
-            #pragma fragment DepthOnlyFragment
+            #pragma fragment DepthOnlyFragmentM2
 
             // -------------------------------------
             // Material Keywords
@@ -264,6 +264,8 @@ Shader "M2/LitVC"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "M2SeeThrough.hlsl"
+            half DepthOnlyFragmentM2(Varyings input) : SV_TARGET { M2SeeThrough(input.positionCS); return DepthOnlyFragment(input); }
             ENDHLSL
         }
 
@@ -287,7 +289,7 @@ Shader "M2/LitVC"
             // -------------------------------------
             // Shader Stages
             #pragma vertex DepthNormalsVertex
-            #pragma fragment DepthNormalsFragment
+            #pragma fragment DepthNormalsFragmentM2
 
             // -------------------------------------
             // Material Keywords
@@ -318,6 +320,20 @@ Shader "M2/LitVC"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "M2SeeThrough.hlsl"
+            void DepthNormalsFragmentM2(Varyings input, out half4 outNormalWS : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+            )
+            {
+                M2SeeThrough(input.positionCS);
+            #ifdef _WRITE_RENDERING_LAYERS
+                DepthNormalsFragment(input, outNormalWS, outRenderingLayers);
+            #else
+                DepthNormalsFragment(input, outNormalWS);
+            #endif
+            }
             ENDHLSL
         }
 

@@ -18,12 +18,18 @@ namespace M2
         /// <summary>Otřes kamery (zásah, kritický úder, výbuch kamene…): síla v metrech, doznívá.</summary>
         public static float shake;
         public static void Shake(float amount) { if (SettingsUI.CameraShake) shake = Mathf.Max(shake, amount); }
+        // v0.18.0 (U2): plynulý zoom (kolečko mění cíl), natáčení za postavou při běhu, průhledné překážky (shader M2/LitVC)
+        float wantDist = -1f, lastDist = -1f;
+        public static bool SeeThrough = true;
+        static readonly int SeeId = Shader.PropertyToID("_M2See");
+        Vector3 lastTargetPos;
 
         void Awake() { cam = GetComponent<Camera>(); }
 
         void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime;
+            if (menuMode || target == null) Shader.SetGlobalVector(SeeId, Vector4.zero);
             if (menuMode)
             {
                 // pomalý průlet nad vesnicí v menu
@@ -68,9 +74,21 @@ namespace M2
                     else { yaw += look.x * 120f * dt; pitch = Mathf.Clamp(pitch - look.y * 60f * dt, 5f, 75f); }
                 }
             }
+            if (wantDist < 0f || Mathf.Abs(distance - lastDist) > 0.001f) wantDist = distance;   // vzdálenost nastavená zvenku (kód, testy) platí
+            if (!typing && (Keybinds.Held(Act.ZoomIn) || Keybinds.Held(Act.ZoomOut) || In.PadLook != Vector2.zero)) wantDist = distance;   // klávesy a páčka zoomují přímo
             if (GameUI.I == null || !GameUI.I.MouseOverUI)
-                distance -= In.Scroll * 1.2f;
-            distance = Mathf.Clamp(distance, 3f, 18f);
+                wantDist -= In.Scroll * 1.6f;
+            wantDist = Mathf.Clamp(wantDist, 3f, 18f);
+            distance = Mathf.Clamp(Mathf.Lerp(distance, wantDist, 1f - Mathf.Exp(-dt * 10f)), 3f, 18f);
+            lastDist = distance;
+            // natáčení za postavou: při pohybu (ne při otáčení myší) se kamera pomalu stočí za záda
+            Vector3 tp = target.position;
+            Vector3 mv = tp - lastTargetPos; mv.y = 0f; lastTargetPos = tp;
+            if (SettingsUI.CameraFollow && !Rotating && !rmbHeld && dt > 0f && mv.magnitude / dt > 2f && mv.magnitude < 3f)
+            {
+                float want = target.eulerAngles.y;
+                yaw = Mathf.LerpAngle(yaw, want, Mathf.Min(1f, dt * 1.3f));
+            }
 
             Vector3 focus = target.position + Vector3.up * 1.5f;
             Quaternion rot = Quaternion.Euler(pitch, yaw, 0);
@@ -87,8 +105,15 @@ namespace M2
                 float gh = WorldMap.HeightAt(pos.x, pos.z) + 0.6f;
                 if (pos.y < gh) pos.y = gh;
             }
+            // kamera nesmí skončit uvnitř domu nebo skály (to, co je mezi ní a postavou, se jen zprůhlední)
+            const int camMask = ~((1 << 2) | (1 << 4) | (1 << 5));
+            if (!Dungeon.In(target.position) && Physics.CheckSphere(pos, 0.3f, camMask, QueryTriggerInteraction.Ignore)
+                && Physics.SphereCast(focus, 0.25f, pos - focus, out var hit, Vector3.Distance(pos, focus), camMask, QueryTriggerInteraction.Ignore)
+                && !(hit.collider is CharacterController))
+                pos = focus + (pos - focus).normalized * Mathf.Max(1.5f, hit.distance - 0.2f);
             transform.position = pos;
             transform.rotation = Quaternion.LookRotation(focus - pos);
+            Shader.SetGlobalVector(SeeId, SeeThrough ? new Vector4(focus.x, focus.y - 0.3f, focus.z, 1.7f) : Vector4.zero);
             if (shake > 0.001f)
             {
                 float t = Time.time * 38f;

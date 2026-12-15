@@ -1184,3 +1184,49 @@ Zvuky prostředí ||| Ambient sounds
 Hra běžela pomalu ( ||| The game was running slowly (
  ms na snímek), kvalita grafiky snížena na:  |||  ms per frame), graphics quality lowered to: 
 . Změníš ji v Nastavení → Grafika. ||| . You can change it in Settings → Graphics.
+Nový level! ||| Level up!
+Dosáhl jsi levelu  ||| You reached level 
+Předmět je zamčený (Ctrl + PTM odemkne). ||| The item is locked (Ctrl + RMB unlocks it).
+Kapitola  ||| Chapter 
+ dokončena |||  complete
+Nová dovednost ||| New skill
+Předmět zamčen:  ||| Item locked: 
+Předmět odemčen:  ||| Item unlocked: 
+Nemáš žádný odpad k prodeji. ||| You have no junk to sell.
+Prodán odpad:  ||| Junk sold: 
+ ks za  |||  pcs for 
+Max ||| Max
+Koupit ||| Buy
+LTM = koupit (Shift = počet kusů), přetáhni předmět sem = prodat ||| LMB = buy (Shift = quantity), drag an item here = sell
+Žádný odpad ||| No junk
+Opravdu?  ||| Sure? 
+Prodat odpad ||| Sell junk
+Výbava bez vylepšení a bonusů, kterou nemůžeš nosit nebo je o 15+ levelů slabší. Zamčené předměty (Ctrl + PTM) se neprodají. ||| Gear without upgrades or bonuses that you can't wear or that is 15+ levels below you. Locked items (Ctrl + RMB) are never sold.
+Kamera se natáčí za postavou ||| Camera follows the character's facing
+Vítej ve Fuanoh ||| Welcome to Fuanoh
+Klik na zem = chůze, klik na monstrum = útok. Úkol máš vlevo nahoře a zlatá šipka ukazuje k cíli. Celé ovládání:  ||| Click the ground = walk, click a monster = attack. Your quest is at the top left and the gold arrow points to the goal. All controls: 
+Padl jsi ||| You fell
+Přišel jsi o 2 % zkušeností potřebných na další level. Oživit se můžeš tady, nebo ve vesnici. Silnější výbavu ti vylepší kovář. ||| You lost 2 % of the experience needed for the next level. You can revive here or in the village. The blacksmith can make your gear stronger.
+Přetáhni předmět do okna kováře. Vylepšení stojí luny a může se nepovést – Svitek ochrany zajistí, že se předmět nezničí. ||| Drag an item into the blacksmith window. Upgrading costs luny and can fail – a Protection Scroll keeps the item from being destroyed.
+Dovednostní bod ||| Skill point
+Máš volný bod. Otevři Dovednosti ( ||| You have a free point. Open Skills (
+) a klikni na + u dovednosti. Dovednost pak přetáhni na spodní lištu. ||| ) and click + next to a skill. Then drag the skill to the bottom bar.
+Podzemí ||| Dungeon
+Monstra tu jsou silnější a útočí ve skupinách. Jdi v partě, nebo si vezmi dost lektvarů. ||| Monsters here are stronger and attack in groups. Go with a party or bring plenty of potions.
+Předmět s bonusy ||| Item with bonuses
+Bonusy předmětu uvidíš po najetí myší. Ctrl + pravé tlačítko předmět zamkne, aby ses ho omylem nezbavil. ||| Hover over an item to see its bonuses. Ctrl + right click locks it so you don't lose it by accident.
+Lektvary ||| Potions
+Přetáhni lektvar z inventáře na spodní lištu a pij ho klávesou  ||| Drag a potion from your inventory to the bottom bar and drink it with key 
+Plný inventář ||| Inventory full
+Nepotřebnou výbavu prodáš u obchodníka tlačítkem Prodat odpad. Ostatní si můžeš uložit u Skladníka. ||| Sell unneeded gear at a merchant with the Sell junk button. You can store the rest with the Storekeeper.
+Kůň ||| Horse
+Na koně nasedneš a sesedneš klávesou  ||| Mount and dismount with 
+. Na koni běžíš rychleji, při útoku sesedneš sám. ||| . You run faster on horseback and dismount automatically when you attack.
+Kořist ||| Loot
+Klikni na předmět na zemi, nebo stiskni  ||| Click an item on the ground, or press 
+ a sebereš nejbližší. |||  to pick up the nearest one.
+Tip:  ||| Tip: 
+Rozumím ||| Got it
+Vypnout tipy ||| Turn off tips
+Šipka k cíli úkolu ||| Quest goal arrow
+Tipy v pravou chvíli ||| Contextual tips

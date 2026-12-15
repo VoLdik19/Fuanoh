@@ -92,12 +92,12 @@ namespace M2
                 bool up = (idx++ % 2) == 0;
                 UIStyle.Shadow(new Rect(p.x - 60, up ? p.y - 17 - (Quests.MarkFor(n, player.ch) != Quests.Mark.None ? 12 : 0) : p.y + 3, 120, 14), n.npcName, UIStyle.labelSmallCenter, new Color(0.75f, 0.92f, 1f));
             }
-            // cíl „dojdi na místo“
-            var cq = Quests.Current(player.ch.data);
-            if (cq != null && player.ch.data.questAccepted && cq.type == QuestType.Goto && cq.target == "seal" && player.ch.data.questProgress < 1 && map.index == 0)
+            // v0.18.0 (U1): cíl úkolu (místo, monstrum, portál / Teleportér na cestě) s popiskem
+            if (nav.valid && WorldMap.At(nav.pos) == map && !(nav.npc && !nav.travel))
             {
-                var p = ToMap(Quests.SealPos);
-                UIStyle.Shadow(new Rect(p.x - 10, p.y - 10, 20, 20), "<b>X</b>", UIStyle.labelCenter, blink ? new Color(1f, 0.85f, 0.25f) : new Color(1f, 0.55f, 0.1f));
+                var p = ToMap(nav.pos);
+                NavDiamond(p, 7f);
+                if (!nav.travel || nav.npc) UIStyle.Outline(new Rect(p.x - 110, p.y + 9, 220, 16), nav.label, UIStyle.labelSmallCenter, new Color(1f, 0.85f, 0.35f), 1f);   // portál má popisek svůj
             }
             // ostatní hráči
             foreach (var a in World.I.avatars)

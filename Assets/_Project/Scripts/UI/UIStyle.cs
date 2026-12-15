@@ -251,6 +251,21 @@ namespace M2
             s.normal.textColor = old;
         }
 
+        /// <summary>v0.18.0: text s jemným černým obrysem (8 posunů o w bodů) – velké nápisy bez podkladu.</summary>
+        public static void Outline(Rect r, string text, GUIStyle s, Color c, float w = 1.2f)
+        {
+            var old = s.normal.textColor;
+            s.normal.textColor = new Color(0, 0, 0, c.a * 0.75f);
+            for (int i = 0; i < 8; i++)
+            {
+                float an = i * Mathf.PI / 4f;
+                GUI.Label(new Rect(r.x + Mathf.Cos(an) * w, r.y + Mathf.Sin(an) * w, r.width, r.height), text, s);
+            }
+            s.normal.textColor = c;
+            GUI.Label(r, text, s);
+            s.normal.textColor = old;
+        }
+
         /// <summary>Lišta (HP, SP, EXP…): zapuštěný podklad, výplň s gradientem a leskem, světlá hrana na konci výplně.</summary>
         public static void Bar(Rect r, float v, Texture2D fill, string text)
         {
