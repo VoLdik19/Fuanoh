@@ -211,7 +211,49 @@ namespace M2
             float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
             float m = Mathf.InverseLerp(half - 40f, half - 5f, edge);
             n += m * m * 45f * (0.7f + 0.6f * Mathf.PerlinNoise(x * 0.03f, z * 0.03f));
+            if (index == 0) n = CarveCreek(x, z, n);
             return n;
+        }
+
+        // ------------------------------------------------------------------ v0.16.0 (G1): potok a jezírko v Reece
+        /// <summary>Potok stéká ze severozápadních hor a vlévá se do jezírka (místní souřadnice mapy Reeka).</summary>
+        public static readonly Vector2[] CreekPath =
+        {
+            new Vector2(-236f, 214f), new Vector2(-214f, 196f), new Vector2(-196f, 186f), new Vector2(-182f, 166f),
+            new Vector2(-170f, 150f), new Vector2(-156f, 140f),
+        };
+        public static readonly Vector2 PondCenter = new Vector2(-146f, 130f);
+        public const float PondRadius = 13f;
+
+        static float SegDist(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - (a + ab * t)).magnitude;
+        }
+
+        /// <summary>
+        /// Vyhloubí koryto potoka (dno 0,55 m pod hladinou, mírné břehy) a mísu jezírka (uprostřed asi 1 m),
+        /// takže se dá brodit. Hladina je společná voda mapy (waterLevel), proto voda koryto sama vyplní.
+        /// </summary>
+        float CarveCreek(float x, float z, float n)
+        {
+            var p = new Vector2(x, z);
+            // mírné vlnění břehu, ať koryto není jak podle pravítka
+            float wob = (Mathf.PerlinNoise(x * 0.09f + 3.1f, z * 0.09f + 8.4f) - 0.5f) * 1.6f;
+            float dc = 999f;
+            for (int i = 0; i < CreekPath.Length - 1; i++) dc = Mathf.Min(dc, SegDist(p, CreekPath[i], CreekPath[i + 1]));
+            dc = Mathf.Min(dc, SegDist(p, CreekPath[CreekPath.Length - 1], PondCenter));
+            float creekBed = waterLevel - 0.55f;
+            float cw = 1.9f + wob * 0.4f;                       // polovina šířky dna
+            float creek = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(cw, cw + 5f, dc));
+            float dp = (p - PondCenter).magnitude + wob;
+            float pondBed = waterLevel - Mathf.Lerp(1.05f, 0.35f, Mathf.Clamp01(dp / PondRadius));
+            float pond = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PondRadius, PondRadius + 7f, dp));
+            float h = n;
+            if (creek > 0f) h = Mathf.Lerp(h, Mathf.Min(h, creekBed), creek);
+            if (pond > 0f) h = Mathf.Lerp(h, Mathf.Min(h, pondBed), pond);
+            return h;
         }
 
         /// <summary>

@@ -38,6 +38,7 @@ namespace M2
             hp = s.hp; maxHp = Mathf.Max(1, s.maxHp);
             dead = s.dead;
             if (s.hidden != hidden) { hidden = s.hidden; rig.SetGhost(hidden, 0.12f); }
+            rig.SetBuffFx(s.buffs);
             netPos = new Vector3(s.x, s.y, s.z);
             netRot = s.rot;
             if (!hasPos) { transform.position = netPos; transform.rotation = Quaternion.Euler(0, netRot, 0); hasPos = true; }
@@ -84,7 +85,9 @@ namespace M2
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, netRot, 0), 1f - Mathf.Exp(-Time.deltaTime * 12f));
             rig.move01 = Mathf.Lerp(rig.move01, Mathf.Clamp01(speed / 3f), Time.deltaTime * 10f);
             rig.dead = dead;
+            if (!dead) Water.Step(transform, speed, ref waterT, true);   // v0.16.0 (G1): šplouchání i u ostatních hráčů
         }
+        float waterT;
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     }

@@ -39,6 +39,26 @@ namespace M2
             foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = !hide;
         }
 
+        // ---- v0.16.0 (G2): zjednodušení na dálku – modely mají Mesh LOD (generuje import), dál od kamery se hrubší
+        // úroveň vybere dřív (bias) a postava nevrhá stín (stín malé vzdálené postavy není vidět, ale stojí draw cally)
+        public static bool DetailEnabled = true;
+        public const float DetailNear = 32f;
+        public bool reduced;
+        public static int ReducedCount;
+        public void SetDetail(bool far)
+        {
+            if (!DetailEnabled) far = false;
+            if (far == reduced) return;
+            reduced = far;
+            ReducedCount += far ? 1 : -1;
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r.sharedMaterial == null || r.sharedMaterial.renderQueue >= 2450) continue;   // průhledné (kamufláž, záře) nechat
+                r.shadowCastingMode = far ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                r.meshLodSelectionBias = far ? 1.5f : 0f;
+            }
+        }
+
         public void CollectRenderers()
         {
             rends.Clear(); baseColors.Clear(); rendSlots.Clear();
@@ -192,7 +212,7 @@ namespace M2
         }
     }
 
-    public class HumanoidRig : Rig
+    public partial class HumanoidRig : Rig
     {
         public Transform body, torso, head, armL, armR, legL, legR, weaponHolder, shieldHolder, helmet;
         /// <summary>Lokty, kolena a levá ruka (dvoudílné končetiny); bowMount = úchyt luku, drží svislou polohu a jen sleduje levou ruku.</summary>
@@ -892,12 +912,37 @@ namespace M2
             }
         }
 
+        /// <summary>v0.16.0: jak moc je luk zvednutý ke střelbě (0 = nesený v ruce, 1 = míří) a náklon míření nahoru (stupně).</summary>
+        public float bowAimW, bowAimPitch;
+        float bowAimSm;
+
         void FollowHand()
         {
             if (bowMount == null) return;
             var hand = handL != null ? handL : shieldHolder;
             if (hand != null) bowMount.position = hand.position;
-            bowMount.rotation = transform.rotation * Quaternion.Euler(0, 0, 8f);   // mírně nakloněný luk
+            // střelba: ramena svisle (mírně nakloněná), +Z k cíli, celý luk se skloní podle míření
+            var aim = transform.rotation * Quaternion.Euler(-bowAimPitch, 0, 0) * Quaternion.Euler(0, 0, 8f);
+            // nesení: luk v pěsti napříč předloktím – horní rameno šikmo vpřed, tětiva k tělu, houpe se s paží;
+            // spodní rameno odkloněné od nohy ven
+            var carry = aim;
+            if (elbowL != null && hand != null)
+            {
+                Vector3 fore = (hand.position - elbowL.position).normalized;        // směr předloktí k pěsti
+                Vector3 fwd = transform.forward, up = transform.up, right = transform.right;
+                // skoro svisle, horní rameno mírně vpřed, spodní od nohy ven; náklon se houpe s předloktím
+                Vector3 axis = (up * 0.93f + fwd * 0.34f + right * 0.1f).normalized;   // vršek k tělu = spodek od nohy ven
+                var sway = Quaternion.FromToRotation(-up, fore);
+                axis = Quaternion.Slerp(Quaternion.identity, sway, 0.8f) * axis;
+                Vector3 face = Vector3.Cross(right, axis);                             // +Z luku: kolmo na ramena ve svislé rovině
+                if (face.sqrMagnitude > 1e-4f) carry = Quaternion.LookRotation(face.normalized, axis);
+            }
+            // plynulý přechod, aby luk při zvednutí neskočil
+            float dt = Mathf.Clamp(Time.deltaTime, 0f, 0.1f);
+            bowAimSm = Mathf.Max(bowAimW, Mathf.MoveTowards(bowAimSm, bowAimW, dt * 5f));
+            if (!Application.isPlaying) bowAimSm = bowAimW;
+            float k = Mathf.SmoothStep(0f, 1f, bowAimSm);
+            bowMount.rotation = Quaternion.Slerp(carry, aim, k);
         }
 
         /// <summary>Luk z primitiv (když chybí model): tětiva vzadu (-Z), ramena se ohýbají dopředu.</summary>
@@ -990,10 +1035,12 @@ namespace M2
             base.LateUpdate();
             if (horse == null) FollowHand();
             else RiderPose();
+            UpdateSkillFx(Time.deltaTime);   // v0.16.0: stopa čepele a aury buffů
         }
 
         protected override void Animate(float dt)
         {
+            bowAimW = 0f; bowAimPitch = 0f;   // nastaví pózy střelby z luku
             if (spinT >= 0f) { spinT += dt / attackDur; if (spinT >= 1f) spinT = -1f; }
             if (dead)
             {
@@ -1015,9 +1062,11 @@ namespace M2
             Quaternion armRRot = Quaternion.Euler(-18f + sw * 0.5f, 0, 10f);
             float elL = -14f - Mathf.Max(0f, sw) * 0.5f, elR = -32f;
             Quaternion torsoRot = Quaternion.identity;
-            float lunge = 0f;
+            float lunge = 0f, legLZ = 0f, legRZ = 0f;
 
-            if (attackT >= 0f)
+            if (attackT >= 0f && attackKind >= SkillKind)
+                SkillPose(attackT, ref armLRot, ref armRRot, ref elL, ref elR, ref torsoRot, ref lunge, ref bob, ref legLX, ref legRX, ref kneeLX, ref kneeRX, ref legLZ, ref legRZ);
+            else if (attackT >= 0f)
             {
                 float t = attackT;
                 float wind = Mathf.Clamp01(t / 0.35f);
@@ -1049,6 +1098,7 @@ namespace M2
                             float rel = Mathf.Clamp01((t - 0.45f) / 0.07f);
                             float back = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.72f) / 0.28f));
                             float w = raise * (1f - back);
+                            bowAimW = w;
                             const float yaw = 40f;   // bokem k cíli, levé rameno vpředu
                             torsoRot = Quaternion.Euler(-3f * draw * w, yaw * w, 0);
                             var inv = Quaternion.Inverse(Quaternion.Euler(0, yaw, 0));
@@ -1210,8 +1260,8 @@ namespace M2
                 torsoRot = Quaternion.Euler(6f * lunge, 0, 0) * torsoRot;
             }
             body.localPosition = new Vector3(0, 0.95f + bob, 0);
-            legL.localRotation = Quaternion.Euler(legLX, 0, 0);
-            legR.localRotation = Quaternion.Euler(legRX, 0, 0);
+            legL.localRotation = Quaternion.Euler(legLX, 0, legLZ);
+            legR.localRotation = Quaternion.Euler(legRX, 0, legRZ);
             if (hitT >= 0f) torsoRot *= Quaternion.Euler(-12f * Mathf.Sin(hitT * Mathf.PI), 0, 0);
             float k = 1f - Mathf.Exp(-dt * 25f);
             bool atk = attackT >= 0f;
@@ -1231,6 +1281,7 @@ namespace M2
             {
                 elbowL.localRotation = elbowR.localRotation = kneeL.localRotation = kneeR.localRotation = Quaternion.identity;
             }
+            ApplyWrist(dt, atk && attackKind >= SkillKind);
         }
     }
 

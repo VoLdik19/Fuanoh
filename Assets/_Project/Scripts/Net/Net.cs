@@ -15,7 +15,7 @@ namespace M2
     [Serializable] public class HelloMsg { public string name; public int version; public string resume; }
     [Serializable] public class WelcomeMsg { public int yourId; public string serverName; public string token; public bool resumed; }
     [Serializable] public class PosMsg { public float x, y, z; }
-    [Serializable] public class PlayerStateMsg { public int id; public string name; public int level; public float x, y, z, rot; public int hp, maxHp; public bool dead; public string look; public bool hidden; }
+    [Serializable] public class PlayerStateMsg { public int id; public string name; public int level; public float x, y, z, rot; public int hp, maxHp; public bool dead; public string look; public bool hidden; public int buffs; }
     [Serializable] public class PlayersMsg { public PlayerStateMsg[] list; }
     [Serializable] public class MobNet { public int id; public string def; public float x, y, z, r; public int hp; public int anim; public bool dead; }
     [Serializable] public class MobsMsg { public MobNet[] list; public bool full; }   // full = úplný stav (jinak jen změněná monstra)
@@ -44,7 +44,7 @@ namespace M2
     public class Net : MonoBehaviour
     {
         public static Net I;
-        public const int Version = 9;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
+        public const int Version = 10;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
         public const int DefaultPort = 7777;
         public const string DefaultRelay = "ws://127.0.0.1:8765";
         public const float ResumeSeconds = 60f;    // jak dlouho hostitel drží postavu odpojeného hráče a klient zkouší návrat
@@ -995,7 +995,8 @@ namespace M2
                 x = t.position.x, y = t.position.y, z = t.position.z, rot = t.eulerAngles.y,
                 hp = Mathf.RoundToInt(p.ch.hp), maxHp = p.ch.stats.maxHP, dead = p.IsDead,
                 look = LocalPlayer.LookKey(p.ch.data.equipment, p.ch.data.job, p.ch.data.gender, p.ch.data.mounted),
-                hidden = p.Hidden
+                hidden = p.Hidden,
+                buffs = p.BuffFxMask()   // v0.16.0: aury buffů vidí i ostatní
             };
         }
 

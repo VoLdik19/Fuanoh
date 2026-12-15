@@ -18,7 +18,7 @@ namespace M2
         static FX inst;
         public static readonly List<DamageNumber> numbers = new List<DamageNumber>();
 
-        class Particle { public Transform t; public Vector3 v; public float life, max; public Material mat; public Color c; public bool grow; public float size; }
+        class Particle { public Transform t; public Vector3 v; public float life, max; public Material mat; public Color c; public bool grow; public float size; public bool flat; }
         readonly List<Particle> parts = new List<Particle>();
         readonly Stack<GameObject> pool = new Stack<GameObject>();
 
@@ -105,6 +105,10 @@ namespace M2
                 prev = next; y += 2f;
             }
             Burst(pos + Vector3.up * 0.5f, c, 12, 4f);
+            // v0.16.0: zářící klikatý blesk, záblesk a prasklina v zemi
+            SkillFX.Zap(pos + new Vector3(Random.Range(-1f, 1f), 10f, Random.Range(-1f, 1f)), pos, c, 0.35f, 0.3f, 7);
+            SkillFX.Flash(pos + Vector3.up * 0.4f, Color.Lerp(c, Color.white, 0.5f), 2.4f, 0.3f);
+            SkillFX.Ground(pos, c, 0.4f, 1.4f, 1.2f, 1);
             Destroy(go, 0.25f);
         }
 
@@ -160,6 +164,65 @@ namespace M2
             return arc;
         }
 
+        static Material dropMat;
+
+        /// <summary>v0.16.0 (G1): cáknutí vody – kapky vyletí nahoru a padají zpět, na hladině se rozběhne kruh. strength 0–1 podle hloubky.</summary>
+        public static void Splash(Vector3 surface, Color c, float strength)
+        {
+            if (!Application.isPlaying) return;
+            var fx = I;
+            if (dropMat == null) dropMat = Res.Lit(c, 0.9f);
+            int n = 5 + Mathf.RoundToInt(strength * 7f);
+            for (int i = 0; i < n; i++)
+            {
+                var g = fx.Get(PrimitiveType.Sphere);
+                g.GetComponent<MeshRenderer>().sharedMaterial = dropMat;
+                float s = Random.Range(0.035f, 0.075f);
+                var dir = Random.insideUnitCircle * (0.9f + strength);
+                g.transform.position = surface + new Vector3(dir.x * 0.25f, 0.03f, dir.y * 0.25f);
+                g.transform.localScale = Vector3.one * s;
+                var v = new Vector3(dir.x, Random.Range(1.6f, 2.6f) + strength * 1.2f, dir.y);
+                fx.parts.Add(new Particle { t = g.transform, v = v, life = 0, max = Random.Range(0.35f, 0.55f), size = s });
+            }
+            Ripple(surface, 0.7f + strength * 0.6f);
+        }
+
+        /// <summary>Kruh na hladině, který se rozšíří a zmizí.</summary>
+        public static void Ripple(Vector3 surface, float radius)
+        {
+            if (!Application.isPlaying) return;
+            var fx = I;
+            var g = fx.Get(PrimitiveType.Quad);
+            g.GetComponent<MeshFilter>().sharedMesh = RingMesh();   // kruh na hladině = tenké mezikruží, ne plný kotouč
+            var c = new Color(0.85f, 0.93f, 1f, 0.55f);
+            var mat = Res.Transparent(c);
+            g.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            g.transform.position = surface + Vector3.up * 0.015f;
+            g.transform.localScale = new Vector3(0.3f, 0.005f, 0.3f);
+            fx.parts.Add(new Particle { t = g.transform, v = Vector3.zero, life = 0, max = 0.9f, mat = mat, c = c, grow = true, size = radius * 2f, flat = true });
+        }
+
+        static Mesh ringMesh;
+        /// <summary>Mezikruží v rovině XZ (průměr 1, šířka okraje 12 %), lícem nahoru.</summary>
+        static Mesh RingMesh()
+        {
+            if (ringMesh != null) return ringMesh;
+            const int n = 40; const float ro = 0.5f, ri = 0.44f;
+            var v = new Vector3[n * 2]; var tri = new int[n * 6]; var nr = new Vector3[n * 2];
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                v[i * 2] = d * ri; v[i * 2 + 1] = d * ro; nr[i * 2] = nr[i * 2 + 1] = Vector3.up;
+                int j = (i + 1) % n;
+                tri[i * 6] = i * 2; tri[i * 6 + 1] = j * 2; tri[i * 6 + 2] = i * 2 + 1;
+                tri[i * 6 + 3] = i * 2 + 1; tri[i * 6 + 4] = j * 2; tri[i * 6 + 5] = j * 2 + 1;
+            }
+            ringMesh = new Mesh { name = "Ripple", vertices = v, triangles = tri, normals = nr };
+            ringMesh.RecalculateBounds();
+            return ringMesh;
+        }
+
         public static void LevelUp(Vector3 pos)
         {
             Ring(pos, 4f, new Color(1f, 0.85f, 0.3f));
@@ -184,7 +247,7 @@ namespace M2
                 if (p.grow)
                 {
                     float s = Mathf.Lerp(0.5f, p.size, Mathf.Sqrt(k));
-                    p.t.localScale = new Vector3(s, 0.02f, s);
+                    p.t.localScale = new Vector3(s, p.flat ? 0.005f : 0.02f, s);
                 }
                 else if (p.mat == null)
                 {
@@ -235,7 +298,7 @@ namespace M2
 {
     public class BoltFly : UnityEngine.MonoBehaviour
     {
-        UnityEngine.Vector3 a, b; UnityEngine.Color c; float t, dur, arc, delay; UnityEngine.Vector3 side;
+        UnityEngine.Vector3 a, b; UnityEngine.Color c; float t, dur, arc, delay, trailT; UnityEngine.Vector3 side;
         public void Init(UnityEngine.Vector3 from, UnityEngine.Vector3 to, UnityEngine.Color col, float arcH, float wait)
         {
             a = from; b = to; c = col; arc = arcH; delay = wait;
@@ -251,7 +314,10 @@ namespace M2
             t += UnityEngine.Time.deltaTime / dur;
             float s = UnityEngine.Mathf.Sin(UnityEngine.Mathf.Clamp01(t) * UnityEngine.Mathf.PI);
             transform.position = UnityEngine.Vector3.Lerp(a, b, t) + UnityEngine.Vector3.up * s * arc + side * s;
-            if (t >= 1f) { FX.Burst(b, c, 6, 3f); Destroy(gameObject); }
+            // v0.16.0: svítící stopa za střelou a záblesk při dopadu
+            trailT -= UnityEngine.Time.deltaTime;
+            if (trailT <= 0f) { trailT = 0.025f; SkillFX.Motes(transform.position, c, 1, 0.03f, 0f, 0.28f, null, 0.22f, 0f); }
+            if (t >= 1f) { FX.Burst(b, c, 6, 3f); SkillFX.Flash(b, c, 1.3f, 0.25f); SkillFX.Sparks(b, c, 6, 4f, 0.35f); Destroy(gameObject); }
         }
     }
 }
@@ -291,7 +357,7 @@ namespace M2
             tick -= dt;
             if (tick > 0f) return;
             tick = 1f;
-            FX.Burst(transform.position + UnityEngine.Vector3.up, c, 6, 2f);
+            SkillFX.Smoke(transform.position + UnityEngine.Vector3.up * 0.4f, new UnityEngine.Color(c.r * 0.6f, c.g * 0.8f, c.b * 0.5f, 0.35f), 4, 2.2f, 1.7f, 1.6f, 0.4f);   // v0.16.0: valící se jedovatý dým
             if (owner == null || World.I == null) return;
             foreach (var m in World.I.MonstersInArc(transform.position, UnityEngine.Vector3.forward, Radius, 180f))
                 owner.HitOne(m, mul, 0f, c, 0);

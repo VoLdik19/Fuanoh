@@ -161,10 +161,13 @@ namespace M2
 
         public bool frozen;   // screenshoty: monstrum stojí na místě a nic nedělá
 
+        float waterT;
+
         void Update()
         {
             if (def == null) return;
             if (frozen) { if (rig != null) rig.move01 = 0; return; }
+            if (!dead && rig != null && rig.lodLevel == 0) Water.Step(transform, rig.move01 * 4f, ref waterT, false);   // v0.16.0 (G1)
             var w = World.I;
             if (dead)
             {

@@ -11,6 +11,7 @@ namespace M2
         ExpQuarter, QuestNew, QuestAccept, QuestObjective, QuestComplete,
         StepGrass, StepDirt, StepStone, Hoof, HorseNeigh,
         ChestOpen, DuelStart, DuelWin, DuelLose, PartyJoin, Teleport, WindowOpen, Equip, Potion, PlayerDie,
+        Splash,   // v0.16.0: šplouchnutí při chůzi vodou
     }
 
     /// <summary>Zvukové efekty generované kódem (šum, tóny) – žádné externí soubory.</summary>

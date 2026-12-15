@@ -102,7 +102,7 @@ namespace M2
             WarlordCamp(statics, root, map);
             Nature(statics, map);
 
-            var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(80f, 1f, 80f), Res.Transparent(new Color(0.24f, 0.3f, 0.24f, 0.75f)));
+            var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(80f, 1f, 80f), Water.Material(new Color(0.34f, 0.4f, 0.3f, 0.45f), new Color(0.12f, 0.18f, 0.13f, 0.92f), new Color(0.72f, 0.66f, 0.56f)));
             water.name = "Water Puertono";
             var seal = new GameObject("TempleSeal").AddComponent<TempleSeal>();
             seal.transform.SetParent(root, false);

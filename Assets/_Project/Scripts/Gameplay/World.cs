@@ -395,12 +395,27 @@ namespace M2
                 int lvl = d2 > far * far || m.Map != camMap ? 2 : d2 > 60f * 60f ? 1 : 0;
                 if (m == null || (local != null && local.selected == m)) lvl = 0;
                 m.rig.SetLod(lvl);
+                if (lvl < 2) m.rig.SetDetail(d2 > Rig.DetailNear * Rig.DetailNear && !(local != null && local.selected == m));   // v0.16.0 (G2)
                 // v0.12.1: skryté monstrum, u kterého není žádný hráč (ani vzdálený v MP), úplně uspat – bez Update/LateUpdate.
                 // Mrtvá a vybraná monstra se neuspávají; probudí se, jakmile se hráč přiblíží nebo je uvidí kamera.
                 bool sleep = lvl >= 2 && !m.dead && !AnyAvatarNear(p, 100f);
                 if (m.enabled == sleep) { m.enabled = !sleep; m.rig.enabled = !sleep; }
                 if (sleep) sleeping++;
                 if (d2 < 70f * 70f) nearCam.Add(m);
+            }
+            // v0.16.0 (G2): NPC a ostatní hráči – na dálku bez stínu a s hrubším modelem
+            foreach (var n in npcs)
+            {
+                if (n == null || n.rig == null) continue;
+                Vector3 p = n.transform.position; float dx = p.x - c.x, dz = p.z - c.z;
+                n.rig.SetDetail(dx * dx + dz * dz > Rig.DetailNear * Rig.DetailNear);
+            }
+            foreach (var av in avatars)
+            {
+                var rp = av as RemotePlayer;
+                if (rp == null || rp.rig == null) continue;
+                Vector3 p = rp.transform.position; float dx = p.x - c.x, dz = p.z - c.z;
+                rp.rig.SetDetail(dx * dx + dz * dz > Rig.DetailNear * Rig.DetailNear * 2.2f);   // hráči až dál (lépe vidět výbavu)
             }
         }
 

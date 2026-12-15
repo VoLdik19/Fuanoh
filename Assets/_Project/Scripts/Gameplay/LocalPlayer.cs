@@ -354,166 +354,129 @@ namespace M2
                 case SkillId.ThreeWayCut:
                     FaceNearest(4f);
                     skillDur = 0.9f;
-                    rig.PlayAttack(0, 0.3f);
                     break;
                 case SkillId.SwordSpin:
                     skillDur = 0.8f;
-                    rig.PlaySpin(0.8f);
-                    FX.Ring(transform.position, 4.5f, d.color);
                     break;
                 case SkillId.SwordAura:
                     skillDur = 0.5f;
                     ch.auraTime = 60f + lvl * 4f; ch.auraBonus = ch.SkillScaled(s, 10 + lvl * 4);
                     ch.Changed();
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
                     ch.Msg(Loc.T("Záře čepele: +") + ch.auraBonus + Loc.T(" útok."), d.color);
                     break;
                 case SkillId.Berserk:
                     skillDur = 0.5f;
                     ch.berserkTime = 45f + lvl * 3f; ch.berserkBonus = Mathf.RoundToInt(15 + lvl * 2);
                     ch.Changed();
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
                     ch.Msg(Loc.T("Berserk: +") + ch.berserkBonus + Loc.T(" % rychlost útoku."), d.color);
                     break;
                 case SkillId.Dash:
                     FaceNearest(9f);
                     skillDur = 0.4f;
                     dashDir = transform.forward;
-                    rig.PlayAttack(0, 0.4f);
                     break;
                 // ---- šaman: Dračí moc ----
                 case SkillId.FlyingTalisman:
                     FaceTo(SkillTgtPos, 1f);
                     skillDur = 0.6f;
-                    rig.PlayAttack(4, 0.5f);
                     break;
                 case SkillId.ShootingDragon:
                     FaceTo(SkillTgtPos, 1f);
                     skillDur = 0.9f;
-                    rig.PlayAttack(5, 0.8f);
-                    FX.Burst(transform.position + Vector3.up * 1.5f, d.color, 12, 2f);
                     break;
                 case SkillId.DragonRoar:
                     skillDur = 0.7f;
-                    rig.PlayAttack(5, 0.6f);
                     break;
                 case SkillId.Blessing:
                     skillDur = 0.6f;
-                    rig.PlayAttack(5, 0.5f);
                     ch.blessTime = 60f + lvl * 4f; ch.blessBonus = ch.SkillScaled(s, 10 + lvl * 3);
                     ch.Changed();
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
-                    FX.Ring(transform.position, 2.5f, d.color);
                     ch.Msg(Loc.T("Požehnání: +") + ch.blessBonus + " obrana.", d.color);
                     break;
                 case SkillId.Reflect:
                     skillDur = 0.6f;
-                    rig.PlayAttack(5, 0.5f);
                     ch.reflectTime = 60f + lvl * 3f; ch.reflectPct = Mathf.RoundToInt(10 + lvl * 2);
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
-                    FX.Ring(transform.position, 2.5f, d.color);
                     ch.Msg(Loc.T("Odraz: vracíš ") + ch.reflectPct + Loc.T(" % zranění."), d.color);
                     break;
                 // ---- ninja: atentátník ----
                 case SkillId.Ambush:
                     FaceNearest(4f);
                     skillDur = 0.6f;
-                    rig.PlayAttack(2, 0.5f);
                     break;
                 case SkillId.FastAttack:
                     FaceTo(SkillTgtPos, 1f);
                     skillDur = 0.45f;
                     dashDir = Flat(SkillTgtPos - transform.position).normalized;
                     dashLeft = Mathf.Max(0f, tgt != null ? tgt.Dist(transform.position) - tgt.radius - 1f : Flat(SkillTgtPos - transform.position).magnitude - 1.4f);
-                    rig.PlayAttack(0, 0.4f);
                     break;
                 case SkillId.RollingDagger:
                     skillDur = 0.8f;
-                    rig.PlaySpin(0.8f);
-                    FX.Ring(transform.position, 4f, d.color);
                     break;
                 case SkillId.Stealth:
                     skillDur = 0.4f;
                     ch.stealthTime = 10f + lvl * 0.75f;
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
                     ch.Msg(Loc.T("Kamufláž: ") + Mathf.RoundToInt(ch.stealthTime) + Loc.T(" s neviditelnosti."), d.color);
                     break;
                 case SkillId.PoisonCloud:
                     skillDur = 0.5f;
-                    rig.PlayAttack(1, 0.4f);
                     PoisonCloud.Create(transform.position + transform.forward * 2.5f, this, 0.45f + lvl * 0.03f, 6f, d.color);
                     break;
                 // ---- sura: magické zbraně ----
                 case SkillId.FingerStrike:
                     FaceTo(SkillTgtPos, 1f);
                     skillDur = 0.5f;
-                    rig.PlayAttack(4, 0.45f);
                     break;
                 case SkillId.DragonSwirl:
                     skillDur = 0.8f;
-                    rig.PlaySpin(0.8f);
-                    FX.Ring(transform.position, 4.5f, d.color);
                     break;
                 case SkillId.EnchantedBlade:
                     skillDur = 0.6f;
-                    rig.PlayAttack(5, 0.5f);
                     ch.bladeTime = 60f + lvl * 3f; ch.bladeBonus = ch.SkillScaled(s, 8 + lvl * 3); ch.bladeSteal = 2 + Mathf.FloorToInt(lvl / 4f);
                     ch.Changed();
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
                     ch.Msg(Loc.T("Pijavá čepel: +") + ch.bladeBonus + Loc.T(" útok, ") + ch.bladeSteal + Loc.T(" % zranění jako HP."), d.color);
                     break;
                 case SkillId.Fear:
                     skillDur = 0.6f;
-                    rig.PlayAttack(5, 0.5f);
                     ch.fearTime = 60f + lvl * 3f; ch.fearPct = Mathf.Min(40, Mathf.RoundToInt(10 + lvl));
-                    FX.Ring(transform.position, 6f, d.color);
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 4f);
                     ch.Msg(Loc.T("Strach: nepřátelé ti dávají o ") + ch.fearPct + Loc.T(" % menší zranění."), d.color);
                     break;
                 case SkillId.EnchantedArmor:
                     skillDur = 0.6f;
-                    rig.PlayAttack(5, 0.5f);
                     ch.armorTime = 60f + lvl * 4f; ch.armorBonus = ch.SkillScaled(s, 12 + lvl * 3);
                     ch.Changed();
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
-                    FX.Ring(transform.position, 2.5f, d.color);
                     ch.Msg(Loc.T("Runový krunýř: +") + ch.armorBonus + " obrana.", d.color);
                     break;
                 case SkillId.DragonAid:
                     skillDur = 0.6f;
-                    rig.PlayAttack(5, 0.5f);
                     ch.dragonAidTime = 60f + lvl * 4f; ch.dragonAidBonus = Mathf.RoundToInt(5 + lvl);
                     ch.Changed();
-                    FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
-                    FX.Ring(transform.position, 2.5f, d.color);
                     ch.Msg(Loc.T("Bystré oko: +") + ch.dragonAidBonus + Loc.T(" % kritický zásah."), d.color);
                     break;
                 // ---- druhé skupiny ----
-                case SkillId.SpiritStrike: FaceNearest(8f); skillDur = 0.6f; rig.PlayAttack(2, 0.5f); break;
-                case SkillId.Bash: FaceNearest(4f); skillDur = 0.6f; rig.PlayAttack(2, 0.5f); break;
-                case SkillId.Stump: skillDur = 0.6f; rig.PlayAttack(2, 0.5f); break;
-                case SkillId.SwordStrike: FaceNearest(5f); skillDur = 0.5f; rig.PlayAttack(0, 0.45f); break;
+                case SkillId.SpiritStrike: FaceNearest(8f); skillDur = 0.6f; break;
+                case SkillId.Bash: FaceNearest(4f); skillDur = 0.6f; break;
+                case SkillId.Stump: skillDur = 0.6f; break;
+                case SkillId.SwordStrike: FaceNearest(5f); skillDur = 0.5f; break;
                 case SkillId.StrongBody: BuffSkill(d, Character.BuffStat.Defense, ch.SkillScaled(s, 15 + lvl * 3), 60f + lvl * 4f, " obrana"); break;
                 case SkillId.LightningThrow:
                 case SkillId.DarkStrike:
-                    FaceTo(SkillTgtPos, 1f); skillDur = 0.6f; rig.PlayAttack(4, 0.5f); break;
+                    FaceTo(SkillTgtPos, 1f); skillDur = 0.6f; break;
                 case SkillId.FireArrow:
                 case SkillId.PoisonArrow:
                     // výstřel z luku v polovině dovednosti (0,3 s) = 45 % animace
-                    FaceTo(SkillTgtPos, 1f); skillDur = 0.6f; rig.PlayAttack(6, 0.3f / 0.45f); break;
+                    FaceTo(SkillTgtPos, 1f); skillDur = 0.6f; break;
                 case SkillId.SummonLightning:
-                    FaceTo(SkillTgtPos, 1f); skillDur = 0.8f; rig.PlayAttack(5, 0.7f); break;
+                    FaceTo(SkillTgtPos, 1f); skillDur = 0.8f; break;
                 case SkillId.ArrowShower:
-                    FaceTo(SkillTgtPos, 1f); skillDur = 0.8f; rig.PlayAttack(6, 0.4f / 0.45f); break;
-                case SkillId.RepetitiveShot: FaceTo(SkillTgtPos, 1f); skillDur = 0.9f; rig.PlayAttack(6, 0.18f / 0.45f); break;
-                case SkillId.LightningClaw: skillDur = 0.6f; rig.PlayAttack(5, 0.5f); break;
-                case SkillId.FlameStrike: FaceNearest(5f); skillDur = 0.6f; rig.PlayAttack(5, 0.5f); break;
+                    FaceTo(SkillTgtPos, 1f); skillDur = 0.8f; break;
+                case SkillId.RepetitiveShot: FaceTo(SkillTgtPos, 1f); skillDur = 0.9f; break;
+                case SkillId.LightningClaw: skillDur = 0.6f; break;
+                case SkillId.FlameStrike: FaceNearest(5f); skillDur = 0.6f; break;
                 case SkillId.Cure:
                     {
-                        skillDur = 0.5f; rig.PlayAttack(5, 0.45f);
+                        skillDur = 0.5f;
                         float heal = ch.SkillScaled(s, 300 + lvl * 60);
                         ch.hp = Mathf.Min(ch.stats.maxHP, ch.hp + heal);
-                        FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
                         FX.Number(transform.position + Vector3.up * 2.3f, "+" + Mathf.RoundToInt(heal), new Color(0.4f, 1f, 0.4f), 1f);
                     }
                     break;
@@ -522,14 +485,16 @@ namespace M2
                 case SkillId.FeatherWalk: BuffSkill(d, Character.BuffStat.MoveSpeed, Mathf.RoundToInt(20 + lvl * 2), 30f + lvl * 2f, Loc.T(" % rychlost pohybu")); break;
                 case SkillId.DarkProtection: BuffSkill(d, Character.BuffStat.DamageReduce, Mathf.Min(35, Mathf.RoundToInt(10 + lvl)), 60f + lvl * 3f, Loc.T(" % menší přijaté zranění")); break;
                 case SkillId.FlameSpirit:
-                    skillDur = 0.6f; rig.PlayAttack(5, 0.5f);
+                    skillDur = 0.6f;
                     FlameSpirit.Create(this, SkillMul(s), 10f, d.color);
                     break;
                 case SkillId.DarkOrb:
-                    FaceNearest(12f); skillDur = 0.5f; rig.PlayAttack(4, 0.45f);
+                    FaceNearest(12f); skillDur = 0.5f;
                     DarkOrb.Create(this, HandPos, transform.forward, SkillMul(s), d.color);
                     break;
             }
+            rig.PlaySkill(s, skillDur);   // v0.16.0 (G3): každá dovednost má vlastní pohyb
+            SkillFX.Play(rig, s, d.color, skillDur);   // v0.16.0: efekty načasované podle animace
             skillT = 0f;
             Sfx.Play(Sfx.ForSkill(s), 0.9f);
             Net.I?.SendFx(this, (int)s + 10);
@@ -582,7 +547,6 @@ namespace M2
                         while (skillHitsDone < should)
                         {
                             skillHitsDone++;
-                            if (skillHitsDone < 3) rig.PlayAttack(skillHitsDone, 0.3f);
                             DoHits(3.2f, 70f, SkillMul(activeSkill), 0.6f, DB.Skills[0].color, 8);
                         }
                     }
@@ -775,10 +739,17 @@ namespace M2
         }
 
         // ---------- kroky podle povrchu ----------
-        float stepT;
+        float stepT, waterT;
 
         void StepSounds(float dt, bool moving)
         {
+            // v0.16.0 (G1): ve vodě místo kroků šplouchání (kapky, kruhy na hladině, zvuk); ve stoje jen kruhy
+            if (!Mounted && Water.DepthAt(transform.position) > 0.05f)
+            {
+                Water.Step(transform, moving ? 4f * Mathf.Max(60f, ch.stats.moveSpeed) / 100f : 0f, ref waterT, true);
+                stepT = 0.1f;
+                return;
+            }
             if (!moving) { stepT = Mathf.Min(stepT, 0.08f); return; }
             stepT -= dt;
             if (stepT > 0f) return;
@@ -1004,13 +975,28 @@ namespace M2
             return 0f;
         }
 
+        /// <summary>v0.16.0: aktivní buffy jako bitová maska (pořadí HumanoidRig.BuffBits) – pro aury na postavě a síť.</summary>
+        public int BuffFxMask()
+        {
+            if (ch == null) return 0;
+            int m = 0;
+            void B(SkillId id) { int i = System.Array.IndexOf(HumanoidRig.BuffBits, id); if (i >= 0) m |= 1 << i; }
+            if (ch.auraTime > 0f) B(SkillId.SwordAura);
+            if (ch.berserkTime > 0f) B(SkillId.Berserk);
+            if (ch.blessTime > 0f) B(SkillId.Blessing);
+            if (ch.reflectTime > 0f) B(SkillId.Reflect);
+            if (ch.dragonAidTime > 0f) B(SkillId.DragonAid);
+            if (ch.bladeTime > 0f) B(SkillId.EnchantedBlade);
+            if (ch.fearTime > 0f) B(SkillId.Fear);
+            if (ch.armorTime > 0f) B(SkillId.EnchantedArmor);
+            foreach (var b in ch.buffs) B(b.skill);
+            return m;
+        }
+
         void BuffSkill(SkillDef d, Character.BuffStat st, int value, float time, string what)
         {
             skillDur = 0.5f;
-            rig.PlayAttack(5, 0.45f);
             ch.AddBuff(d.id, st, value, time);
-            FX.Burst(transform.position + Vector3.up, d.color, 25, 3f);
-            FX.Ring(transform.position, 2.5f, d.color);
             ch.Msg(d.name + ": +" + value + what + " (" + Mathf.RoundToInt(time) + " s).", d.color);
         }
 
@@ -1029,7 +1015,6 @@ namespace M2
                 while (skillHitsDone < should)
                 {
                     skillHitsDone++;
-                    if (skillHitsDone < 3) rig.PlayAttack(6, 0.27f / 0.45f); // další natažení – výstřel přesně v čase dalšího šípu
                     FX.Arrow(BowPos, tp + Vector3.up);
                     if (tgtOk) HitSkillTarget(mul, 0.1f, c, 3);
                 }
@@ -1040,12 +1025,11 @@ namespace M2
             switch (s)
             {
                 case SkillId.SpiritStrike:
-                    for (int i = 1; i <= 8; i++) FX.Burst(transform.position + transform.forward * i + Vector3.up * 0.8f, c, 3, 2f);
                     foreach (var m in World.I.MonstersInArc(transform.position, transform.forward, 8f, 20f)) HitOne(m, mul, 0.8f, c, 6);
                     DuelHits(transform.position, 8f, 20f, mul);
                     break;
                 case SkillId.Bash: DoHits(3.2f, 50f, mul, 3f, c, 12); break;
-                case SkillId.Stump: FX.Ring(transform.position, 4.5f, c); FX.Burst(transform.position, c, 20, 5f); AreaHits(transform.position, 4.5f, mul, 1.5f, c, 4); break;
+                case SkillId.Stump: AreaHits(transform.position, 4.5f, mul, 1.5f, c, 4); break;
                 case SkillId.SwordStrike: DoHits(5f, 75f, mul, 0.8f, c, 6); break;
                 case SkillId.LightningThrow:
                     FX.Bolt(HandPos, tp + Vector3.up, c, 0.3f, 0.2f, 0f);
@@ -1068,7 +1052,6 @@ namespace M2
                     AreaHits(tp, 4f, mul, 0.5f, c, 6);
                     break;
                 case SkillId.LightningClaw:
-                    FX.Ring(transform.position, 4.5f, c);
                     for (int i = 0; i < 4; i++) FX.Lightning(transform.position + Quaternion.Euler(0, i * 90f + 45f, 0) * Vector3.forward * 3f, c);
                     AreaHits(transform.position, 4.5f, mul, 1f, c, 4);
                     break;
@@ -1084,7 +1067,7 @@ namespace M2
                 case SkillId.FireArrow:
                     FX.Arrow(BowPos, tp + Vector3.up);
                     FX.Bolt(BowPos, tp + Vector3.up, c, 0.3f, 0.3f, 0f);
-                    FX.Ring(tp, 2.5f, c);
+                    SkillFX.At(0.12f, this, () => { SkillFX.Flash(tp + Vector3.up * 0.8f, c, 2.2f, 0.35f); SkillFX.Ground(tp, c, 0.5f, 2.5f, 1.4f, 1); SkillFX.Wall(tp, c, 0.4f, 2.5f, 0.8f, 0.45f); SkillFX.Sparks(tp + Vector3.up * 0.4f, c, 14, 5f, 0.6f, Vector3.up, 1.2f, 3f); });
                     AreaHits(tp, 2.5f, mul, 0.8f, c, 10);
                     break;
                 case SkillId.PoisonArrow:
@@ -1097,7 +1080,6 @@ namespace M2
                     if (tgtOk) HitSkillTarget(mul, 0.5f, c, 10);
                     break;
                 case SkillId.FlameStrike:
-                    for (int i = 1; i <= 5; i++) FX.Burst(transform.position + transform.forward * i + Vector3.up * 0.5f, c, 5, 3f);
                     DoHits(5.5f, 60f, mul, 1f, c, 6);
                     break;
             }
@@ -1224,6 +1206,7 @@ namespace M2
             QuestTick(Time.deltaTime);
             if (pvpTarget != null && (pvpTarget.playerId != Social.duelWith || pvpTarget.IsDead)) pvpTarget = null;
             for (int i = 0; i < skillCd.Length; i++) if (skillCd[i] > 0f) skillCd[i] -= dt;
+            rig.SetBuffFx(BuffFxMask());   // v0.16.0: viditelné buffy
             if (Hidden != ghostShown) { ghostShown = Hidden; rig.SetGhost(ghostShown, 0.3f); Net.I?.SendPlayerState(this, true); }
             playAcc += dt; if (playAcc >= 1f) { playAcc -= 1f; ch.data.playTimeSeconds++; }
 
@@ -1499,29 +1482,24 @@ namespace M2
                 var sd = DB.Skills[Mathf.Clamp(fx - 10, 0, (int)SkillId.Count - 1)];
                 Sfx.Play(Sfx.ForSkill((SkillId)Mathf.Clamp(fx - 10, 0, (int)SkillId.Count - 1)), 0.7f, t.position);
                 Vector3 far = t.position + t.forward * 10f + Vector3.up;
+                r.PlaySkill(sd.id, HumanoidRig.SkillAnimDur(sd.id));
+                SkillFX.Play(r, sd.id, sd.color, HumanoidRig.SkillAnimDur(sd.id));
                 switch (sd.fx)
                 {
-                    case 1: r.PlayAttack(4, 0.45f); FX.Bolt(hand, far, sd.color, 0.35f, 0.5f, 0.2f); break;
-                    case 2: r.PlayAttack(5, 0.45f); FX.Ring(t.position, 4.5f, sd.color); break;
-                    case 3: r.PlayAttack(5, 0.45f); FX.Ring(t.position, 2.5f, sd.color); break;
-                    case 4: r.PlayAttack(6, 0.6f); FX.Arrow(hand, far); break;
-                    default: r.PlayAttack(2, 0.45f); break;
+                    case 1: FX.Bolt(hand, far, sd.color, 0.35f, 0.5f, 0.2f); break;
+                    case 4: FX.Arrow(hand, far); break;
                 }
-                FX.Burst(t.position + Vector3.up, sd.color, 10, 3f);
             }
             else if (fx == 4) { r.PlayAttack(4, 0.5f); FX.Bolt(hand, t.position + t.forward * 9f + Vector3.up, new Color(0.6f, 0.9f, 1f), 0.28f, 0.5f, 0.2f); }
-            else if (fx == 10 + (int)SkillId.SwordSpin) { r.PlaySpin(0.8f); FX.Ring(t.position, 4.5f, DB.Skills[1].color); }
+            else if (fx == 10 + (int)SkillId.SwordSpin) { r.PlaySkill(SkillId.SwordSpin, 0.8f); SkillFX.Play(r, SkillId.SwordSpin, DB.Skills[(int)SkillId.SwordSpin].color, 0.8f); }
             else if (fx >= 10)
             {
                 var s = (SkillId)Mathf.Clamp(fx - 10, 0, (int)SkillId.Count - 1);
                 var c = DB.Skills[(int)s].color;
-                bool spin = s == SkillId.RollingDagger || s == SkillId.DragonSwirl;
-                if (spin) { r.PlaySpin(0.8f); FX.Ring(t.position, 4.5f, c); }
-                else r.PlayAttack(s >= SkillId.FlyingTalisman && s <= SkillId.DragonAid || s >= SkillId.EnchantedBlade ? 5 : 0, 0.45f);
+                r.PlaySkill(s, HumanoidRig.SkillAnimDur(s));
+                SkillFX.Play(r, s, c, HumanoidRig.SkillAnimDur(s));
                 if (s == SkillId.FlyingTalisman || s == SkillId.ShootingDragon || s == SkillId.FingerStrike) FX.Bolt(hand, t.position + t.forward * 10f + Vector3.up, c, s == SkillId.ShootingDragon ? 0.6f : 0.35f, 1f, 0.3f);
-                else if (s == SkillId.DragonRoar) FX.Ring(t.position, 5.5f, c);
                 else if (s == SkillId.PoisonCloud) PoisonCloud.Create(t.position + t.forward * 2.5f, null, 0f, 6f, c);
-                FX.Burst(t.position + Vector3.up, c, 12, 3f);
             }
         }
     }

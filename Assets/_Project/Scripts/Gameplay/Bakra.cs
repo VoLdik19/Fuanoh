@@ -83,7 +83,7 @@ namespace M2
             w.npcs.Add(Npc.Create(root, NpcKind.Villager, Loc.T("Obyvatel Sodenu"), G(-4f, -9f), 160f, new Color(0.6f, 0.55f, 0.35f), null, "npc_soden_resident"));
 
             Nature(statics, map);
-            var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(50f, 1f, 50f), Res.Transparent(new Color(0.25f, 0.42f, 0.5f, 0.7f)));
+            var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(50f, 1f, 50f), Water.Material(new Color(0.36f, 0.52f, 0.52f, 0.35f), new Color(0.1f, 0.26f, 0.32f, 0.9f), new Color(0.7f, 0.74f, 0.78f)));
             water.name = Loc.T("Water Soden");
             MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);

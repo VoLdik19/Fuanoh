@@ -42,10 +42,17 @@ namespace M2.EditorTools
     /// <summary>v0.15.0 (O1): modely prostředí musí být čitelné z kódu, aby je šlo za běhu sloučit (MeshMerge).</summary>
     public class PropModelRules : UnityEditor.AssetPostprocessor
     {
+        // v0.16.0: vyšší verze = Unity modely jednou znovu naimportuje (jinak by staré importy zůstaly bez Mesh LOD)
+        public override uint GetVersion() => 2;
+
         void OnPreprocessModel()
         {
-            if (!assetPath.Replace('\\', '/').Contains("/Resources/Models/Props/")) return;
-            ((UnityEditor.ModelImporter)assetImporter).isReadable = true;
+            string p = assetPath.Replace('\\', '/');
+            var mi = (UnityEditor.ModelImporter)assetImporter;
+            if (p.Contains("/Resources/Models/Props/")) mi.isReadable = true;
+            // v0.16.0 (G2): monstra, zvířata, NPC, postavy, kameny Fuanoh, zbraně a výbava dostanou zjednodušené úrovně (Mesh LOD)
+            foreach (var f in new[] { "/Models/Animals/", "/Models/Humans/", "/Models/Stones/", "/Models/Weapons/", "/Models/Gear/" })
+                if (p.Contains("/Resources" + f)) { mi.generateMeshLods = true; break; }
         }
     }
 }
