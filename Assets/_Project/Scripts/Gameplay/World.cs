@@ -51,35 +51,155 @@ namespace M2
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var bt = new System.Text.StringBuilder();
             void Lap(string n) { bt.Append(n).Append('=').Append(sw.ElapsedMilliseconds).Append(" ms  "); sw.Restart(); }
+            StopBackgroundBuild();
             WorldMap.All.Clear();
+            Instancer.Clear();
             maps = new WorldMap[5];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám
+            mapBuilt = new bool[maps.Length];
             for (int i = 0; i < maps.Length; i++)
             {
                 var go = new GameObject("Map " + i);
                 go.transform.SetParent(transform, false);
                 maps[i] = go.AddComponent<WorldMap>();
-                maps[i].Build(i);
-                Lap("map" + i);
+                maps[i].Prepare(i);
             }
+            OrcValleyBuilder.Precompute(maps[WorldMap.ValleyIndex]);   // statické polohy údolí i bez stavby
+            Lap("prepare");
             map = maps[0];
-            VillageBuilder.Build(transform, this);
-            Lap("reeka");
-            BakraBuilder.Build(transform, this, maps[1]);
-            Lap("soden");
-            Portal.Create(transform, maps[0].portalPos, maps[1].portalPos, Loc.T("Brána do Sodenu"));
-            Portal.Create(transform, maps[1].portalPos, maps[0].portalPos, Loc.T("Brána do Reeky"));
-            Dungeon.Build(transform, this);
-            Lap("dungeon");
-            OrcValleyBuilder.Build(transform, this, maps[WorldMap.ValleyIndex]);
-            Lap("valley");
-            Temple.Build(transform, this);
-            Lap("temple");
-            GfxQuality.TagDecor(transform);
-            GfxQuality.Apply();
-            MapCulling.Collect(transform);
-            Lap("decor");
+            // v0.17.0 (O2): při startu jen Reeka (pozadí menu); ostatní mapy až při vstupu (EnsureMap)
+            if (BuildAllAtStart) EnsureAll(); else EnsureMap(0);
+            bt.Append(LazyTimes);
             BuildTimes = bt.ToString() + " sinceAppStart=" + (Time.realtimeSinceStartup * 1000f).ToString("0") + " ms";
         }
+
+        /// <summary>v0.17.0 (O2): přepínač -allmaps (srovnání a dedikovaný server) – postaví všechny mapy hned.</summary>
+        public static bool BuildAllAtStart;
+        public bool[] mapBuilt;
+        /// <summary>Časy staveb map (ms) – start i dostavěné za běhu.</summary>
+        public static string LazyTimes = "";
+        public static int MapsBuilt;
+
+        public void EnsureMapAt(Vector3 p) { var m = WorldMap.At(p); if (m != null) EnsureMap(m.index); }
+
+        public void EnsureAll() { for (int i = 0; i < maps.Length; i++) EnsureMap(i); }
+
+        /// <summary>Postaví mapu i (terén, vesnici / podzemí / údolí / chrám, NPC, portály), pokud ještě není.</summary>
+        public void EnsureMap(int i)
+        {
+            if (maps == null || i < 0 || i >= maps.Length || mapBuilt[i]) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (bgMap == i && bgTask != null)
+            {   // v0.17.0 (O3): mapa se právě staví na pozadí – dokončit hned
+                if (!maps[i].Built) maps[i].ApplyTerrain(bgTask.Result, false);
+                bgBake?.Wait();
+                maps[i].AddCollider();
+                bgTask = null; bgBake = null; bgMap = -1;
+            }
+            else if (!maps[i].Built) maps[i].Build(i);
+            else maps[i].AddCollider();
+            BuildContent(i, sw, sw.ElapsedMilliseconds, "");
+        }
+
+        /// <summary>Obsah mapy (vesnice / podzemí / údolí / chrám, NPC, portály) – terén už stojí.</summary>
+        void BuildContent(int i, System.Diagnostics.Stopwatch sw, long terrain, string tag)
+        {
+            mapBuilt[i] = true;
+            long c0 = sw.ElapsedMilliseconds;
+            var root = new GameObject("Built " + i).transform;
+            root.SetParent(transform, false);
+            switch (i)
+            {
+                case 0:
+                    VillageBuilder.Build(root, this);
+                    Portal.Create(root, maps[0].portalPos, maps[1].portalPos, Loc.T("Brána do Sodenu"));
+                    break;
+                case 1:
+                    BakraBuilder.Build(root, this, maps[1]);
+                    Portal.Create(root, maps[1].portalPos, maps[0].portalPos, Loc.T("Brána do Reeky"));
+                    break;
+                case 2: Dungeon.Build(root, this); break;
+                case WorldMap.ValleyIndex: OrcValleyBuilder.Build(root, this, maps[WorldMap.ValleyIndex]); break;
+                case 4: Temple.Build(root, this); break;
+            }
+            long content = sw.ElapsedMilliseconds - c0;
+            GfxQuality.TagDecor(root);
+            GfxQuality.Apply();
+            MapCulling.Collect(transform);
+            MapsBuilt++;
+            LazyTimes += "build" + i + tag + "=" + sw.ElapsedMilliseconds + " ms (terén " + terrain + ", obsah " + content + ")  ";
+            if (content > MaxContentMs) MaxContentMs = content;
+        }
+
+        public static long MaxContentMs;
+
+        // ------------------------------------------------------------------ v0.17.0 (O3): stavba na pozadí
+        public static bool Background = true;
+        int bgMap = -1;
+        System.Threading.Tasks.Task<WorldMap.TerrainArrays> bgTask;
+        System.Threading.Tasks.Task bgBake;
+        Coroutine bgRun;
+        /// <summary>Kolik map se dostavělo na pozadí (testy).</summary>
+        public static int BackgroundBuilt;
+
+        /// <summary>Po vstupu do hry dostavět ostatní mapy postupně na pozadí: terén na pracovních vláknech, kolize se peče
+        /// na vlákně (Physics.BakeMesh), obsah mapy v jednom snímku, mezi mapami pauza. Nejdřív mapa za nejbližším portálem.</summary>
+        public void StartBackgroundBuild(System.Func<Vector3> playerPos)
+        {
+            if (!Background || BuildAllAtStart || bgRun != null) return;
+            bgRun = StartCoroutine(BackgroundRoutine(playerPos));
+        }
+
+        public void StopBackgroundBuild()
+        {
+            if (bgRun != null) StopCoroutine(bgRun);
+            bgRun = null;
+            if (bgTask != null) { try { bgTask.Wait(); bgBake?.Wait(); } catch { } }
+            bgTask = null; bgBake = null; bgMap = -1;
+        }
+
+        int NextBackgroundMap(Vector3 p)
+        {
+            var here = WorldMap.At(p);
+            int cur = here != null ? here.index : 0;
+            // pořadí podle toho, kam se nejspíš půjde: Reeka ↔ Soden portálem, pak údolí, podzemí, chrám
+            int[] order = cur == 1 ? new[] { 0, 3, 2, 4 } : cur == WorldMap.ValleyIndex ? new[] { 4, 0, 1, 2 } : cur == 4 ? new[] { 3, 0, 1, 2 } : new[] { 1, 3, 2, 4, 0 };
+            foreach (int i in order) if (i >= 0 && i < maps.Length && !mapBuilt[i]) return i;
+            for (int i = 0; i < maps.Length; i++) if (!mapBuilt[i]) return i;
+            return -1;
+        }
+
+        System.Collections.IEnumerator BackgroundRoutine(System.Func<Vector3> playerPos)
+        {
+            yield return new WaitForSeconds(BackgroundDelay);
+            while (true)
+            {
+                int i = NextBackgroundMap(playerPos());
+                if (i < 0) break;
+                var map = maps[i];
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                bgMap = i;
+                bgTask = System.Threading.Tasks.Task.Run(() => map.ComputeTerrain());
+                while (bgTask != null && !bgTask.IsCompleted) yield return null;
+                if (bgTask == null || mapBuilt[i]) { yield return null; continue; }   // mezitím postaveno přes EnsureMap
+                if (bgTask.IsFaulted) { Debug.LogException(bgTask.Exception); bgTask = null; bgMap = -1; EnsureMap(i); continue; }
+                map.ApplyTerrain(bgTask.Result, false);
+                long terrain = sw.ElapsedMilliseconds;
+                yield return null;
+                var meshId = map.TerrainMesh.GetEntityId();
+                bgBake = System.Threading.Tasks.Task.Run(() => Physics.BakeMesh(meshId, false));
+                while (bgBake != null && !bgBake.IsCompleted) yield return null;
+                if (mapBuilt[i]) { yield return null; continue; }
+                map.AddCollider();
+                bgTask = null; bgBake = null; bgMap = -1;
+                yield return null;
+                BuildContent(i, sw, terrain, "bg");
+                BackgroundBuilt++;
+                yield return new WaitForSeconds(BackgroundGap);
+            }
+            bgRun = null;
+        }
+
+        public static float BackgroundDelay = 2f, BackgroundGap = 1.5f;
 
         // ---------- Avatary ----------
         public void Register(Avatar a) { if (!avatars.Contains(a)) avatars.Add(a); }
@@ -122,7 +242,7 @@ namespace M2
             var d = DB.Mob(defId);
             if (d == null) return null;
             var go = new GameObject(d.name);
-            go.transform.SetParent(mobRoot, false);
+            if (!RigJobs.Enabled) go.transform.SetParent(mobRoot, false);   // v0.17.0 (O2): s joby samostatný kořen → víc vláken
             var m = go.AddComponent<Monster>();
             int id = forceId > 0 ? forceId : nextMobId++;
             m.Init(id, d, pos, g);
@@ -169,6 +289,22 @@ namespace M2
             return best;
         }
 
+        /// <summary>v0.17.0 (G1): jiskry zásahu podle zbraně útočníka (místo kostiček).</summary>
+        public static void HitFx(Vector3 pos, Avatar attacker, bool crit)
+        {
+            int kind = -1; Color wc = Color.white; Vector3 dir = Vector3.forward;
+            if (attacker != null)
+            {
+                dir = pos - attacker.transform.position;
+                if (attacker is LocalPlayer lp)
+                {
+                    var w = lp.ch.data.equipment[0]?.Def;
+                    if (w != null) { kind = w.weaponKind; wc = w.color; }
+                }
+            }
+            SkillFX.HitSpark(pos, dir, kind, wc, crit);
+        }
+
         /// <summary>Lokální hráč zasáhl monstrum. Na klientovi se zásah posílá hostu.</summary>
         public void HitMonster(Monster m, int dmg, bool crit, Avatar attacker, float knock)
         {
@@ -176,7 +312,7 @@ namespace M2
             FX.Number(m.transform.position + Vector3.up * (m.def.isMetin ? 4.5f : 1.8f * m.def.scale), dmg.ToString(), crit ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.95f, 0.8f), crit ? 1.4f : 1f);
             Sfx.Play(crit ? SfxId.Crit : SfxId.Hit, 0.8f);
             if (attacker is LocalPlayer) CameraRig.Shake(crit ? 0.1f : 0.035f);
-            FX.Burst(m.transform.position + Vector3.up * 1f, crit ? new Color(1f, 0.4f, 0.2f) : new Color(1f, 0.9f, 0.6f), crit ? 10 : 5, 4f);
+            HitFx(m.transform.position + Vector3.up * (m.def.isMetin ? 1.6f : 1f * m.def.scale), attacker, crit);
             if (authority) m.ApplyDamage(dmg, attacker, knock);
             else
             {

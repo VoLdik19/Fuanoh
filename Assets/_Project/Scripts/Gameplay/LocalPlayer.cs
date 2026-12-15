@@ -136,6 +136,7 @@ namespace M2
 
         public void TeleportTo(Vector3 p, float rotY)
         {
+            World.I?.EnsureMapAt(p);   // v0.17.0 (O2): cílová mapa se postaví při prvním vstupu
             cc.enabled = false;
             p.y = WorldMap.HeightAt(p.x, p.z) + 0.1f;
             transform.position = p;
@@ -711,7 +712,7 @@ namespace M2
             o.rig.Flash();
             Sfx.Play(crit ? SfxId.Crit : SfxId.Hit, 0.8f);
             CameraRig.Shake(crit ? 0.1f : 0.035f);
-            FX.Burst(o.Pos + Vector3.up, crit ? new Color(1f, 0.4f, 0.2f) : new Color(1f, 0.9f, 0.6f), crit ? 10 : 5, 4f);
+            World.HitFx(o.Pos + Vector3.up, this, crit);   // v0.17.0 (G1)
             lastCombatTime = Time.time;
         }
 
@@ -1177,6 +1178,7 @@ namespace M2
                 else
                 {
                     bool finisher = combo == 3;
+                    if (finisher) SkillFX.Finisher(transform, rig.BasicTrailColor);   // v0.17.0 (G1)
                     DoHits(finisher ? 3.2f : 2.9f, 65f, finisher ? 1.35f : 1f, finisher ? 1.2f : 0.25f, new Color(1f, 1f, 0.9f), 0);
                 }
             }

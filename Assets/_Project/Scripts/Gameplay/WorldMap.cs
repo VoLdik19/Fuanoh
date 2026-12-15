@@ -285,6 +285,7 @@ namespace M2
         public float Height(float x, float z)
         {
             x -= origin.x; z -= origin.z;
+            if (heights == null) return RawHeight(x, z);   // v0.17.0 (O2): mapa ještě není postavená
             float fx = (x + half) / cell, fz = (z + half) / cell;
             int ix = Mathf.Clamp((int)fx, 0, res - 2), iz = Mathf.Clamp((int)fz, 0, res - 2);
             float tx = Mathf.Clamp01(fx - ix), tz = Mathf.Clamp01(fz - iz);
@@ -386,39 +387,72 @@ namespace M2
             foreach (var z in zones) z.map = this;
         }
 
-        public void Build(int idx)
+        /// <summary>v0.17.0 (O2): jen popis mapy (jméno, spawn, zóny, výška z RawHeight) – levné, dělá se pro všechny mapy při startu.</summary>
+        public void Prepare(int idx)
         {
             Configure(idx);
             if (idx == 0) I = this;
             if (!All.Contains(this)) All.Add(this);
             All.Sort((a, b) => a.index.CompareTo(b.index));
             cell = size / (res - 1);
-            heights = new float[res, res];
-            var verts = new Vector3[res * res];
-            var uvs = new Vector2[res * res];
-            for (int z = 0; z < res; z++)
-                for (int x = 0; x < res; x++)
+        }
+
+        /// <summary>Terén je postavený (mesh, textura, kolize, minimapa).</summary>
+        public bool Built => heights != null;
+
+        /// <summary>v0.17.0 (O3): pole terénu spočítaná mimo hlavní vlákno.</summary>
+        public class TerrainArrays { public float[,] heights; public Vector3[] verts; public Vector2[] uvs; public int[] tris; }
+
+        /// <summary>Výšky, vrcholy a trojúhelníky terénu – čistá matematika, smí běžet na pracovním vlákně (řádky paralelně).</summary>
+        public TerrainArrays ComputeTerrain()
+        {
+            int n = res;
+            var d = new TerrainArrays { heights = new float[n, n], verts = new Vector3[n * n], uvs = new Vector2[n * n], tris = new int[(n - 1) * (n - 1) * 6] };
+            System.Threading.Tasks.Parallel.For(0, n, z =>
+            {
+                for (int x = 0; x < n; x++)
                 {
                     float lx = -half + x * cell, lz = -half + z * cell;
                     float h = RawHeight(lx, lz);
-                    heights[x, z] = h;
-                    verts[z * res + x] = new Vector3(lx, h, lz);
-                    uvs[z * res + x] = new Vector2(x / (float)(res - 1), z / (float)(res - 1));
+                    d.heights[x, z] = h;
+                    d.verts[z * n + x] = new Vector3(lx, h, lz);
+                    d.uvs[z * n + x] = new Vector2(x / (float)(n - 1), z / (float)(n - 1));
                 }
-            var tris = new int[(res - 1) * (res - 1) * 6];
+            });
             int ti = 0;
-            for (int z = 0; z < res - 1; z++)
-                for (int x = 0; x < res - 1; x++)
+            for (int z = 0; z < n - 1; z++)
+                for (int x = 0; x < n - 1; x++)
                 {
-                    int a = z * res + x, b = a + 1, c = a + res, d = c + 1;
-                    tris[ti++] = a; tris[ti++] = c; tris[ti++] = b;
-                    tris[ti++] = b; tris[ti++] = c; tris[ti++] = d;
+                    int a = z * n + x, b = a + 1, c = a + n, e = c + 1;
+                    d.tris[ti++] = a; d.tris[ti++] = c; d.tris[ti++] = b;
+                    d.tris[ti++] = b; d.tris[ti++] = c; d.tris[ti++] = e;
                 }
+            return d;
+        }
+
+        public void Build(int idx)
+        {
+            if (All.Count == 0 || !All.Contains(this) || index != idx) Prepare(idx);
+            ApplyTerrain(ComputeTerrain(), true);
+        }
+
+        GameObject terrainGo;
+        public Mesh TerrainMesh { get; private set; }
+        /// <summary>Kolize terénu (mesh už upečený jinde, např. na pracovním vlákně přes Physics.BakeMesh).</summary>
+        public void AddCollider() { if (terrainGo != null && terrainGo.GetComponent<MeshCollider>() == null) terrainGo.AddComponent<MeshCollider>().sharedMesh = TerrainMesh; }
+
+        /// <summary>Hlavní vlákno: mesh, textura, materiál, minimapa (a kolize, když collider = true).</summary>
+        public void ApplyTerrain(TerrainArrays d, bool collider)
+        {
+            int idx = index;
+            heights = d.heights;
+            var verts = d.verts; var uvs = d.uvs; var tris = d.tris;
             var mesh = new Mesh { name = Loc.T("Terrain") + idx, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             mesh.vertices = verts; mesh.uv = uvs; mesh.triangles = tris;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
 
-            var go = new GameObject("Terrain " + mapName);
+            TerrainMesh = mesh;
+            var go = terrainGo = new GameObject("Terrain " + mapName);
             go.transform.SetParent(transform, false);
             go.transform.position = origin;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -431,7 +465,7 @@ namespace M2
             int kind = IsDungeon ? 2 : index == 0 ? 0 : 1;
             var (detail, detailN) = DetailTextures(kind);
             go.AddComponent<MeshRenderer>().sharedMaterial = M2.Res.Terrain(tex, detail, detailN, size / (IsDungeon ? 5f : 6.4f));
-            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            if (collider) go.AddComponent<MeshCollider>().sharedMesh = mesh;
             minimapTex = TexCache.Load("minimap" + idx, 256, TextureFormat.RGB24, false);
             if (minimapTex == null) { minimapTex = BuildMinimap(256); TexCache.Save("minimap" + idx, minimapTex); }
             minimapTex.wrapMode = TextureWrapMode.Clamp; minimapTex.hideFlags = HideFlags.DontSave;

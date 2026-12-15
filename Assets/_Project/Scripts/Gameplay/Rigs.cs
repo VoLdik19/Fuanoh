@@ -445,6 +445,7 @@ namespace M2
             if (helmetObj) Destroy(helmetObj);
             if (glowObj) Destroy(glowObj);
             var wd = DB.Item(weaponId);
+            BasicTrailColor = wd != null ? Color.Lerp(wd.color, new Color(0.85f, 0.9f, 1f), 0.6f) : new Color(0.85f, 0.9f, 1f);   // v0.17.0 (G1)
             if (offhandObj) Destroy(offhandObj);
             if (wd != null && wd.weaponKind == 3)
             {
@@ -1287,6 +1288,8 @@ namespace M2
 
     public class QuadrupedRig : Rig
     {
+        void OnDestroy() => RigJobs.Remove(this);
+
         public Transform body, head, tail;
         public Transform[] legs = new Transform[4];
         float legLen;
@@ -1429,6 +1432,15 @@ namespace M2
 
         protected override void Animate(float dt)
         {
+            // v0.17.0 (O2): póza se počítá v Burst jobu (RigJobs) – tady jen vstupy
+            if (!isHorse && RigJobs.Enabled)
+            {
+                if (bodyBaseY < 0f && !dead) bodyBaseY = body.localPosition.y;
+                if (bodyBaseY >= 0f && (RigJobs.Has(this) || RigJobs.Register(this, (transform, RigJobs.Kind.QRoot, legLen),
+                        (legs[0], RigJobs.Kind.QLegA, 0f), (legs[3], RigJobs.Kind.QLegA, 0f), (legs[1], RigJobs.Kind.QLegB, 0f), (legs[2], RigJobs.Kind.QLegB, 0f),
+                        (tail, RigJobs.Kind.QTail, 0f), (head, RigJobs.Kind.QHead, 0f), (body, RigJobs.Kind.QBody, bodyBaseY))))
+                { RigJobs.Submit(this, walkPhase, move01, attackT, hitT, deadT, dead); return; }
+            }
             if (dead)
             {
                 float f = Mathf.Clamp01(deadT * 3f);
@@ -1508,9 +1520,15 @@ namespace M2
             return rig;
         }
 
+        void OnDestroy() => RigJobs.Remove(this);
+
         protected override void Animate(float dt)
         {
             if (bodyBaseY < 0f) bodyBaseY = body.localPosition.y;
+            // v0.17.0 (O2): póza v Burst jobu (RigJobs)
+            if (RigJobs.Enabled && (RigJobs.Has(this) || RigJobs.Register(this, (body, RigJobs.Kind.ABody, bodyBaseY),
+                    (legL, RigJobs.Kind.ALegL, 0f), (legR, RigJobs.Kind.ALegR, 0f), (armL, RigJobs.Kind.AArmL, 0f), (armR, RigJobs.Kind.AArmR, 0f))))
+            { RigJobs.Submit(this, walkPhase, move01, attackT, hitT, deadT, dead); return; }
             if (dead)
             {
                 float f = Mathf.Clamp01(deadT * 2f);

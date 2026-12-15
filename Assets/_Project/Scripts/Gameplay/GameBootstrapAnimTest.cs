@@ -239,6 +239,19 @@ namespace M2
             player.TeleportTo(map.Ground(pond + new Vector3(16f, 0f, -14f)), -45f);
             camRig.yaw = -45f; camRig.pitch = 20f; camRig.distance = 9f;
             yield return Shot(dir, "w02_pond", 1.2f);
+            // v0.17.0 (G1): jiskry zásahu podle zbraně – všechny druhy bez výjimek, snímek meče a vějíře
+            {
+                int ex0 = 0, sp0 = SkillFX.Spawned, FxExceptions = 0;
+                var at = player.transform.position + player.transform.forward * 1.5f + Vector3.up;
+                for (int k = -1; k <= 4; k++)
+                {
+                    try { SkillFX.HitSpark(at + player.transform.right * (k - 1.5f) * 0.6f, player.transform.forward, k, new Color(0.4f, 0.7f, 1f), k == 0); }
+                    catch (System.Exception e) { FxExceptions++; Debug.LogException(e); }
+                }
+                try { SkillFX.Finisher(player.transform, new Color(0.9f, 0.9f, 1f)); } catch (System.Exception e) { FxExceptions++; Debug.LogException(e); }
+                yield return Shot(dir, "w03_hit_sparks", 0.06f);
+                log.AppendLine("Zásahy (G1): " + (SkillFX.Spawned - sp0) + " kusů, výjimky " + (FxExceptions - ex0) + ((SkillFX.Spawned - sp0) > 20 && FxExceptions == ex0 ? " OK" : " FAIL"));
+            }
             // G2: zjednodušené úrovně modelů (Mesh LOD) a vzdálené postavy bez stínu
             int withLod = 0, meshes = 0;
             var seen = new HashSet<Mesh>();

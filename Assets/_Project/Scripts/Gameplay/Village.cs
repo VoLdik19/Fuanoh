@@ -259,6 +259,7 @@ namespace M2
             Nature(statics, map);
             var water = Res.Prim(PrimitiveType.Plane, root, new Vector3(0, World.WaterLevel, 0), new Vector3(50f, 1f, 50f), Water.Material(new Color(0.3f, 0.55f, 0.55f, 0.32f), new Color(0.07f, 0.24f, 0.32f, 0.88f), new Color(0.62f, 0.76f, 0.9f)));
             water.name = Loc.T("Water");
+            WaterReflection.Register(water);   // v0.17.0 (G2)
 
             MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);

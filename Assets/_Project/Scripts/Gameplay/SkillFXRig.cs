@@ -276,10 +276,18 @@ namespace M2
         int trCount, trCountL;
         MaterialPropertyBlock trailMpb;
 
+        /// <summary>v0.17.0 (G1): barva stopy běžných úderů (barva zbraně; nastaví ji vybavení).</summary>
+        public Color BasicTrailColor = new Color(0.85f, 0.9f, 1f);
+
         void UpdateTrails(float dt)
         {
-            bool on = PlayingSkill && SkillFX.MeleeSkill(CurrentSkill) && !reduced && !ghost;
-            var c = on ? DB.Skills[Mathf.Clamp((int)CurrentSkill, 0, DB.Skills.Length - 1)].color : Color.white;
+            bool skill = PlayingSkill && SkillFX.MeleeSkill(CurrentSkill);
+            // v0.17.0 (G1): slabší stopa i u běžné série úderů (jen během švihu; bez kouzla, luku, kováře a úderu dlaní)
+            bool basic = !skill && attackT >= 0.3f && attackT <= 0.85f && attackKind < SkillKind
+                && attackKind != 5 && attackKind != 6 && attackKind != 10 && attackKind != 15;
+            bool on = (skill || basic) && !reduced && !ghost;
+            var c = skill ? DB.Skills[Mathf.Clamp((int)CurrentSkill, 0, DB.Skills.Length - 1)].color
+                : Color.Lerp(BasicTrailColor, Color.white, 0.5f) * 0.6f;
             Trail(false, on, c, ref trailGo, ref trailMesh, trTip, trHilt, trT, ref trCount);
             Trail(true, on && offhandObj != null, c, ref trailGoL, ref trailMeshL, trTipL, trHiltL, trTL, ref trCountL);
         }

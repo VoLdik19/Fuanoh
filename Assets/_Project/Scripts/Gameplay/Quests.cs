@@ -271,8 +271,32 @@ namespace M2
             string name = k.ToString();
             if (World.I != null)
                 foreach (var n in World.I.npcs) if (Is(n, k, map)) { name = n.npcName; break; }
+            if (name == k.ToString()) name = UnbuiltName(k, map);
             var m = map >= 0 && map < WorldMap.All.Count ? WorldMap.All[map] : null;
             return m != null ? name + " (" + m.villageName + ")" : name;
+        }
+
+        /// <summary>v0.17.0 (O2): jméno NPC na mapě, která ještě není postavená (stejné texty jako v BakraBuilder / VillageBuilder).</summary>
+        static string UnbuiltName(NpcKind k, int map)
+        {
+            if (map == 1)
+                switch (k)
+                {
+                    case NpcKind.Blacksmith: return Loc.T("Kovář ze Sodenu");
+                    case NpcKind.WeaponShop: return Loc.T("Zbrojmistr");
+                    case NpcKind.ArmorShop: return Loc.T("Zbrojíř ze Sodenu");
+                    case NpcKind.GeneralStore: return Loc.T("Kupkyně");
+                    case NpcKind.Guard: return Loc.T("Strážce Sodenu");
+                    case NpcKind.Villager: return Loc.T("Obyvatel Sodenu");
+                }
+            switch (k)
+            {
+                case NpcKind.Teleporter: return Loc.T("Teleportér");
+                case NpcKind.SkillTeacher: return Loc.T("Mistr dovedností");
+                case NpcKind.OldWoman: return Loc.T("Stařenka");
+                case NpcKind.Storekeeper: return Loc.T("Skladník");
+            }
+            return k.ToString();
         }
 
         public static string RewardText(QuestDef q, int job)

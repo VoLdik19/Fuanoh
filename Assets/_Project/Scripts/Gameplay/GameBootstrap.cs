@@ -34,9 +34,14 @@ namespace M2
         {
             if (I != null && I != this) { Destroy(gameObject); return; }
             I = this;
+            {   // v0.17.0 (O2): mapy se staví až při vstupu; testy jednoho hráče, srovnání -noopt a server staví vše hned
+                var a0 = System.Environment.GetCommandLineArgs();
+                foreach (var f in new[] { "-allmaps", "-featuretest", "-questtest", "-balancetest", "-server", "-noopt" })
+                    if (System.Array.IndexOf(a0, f) >= 0) World.BuildAllAtStart = true;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noopt") >= 0)
             {   // v0.15.0: srovnávací měření – nové optimalizace vypnuté (slučování, skrývání map, dávkování čísel, cache lišty)
-                MeshMerge.Enabled = false; MapCulling.Enabled = false; GameUI.BarCache = false; GameUI.BatchNumbers = false;
+                MeshMerge.Enabled = false; Instancer.Enabled = false; RigJobs.Enabled = false; MapCulling.Enabled = false; GameUI.BarCache = false; GameUI.BatchNumbers = false;
             }
             Loc.Init();   // tabulky Unity Localization před daty hry (DB) – ta se tvoří už v cílovém jazyce
             DB.Init();
@@ -57,6 +62,7 @@ namespace M2
             cam.clearFlags = CameraClearFlags.Skybox;
             camGo.AddComponent<AudioListener>();
             camRig = camGo.AddComponent<CameraRig>();
+            WaterReflection.Attach(cam);   // v0.17.0 (G2)
             camRig.menuMode = true;
 
             var wgo = new GameObject("World");
@@ -238,6 +244,10 @@ namespace M2
             if (preview) Destroy(preview);
             camRig.menuMode = false;
             player = LocalPlayer.Create(data, slot, camRig, 1);
+            world.EnsureMapAt(player.transform.position);   // v0.17.0 (O2): mapa, kde se postava objeví
+            player.TeleportTo(player.transform.position, player.transform.eulerAngles.y);   // na skutečný terén
+            var pl = player;
+            world.StartBackgroundBuild(() => pl != null ? pl.transform.position : Vector3.zero);   // v0.17.0 (O3): ostatní mapy postupně na pozadí
             if (m == GameMode.Client) player.playerId = 0; // přidělí server
             gameUI.Bind(player);
             menu.Show(MenuUI.Screen2.Hidden);
@@ -288,6 +298,7 @@ namespace M2
             var net = Net.Create();
             net.dedicated = true;
             world.authority = true;
+            world.EnsureAll();   // server hlídá všechny mapy najednou
             if (!net.StartHost(port)) { Debug.LogError(net.status); }
             // headless (Linux server, -batchmode -nographics): takt 30 snímků/s, ať server nežere celé jádro
             if (Application.isBatchMode || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)

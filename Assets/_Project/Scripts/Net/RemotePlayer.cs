@@ -39,6 +39,7 @@ namespace M2
             dead = s.dead;
             if (s.hidden != hidden) { hidden = s.hidden; rig.SetGhost(hidden, 0.12f); }
             rig.SetBuffFx(s.buffs);
+            if (World.I != null && World.I.authority) World.I.EnsureMapAt(new Vector3(s.x, s.y, s.z));   // v0.17.0 (O2): hostitel potřebuje mapu, kde je klient (chrám, truhly, pasti)
             netPos = new Vector3(s.x, s.y, s.z);
             netRot = s.rot;
             if (!hasPos) { transform.position = netPos; transform.rotation = Quaternion.Euler(0, netRot, 0); hasPos = true; }

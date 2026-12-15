@@ -75,6 +75,7 @@ namespace M2
             if (chat.Count > 60) chat.RemoveAt(0);
         }
 
+        public void TestOpenInvOnly() { showInv = true; }
         public void TestOpen() { showInv = true; showChar = true; showSkills = true; showHelp = false; }
         public void TestInvTab(int t) { invTab = t; }
         public void TestStorage(Npc n, int tab) { if (n == null) { storeNpc = null; return; } OpenStorage(n); storeTab = tab; }
@@ -164,15 +165,130 @@ namespace M2
             if (drag != DragKind.None && lastDrag == DragKind.None) { pickupPos = Event.current.mousePosition; pickupTime = Time.unscaledTime; }
             lastDrag = drag;
         }
-        bool DuplicateOfPickup(Event e) => drag != DragKind.None && Time.unscaledTime - pickupTime < 0.3f && (e.mousePosition - pickupPos).sqrMagnitude < 64f;
-        bool DraggedAway(Event e) => (e.mousePosition - pickupPos).sqrMagnitude > 144f;
+        bool DuplicateOfPickup(Event e) => drag != DragKind.None && Time.unscaledTime - pickupTime < 0.3f && (MouseUI(e) - pickupPos).sqrMagnitude < 64f;
+        bool DraggedAway(Event e) => (MouseUI(e) - pickupPos).sqrMagnitude > 144f;
+        /// <summary>Poloha myši v jednotkách UI i uvnitř zmenšeného inventáře.</summary>
+        Vector2 MouseUI(Event e) => invDrawing ? InvToUI(e.mousePosition) : e.mousePosition;
+        bool invDrawing;
         public int TestDragState => (int)drag;
         public Rect TestHotbarRect(int i) => hotbarRects[i];
         public void TestCancelDrag() { drag = DragKind.None; }
         public Vector2 TestScreenUI => new Vector2(W, H);
 
+        // ---------- v0.17.0: rozmístění oken bez překrývání HUD (minimapa, úkoly, chat, lišta) a jiných oken ----------
+        readonly System.Collections.Generic.Dictionary<int, int> winSeen = new System.Collections.Generic.Dictionary<int, int>();
+        readonly System.Collections.Generic.Dictionary<int, Rect> winRects = new System.Collections.Generic.Dictionary<int, Rect>();
+        readonly System.Collections.Generic.HashSet<int> winMoved = new System.Collections.Generic.HashSet<int>();
+        readonly System.Collections.Generic.List<Rect> layoutBlock = new System.Collections.Generic.List<Rect>();
+        /// <summary>Okna, která se při otevření sama usadí na volné místo (ostatní mají vlastní polohu a jen se udrží na obrazovce).</summary>
+        static bool AutoPlace(int id) => id == 1 || id == 2 || id == 4 || id == 5 || id == 11;
+        /// <summary>Volný okraj kolem oken a prvků HUD (jednotky UI).</summary>
+        public const float LayoutGap = 12f;
+        const float MinimapBottom = 216f;
+        /// <summary>Inventář je vždy vpravo dole. Když se mezi minimapu a lištu nevejde i s volným okrajem (720p, některá rozlišení),
+        /// vykreslí se zmenšený (invScale), aby nic nezakrýval. invRect má polohu na obrazovce a nezmenšenou velikost.</summary>
+        float invScale = 1f;
+        public float TestInvScale => invScale;
+        Rect InvVisual => new Rect(invRect.x, invRect.y, invRect.width * invScale, invRect.height * invScale);
+        /// <summary>Bod v nezmenšených souřadnicích inventáře → bod na obrazovce (jednotky UI).</summary>
+        public Vector2 InvToUI(Vector2 p) => invRect.position + (p - invRect.position) * invScale;
+        void PlaceInventory()
+        {
+            float top = MinimapBottom + LayoutGap, bottom = H - 62 - LayoutGap;
+            invScale = Mathf.Clamp((bottom - top) / invRect.height, 0.55f, 1f);
+            invRect.x = W - invRect.width * invScale - LayoutGap;
+            invRect.y = Mathf.Max(top, bottom - invRect.height * invScale);
+        }
+        public static bool SmartLayout = true;
+        public static int LayoutPlaced;
+
+        /// <summary>Plochy HUD, které okna nemají zakrývat.</summary>
+        void HudZones(System.Collections.Generic.List<Rect> z)
+        {
+            z.Add(new Rect(W - 200, 0, 200, MinimapBottom));                                                   // minimapa (+ souřadnice pod ní)
+            if (ShowStats) z.Add(new Rect(W - 380, 0, 180, 150));                                     // panel výkonu vlevo od minimapy
+            float leftBottom = Mathf.Max(66f, trackerBottom) + 12f + (Social.InParty ? 40f + Social.partyIds.Count * 34f : 0f);
+            z.Add(new Rect(0, 0, 350, leftBottom));                                                   // efekty, sledování úkolů, parta
+            if (player != null && player.selected != null) z.Add(new Rect(W / 2 - 150, 0, 300, 62)); // cíl
+            z.Add(new Rect(0, H - 62, W, 62));                                                        // spodní lišta
+            z.Add(new Rect(0, H - 62 - 198, 440, 198));                                               // chat
+        }
+
+        /// <summary>Test: překrývají se otevřená okna navzájem nebo s HUD (minimapa, úkoly, chat, lišta)?</summary>
+        public string TestLayout(out bool ok)
+        {
+            ok = true;
+            var zones = new System.Collections.Generic.List<Rect>();
+            HudZones(zones);
+            var open = new System.Collections.Generic.List<(int, Rect)>();
+            int f = Time.frameCount;
+            foreach (var kv in winRects) if (winSeen.TryGetValue(kv.Key, out int seen) && seen >= f - 1) open.Add((kv.Key, kv.Value));
+            var sb = new System.Text.StringBuilder("okna=" + open.Count + " (" + W.ToString("0") + "×" + H.ToString("0") + ")");
+            for (int i = 0; i < open.Count; i++)
+            {
+                var r = open[i].Item2;
+                sb.Append(" #" + open[i].Item1 + "@" + r.x.ToString("0") + "," + r.y.ToString("0"));
+                var ri = new Rect(r.x - LayoutGap + 2, r.y - LayoutGap + 2, r.width + 2 * LayoutGap - 4, r.height + 2 * LayoutGap - 4);   // i s volným okrajem
+                for (int j = i + 1; j < open.Count; j++) if (ri.Overlaps(open[j].Item2)) { ok = false; sb.Append(" [překryv s #" + open[j].Item1 + "]"); }
+                for (int z = 0; z < zones.Count; z++) if (ri.Overlaps(zones[z])) { ok = false; sb.Append(" [zakrývá HUD " + z + "]"); }
+            }
+            return sb.ToString();
+        }
+
+        Vector2 PreferredSpot(int id, Rect r)
+        {
+            switch (id)
+            {
+                case 4: case 5: return new Vector2(invRect.x - r.width - LayoutGap, invRect.y);                           // obchod, kovář vlevo od inventáře
+                case 1: return new Vector2(10, 120);                                                                // postava vlevo
+                case 2: return new Vector2(showChar ? charRect.xMax + 10 : 10, 120);                               // dovednosti vedle postavy
+                default: return new Vector2(W / 2 - r.width / 2, Mathf.Max(70, H / 2 - r.height / 2 - 40));       // ostatní uprostřed
+            }
+        }
+
+        /// <summary>Nejbližší místo k preferovanému, kde okno nic nezakryje (HUD ani jiná otevřená okna); jinak to s nejmenším překryvem.</summary>
+        Vector2 FindSpot(int id, Rect r)
+        {
+            layoutBlock.Clear();
+            HudZones(layoutBlock);
+            int f = Time.frameCount;
+            foreach (var kv in winRects) if (kv.Key != id && winSeen.TryGetValue(kv.Key, out int seen) && seen >= f - 1) layoutBlock.Add(kv.Value);
+            Vector2 pref = PreferredSpot(id, r);
+            float maxX = Mathf.Max(8, W - r.width - 8), maxY = Mathf.Max(8, H - 66 - r.height);
+            pref.x = Mathf.Clamp(pref.x, 8, maxX); pref.y = Mathf.Clamp(pref.y, 8, maxY);
+            Vector2 best = pref; float bestScore = float.MaxValue;
+            void Try(float x, float y)
+            {
+                var c = new Rect(x - LayoutGap, y - LayoutGap, r.width + 2 * LayoutGap, r.height + 2 * LayoutGap);
+                float ov = 0f;
+                foreach (var b in layoutBlock)
+                {
+                    float w = Mathf.Min(c.xMax, b.xMax) - Mathf.Max(c.xMin, b.xMin), h = Mathf.Min(c.yMax, b.yMax) - Mathf.Max(c.yMin, b.yMin);
+                    if (w > 0 && h > 0) ov += w * h;
+                }
+                float d = (x - pref.x) * (x - pref.x) + (y - pref.y) * (y - pref.y);
+                float score = ov > 0f ? 1e9f + ov * 100f + d : d;
+                if (score < bestScore) { bestScore = score; best = new Vector2(x, y); }
+            }
+            Try(pref.x, pref.y);
+            for (float y = 8; y <= maxY; y += 12) for (float x = 8; x <= maxX; x += 12) Try(x, y);
+            Try(maxX, maxY); Try(8, maxY); Try(maxX, 8);
+            return best;
+        }
+
         Rect Window(ref Rect r, int id, string title, ref bool open)
         {
+            {   // v0.17.0: při otevření volné místo, vždy celé na obrazovce
+                int f = Time.frameCount;
+                bool opened = !winSeen.TryGetValue(id, out int last) || last < f - 1;
+                if (opened && SmartLayout && id == 3 && !winMoved.Contains(id)) { PlaceInventory(); r = invRect; }
+                else if (opened && SmartLayout && AutoPlace(id) && !winMoved.Contains(id)) { r.position = FindSpot(id, r); LayoutPlaced++; }
+                winSeen[id] = f;
+                float sc = id == 3 ? invScale : 1f;
+                r.x = Mathf.Clamp(r.x, 0, Mathf.Max(0, W - r.width * sc));
+                r.y = Mathf.Clamp(r.y, 0, Mathf.Max(0, H - 62 - r.height * sc));
+                winRects[id] = new Rect(r.x, r.y, r.width * sc, r.height * sc);
+            }
             // v0.12: stín pod oknem, titulní lišta s nadpisem a zlatou linkou s kosočtvercem, červené zavírací tlačítko
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
@@ -189,8 +305,14 @@ namespace M2
             }
             if (draggingWindow == id)
             {
-                if (e.type == EventType.MouseDrag) { r.position = e.mousePosition - dragWinOffset; e.Use(); }
-                if (e.rawType == EventType.MouseUp) draggingWindow = -1;
+                if (e.type == EventType.MouseDrag)
+                {
+                    // zmenšený inventář: myš je v jeho nezmenšených souřadnicích (kolem levého horního rohu)
+                    if (id == 3 && invScale < 1f) r.position += (e.mousePosition - r.position - dragWinOffset) * invScale;
+                    else r.position = e.mousePosition - dragWinOffset;
+                    e.Use();
+                }
+                if (e.rawType == EventType.MouseUp) { draggingWindow = -1; winMoved.Add(id); }   // ručně přesunuté okno už se samo nepřesouvá
             }
             return r;
         }
@@ -257,6 +379,7 @@ namespace M2
         }
 
         float lastGuiScale = -1f;
+        int lastScreenW, lastScreenH;
 
         // v0.12.4: slot rychlé lišty puštěný kamkoliv mimo lištu (do světa i na okno) se vyprázdní
         readonly Rect[] hotbarRects = new Rect[8];
@@ -281,11 +404,12 @@ namespace M2
             fakeActive = fake != null; fakePosUI = fakePos;
             if (fake != null) { Event.current = fake; Event.current.mousePosition = fakePos; }
             W = Screen.width / scale; H = Screen.height / scale;
-            if (!Mathf.Approximately(scale, lastGuiScale)) { lastGuiScale = scale; positioned = false; }   // změna velikosti UI = okna znovu na výchozí místa
+            if (!Mathf.Approximately(scale, lastGuiScale) || Screen.width != lastScreenW || Screen.height != lastScreenH)
+            { lastGuiScale = scale; lastScreenW = Screen.width; lastScreenH = Screen.height; positioned = false; winMoved.Clear(); winSeen.Clear(); }   // změna velikosti UI = okna znovu na výchozí místa
             if (!positioned)
             {
                 positioned = true;
-                invRect.x = W - invRect.width - 8; invRect.y = H - 70 - invRect.height;
+                PlaceInventory();
                 shopRect.x = invRect.x - shopRect.width - 10;
                 smithRect.x = invRect.x - smithRect.width - 10;
                 dialogRect.x = W / 2 - dialogRect.width / 2; dialogRect.y = H / 2 - dialogRect.height / 2 - 60;
@@ -393,7 +517,7 @@ namespace M2
                 if (!WorldToGui(cam, m.transform.position + Vector3.up * h, out Vector2 sp)) continue;
                 Color nc = LevelColor(m.def.level);
                 string txt = "Lv." + m.def.level + " " + m.def.name;
-                UIStyle.Shadow(new Rect(sp.x - 100, sp.y - 26, 200, 18), txt, UIStyle.nameTag, m.def.isBoss ? new Color(1f, 0.4f, 0.3f) : nc);
+                Tag(new Rect(sp.x - 100, sp.y - 26, 200, 18), txt, UIStyle.nameTag, m.def.isBoss ? new Color(1f, 0.4f, 0.3f) : nc);
                 if (m.HP01 < 1f || m == player.selected)
                 {
                     var br = new Rect(sp.x - 30, sp.y - 8, 60, 6);
@@ -407,7 +531,7 @@ namespace M2
                 if (n == null) continue;
                 if (Vector3.Distance(n.transform.position, player.transform.position) > (alt ? AltRange + 15f : 30f)) continue;
                 if (!WorldToGui(cam, n.transform.position + Vector3.up * 2.3f, out Vector2 sp)) continue;
-                UIStyle.Shadow(new Rect(sp.x - 100, sp.y - 18, 200, 18), n.npcName, UIStyle.nameTag, new Color(0.6f, 0.9f, 1f));
+                Tag(new Rect(sp.x - 100, sp.y - 18, 200, 18), n.npcName, UIStyle.nameTag, new Color(0.6f, 0.9f, 1f));
             }
             if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[11] += tn - wl; wl = tn; }
             DrawQuestMarkers(cam);
@@ -417,7 +541,7 @@ namespace M2
             {
                 if (po == null || Vector3.Distance(po.transform.position, player.transform.position) > 40f) continue;
                 if (!WorldToGui(cam, po.transform.position + Vector3.up * 5.4f, out Vector2 sp)) continue;
-                UIStyle.Shadow(new Rect(sp.x - 120, sp.y - 18, 240, 18), po.label, UIStyle.nameTag, new Color(0.55f, 0.85f, 1f));
+                Tag(new Rect(sp.x - 120, sp.y - 18, 240, 18), po.label, UIStyle.nameTag, new Color(0.55f, 0.85f, 1f));
             }
             if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[13] += tn - wl; wl = tn; }
             // hráči
@@ -428,7 +552,7 @@ namespace M2
                 Color c = a == player ? new Color(0.85f, 1f, 0.6f) : a.playerId == Social.duelWith ? new Color(1f, 0.35f, 0.3f)
                     : Social.InPartyWith(a.playerId) ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 1f, 1f);
                 string tag = "Lv." + a.level + " " + a.playerName + (a != player && a.playerId == Social.duelWith ? "  [PvP]" : "");
-                UIStyle.Shadow(new Rect(sp.x - 100, sp.y - 18, 200, 18), tag, UIStyle.nameTag, c);
+                Tag(new Rect(sp.x - 100, sp.y - 18, 200, 18), tag, UIStyle.nameTag, c);
                 if (a != player)
                     UIStyle.Bar(new Rect(sp.x - 25, sp.y, 50, 5), a.HP01, UIStyle.hpTex, null);
             }
@@ -442,7 +566,7 @@ namespace M2
                 var c = g.LabelColor;
                 if (!g.CanPick(player.playerId)) c = new Color(0.6f, 0.6f, 0.6f);
                 var r = new Rect(sp.x - 90, sp.y - 9, 180, 18);
-                UIStyle.Shadow(r, g.Label, UIStyle.labelCenter, c);
+                Tag(r, g.Label, UIStyle.labelCenter, c);
             }
             if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[15] += tn - wl; wl = tn; }
             // čísla zranění
@@ -463,6 +587,13 @@ namespace M2
             }
             if (Event.current.type == EventType.Repaint) TextBatch.Flush(UIStyle.number);
             if (ProfOn) Prof[16] += profSw.ElapsedTicks - wl;
+        }
+
+        /// <summary>v0.17.0 (O5): jmenovka – dávkou přes TextBatch (střed obdélníku), s -noopt postaru přes GUI.Label.</summary>
+        static void Tag(Rect r, string text, GUIStyle style, Color c)
+        {
+            if (BatchNumbers) TextBatch.Add(r.center, text, c, style);
+            else UIStyle.Shadow(r, text, style, c);
         }
 
         readonly System.Collections.Generic.Dictionary<int, GUIStyle> numberStyles = new System.Collections.Generic.Dictionary<int, GUIStyle>();
@@ -1069,6 +1200,20 @@ namespace M2
 
         void DrawInventory()
         {
+            var oldM = GUI.matrix;
+            var ev = Event.current; Vector2 mp = ev.mousePosition;
+            if (invScale < 1f)
+            {
+                GUIUtility.ScaleAroundPivot(new Vector2(invScale, invScale), invRect.position);
+                ev.mousePosition = invRect.position + (mp - invRect.position) / invScale;   // výslovně – Unity přepočítá jen skutečnou myš, ne umělé události
+            }
+            invDrawing = invScale < 1f;
+            try { DrawInventoryBody(); }
+            finally { GUI.matrix = oldM; ev.mousePosition = mp; invDrawing = false; }
+        }
+
+        void DrawInventoryBody()
+        {
             Window(ref invRect, 3, Loc.T("Inventář"), ref showInv);
             var ch = player.ch;
             // vybavení – tmavší podklad s nadpisem, každý slot má pod sebou popisek
@@ -1378,7 +1523,7 @@ namespace M2
             if (e.type == EventType.MouseUp && e.button == 0)
             {
                 bool click = (e.mousePosition - shopDragFrom).sqrMagnitude < 36f;
-                if (click || (showInv && invRect.Contains(e.mousePosition))) Buy(shopDrag, click && e.shift && shopDrag.Stackable ? 10 : 1);
+                if (click || (showInv && InvVisual.Contains(e.mousePosition))) Buy(shopDrag, click && e.shift && shopDrag.Stackable ? 10 : 1);
                 shopDrag = null; e.Use();
             }
             if (shopNpc == null) shopDrag = null;

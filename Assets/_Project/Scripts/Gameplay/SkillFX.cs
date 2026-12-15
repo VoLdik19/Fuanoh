@@ -613,5 +613,49 @@ namespace M2
             p.follow = follow; p.followOff = Vector3.up * y;
             p.transform.position = follow.position + Vector3.up * y;
         }
+
+        /// <summary>
+        /// v0.17.0 (G1): zásah běžným úderem – jiskry podle zbraně. kind: 0 meč (kovové jiskry + záblesk), 1 vějíř a 2 zvonek (barevné
+        /// světlo), 3 dýka (rychlé drobné jiskry), 4 luk (třísky a prach), -1 pěst / monstrum (prach). dir = směr úderu (od útočníka).
+        /// </summary>
+        public static void HitSpark(Vector3 pos, Vector3 dir, int kind, Color weapon, bool crit)
+        {
+            dir.y = 0f; dir = dir.sqrMagnitude > 0.001f ? dir.normalized : Vector3.forward;
+            Vector3 up = Vector3.up * 0.35f;
+            float k = crit ? 1.5f : 1f;
+            switch (kind)
+            {
+                case 0:
+                    Flash(pos, new Color(1f, 0.85f, 0.55f), 0.9f * k, 0.14f);
+                    Sparks(pos, new Color(1f, 0.78f, 0.35f), crit ? 16 : 9, 6f * k, 0.32f, dir + up, 0.7f, 12f, 0.05f);
+                    break;
+                case 3:
+                    Flash(pos, new Color(0.9f, 0.95f, 1f), 0.6f * k, 0.1f);
+                    Sparks(pos, new Color(0.85f, 0.92f, 1f), crit ? 12 : 6, 8f * k, 0.18f, dir, 0.45f, 4f, 0.035f);
+                    break;
+                case 1:
+                case 2:
+                    var c = Color.Lerp(weapon, new Color(0.6f, 0.9f, 1f), 0.5f);
+                    Flash(pos, c, 1.1f * k, 0.22f);
+                    Motes(pos, c, crit ? 10 : 6, 0.35f, 0.9f, 0.45f, null, 0.09f, 3f);
+                    break;
+                case 4:
+                    Flash(pos, new Color(1f, 0.92f, 0.7f), 0.55f * k, 0.1f);
+                    Sparks(pos, new Color(0.55f, 0.4f, 0.25f), crit ? 9 : 5, 4f, 0.35f, -dir + up, 0.8f, 9f, 0.045f);
+                    break;
+                default:
+                    Sparks(pos, new Color(0.7f, 0.62f, 0.5f), crit ? 8 : 5, 3f, 0.35f, dir + up, 0.9f, 8f, 0.06f);
+                    break;
+            }
+            if (crit) Ground(new Vector3(pos.x, pos.y - 0.9f, pos.z), new Color(1f, 0.5f, 0.25f), 0.3f, 1.6f, 0.3f, 2);
+        }
+
+        /// <summary>v0.17.0 (G1): poslední úder série – krátký záblesk čepele a prstenec prachu.</summary>
+        public static void Finisher(Transform owner, Color c)
+        {
+            Vector3 p = owner.position + owner.forward * 1.4f;
+            Flash(p + Vector3.up * 1.1f, Color.Lerp(c, Color.white, 0.4f), 1.6f, 0.18f);
+            Ground(p, new Color(0.75f, 0.68f, 0.55f), 0.4f, 2.4f, 0.45f, 3, 0f, false);
+        }
     }
 }

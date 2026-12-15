@@ -8,6 +8,8 @@ namespace M2
     /// <summary>Měření výkonu: -perftest &lt;složka&gt;. Bez VSync a limitu snímků projde několik míst a zapíše průměrný a 95% čas snímku.</summary>
     public partial class GameBootstrap
     {
+        static int StartBuilt;
+
         IEnumerator PerfTest(string dir)
         {
             Directory.CreateDirectory(dir);
@@ -21,8 +23,17 @@ namespace M2
             var ssw = System.Diagnostics.Stopwatch.StartNew();
             StartGame(-1, data, GameMode.Single, null, 0);
             long startGameMs = ssw.ElapsedMilliseconds;
+            StartBuilt = World.MapsBuilt;
             yield return new WaitForSeconds(3f);
             log.AppendLine("Startup: " + World.BuildTimes + " (terrain textures " + WorldMap.TexMs + " ms, cache hits=" + TexCache.Hits + " misses=" + TexCache.Misses + ") startGame=" + startGameMs + " ms");
+            // v0.17.0 (O3): ostatní mapy se dostaví na pozadí – jak dlouho to trvá a jak dlouhý je nejdelší snímek
+            {
+                float bt = 0f, maxFrame = 0f; int frames = 0;
+                bool allBuilt() { foreach (var b in world.mapBuilt) if (!b) return false; return true; }
+                while (!allBuilt() && bt < 40f) { float dt = Time.unscaledDeltaTime; bt += dt; frames++; if (frames > 2) maxFrame = Mathf.Max(maxFrame, dt * 1000f); yield return null; }
+                log.AppendLine("BACKGROUND maps built=" + World.BackgroundBuilt + " in " + bt.ToString("0.0") + " s, max frame " + maxFrame.ToString("0") + " ms, max content " + World.MaxContentMs + " ms -> " + (allBuilt() ? "OK" : "FAIL"));
+                yield return new WaitForSeconds(1f);
+            }
             log.AppendLine("Monsters=" + world.monsters.Count + " renderers=" + FindObjectsByType<Renderer>().Length);
             var recDraw = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
             var recBatch = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
@@ -91,7 +102,7 @@ namespace M2
             }
             foreach (var m in world.monsters.Values) if (m != null) m.gameObject.SetActive(true);
             log.AppendLine("Decor: " + GfxQuality.TagCounts);
-            log.AppendLine("Merge (O1): renderers merged=" + MeshMerge.Merged + " -> objects=" + MeshMerge.Objects + " skipped=" + MeshMerge.Skipped + " | MapCulling hidden=" + MapCulling.Hidden + "/" + MapCulling.Total);
+            log.AppendLine("Merge (O1): renderers merged=" + MeshMerge.Merged + " -> objects=" + MeshMerge.Objects + " skipped=" + MeshMerge.Skipped + " colorMerged(O4)=" + MeshMerge.ColorMerged + " | Instancing (O1): objects=" + Instancer.Objects + " instances=" + Instancer.Instances + " batches=" + Instancer.Batches + " drawn=" + Instancer.DrawnLastFrame + " | RigJobs (O2): rigs=" + RigJobs.RigsAnimated + " bones=" + RigJobs.Bones + " | MapCulling hidden=" + MapCulling.Hidden + "/" + MapCulling.Total);
             // rozpad času UI (3 s na pláních)
             player.TeleportTo(new Vector3(0, 0, 100f), 0f);
             yield return new WaitForSeconds(1f);
@@ -116,6 +127,46 @@ namespace M2
                 yield return null;
             }
             GfxQuality.Level = keepQ;
+            // v0.17.0 (G2): odraz ve vodě u rybníka v Reece – na vysoké kvalitě se kreslí, na nízké ne
+            {
+                var pond = WorldMap.All[0].origin + new Vector3(WorldMap.PondCenter.x, 0f, WorldMap.PondCenter.y);
+                player.TeleportTo(WorldMap.All[0].Ground(pond + new Vector3(16f, 0f, -14f)), -45f);
+                camRig.yaw = -45f; camRig.pitch = 20f; camRig.distance = 9f;
+                GfxQuality.Level = 2;
+                yield return new WaitForSeconds(0.8f);
+                int r0 = WaterReflection.Rendered; float rt = 0f; var rtimes = new List<float>();
+                while (rt < 2f) { float dt = Time.unscaledDeltaTime; rt += dt; rtimes.Add(dt * 1000f); yield return null; }
+                int rHigh = WaterReflection.Rendered - r0;
+                float ravg = 0; foreach (var x in rtimes) ravg += x; ravg /= rtimes.Count;
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "reflect_high.png"));
+                yield return null;
+                GfxQuality.Level = 0;
+                yield return new WaitForSeconds(0.5f);
+                r0 = WaterReflection.Rendered;
+                yield return new WaitForSeconds(1f);
+                int rLow = WaterReflection.Rendered - r0;
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, "reflect_low.png"));
+                yield return null;
+                log.AppendLine("REFLECT high frames=" + rHigh + " avg=" + ravg.ToString("0.00") + " ms, low frames=" + rLow + " -> " + (rHigh > 0 && rLow == 0 ? "OK" : "FAIL"));
+                GfxQuality.Level = keepQ;
+            }
+            // v0.17.0 (O2): mapy se staví až při vstupu – na start jen Reeka, po návštěvě všech je vše postavené a hráč stojí na terénu
+            {
+                bool lazyOk = true; var lb = new System.Text.StringBuilder();
+                for (int i = 0; i < WorldMap.All.Count; i++)
+                {
+                    var wm = WorldMap.All[i];
+                    var target = i == Dungeon.MapIndex ? Dungeon.W(0f, -60f) : wm.townSpawn;
+                    player.TeleportTo(target, 0f);
+                    yield return new WaitForSeconds(0.3f);
+                    float dy = player.transform.position.y - wm.Height(player.transform.position.x, player.transform.position.z);
+                    bool ok = world.mapBuilt[i] && wm.Built && Mathf.Abs(dy) < 0.6f;
+                    if (!ok) lazyOk = false;
+                    lb.Append(" map" + i + (ok ? "=ok" : "=FAIL(built=" + world.mapBuilt[i] + " dy=" + dy.ToString("0.00") + ")"));
+                }
+                log.AppendLine("LAZY start built " + StartBuilt + " | " + World.LazyTimes.Trim());
+                log.AppendLine("LAZY maps" + lb + " -> " + (lazyOk ? "OK" : "FAIL"));
+            }
             recDraw.Dispose(); recBatch.Dispose(); recGc.Dispose();
             File.WriteAllText(Path.Combine(dir, "log.txt"), log.ToString());
             yield return new WaitForSeconds(0.5f);

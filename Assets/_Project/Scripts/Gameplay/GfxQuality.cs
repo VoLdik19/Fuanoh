@@ -101,7 +101,6 @@ namespace M2
         /// <summary>Po stavbě světa: drobné statické díly do vrstev pro dohled, nejmenším vypnout stíny.</summary>
         public static void TagDecor(Transform world)
         {
-            int small = 0, mid = 0, noShadow = 0;
             foreach (var t in world.GetComponentsInChildren<Transform>(true))
             {
                 if (t.name != "Static" && t.name != "NevrethStatic") continue;
@@ -117,6 +116,7 @@ namespace M2
             }
             TagCounts = "decorSmall=" + small + " decorMid=" + mid + " noShadow=" + noShadow;
         }
+        static int small, mid, noShadow;   // v0.17.0: součet přes postupně stavěné mapy
         public static string TagCounts = "";
 
         // v0.15.0 (O7): stíny drobností podle kvality – nízká: drobné ani střední dekorace (sudy, seno, kameny, keře) stín nevrhají,

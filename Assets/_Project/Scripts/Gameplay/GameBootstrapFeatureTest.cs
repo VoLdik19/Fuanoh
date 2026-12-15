@@ -25,7 +25,7 @@ namespace M2
         {
             var r = gameUI.TestInvRect;
             float gx = r.x + 15, gy = r.y + GameUI.TestEquipAreaH + 26;
-            return new Vector2(gx + (cell % Inventory.Cols) * 32 + 16, gy + (cell / Inventory.Cols) * 32 + 16);
+            return gameUI.InvToUI(new Vector2(gx + (cell % Inventory.Cols) * 32 + 16, gy + (cell / Inventory.Cols) * 32 + 16));
         }
 
         IEnumerator Events(params (EventType, Vector2)[] evs)
@@ -125,6 +125,18 @@ namespace M2
             ch.Changed();
             gameUI.TestOpen();
             yield return Shot(dir, "f02_inventory", 1f);
+            // v0.17.0: okna se nepřekrývají navzájem ani s minimapou, úkoly, chatem a lištou
+            {
+                string rep = gameUI.TestLayout(out bool lok);
+                log.AppendLine("UI rozložení (inventář ×" + gameUI.TestInvScale.ToString("0.00") + ", postava, dovednosti): " + rep + (lok ? " OK" : " FAIL"));
+                gameUI.TestClose(); yield return null; yield return null;
+                gameUI.TestOpenInvOnly(); gameUI.showQuestLog = true;
+                yield return Shot(dir, "f02b_layout_quests", 0.5f);
+                rep = gameUI.TestLayout(out lok);
+                log.AppendLine("UI rozložení (inventář, úkoly): " + rep + (lok ? " OK" : " FAIL"));
+                gameUI.showQuestLog = false; gameUI.TestClose(); yield return null;
+                gameUI.TestOpen(); yield return null;
+            }
 
             // --- přetahování štítu (Linux: dvojitá událost MouseDown) ---
             ch.inv.Add(new ItemInstance("lion_shield"));
@@ -149,7 +161,7 @@ namespace M2
             // c) přetažení na slot štítu
             int lvl0 = ch.data.level; ch.data.level = 35;   // Lví štít je od Lv 30
             var ir = gameUI.TestInvRect; var es = GameUI.TestEquipSlot(3);
-            Vector2 shieldSlot = new Vector2(ir.x + es.center.x, ir.y + es.center.y);
+            Vector2 shieldSlot = gameUI.InvToUI(new Vector2(ir.x + es.center.x, ir.y + es.center.y));
             yield return Events(Ev(EventType.MouseDown, Cell(s2)), Ev(EventType.MouseDrag, Cell(s2) + new Vector2(0, -40)), Ev(EventType.MouseUp, shieldSlot));
             log.AppendLine("Drag C (to shield slot): equipped=" + (ch.data.equipment[3] != null ? ch.data.equipment[3].id : "none") + (ch.data.equipment[3] != null && ch.data.equipment[3].id == "lion_shield" ? " OK" : " FAIL"));
             ch.data.level = lvl0;

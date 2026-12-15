@@ -64,6 +64,18 @@ namespace M2.EditorTools
             m.enableInstancing = true;
             SaveMat(m, "Lit");
 
+            // v0.17.0 (O1, O4): materiály se shaderem M2/LitVC jen proto, aby build ponechal jeho varianty – s instancingem
+            // (stromy, kameny, ploty přes RenderMeshInstanced) a se září (sloučené svítící díly). Bez nich by se instance nevykreslily.
+            var vc = Find("M2/LitVC");
+            if (vc != null && vc.name == "M2/LitVC")
+            {
+                var vi = new Material(vc); vi.SetColor("_BaseColor", Color.white); vi.enableInstancing = true;
+                SaveMat(vi, "LitVCInstanced");
+                var ve = new Material(vc); ve.SetColor("_BaseColor", Color.white); ve.EnableKeyword("_EMISSION"); ve.SetColor("_EmissionColor", Color.white);
+                SaveMat(ve, "LitVCEmissive");
+            }
+            else Debug.LogError("[M2] Shader M2/LitVC chybí – instance a sloučené modely by se nevykreslily");
+
             var e = new Material(lit);
             e.SetColor("_BaseColor", Color.white);
             e.EnableKeyword("_EMISSION");

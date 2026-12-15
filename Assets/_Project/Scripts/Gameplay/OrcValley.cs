@@ -74,6 +74,18 @@ namespace M2
             return new Vector2(local.x - b.x, local.z - b.z).magnitude < 18f + extra;
         }
 
+        /// <summary>v0.17.0 (O2): poloha schodů chrámu a tábořišť i před stavbou údolí (respawn z chrámu, úkoly, testy).</summary>
+        public static void Precompute(WorldMap map)
+        {
+            TempleStairs = map.Ground(map.origin + new Vector3(0f, 0, -18f));
+            Camps.Clear();
+            foreach (var cp in CampPolar)
+            {
+                float a = cp.y * Mathf.Deg2Rad;
+                Camps.Add(new Vector3(Mathf.Cos(a) * cp.x, 0, Mathf.Sin(a) * cp.x));
+            }
+        }
+
         public static void Build(Transform parent, World w, WorldMap map)
         {
             var root = new GameObject("Orc Valley Puertono").transform;
@@ -104,6 +116,7 @@ namespace M2
 
             var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(80f, 1f, 80f), Water.Material(new Color(0.34f, 0.4f, 0.3f, 0.45f), new Color(0.12f, 0.18f, 0.13f, 0.92f), new Color(0.72f, 0.66f, 0.56f)));
             water.name = "Water Puertono";
+            WaterReflection.Register(water);   // v0.17.0 (G2)
             var seal = new GameObject("TempleSeal").AddComponent<TempleSeal>();
             seal.transform.SetParent(root, false);
             seal.transform.position = TempleStairs;

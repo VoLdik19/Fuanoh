@@ -11,8 +11,56 @@ namespace M2
     /// </summary>
     public static class MeshMerge
     {
-        public static int Merged, Objects, Skipped;
+        public static int Merged, Objects, Skipped, ColorMerged;
         public static bool Enabled = true;
+        /// <summary>v0.17.0 (O4): díly z URP Lit lišící se jen barvou jdou do jedné skupiny; barva se zapeče do vrcholů (shader M2/LitVC).</summary>
+        public static bool VertexColors = true;
+        static Shader vcShader;
+        static bool vcTried;
+        static readonly Dictionary<int, Material> vcMats = new Dictionary<int, Material>();
+        static readonly Dictionary<(Mesh, int), Mesh> colored = new Dictionary<(Mesh, int), Mesh>();
+
+        internal static Shader VC
+        {
+            get
+            {
+                if (!vcTried) { vcTried = true; vcShader = Shader.Find("M2/LitVC"); if (vcShader != null && !vcShader.isSupported) vcShader = null; }
+                return vcShader;
+            }
+        }
+
+        internal static bool CanVC(Material m) => VertexColors && VC != null && m.shader != null && m.shader.name == "Universal Render Pipeline/Lit"
+            && m.HasProperty("_BaseColor") && m.renderQueue < 2450;
+
+        internal static Color BaseColor(Material m) => m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
+
+        /// <summary>Kopie meshe s barvou c ve všech vrcholech (sdílená pro stejný mesh a barvu).</summary>
+        static Mesh Colored(Mesh mesh, Color c)
+        {
+            var lc = c.linear;
+            int ck = (Mathf.RoundToInt(lc.r * 1023) << 20) ^ (Mathf.RoundToInt(lc.g * 1023) << 10) ^ Mathf.RoundToInt(lc.b * 1023);
+            if (colored.TryGetValue((mesh, ck), out var m) && m != null) return m;
+            m = Object.Instantiate(mesh);
+            var cols = new Color32[m.vertexCount];
+            Color32 c32 = new Color(Mathf.Clamp01(lc.r), Mathf.Clamp01(lc.g), Mathf.Clamp01(lc.b), 1f);
+            for (int i = 0; i < cols.Length; i++) cols[i] = c32;
+            m.colors32 = cols;
+            colored[(mesh, ck)] = m;
+            return m;
+        }
+
+        /// <summary>Společný materiál M2/LitVC pro skupinu (vlastnosti z prvního materiálu, barva bílá – tu nesou vrcholy).</summary>
+        static Material VCMat(int key, Material src)
+        {
+            if (vcMats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(VC);
+            m.CopyPropertiesFromMaterial(src);
+            m.shaderKeywords = src.shaderKeywords;
+            m.SetColor("_BaseColor", Color.white);
+            m.name = "merged_vc";
+            vcMats[key] = m;
+            return m;
+        }
 
         struct Key
         {
@@ -21,12 +69,13 @@ namespace M2
         }
 
         /// <summary>Stejně vypadající materiály (shader, barva, textura, lesk, klíčová slova) = jedna skupina, i když jsou to různé instance.</summary>
-        static int MatKey(Material m)
+        internal static int MatKey(Material m)
         {
             unchecked
             {
                 int h = m.shader != null ? m.shader.GetHashCode() : 0;
-                if (m.HasProperty("_BaseColor")) h = h * 31 + m.GetColor("_BaseColor").GetHashCode();
+                if (CanVC(m)) h = h * 31 + 77;   // barva nerozhoduje (je ve vrcholech)
+                else if (m.HasProperty("_BaseColor")) h = h * 31 + m.GetColor("_BaseColor").GetHashCode();
                 else if (m.HasProperty("_Color")) h = h * 31 + m.GetColor("_Color").GetHashCode();
                 if (m.HasProperty("_BaseMap")) { var t = m.GetTexture("_BaseMap"); h = h * 31 + (t != null ? t.GetHashCode() : 0); }
                 if (m.HasProperty("_EmissionColor")) h = h * 31 + m.GetColor("_EmissionColor").GetHashCode();
@@ -42,6 +91,7 @@ namespace M2
         public static void Merge(Transform statics)
         {
             if (!Enabled || statics == null) return;
+            Instancer.Take(statics);   // v0.17.0 (O1): opakované modely (stromy, kameny…) se kreslí instancingem, slučuje se zbytek
             // 1) klíče (kus mapy × vzhled materiálu × vrstva × stín × velikost) pro každou část každého rendereru
             var parts = new List<(MeshRenderer r, Mesh mesh, Key[] keys)>();
             var count = new Dictionary<Key, int>();
@@ -83,7 +133,9 @@ namespace M2
                 for (int s = 0; s < p.keys.Length; s++)
                 {
                     if (!groups.TryGetValue(p.keys[s], out var list)) groups[p.keys[s]] = list = new List<CombineInstance>();
-                    list.Add(new CombineInstance { mesh = p.mesh, subMeshIndex = s, transform = p.r.localToWorldMatrix });
+                    var sm = p.r.sharedMaterials[s];
+                    var src = CanVC(sm) ? Colored(p.mesh, BaseColor(sm)) : p.mesh;
+                    list.Add(new CombineInstance { mesh = src, subMeshIndex = s, transform = p.r.localToWorldMatrix });
                 }
                 done.Add(p.r);
             }
@@ -104,7 +156,9 @@ namespace M2
                 go.layer = kv.Key.layer;
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = mats[kv.Key.mat];
+                var srcMat = mats[kv.Key.mat];
+                if (CanVC(srcMat)) { mr.sharedMaterial = VCMat(kv.Key.mat, srcMat); ColorMerged++; }
+                else mr.sharedMaterial = srcMat;
                 mr.shadowCastingMode = (ShadowCastingMode)kv.Key.shadow;
                 mr.receiveShadows = true;
                 GfxQuality.RegisterMergedDecor(mr, kv.Key.size);
@@ -112,6 +166,8 @@ namespace M2
             }
             foreach (var r in done) r.enabled = false;
             Merged += done.Count;
+            foreach (var m in colored.Values) if (m != null) Object.Destroy(m);   // CPU kopie s barvou už sloučené – netřeba
+            colored.Clear();
         }
     }
 }

@@ -1,4 +1,5 @@
 // v0.16.0 (G1): vodní hladina – animované vlnky (procedurální normály), odraz oblohy (Fresnel + odrazová sonda),
+// v0.17.0 (G2): na vysoké kvalitě skutečný odraz okolí (WaterReflection).
 // odlesk slunce, barva podle hloubky (mělčina světlejší, průhledná), pěna u břehu. Bez textur, běží i na slabších GPU.
 Shader "M2/Water"
 {
@@ -41,6 +42,9 @@ Shader "M2/Water"
                 float _DepthRange, _WaveScale, _WaveSpeed, _WaveStrength, _Reflect;
                 float4 _Flow;
             CBUFFER_END
+            // v0.17.0 (G2): skutečný odraz (WaterReflection) – jen na vysoké kvalitě, jinak _M2ReflOn = 0
+            TEXTURE2D(_M2ReflTex); SAMPLER(sampler_M2ReflTex);
+            float _M2ReflOn;
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings
@@ -111,6 +115,13 @@ Shader "M2/Water"
                 float3 r = reflect(-viewDir, n);
                 half3 env = GlossyEnvironmentReflection(r, 0.06h, 1.0h);
                 half3 sky = lerp(env, _SkyColor.rgb * lerp(0.75, 1.1, saturate(r.y)), 0.35);
+                if (_M2ReflOn > 0.5)
+                {
+                    // odrazová kamera je fyzicky otočená → obraz zrcadlený vodorovně; vlnky obraz rozvlní
+                    float2 ruv = float2(1.0 - suv.x, suv.y) + n.xz * float2(-0.035, 0.035);
+                    half3 rc = SAMPLE_TEXTURE2D(_M2ReflTex, sampler_M2ReflTex, saturate(ruv)).rgb;
+                    sky = lerp(sky, rc, 0.9);
+                }
 
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 float3 hv = normalize(mainLight.direction + viewDir);
