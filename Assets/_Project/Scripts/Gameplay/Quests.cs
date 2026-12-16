@@ -450,6 +450,14 @@ namespace M2
         public static bool Done(QuestDef q, Character ch) => Accepted(ch.data, q) && Progress(q, ch) >= q.count;
 
         // ------------------------------------------------------------------ v0.20.0 (Q8): denní úkol z nástěnky
+        /// <summary>v0.21.0 (K10): čas do nového denního úkolu (místní půlnoc).</summary>
+        public static System.TimeSpan DailyLeft => System.DateTime.Now.Date.AddDays(1) - System.DateTime.Now;
+        public static string DailyLeftText()
+        {
+            var t = DailyLeft;
+            return t.TotalHours >= 1 ? (int)t.TotalHours + " h " + t.Minutes.ToString("00") + " min" : t.Minutes + " min " + t.Seconds.ToString("00") + " s";
+        }
+
         public static int Today => (int)(System.DateTime.Now.Date - new System.DateTime(2026, 1, 1)).TotalDays;
 
         /// <summary>Pásma pro denní úkol: mapa, cíl a rozsah levelů hráče.</summary>

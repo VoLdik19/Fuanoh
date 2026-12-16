@@ -430,6 +430,7 @@ namespace M2
         static void Torch(Transform parent, Vector3 p, bool big)
         {
             Color fire = big ? new Color(1f, 0.3f, 0.18f) : new Color(1f, 0.5f, 0.2f);
+            Atmosphere.AddFire(p + Vector3.up * 0.3f, fire, MapIndex, big ? 3.2f : 2.2f);   // v0.21.0 (G1)
             Res.Prim(PrimitiveType.Cube, parent, p + new Vector3(0, -0.3f, 0), new Vector3(0.12f, 0.5f, 0.12f), new Color(0.25f, 0.16f, 0.1f));
             Res.Prim(PrimitiveType.Sphere, parent, p, new Vector3(0.3f, 0.4f, 0.3f), Res.Emissive(fire, 3f));
             var lg = new GameObject("torchLight");

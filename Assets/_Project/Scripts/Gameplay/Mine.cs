@@ -460,6 +460,7 @@ namespace M2
             Res.Prim(PrimitiveType.Cylinder, s, p + new Vector3(0, 3.6f, 0.3f), new Vector3(1f, 1.2f, 1f), new Color(0.22f, 0.19f, 0.19f));
             var glow = new Color(1f, 0.45f, 0.15f);
             Res.Prim(PrimitiveType.Cube, root, p + new Vector3(0, 0.9f, -1.31f), new Vector3(1.4f, 0.9f, 0.05f), Res.Emissive(glow, 4f));
+            Atmosphere.AddFire(p + new Vector3(0, 1.1f, -1.5f), glow, MapIndex, 5f, true);   // v0.21.0 (G1): jiskry z pece
             var lg = new GameObject("furnaceLight");
             lg.transform.SetParent(root, false);
             lg.transform.position = p + new Vector3(0, 1.2f, -2f);

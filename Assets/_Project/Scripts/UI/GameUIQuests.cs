@@ -172,7 +172,12 @@ namespace M2
             if (questSel != null && !list.Contains(questSel)) questSel = null;
             var main = Quests.Current(d);
             QuestDef q = questSel ?? (list.Count == 1 ? list[0] : null);
-            if (list.Count == 0)
+            bool board = n != null && n.kind == NpcKind.NoticeBoard;
+            // v0.21.0 (K10): na nástěnce vždy odpočet do nového denního úkolu
+            if (board) GUI.Label(new Rect(x + 90, y, w - 90, 18), "<color=#aaccff>" + Loc.T("Nový denní úkol za: ") + "<b>" + Quests.DailyLeftText() + "</b></color>", UIStyle.labelRight);   // vpravo nahoře, mimo tlačítka
+            if (list.Count == 0 && board)
+                GUI.Label(new Rect(x, y, w, 120), Loc.T("Dnešní úkol z nástěnky máš splněný. Rada vesnice děkuje – zítra tu bude viset nový vzkaz.") + "\n\n<color=#aaaaaa>" + Loc.T("Odměna za denní úkol: runy a zkušenosti podle tvého levelu.") + "</color>", UIStyle.label);
+            else if (list.Count == 0)
             {
                 if (main == null) GUI.Label(new Rect(x, y, w, 90), Loc.T("Splnil jsi všechny úkoly příběhu. Celá říše ti děkuje, hrdino!"), UIStyle.label);
                 else
@@ -284,7 +289,7 @@ namespace M2
             GUI.Label(new Rect(x, y, w, 20), "<color=#aaaaaa>" + Loc.T("Splněno: ") + sideDone + " / " + Quests.Sides.Length + (sideOpen > 0 ? "   <color=#ffd94a>" + Loc.T("Nepřijaté: ") + sideOpen + "</color>" : "") + "</color>", UIStyle.label); y += 24;
             var dq = Quests.Daily(d);
             GUI.Label(new Rect(x, y, w, 20), "<b><color=#f2cc73>" + Loc.T("Denní úkol (nástěnka v Reece a Sodenu)") + "</color></b>", UIStyle.label); y += 22;
-            string daily = d.dailyState == 2 ? "<color=#88dd88>" + Loc.T("Dnes splněno – zítra bude nový.") + "</color>"
+            string daily = d.dailyState == 2 ? "<color=#88dd88>" + Loc.T("Dnes splněno – nový za ") + Quests.DailyLeftText() + ".</color>"
                 : d.dailyState == 1 ? dq.goal + ": " + Quests.Progress(dq, ch) + " / " + dq.count + (Quests.Done(dq, ch) ? " – <color=#ffd94a>" + Loc.T("odevzdej na nástěnce") + "</color>" : "")
                 : "<color=#ffd94a>" + Loc.T("Na nástěnce čeká nový úkol.") + "</color>";
             GUI.Label(new Rect(x, y, w, 36), daily, UIStyle.label); y += 28;

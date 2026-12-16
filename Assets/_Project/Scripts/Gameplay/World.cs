@@ -40,6 +40,8 @@ namespace M2
         void Awake()
         {
             I = this;
+            Atmosphere.ClearFires();   // v0.21.0 (G1): jiskry pochodní se zaregistrují znovu při stavění map
+            Atmosphere.Ensure(transform);
             mobRoot = new GameObject("Monsters").transform;
             dropRoot = new GameObject("Drops").transform;
         }

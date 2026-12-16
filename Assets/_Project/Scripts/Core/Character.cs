@@ -197,11 +197,16 @@ namespace M2
             return 0.01f;
         }
 
+        /// <summary>v0.21.0 (K8): EXP získaná od spuštění hry (EXP za hodinu v okně postavy).</summary>
+        public static long SessionExp;
+        public static float SessionStart = -1f;
+
         public void AddExp(long amount)
         {
             if (amount <= 0 || data.level >= DB.MaxLevel) return;
             amount = amount * (100 + stats.expBonus) / 100;
             data.exp += amount;
+            data.stExpTotal += amount; SessionExp += amount;   // v0.21.0 (K8)
             Msg(Loc.T("Získal jsi ") + amount + Loc.T(" zkušeností."), new Color(0.7f, 0.9f, 1f));
             while (true)
             {
@@ -463,6 +468,7 @@ namespace M2
                     if (d.healSP > 0 && sp >= stats.maxSP && d.healHP == 0) { Msg(Loc.T("Máš plné SP.")); return false; }
                     hp = Mathf.Min(stats.maxHP, hp + d.healHP);
                     sp = Mathf.Min(stats.maxSP, sp + d.healSP);
+                    data.stPotions++;
                     inv.RemoveEntry(e, 1);
                     OnChanged?.Invoke();
                     return true;
@@ -540,9 +546,11 @@ namespace M2
             if (rng.Next(100) < chance)
             {
                 item.plus++;
+                data.stRefineOk++; if (item.plus > data.stBestPlus) data.stBestPlus = item.plus;
                 Changed();
                 return RefineResult.Success;
             }
+            data.stRefineFail++;
             if (hasBless)
             {
                 if (item.plus > 0) item.plus--;
@@ -579,7 +587,8 @@ namespace M2
             if (mob.isAnimal) mul *= 1f + stats.vsAnimals / 100f;
             if (mob.isMetin) mul *= 1f + stats.vsMetin / 100f;
             int dmg = ComputeDamage(atk, mob.def, pierce, mul);
-            if (crit) dmg *= 2;
+            if (crit) { dmg *= 2; data.stCrits++; }
+            if (dmg > data.stBestHit) data.stBestHit = dmg;   // v0.21.0 (K8)
             return dmg;
         }
 

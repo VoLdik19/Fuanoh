@@ -341,6 +341,7 @@ namespace M2
                             : m.ids != null && m.ids[0] == me.playerId ? Loc.T("Vyhrál jsi souboj s hráčem ") + m.names[1] + "!"
                             : Loc.T("Prohrál jsi souboj s hráčem ") + m.names[0] + ".";
                         GameUI.I?.AddChat(txt, new Color(1f, 0.75f, 0.4f));
+                        if (m.ids != null && m.ids[0] != 0) { if (m.ids[0] == me.playerId) me.ch.data.stDuelWin++; else me.ch.data.stDuelLost++; }   // v0.21.0 (K8)
                         if (m.ids != null && m.ids[0] != 0) Sfx.Play(m.ids[0] == me.playerId ? SfxId.DuelWin : SfxId.DuelLose);
                         break;
                     }

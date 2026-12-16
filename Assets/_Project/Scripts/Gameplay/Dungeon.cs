@@ -233,6 +233,7 @@ namespace M2
         {
             Color fire = purple ? new Color(0.7f, 0.35f, 1f) : new Color(1f, 0.55f, 0.2f);
             Res.Prim(PrimitiveType.Sphere, parent, p, new Vector3(0.24f, 0.36f, 0.24f), Res.Emissive(fire, 4f));
+            Atmosphere.AddFire(p + Vector3.up * 0.25f, fire, MapIndex);   // v0.21.0 (G1)
             Res.Prim(PrimitiveType.Sphere, parent, p + Vector3.up * 0.14f, new Vector3(0.12f, 0.22f, 0.12f), Res.Emissive(Color.Lerp(fire, Color.white, 0.5f), 5f));
             var lg = new GameObject("torchLight");
             lg.transform.SetParent(parent, false);

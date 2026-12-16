@@ -679,6 +679,104 @@ namespace M2
                     log.AppendLine("v0.20 world:" + vb + (vok ? " OK" : " FAIL"));
                 }
 
+                // v0.21.0: K2 chůze z velké mapy, K8 statistiky, K10 odpočet na nástěnce, G1 atmosféra dungeonů, G2 NPC a výheň
+                {
+                    var wb = new System.Text.StringBuilder(); bool wok = true;
+                    var m0 = WorldMap.All[0];
+                    // K2: z náměstí Reeky jižní branou ven (cesta kolem domů, po úsecích)
+                    player.TeleportTo(m0.Ground(m0.origin + new Vector3(3f, 0, 2f)), 180f);
+                    yield return new WaitForSeconds(0.3f);
+                    float dist0 = ch.data.stDistance;
+                    Vector3 goal = m0.Ground(m0.origin + new Vector3(-4f, 0, -48f));
+                    player.WalkTo(goal);
+                    gameUI.TestBigMap = true;
+                    yield return Shot(dir, "f38_map_walk", 1.2f);
+                    gameUI.TestBigMap = false;
+                    float tw = 0f;
+                    while (player.MapDest.HasValue && tw < 30f) { tw += 0.5f; yield return new WaitForSeconds(0.5f); }
+                    float leftW = Vector3.Distance(new Vector3(player.transform.position.x, 0, player.transform.position.z), new Vector3(goal.x, 0, goal.z));
+                    float walked = ch.data.stDistance - dist0;
+                    bool walkOk = leftW < 2.5f && walked > 40f;
+                    if (!walkOk) wok = false;
+                    wb.Append(" walk: leftW=" + leftW.ToString("0.0") + " walked=" + walked.ToString("0") + " t=" + tw.ToString("0.0"));
+                    // K8: záložka Statistiky
+                    gameUI.TestOpen(); gameUI.charTab = 1;
+                    yield return Shot(dir, "f39_char_stats", 0.6f);
+                    gameUI.TestClose(); gameUI.charTab = 0;
+                    // K10: odpočet na nástěnce (Reeka)
+                    Npc board0 = null; foreach (var n in world.npcs) if (n != null && n.kind == NpcKind.NoticeBoard && WorldMap.At(n.transform.position).index == 0) board0 = n;
+                    var leftT = Quests.DailyLeft;
+                    bool cd = board0 != null && leftT.TotalSeconds > 0 && leftT.TotalHours <= 24 && Quests.DailyLeftText().Length > 3;
+                    if (!cd) wok = false;
+                    wb.Append(" countdown=" + Quests.DailyLeftText());
+                    if (board0 != null)
+                    {
+                        player.TeleportTo(WorldMap.GroundAt(board0.transform.position + board0.transform.forward * 3f), board0.transform.eulerAngles.y + 180f);
+                        camRig.yaw = board0.transform.eulerAngles.y + 180f + 25f; camRig.pitch = 16f; camRig.distance = 8f;
+                        gameUI.OpenNpc(board0);
+                        yield return Shot(dir, "f40_board_countdown", 0.8f);
+                        gameUI.OpenNpc(null);
+                    }
+                    // G1: atmosféra – Nevreth, Doly (kamínky, jiskry z pece), Chrám
+                    int lvA = ch.data.level; ch.data.level = 60; ch.data.nevrethUnlocked = true; ch.Recompute();
+                    var spots = new (string name, Vector3 pos, float yaw)[]
+                    {
+                        ("f41_nevreth_atmo", Dungeon.W(Dungeon.EntranceLocal.x, Dungeon.EntranceLocal.z), 0f),
+                        ("f42_mine_atmo", Mine.W(84f, 21f), 60f),
+                        ("f43_temple_atmo", Temple.W(Temple.EntranceLocal.x, Temple.EntranceLocal.z + 6f), 0f),
+                    };
+                    foreach (var sp in spots)
+                    {
+                        player.TeleportTo(sp.pos, sp.yaw);
+                        player.reviveGuard = 30f;
+                        camRig.yaw = sp.yaw; camRig.pitch = 24f; camRig.distance = 9f;
+                        yield return new WaitForSeconds(1.5f);
+                        if (sp.name.StartsWith("f42")) { Atmosphere.I.PebbleFall(player.transform.position, 3.5f); yield return new WaitForSeconds(0.55f); }
+                        int live = Atmosphere.I != null ? Atmosphere.I.LiveParticles() : 0;
+                        int mapIx = WorldMap.At(player.transform.position).index;
+                        if (live < 40) wok = false;
+                        wb.Append(" " + sp.name.Substring(4) + "=" + live + "@" + mapIx);
+                        yield return Shot(dir, sp.name, 0.2f);
+                    }
+                    bool peb = Atmosphere.TestPebbleFalls > 0 && Atmosphere.TestSparkBursts > 0;
+                    if (!peb) wok = false;
+                    wb.Append(" pebbles=" + Atmosphere.TestPebbleFalls + " sparkBursts=" + Atmosphere.TestSparkBursts);
+                    player.reviveGuard = 0f;
+                    ch.data.level = lvA; ch.Recompute();
+                    // G2: kovář buší, z kovadliny létají jiskry; výheň z Blenderu (Reeka i Soden); NPC se dívá na hráče
+                    var forges = new (string name, Vector3 forge, float yaw)[]
+                    {
+                        ("f44_forge_reeka", m0.Ground(m0.origin + new Vector3(-14f, 0, 8f)), 137f),
+                        ("f45_forge_soden", WorldMap.All[1].Ground(WorldMap.All[1].origin + new Vector3(-14f, 0, -11f)), 43f),
+                    };
+                    int sp0 = Npc.TestSparks;
+                    foreach (var fg in forges)
+                    {
+                        Vector3 side = Quaternion.Euler(0, fg.yaw + 55f, 0) * Vector3.forward;
+                        player.TeleportTo(WorldMap.GroundAt(fg.forge + side * 6.5f), 0f);
+                        camRig.yaw = Quaternion.LookRotation(-side).eulerAngles.y; camRig.pitch = 18f; camRig.distance = 7f;
+                        yield return Shot(dir, fg.name, 2.6f);
+                    }
+                    bool forgeModel = Props.Has("forge");
+                    Npc smithS = null; foreach (var n in world.npcs) if (n != null && n.kind == NpcKind.Blacksmith && WorldMap.At(n.transform.position).index == 1) smithS = n;
+                    bool idleS = smithS != null && smithS.rig != null && smithS.rig.npcIdle;
+                    bool sparksOk = Npc.TestSparks > sp0;
+                    if (!forgeModel || !idleS || !sparksOk) wok = false;
+                    wb.Append(" forgeModel=" + forgeModel + " npcIdle=" + idleS + " anvilSparks=" + (Npc.TestSparks - sp0));
+                    // obchodník v Sodenu zblízka (gesto / pohled na hráče)
+                    Npc shop = null; foreach (var n in world.npcs) if (n != null && n.kind == NpcKind.WeaponShop && WorldMap.At(n.transform.position).index == 1) shop = n;
+                    if (shop != null)
+                    {
+                        player.TeleportTo(WorldMap.GroundAt(shop.transform.position + shop.transform.forward * 3f + shop.transform.right * 1.2f), 0f);
+                        camRig.yaw = shop.transform.eulerAngles.y + 160f; camRig.pitch = 12f; camRig.distance = 5f;
+                        yield return Shot(dir, "f46_npc_look", 1.5f);
+                        float hy = shop.rig.npcHeadYaw;
+                        wb.Append(" shopHeadYaw=" + hy.ToString("0"));
+                    }
+                    player.TeleportTo(World.TownSpawnFor(player.transform.position), 0f);
+                    log.AppendLine("v0.21:" + wb + (wok ? " OK" : " FAIL"));
+                }
+
                 // Doly Černé rudy: vstup spustí výpravu, boss → truhla podle času, úklid vyhodí do Sodenu, vypršení času
                 int lvKeep = ch.data.level; ch.data.level = 40; ch.Recompute();
                 Mine.ResetState();

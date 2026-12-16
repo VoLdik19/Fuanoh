@@ -147,13 +147,84 @@ namespace M2
             staff.rotation = transform.rotation * Quaternion.Euler(4f, 0, -3f);   // skoro svisle, mírně dopředu a od těla
         }
 
+        // ---------- v0.21.0 (G2): jemné animace – dýchání, rozhlížení, otočení k hráči, gesta ----------
+        /// <summary>Kovář: vršek kovadliny (jiskry při úderu kladivem).</summary>
+        public Vector3? anvilTop;
+        float baseYaw = float.NaN, lookT, lookYaw, lookPitch, gestT, gestDur;
+        float hammerT = -1f;
+        public static int TestSparks;
+
         void Update()
         {
-            idleT += Time.deltaTime;
-            if (kind == NpcKind.Blacksmith && rig != null && !rig.Attacking && idleT > 1.4f)
+            float dt = Time.deltaTime;
+            idleT += dt;
+            if (rig == null) return;   // nástěnka
+            if (float.IsNaN(baseYaw))
             {
-                idleT = 0f;
-                rig.PlayAttack(10, 0.75f);   // jen ruka s kladivem, tělo stojí
+                baseYaw = transform.eulerAngles.y;
+                rig.npcIdle = true;
+                rig.npcSeed = (npcName.GetHashCode() & 1023) * 0.37f;
+                rig.npcLean = kind == NpcKind.OldWoman ? 14f : 0f;
+                lookT = Random.Range(0.5f, 3f); gestT = Random.Range(4f, 9f);
+            }
+            var pl = World.I != null ? World.I.local : null;
+            bool talking = GameUI.I != null && GameUI.I.TalkingTo == this;
+            Vector3 to = pl != null ? pl.transform.position - transform.position : Vector3.zero; to.y = 0f;
+            float dist = to.magnitude;
+            float fromBase = dist > 0.01f ? Mathf.DeltaAngle(baseYaw, Quaternion.LookRotation(to).eulerAngles.y) : 0f;
+
+            // kovář buší do kovadliny (při rozhovoru přestane); při dopadu kladiva odletí jiskry
+            if (kind == NpcKind.Blacksmith)
+            {
+                if (!talking && !rig.Attacking && idleT > 1.4f) { idleT = 0f; rig.PlayAttack(10, 0.75f); hammerT = 0f; }
+                if (hammerT >= 0f)
+                {
+                    float before = hammerT; hammerT += dt;
+                    if (before < 0.49f && hammerT >= 0.49f && anvilTop.HasValue && Atmosphere.I != null && dist < 40f)
+                    {
+                        Atmosphere.I.SparkBurst(anvilTop.Value, Random.Range(5, 10));
+                        TestSparks++;
+                    }
+                    if (hammerT > 0.8f) hammerT = -1f;
+                }
+            }
+
+            // tělo: při rozhovoru se natočí k hráči (nejvýš o 35°, ať nevrazí do pultu), pak se vrátí
+            float bodyTarget = talking ? baseYaw + Mathf.Clamp(fromBase, -35f, 35f) : baseYaw;
+            float yawNow = transform.eulerAngles.y;
+            if (Mathf.Abs(Mathf.DeltaAngle(yawNow, bodyTarget)) > 0.2f)
+                transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(yawNow, bodyTarget, 80f * dt), 0);
+
+            // hlava: blízký hráč (nebo ten, kdo mluví) dostane pohled, jinak se NPC občas rozhlédne
+            lookT -= dt;
+            if (lookT <= 0f)
+            {
+                bool guard = kind == NpcKind.Guard || kind == NpcKind.DungeonGuard;
+                lookT = Random.Range(2.5f, 6.5f);
+                lookYaw = Random.value < 0.35f ? 0f : Random.Range(guard ? -38f : -26f, guard ? 38f : 26f);
+                lookPitch = Random.Range(-3f, 5f);
+            }
+            float hy = lookYaw, hp = lookPitch;
+            if (kind == NpcKind.Blacksmith && !talking) { hy = 0f; hp = 22f; }   // kovář kouká na kovadlinu
+            if (pl != null && (talking || (dist < 7f && dist > 0.5f)))
+            {
+                float rel = Mathf.DeltaAngle(transform.eulerAngles.y, Quaternion.LookRotation(to).eulerAngles.y);
+                if (talking || Mathf.Abs(rel) < 100f) { hy = Mathf.Clamp(rel, -55f, 55f); hp = dist < 2.5f ? 6f : 2f; }
+            }
+            rig.npcHeadYaw = hy; rig.npcHeadPitch = hp;
+
+            // gesta: obchodník občas nabídne zboží, Skladník a Mistr dovedností nahlédnou do knihy / svitku
+            int gk = kind == NpcKind.WeaponShop || kind == NpcKind.ArmorShop || kind == NpcKind.GeneralStore ? 1
+                   : kind == NpcKind.Storekeeper || kind == NpcKind.SkillTeacher ? 2 : 0;
+            if (gk != 0)
+            {
+                rig.npcGestureKind = gk;
+                gestT -= dt;
+                bool want = gestT < 0f && gestT > -gestDur;
+                if (gestT <= -gestDur) { gestT = Random.Range(7f, 14f); gestDur = gk == 1 ? Random.Range(1.4f, 2.2f) : Random.Range(2.5f, 4f); }
+                if (gk == 1 && !(talking || dist < 12f)) want = false;   // nabízí jen, když je někdo poblíž
+                rig.npcGesture = Mathf.MoveTowards(rig.npcGesture, want ? 1f : 0f, dt * 2.2f);
+                if (gk == 2 && rig.npcGesture > 0.5f && !talking) { rig.npcHeadPitch = 16f; rig.npcHeadYaw = -8f; }
             }
         }
 
@@ -268,8 +339,7 @@ namespace M2
             }
             // kovárna
             Vector3 forge = new Vector3(-14f, 0, 8f);
-            Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(0, 0.5f, 0), new Vector3(2f, 1f, 1.4f), stone, true);
-            Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(0, 1.05f, 0), new Vector3(1.4f, 0.1f, 0.9f), Res.Emissive(new Color(1f, 0.4f, 0.1f), 3f));
+            Forge(statics, map.Ground(forge), 137f, stone);   // v0.21.0 (G2): výheň z Blenderu, předkem ke kováři
             // kovadlina (model z Blenderu) přímo před kovářem; výheň zůstává
             if (Props.Place("anvil", statics, map.Ground(forge + new Vector3(1.95f, 0, -2.45f)), 240f, 1.1f, Color.white, 0.35f, 1f) == null)
                 Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(2.2f, 0.45f, 0.8f), new Vector3(0.9f, 0.9f, 0.5f), new Color(0.2f, 0.2f, 0.22f), true);
@@ -281,7 +351,9 @@ namespace M2
             Stall(statics, new Vector3(-12f, 0, -9f), 240f, new Color(0.6f, 0.5f, 0.15f));
 
             // NPC
-            w.npcs.Add(Npc.Create(root, NpcKind.Blacksmith, Loc.T("Kovář"), map.Ground(forge + new Vector3(1.5f, 0, -1.6f)), 150f, new Color(0.45f, 0.3f, 0.2f), null, "npc_blacksmith"));
+            var smith = Npc.Create(root, NpcKind.Blacksmith, Loc.T("Kovář"), map.Ground(forge + new Vector3(1.5f, 0, -1.6f)), 150f, new Color(0.45f, 0.3f, 0.2f), null, "npc_blacksmith");
+            smith.anvilTop = map.Ground(forge + new Vector3(1.95f, 0, -2.45f)) + Vector3.up * 0.9f;   // v0.21.0 (G2): jiskry z kovadliny
+            w.npcs.Add(smith);
             w.npcs.Add(Npc.Create(root, NpcKind.WeaponShop, Loc.T("Obchodník se zbraněmi"), map.Ground(new Vector3(11f, 0, 7.5f)), 235f, new Color(0.6f, 0.2f, 0.18f),
                 new[] { "sword", "long_sword", "crescent_sword", "bamboo_sword", "broad_sword", "battle_shield", "round_shield", "fan", "copper_bell", "crane_fan", "silver_bell", "peacock_fan", "dagger", "amija", "cobra_dagger", "nine_blade", "short_knife", "short_bow", "long_bow", "composite_bow", "battle_bow" }, "npc_weapon_merchant"));
             w.npcs.Add(Npc.Create(root, NpcKind.ArmorShop, Loc.T("Zbrojíř"), map.Ground(new Vector3(12.5f, 0, -5f)), 290f, new Color(0.25f, 0.35f, 0.55f),
@@ -303,7 +375,7 @@ namespace M2
             Paddock(statics, root, map);
             BrokenSeal(statics, map);
             w.npcs.Add(Npc.Create(root, NpcKind.Stablemaster, Loc.T("Stájník"), map.Ground(StablemasterPos), 160f, new Color(0.45f, 0.4f, 0.3f), null, "npc_stablemaster"));
-            w.npcs.Add(Npc.CreateBoard(root, map.Ground(BoardPos), 160f));   // v0.20.0 (Q8)
+            w.npcs.Add(Npc.CreateBoard(root, map.Ground(BoardPos), 335f));   // v0.20.0 (Q8)
 
             // stromy, kameny, voda
             Nature(statics, map);
@@ -316,7 +388,7 @@ namespace M2
         }
 
         public static readonly Vector3 StablemasterPos = new Vector3(-27f, 0, 3.6f);
-        public static readonly Vector3 BoardPos = new Vector3(-3.5f, 0, 4.5f);
+        public static readonly Vector3 BoardPos = new Vector3(6.2f, 0, -13.6f);   // v0.21.0: vedle Skladníka, mimo cestu k jižní bráně
 
         /// <summary>Ohrada s koněm, žlabem a seníkem vedle Stájníka.</summary>
         /// <summary>Zlomená pečeť v Tygřích horách (cíl úkolu „Hlídka v horách“): kamenný kruh, rozbitý oltář a prasklá zářící deska.</summary>
@@ -434,6 +506,23 @@ namespace M2
             h.position = map.Ground(new Vector3(-29.5f, 0, 9f));
             h.rotation = Quaternion.Euler(0, 115f, 0);
             QuadrupedRig.Build(h, ModelKind.Horse, HumanoidRig.HorseColor, HumanoidRig.HorseScale);
+        }
+
+        /// <summary>v0.21.0 (G2): výheň – model z Blenderu (zděné ohniště, digestoř, komín, měch); žhnoucí uhlíky stejné jako dřív.
+        /// Bez modelu původní kvádr. yaw = kam míří předek (ke kováři).</summary>
+        internal static void Forge(Transform statics, Vector3 pos, float yaw, Color stoneC)
+        {
+            var rot = Quaternion.Euler(0, yaw, 0);
+            var fm = Props.Place("forge", statics, pos, yaw, 1f, Color.white);
+            if (fm != null)
+            {
+                Props.Box(fm, new Vector3(0, 1f, 0), new Vector3(2.1f, 2f, 1.5f));
+                Props.Box(fm, new Vector3(-1.32f, 0.4f, 0), new Vector3(0.7f, 0.8f, 0.6f));   // měch
+            }
+            else Res.Prim(PrimitiveType.Cube, statics, pos + new Vector3(0, 0.5f, 0), new Vector3(2f, 1f, 1.4f), stoneC, true).transform.rotation = rot;
+            var coals = Res.Prim(PrimitiveType.Cube, statics, pos + new Vector3(0, 1.05f, 0), new Vector3(1.4f, 0.1f, 0.9f), Res.Emissive(new Color(1f, 0.4f, 0.1f), 3f));
+            coals.transform.rotation = rot;
+            Atmosphere.AddFire(pos + Vector3.up * 1.15f, new Color(1f, 0.45f, 0.15f), WorldMap.At(pos) != null ? WorldMap.At(pos).index : 0, 1.6f, true);
         }
 
         internal static void House(Transform parent, Vector3 pos, float rotY, Color roof, float w, float d)

@@ -226,6 +226,10 @@ namespace M2
         GameObject weaponObj, shieldObj, helmetObj, glowObj;
         public Color skin = new Color(0.93f, 0.76f, 0.62f);
         public float spinT = -1f;
+        // v0.21.0 (G2): jemné animace NPC (nastavuje Npc.Update) – přičtou se k postoji, jen když npcIdle
+        public bool npcIdle;
+        public float npcHeadYaw, npcHeadPitch, npcLean, npcSeed, npcGesture;
+        public int npcGestureKind;   // 1 = nabídka (obchodník), 2 = čte knihu / svitek
 
         public static HumanoidRig Build(Transform parent, Color armor, Color pants, float scale = 1f, bool hair = true, Color? skin = null)
         {
@@ -1257,6 +1261,7 @@ namespace M2
                         break;
                 }
             }
+            if (npcIdle && attackT < 0f) NpcIdlePose(ref armRRot, ref elR, ref torsoRot, ref bob);
             if (lunge > 0f)
             {
                 legLX -= 28f * lunge; kneeLX += 22f * lunge;
@@ -1265,6 +1270,14 @@ namespace M2
                 torsoRot = Quaternion.Euler(6f * lunge, 0, 0) * torsoRot;
             }
             body.localPosition = new Vector3(0, 0.95f + bob, 0);
+            if (npcIdle)
+            {
+                // přenášení váhy: tělo se pomalu nakloní na stranu (o 1 stupeň), hlava se rozhlíží
+                float sway = Mathf.Sin(Time.time * 0.42f + npcSeed) * 1.1f;
+                body.localRotation = Quaternion.Euler(move01 * 8f, 0, sway);
+                legLZ -= sway; legRZ -= sway;   // nohy zůstanou svisle, chodidla se nehýbou
+                if (head != null) head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(npcHeadPitch, npcHeadYaw, 0), 1f - Mathf.Exp(-dt * 5f));
+            }
             legL.localRotation = Quaternion.Euler(legLX, 0, legLZ);
             legR.localRotation = Quaternion.Euler(legRX, 0, legRZ);
             if (hitT >= 0f) torsoRot *= Quaternion.Euler(-17f * Mathf.Sin(hitT * Mathf.PI), 0, 0);
@@ -1287,6 +1300,31 @@ namespace M2
                 elbowL.localRotation = elbowR.localRotation = kneeL.localRotation = kneeR.localRotation = Quaternion.identity;
             }
             ApplyWrist(dt, atk && attackKind >= SkillKind);
+        }
+    }
+
+    public partial class HumanoidRig
+    {
+        /// <summary>v0.21.0 (G2): dýchání, předklon a gesto pravé ruky u NPC (malé úhly, ať nic neprochází tělem).</summary>
+        void NpcIdlePose(ref Quaternion armRRot, ref float elR, ref Quaternion torsoRot, ref float bob)
+        {
+            float t = Time.time + npcSeed;
+            float breath = Mathf.Sin(t * 1.6f);
+            torsoRot = Quaternion.Euler(npcLean + breath * 0.8f, 0, 0) * torsoRot;
+            bob += breath * 0.004f;
+            if (npcGesture <= 0.001f) return;
+            float w = Mathf.SmoothStep(0f, 1f, npcGesture);
+            switch (npcGestureKind)
+            {
+                case 1:   // obchodník: pravá ruka mírně vpřed, dlaní nahoru („podívej se“)
+                    armRRot = Quaternion.Slerp(armRRot, Quaternion.Euler(-40f, -6f, 12f), w);
+                    elR = Mathf.Lerp(elR, -58f, w);
+                    break;
+                case 2:   // kniha / svitek před hrudí
+                    armRRot = Quaternion.Slerp(armRRot, Quaternion.Euler(-46f, -14f, 16f), w);
+                    elR = Mathf.Lerp(elR, -82f, w);
+                    break;
+            }
         }
     }
 

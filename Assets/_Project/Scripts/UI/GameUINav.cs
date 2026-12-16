@@ -268,6 +268,15 @@ namespace M2
             NavDiamond(new Vector2(r.center.x + dx, r.center.y - dz), 6f);
         }
 
+        /// <summary>v0.21.0 (K2): cíl chůze z velké mapy i na minimapě.</summary>
+        void DestOnMinimap(Rect r, Vector3 pp, float k, float size, WorldMap map)
+        {
+            var md = player.MapDest;
+            if (!md.HasValue || WorldMap.At(md.Value) != map) return;
+            float dx = Mathf.Clamp((md.Value.x - pp.x) * k, -size / 2 + 7, size / 2 - 7), dz = Mathf.Clamp((md.Value.z - pp.z) * k, -size / 2 + 7, size / 2 - 7);
+            DestMark(new Vector2(r.center.x + dx, r.center.y - dz), 5f);
+        }
+
         void NavDiamond(Vector2 c, float s)
         {
             if (Event.current.type != EventType.Repaint) return;

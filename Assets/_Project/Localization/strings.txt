@@ -1454,3 +1454,34 @@ Někteří obyvatelé mají vlastní prosby – poznáš je podle žlutého ! na
 Mateřídouška ||| Wild Thyme
 Bedna se zásobami ||| Supply Crate
 Úlomek klíče ||| Key Shard
+# v0.21.0 – chůze z mapy, statistiky, odpočet denního úkolu
+Boj ||| Combat
+Denní úkoly ||| Daily quests
+Dnes splněno – nový za  ||| Done today – new one in 
+Dnešní úkol máš splněný.  ||| You have finished today's quest. 
+Dnešní úkol z nástěnky máš splněný. Rada vesnice děkuje – zítra tu bude viset nový vzkaz. ||| You have finished today's notice board quest. The village council thanks you – a new notice will be pinned here tomorrow.
+Dungeony ||| Dungeons
+EXP celkem ||| Total EXP
+EXP za hodinu ||| EXP per hour
+Hodnoty ||| Attributes
+Kameny Fuanoh / elity ||| Fuanoh stones / elites
+Klik do mapy = jít tam, pravé tlačítko = zastavit ||| Click the map = walk there, right button = stop
+Kritické zásahy ||| Critical hits
+Nejsilnější zásah ||| Strongest hit
+Nejvyšší vylepšení ||| Highest upgrade
+Nevreth / Doly / Chrám ||| Nevreth / Mines / Temple
+Nový denní úkol za:  ||| New daily quest in: 
+Odměna za denní úkol: runy a zkušenosti podle tvého levelu. ||| Daily quest reward: runes and experience based on your level.
+Poražení bossové ||| Bosses defeated
+Předměty ||| Items
+Příběhové úkoly ||| Story quests
+Smrti ||| Deaths
+Souboje: výhry / prohry ||| Duels: won / lost
+Statistiky ||| Statistics
+Ušlá vzdálenost ||| Distance walked
+Vylepšení: povedla / nepovedla ||| Upgrades: succeeded / failed
+Vypité lektvary ||| Potions drunk
+Zabito monster ||| Monsters killed
+Získané luny ||| Lunas earned
+měří se… ||| measuring…
+Čas a postup ||| Time and progress

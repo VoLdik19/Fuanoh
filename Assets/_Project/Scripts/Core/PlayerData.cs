@@ -119,6 +119,12 @@ namespace M2
         public HotbarEntry[] hotbar = new HotbarEntry[8];
         public int kills;
         public int metinKills;
+        // v0.21.0 (K8): statistiky v okně postavy (staré savy začínají od nuly)
+        public int stDeaths, stBossKills, stEliteKills, stCrits, stBestHit;
+        public int stRefineOk, stRefineFail, stBestPlus, stPotions, stDailyDone;
+        public int stNevreth, stMine, stTemple, stDuelWin, stDuelLost;
+        public long stYangEarned, stExpTotal;
+        public float stDistance;
         public int questStage;
         public int questProgress;
         public bool questAccepted;

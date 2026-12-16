@@ -18,6 +18,8 @@ namespace M2
         bool showSettings;
         Rect settingsRect = new Rect(0, 0, 400, 470);
         Npc shopNpc, dialogNpc, storeNpc;
+        /// <summary>v0.21.0 (G2): NPC, se kterým hráč právě mluví / obchoduje (otočí se k němu).</summary>
+        public Npc TalkingTo => dialogNpc ?? shopNpc ?? storeNpc ?? (showSmith ? smithNpc : null);
         Inventory storeInv;           // sklad u Skladníka (sdílený všemi postavami)
         int invTab, storeTab;         // otevřená stránka inventáře / skladu
         bool showSmith;
@@ -58,7 +60,7 @@ namespace M2
             HelpOnStart();
             invRect = new Rect(0, 0, 190, 584);
             storeRect = new Rect(0, 0, 190, 400);
-            charRect = new Rect(10, 70, 240, 360);
+            charRect = new Rect(10, 70, 270, 392);   // v0.21.0: záložky Hodnoty / Statistiky
             skillRect = new Rect(260, 70, 360, 330);
             shopRect = new Rect(0, 90, 240, 330);
             smithRect = new Rect(0, 90, 250, 300);
@@ -941,6 +943,7 @@ namespace M2
                 float dx = Mathf.Clamp((n.transform.position.x - pp.x) * k, -size / 2 + 6, size / 2 - 6), dz = Mathf.Clamp((n.transform.position.z - pp.z) * k, -size / 2 + 8, size / 2 - 8);
                 UIStyle.Shadow(new Rect(r.center.x + dx - 10, r.center.y - dz - 11, 20, 20), "<b>" + MarkText(mk) + "</b>", UIStyle.labelCenter, MarkColor(mk));
             }
+            DestOnMinimap(r, pp, k, size, map);   // v0.21.0 (K2)
             NavOnMinimap(r, pp, k, size, map);   // v0.18.0 (U1): cíl úkolu (monstra, místo, portál) – dřív jen „X“ u pečeti
             foreach (var a in World.I.avatars) if (a != null && a != player) Dot(a.transform.position, new Color(0.15f, 0.65f, 0.2f), 5);
             foreach (var po in Portal.All) if (po != null) Dot(po.transform.position, new Color(0.5f, 0.9f, 1f), 6);
@@ -1074,12 +1077,21 @@ namespace M2
         // ---------- Okno postavy ----------
         void DrawCharWindow()
         {
+            charRect.height = charTab == 1 ? 500 : 392;
             Window(ref charRect, 1, Loc.T("Postava"), ref showChar);
             var ch = player.ch; var d = ch.data; var s = ch.stats;
             float x = charRect.x + 12, y = charRect.y + 32, w = charRect.width - 24;
+            // v0.21.0 (K8): záložky Hodnoty / Statistiky
+            for (int t = 0; t < 2; t++)
+            {
+                var tr = new Rect(x + t * (w / 2f + 2), y, w / 2f - 2, 22);
+                if (GUI.Button(tr, t == 0 ? Loc.T("Hodnoty") : Loc.T("Statistiky"), charTab == t ? UIStyle.tabOn : UIStyle.tab)) charTab = t;
+            }
+            y += 26;
+            if (charTab == 1) { DrawCharStats(x, y, w); return; }
             GUI.Label(new Rect(x, y, w, 18), "<b>" + d.name + "</b>   " + DB.JobName(d.job) + "   Lv. " + d.level, UIStyle.label); y += 20;
             GUI.Label(new Rect(x, y, w, 18), "EXP: " + d.exp.ToString("N0") + " / " + ch.ExpNeeded.ToString("N0"), UIStyle.labelSmall); y += 16;
-            GUI.Label(new Rect(x, y, w, 18), Loc.T("Luny") + ": " + d.yang.ToString("N0") + Loc.T("     Zabito: ") + d.kills + Loc.T("  (Fuanohů: ") + d.metinKills + ")", UIStyle.labelSmall); y += 22;
+            GUI.Label(new Rect(x, y, w, 18), Loc.T("Luny") + ": " + d.yang.ToString("N0") + Loc.T("     Zabito: ") + d.kills + Loc.T("  (Fuanohů: ") + d.metinKills + ")", UIStyle.labelSmall); y += 22;   // podrobnosti v záložce Statistiky
             GUI.Label(new Rect(x, y, w, 18), Loc.T("Statusové body: <color=#f2cc73>") + d.statPoints + "</color>", UIStyle.label); y += 22;
             string[] names = { Loc.T("Síla (STR)"), Loc.T("Vitalita (VIT)"), Loc.T("Obratnost (DEX)"), Loc.T("Inteligence (INT)") };
             int[] baseV = { d.str, d.vit, d.dex, d.intel };
@@ -1106,8 +1118,46 @@ namespace M2
             if (s.vsAnimals > 0) Row(Loc.T("Silný proti zvířatům"), s.vsAnimals + " %");
             if (s.vsMetin > 0) Row(Loc.T("Silný proti kamenům Fuanoh"), s.vsMetin + " %");
             if (s.expBonus > 0) Row(Loc.T("Bonus EXP"), s.expBonus + " %");
+        }
+
+        public int charTab;
+
+        /// <summary>v0.21.0 (K8): statistiky postavy.</summary>
+        void DrawCharStats(float x, float y, float w)
+        {
+            var d = player.ch.data;
+            void Head(string t) { GUI.Label(new Rect(x, y, w, 18), "<color=#f2cc73><b>" + t + "</b></color>", UIStyle.labelSmall); y += 17; }
+            void Row(string a, string b) { GUI.Label(new Rect(x + 6, y, 160, 18), a, UIStyle.labelSmall); GUI.Label(new Rect(x + 162, y, w - 162, 18), b, UIStyle.labelSmall); y += 15; }
+            void Gap() { y += 3; UIStyle.Fill(new Rect(x, y, w, 1), new Color(0.55f, 0.42f, 0.22f, 0.45f)); y += 4; }
             long secs = d.playTimeSeconds;
+            float sess = Character.SessionStart < 0f ? 0f : Time.realtimeSinceStartup - Character.SessionStart;
+            Head(Loc.T("Čas a postup"));
             Row(Loc.T("Odehraný čas"), (secs / 3600) + " h " + (secs / 60 % 60) + " min");
+            Row(Loc.T("EXP za hodinu"), sess < 120f ? Loc.T("měří se…") : ((long)(Character.SessionExp * 3600f / sess)).ToString("N0"));
+            Row(Loc.T("EXP celkem"), d.stExpTotal.ToString("N0"));
+            Row(Loc.T("Ušlá vzdálenost"), (d.stDistance / 1000f).ToString("0.0") + " km");
+            int sides = 0; foreach (var q in d.sideQuests) if (q.state == 2) sides++;
+            Row(Loc.T("Příběhové úkoly"), Mathf.Min(d.questStage, Quests.List.Length) + " / " + Quests.List.Length);
+            Row(Loc.T("Vedlejší úkoly"), sides + " / " + Quests.Sides.Length);
+            Row(Loc.T("Denní úkoly"), d.stDailyDone.ToString());
+            Gap();
+            Head(Loc.T("Boj"));
+            Row(Loc.T("Zabito monster"), d.kills.ToString("N0"));
+            Row(Loc.T("Kameny Fuanoh / elity"), d.metinKills + " / " + d.stEliteKills);
+            Row(Loc.T("Poražení bossové"), d.stBossKills.ToString());
+            Row(Loc.T("Nejsilnější zásah"), d.stBestHit.ToString("N0"));
+            Row(Loc.T("Kritické zásahy"), d.stCrits.ToString("N0"));
+            Row(Loc.T("Smrti"), d.stDeaths.ToString());
+            Row(Loc.T("Souboje: výhry / prohry"), d.stDuelWin + " / " + d.stDuelLost);
+            Gap();
+            Head(Loc.T("Dungeony"));
+            Row(Loc.T("Nevreth / Doly / Chrám"), d.stNevreth + " / " + d.stMine + " / " + d.stTemple);
+            Gap();
+            Head(Loc.T("Předměty"));
+            Row(Loc.T("Získané luny"), d.stYangEarned.ToString("N0"));
+            Row(Loc.T("Vylepšení: povedla / nepovedla"), d.stRefineOk + " / " + d.stRefineFail);
+            Row(Loc.T("Nejvyšší vylepšení"), d.stBestPlus > 0 ? "+" + d.stBestPlus : "–");
+            Row(Loc.T("Vypité lektvary"), d.stPotions.ToString("N0"));
         }
 
         // ---------- Dovednosti ----------
@@ -1736,6 +1786,8 @@ namespace M2
             if (n.kind == NpcKind.Stablemaster) { DrawStablemaster(x, y, w, by); return; }
             if (n.kind == NpcKind.DungeonGuard) { DrawDungeonGuard(n, x, y, w, by); return; }
             GUI.Label(new Rect(x, y, w, 90), n.Greeting, UIStyle.label);
+            if (n.kind == NpcKind.NoticeBoard)   // v0.21.0 (K10)
+                GUI.Label(new Rect(x, by - 30, w, 20), "<color=#aaccff>" + (player.ch.data.dailyState == 2 && player.ch.data.dailyDay == Quests.Today ? Loc.T("Dnešní úkol máš splněný. ") : "") + Loc.T("Nový denní úkol za: ") + "<b>" + Quests.DailyLeftText() + "</b></color>", UIStyle.label);
             // v0.20.0: tlačítka vedle sebe (dřív se „Obchod“ a „Úkoly“ u obchodníků překrývaly)
             float bx = x;
             if (n.shopItems != null) { if (GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Obchod"), UIStyle.button)) { shopNpc = n; dialogNpc = null; showInv = true; return; } bx += 116; }

@@ -9,7 +9,7 @@ namespace M2
     /// </summary>
     public static class BakraBuilder
     {
-        public static readonly Vector3 BoardLocal = new Vector3(5f, 0, -8.5f);   // v0.20.0 (Q8)
+        public static readonly Vector3 BoardLocal = new Vector3(7.5f, 0, 7.5f);   // v0.20.0 (Q8); v0.21.0: mimo ulice, v rohu náměstí u pagody
         static readonly Color sandstone = new Color(0.86f, 0.76f, 0.58f);
         static readonly Color wallStone = new Color(0.62f, 0.56f, 0.48f);
         static readonly Color wallDark = new Color(0.45f, 0.4f, 0.35f);
@@ -47,8 +47,7 @@ namespace M2
             }
             // kovárna
             Vector3 forge = G(-14f, -11f);
-            Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(0, 0.5f, 0), new Vector3(2f, 1f, 1.4f), wallDark, true);
-            Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(0, 1.05f, 0), new Vector3(1.4f, 0.1f, 0.9f), Res.Emissive(new Color(1f, 0.4f, 0.1f), 3f));
+            VillageBuilder.Forge(statics, forge, 43f, wallDark);   // v0.21.0 (G2)
             // kovadlina před kovářem (model z Blenderu), vedle sud s vodou na kalení
             if (Props.Place("anvil", statics, map.Ground(forge + new Vector3(1.95f, 0, 2.45f)), 120f, 1.1f, Color.white, 0.35f, 1f) == null)
                 Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(2.2f, 0.45f, -0.8f), new Vector3(0.9f, 0.9f, 0.5f), new Color(0.2f, 0.2f, 0.22f), true);
@@ -66,7 +65,9 @@ namespace M2
             StallBehind(-11.5f, 9.5f, 120f, red);
 
             // NPC
-            w.npcs.Add(Npc.Create(root, NpcKind.Blacksmith, Loc.T("Kovář ze Sodenu"), forge + new Vector3(1.5f, 0, 1.6f), 30f, new Color(0.45f, 0.3f, 0.2f), null, "npc_soden_blacksmith"));
+            var smith = Npc.Create(root, NpcKind.Blacksmith, Loc.T("Kovář ze Sodenu"), forge + new Vector3(1.5f, 0, 1.6f), 30f, new Color(0.45f, 0.3f, 0.2f), null, "npc_soden_blacksmith");
+            smith.anvilTop = map.Ground(forge + new Vector3(1.95f, 0, 2.45f)) + Vector3.up * 0.9f;   // v0.21.0 (G2)
+            w.npcs.Add(smith);
             w.npcs.Add(Npc.Create(root, NpcKind.WeaponShop, Loc.T("Zbrojmistr"), G(11.5f, -9.5f), 300f, new Color(0.55f, 0.35f, 0.12f),
                 new[] { "broad_sword", "silver_sword", "full_moon_sword", "battle_sword", "justice_sword", "round_shield", "lion_shield", "peacock_fan", "jade_bell", "phoenix_fan", "thunder_bell", "heaven_fan", "wide_dagger", "moon_dagger", "shadow_dagger", "viper_dagger", "battle_bow", "horn_bow", "crow_bow", "eagle_bow" }, "npc_soden_weapon_master"));
             w.npcs.Add(Npc.Create(root, NpcKind.ArmorShop, Loc.T("Zbrojíř ze Sodenu"), G(11.5f, 9.5f), 240f, new Color(0.2f, 0.3f, 0.55f),
@@ -82,7 +83,7 @@ namespace M2
             VillageBuilder.StoreCrates(statics, map, new Vector3(-6f, 0, -20f), 17f);
             w.npcs.Add(Npc.Create(root, NpcKind.Storekeeper, Loc.T("Skladník"), G(-6f, -20f), 17f, new Color(0.4f, 0.32f, 0.22f), null, "npc_storekeeper"));
             w.npcs.Add(Npc.Create(root, NpcKind.Villager, Loc.T("Obyvatel Sodenu"), G(-4f, -9f), 160f, new Color(0.6f, 0.55f, 0.35f), null, "npc_soden_resident"));
-            w.npcs.Add(Npc.CreateBoard(root, G(BoardLocal.x, BoardLocal.z), 200f));   // v0.20.0 (Q8): nástěnka s denním úkolem
+            w.npcs.Add(Npc.CreateBoard(root, G(BoardLocal.x, BoardLocal.z), 225f));   // v0.20.0 (Q8): nástěnka s denním úkolem
 
             Nature(statics, map);
             var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(50f, 1f, 50f), Water.Material(new Color(0.36f, 0.52f, 0.52f, 0.35f), new Color(0.1f, 0.26f, 0.32f, 0.9f), new Color(0.7f, 0.74f, 0.78f)));

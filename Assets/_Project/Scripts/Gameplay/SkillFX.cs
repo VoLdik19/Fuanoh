@@ -258,6 +258,9 @@ namespace M2
             return m;
         }
 
+        /// <summary>v0.21.0 (G1): materiál pro částice atmosféry (0 = záře, 1 = měkká skvrna, 2 = dým).</summary>
+        public static Material ParticleMat(int kind, bool add) => Mat(kind == 0 ? Tex.Glow : kind == 1 ? Tex.Soft : Tex.Smoke, add);
+
         static Material Mat(Tex tex, bool add, float fresnel = 0f)
         {
             long key = ((long)tex << 8) | (add ? 1L : 0L) | ((long)(fresnel * 10f) << 16);

@@ -210,6 +210,7 @@ namespace M2
             attackT = -1f; skillT = -1f;
             attackTarget = null; moveDest = null;
             reviveGuard = 0f;
+            ch.data.stDeaths++;
             ch.Msg(Loc.T("Byl jsi poražen."), new Color(1f, 0.4f, 0.4f));
             Net.I?.SendPlayerState(this, true);
         }
@@ -247,6 +248,12 @@ namespace M2
             ch.data.kills++;
             if (m.isMetin) { ch.data.metinKills++; ch.Msg(m.name + Loc.T(" byl zničen!"), new Color(1f, 0.8f, 0.4f)); }
             if (m.isBoss) ch.Msg(Loc.T("Porazil jsi bosse: ") + m.name + "!", new Color(1f, 0.6f, 0.2f));
+            // v0.21.0 (K8): statistiky
+            if (m.isBoss) ch.data.stBossKills++;
+            if (m.elite) ch.data.stEliteKills++;
+            if (m.id == Dungeon.BossId) ch.data.stNevreth++;
+            if (m.id == Mine.BossId) ch.data.stMine++;
+            if (m.id == Temple.BossId) ch.data.stTemple++;
             // úkol
             var d = ch.data;
             if (d.horseQuest == 1 && m.id == HorseQuestTarget && d.horseQuestProgress < HorseQuestCount)
@@ -275,6 +282,7 @@ namespace M2
             if (yang > 0)
             {
                 ch.data.yang += yang;
+                ch.data.stYangEarned += yang;
                 Sfx.Play(SfxId.Coin, 0.7f);
                 ch.Msg(Loc.T("Získal jsi ") + Loc.Money(yang) + ".", new Color(1f, 0.9f, 0.4f));
             }
@@ -773,6 +781,7 @@ namespace M2
         }
 
         // ---------- v0.18.0 (U3): chůze s hledáním cesty ----------
+        Vector3 distPos;
         List<Vector3> path; int pathI; bool planned; Vector3 pathGoal; float pathAt, progT; Vector3 progPos;
         public static int TestPathPlans;
         public int PathPoints => path != null ? path.Count : 0;
@@ -786,7 +795,14 @@ namespace M2
             // zaseknutí: za 0,6 s skoro žádný posun → hledat cestu znovu (i když se rovná čára zdála volná)
             progT += Time.deltaTime;
             bool stuck = false;
-            if (progT > 0.6f) { stuck = Flat(pos - progPos).magnitude < 0.25f && planned; progT = 0f; progPos = pos; }
+            if (progT > 0.6f)
+            {
+                stuck = Flat(pos - progPos).magnitude < 0.25f && planned;
+                stuckCount = stuck ? stuckCount + 1 : 0;
+                progT = 0f; progPos = pos;
+            }
+            // v0.21.0 (K2): dlouho zaseknutá postava (útes, voda) to vzdá, ať se nesnaží věčně
+            if (stuckCount >= 7) { stuckCount = 0; ResetPath(); return Vector3.zero; }
             if (replan || stuck)
             {
                 planned = true; pathGoal = goal; pathAt = Time.time; path = null; pathI = 0;
@@ -804,12 +820,28 @@ namespace M2
             {
                 // konec cesty: cíl samotný může být v překážce (klik na dům) – dál nepokračovat
                 path = null;
+                // v0.21.0 (K2): vzdálený cíl (klik na velkou mapu) – cesta vedla jen kus, naplánovat další úsek
+                if (to.magnitude > 4f) { planned = false; return to / to.magnitude; }
                 return PathFind.Clear(pos, goal, 0.35f) ? to.normalized : Vector3.zero;
             }
             return t.normalized;
         }
 
-        void ResetPath() { planned = false; path = null; }
+        void ResetPath() { planned = false; path = null; stuckCount = 0; }
+        int stuckCount;
+
+        // ---------- v0.21.0 (K2): chůze kliknutím na velkou mapu ----------
+        Vector3? mapDest;
+        /// <summary>Cíl z velké mapy, dokud k němu postava jde.</summary>
+        public void StopWalk() { moveDest = null; mapDest = null; ResetPath(); }
+        public Vector3? MapDest => mapDest.HasValue && moveDest.HasValue && moveDest.Value == mapDest.Value ? mapDest : null;
+        public void WalkTo(Vector3 p)
+        {
+            if (IsDead) return;
+            attackTarget = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null;
+            ResetPath();
+            moveDest = p; mapDest = p;
+        }
 
         // ---------- kroky podle povrchu ----------
         float stepT, waterT;
@@ -1022,6 +1054,8 @@ namespace M2
                 return false;
             }
             d.yang += q.rewardYang;
+            d.stYangEarned += q.rewardYang;
+            if (q.kind == QuestKind.Daily) d.stDailyDone++;
             if (q.unlocksNevreth) d.nevrethUnlocked = true;
             if (q.heroTitle) d.heroTitle = true;
             if (q.unlocksTemple) d.templeUnlocked = true;
@@ -1360,6 +1394,11 @@ namespace M2
             rig.SetBuffFx(BuffFxMask());   // v0.16.0: viditelné buffy
             if (Hidden != ghostShown) { ghostShown = Hidden; rig.SetGhost(ghostShown, 0.3f); Net.I?.SendPlayerState(this, true); }
             playAcc += dt; if (playAcc >= 1f) { playAcc -= 1f; ch.data.playTimeSeconds++; }
+            // v0.21.0 (K8): ušlá vzdálenost (bez teleportů) a začátek sezení pro EXP za hodinu
+            if (Character.SessionStart < 0f) Character.SessionStart = Time.realtimeSinceStartup;
+            float step = Flat(transform.position - distPos).magnitude;
+            if (step < 3f && !IsDead) ch.data.stDistance += step;
+            distPos = transform.position;
 
             autosave -= dt;
             if (autosave <= 0f) { autosave = 30f; Save(); }

@@ -36,7 +36,7 @@ namespace M2
             var map = WorldMap.At(player.transform.position);
             if (map == null || map.minimapTex == null) { showBigMap = false; return; }
             float size = Mathf.Min(H - 170f, 620f);
-            var frame = new Rect(W / 2 - size / 2 - 12, H / 2 - size / 2 - 44, size + 24, size + 102);
+            var frame = new Rect(W / 2 - size / 2 - 12, H / 2 - size / 2 - 52, size + 24, size + 120);
             Window(ref frame, 14, map.index == Dungeon.MapIndex ? Loc.T("Podzemí Nevreth") : map.mapName, ref showBigMap);
             var r = new Rect(frame.x + 12, frame.y + 32, size, size);
             float mapSize = map.MapSize;
@@ -106,8 +106,36 @@ namespace M2
                 var p = ToMap(a.transform.position);
                 UIStyle.Fill(new Rect(p.x - 3, p.y - 3, 6, 6), new Color(0.15f, 0.65f, 0.2f));
             }
+            // v0.21.0 (K2): cíl chůze z mapy (zelený kroužek a tečkovaná čára)
+            var md = player.MapDest;
+            if (md.HasValue && WorldMap.At(md.Value) == map && repaint)
+            {
+                Vector2 a0 = ToMap(player.transform.position), b0 = ToMap(md.Value);
+                float len = Vector2.Distance(a0, b0);
+                for (float t = 10f; t < len - 6f; t += 9f)
+                {
+                    var q = Vector2.Lerp(a0, b0, t / len);
+                    UIStyle.Fill(new Rect(q.x - 1.5f, q.y - 1.5f, 3, 3), new Color(0.6f, 1f, 0.55f, 0.85f));
+                }
+                DestMark(b0);
+            }
             // hráč – šipka ve směru postavy
             PlayerArrow(ToMap(player.transform.position), 20f, player.transform.eulerAngles.y);
+            // klik do mapy = jdi tam (hledání cesty po úsecích)
+            var ev = Event.current;
+            if (ev.type == EventType.MouseDown && ev.button == 0 && r.Contains(ev.mousePosition))
+            {
+                var wp = new Vector3(map.origin.x - mapSize / 2f + (ev.mousePosition.x - r.x) / k, 0f, map.origin.z - mapSize / 2f + (r.yMax - ev.mousePosition.y) / k);
+                wp = WorldMap.GroundAt(wp);
+                player.WalkTo(wp);
+                Sfx.Play(SfxId.UiClick, 0.5f);
+                ev.Use();
+            }
+            if (ev.type == EventType.MouseDown && ev.button == 1 && r.Contains(ev.mousePosition) && player.MapDest.HasValue)
+            {
+                player.StopWalk();
+                ev.Use();
+            }
             // legenda
             float ly = r.yMax + 8, lx = r.x;
             void Wrap(string t) { if (lx + 26 + UIStyle.labelSmall.CalcSize(new GUIContent(t)).x > r.xMax) { lx = r.x; ly += 18; } }
@@ -121,6 +149,21 @@ namespace M2
             if (map.bossLairs.Length > 0) LegendIcon(MapOverlay.LairIcon, Loc.T("Doupě bosse"));
             if (map.index == 0) LegendIcon(MapOverlay.SealIcon, Loc.T("Zlomená pečeť"));
             GUI.Label(new Rect(r.x, ly + 18, r.width, 18), Keybinds.Name(Act.Map) + Loc.T(" = zavřít mapu"), UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x, ly + 34, r.width, 18), "<color=#9be68c>" + Loc.T("Klik do mapy = jít tam, pravé tlačítko = zastavit") + "</color>", UIStyle.labelSmall);
+        }
+
+        /// <summary>Zelený kroužek cíle chůze (velká mapa i minimapa).</summary>
+        void DestMark(Vector2 c, float s = 9f)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float pulse = 1f + 0.18f * Mathf.Sin(Time.unscaledTime * 6f);
+            float o = s * pulse;
+            UIStyle.Fill(new Rect(c.x - o - 1.5f, c.y - 1.5f, 2 * o + 3, 3), new Color(0, 0, 0, 0.7f));
+            UIStyle.Fill(new Rect(c.x - 1.5f, c.y - o - 1.5f, 3, 2 * o + 3), new Color(0, 0, 0, 0.7f));
+            UIStyle.Fill(new Rect(c.x - o, c.y - 0.75f, 2 * o, 1.5f), new Color(0.55f, 1f, 0.5f));
+            UIStyle.Fill(new Rect(c.x - 0.75f, c.y - o, 1.5f, 2 * o), new Color(0.55f, 1f, 0.5f));
+            UIStyle.Fill(new Rect(c.x - 3, c.y - 3, 6, 6), new Color(0.1f, 0.3f, 0.1f));
+            UIStyle.Fill(new Rect(c.x - 2, c.y - 2, 4, 4), new Color(0.6f, 1f, 0.55f));
         }
 
         // ---------- otázka na porovnání předmětů (první postava) ----------
