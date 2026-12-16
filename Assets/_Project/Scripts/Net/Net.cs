@@ -30,9 +30,12 @@ namespace M2
     [Serializable] public class FxMsg { public int id; public int fx; }
     /// <summary>Zapečetěný chrám: hodiny hostitele (rytmus pastí), čas přepnutí pák a do kdy jsou dveře otevřené.</summary>
     [Serializable] public class TempleStateMsg { public float clock, l0, l1, door; }
+    /// <summary>v0.19.0: výprava do Dolů Černé rudy – stav, uplynulý čas (nebo čas dokončení), kolik zbývá do další fáze, stupeň truhly.</summary>
+    [Serializable] public class DungeonResetMsg { public int map; }   // v0.20.0 (Q5)
+    [Serializable] public class MineStateMsg { public int state; public float elapsed, left; public int tier; }
     /// <summary>Útok bosse chrámu (zóna na zemi): k = druh (-1 = jen hláška t), střed, poloměry, začátek (hodiny hostitele), varování, trvání, podíl max. HP.</summary>
     [Serializable] public class HazardMsg { public int k; public float x, z, r0, r1, s, w, d, p; public string t; }
-    [Serializable] public class RewardMsg { public string s; public float share = 1f; }
+    [Serializable] public class RewardMsg { public string s; public float share = 1f; public float x, y, z; public bool hasPos; }   // v0.20.0: místo pádu (úkoly v pásmu)
 
     public enum NetRole { None, Host, Client }
 
@@ -1012,10 +1015,12 @@ namespace M2
             return new DropMsg { id = d.id, hasItem = d.item != null, it = d.item, yang = d.yang, x = p.x, y = p.y, z = p.z, owner = d.ownerId };
         }
 
-        public void HostSendReward(int playerId, string mobId, float share = 1f)
+        public void HostSendReward(int playerId, string mobId, float share = 1f, Vector3? at = null)
         {
             if (role != NetRole.Host) return;
-            foreach (var c in conns) if (c.playerId == playerId) Send(c, "reward", new RewardMsg { s = mobId, share = share });
+            var msg = new RewardMsg { s = mobId, share = share };
+            if (at.HasValue) { msg.hasPos = true; msg.x = at.Value.x; msg.y = at.Value.y; msg.z = at.Value.z; }
+            foreach (var c in conns) if (c.playerId == playerId) Send(c, "reward", msg);
         }
 
         /// <summary>Host: zpráva party/souboje jednomu hráči.</summary>
@@ -1162,7 +1167,7 @@ namespace M2
                     {
                         var m = JsonUtility.FromJson<RewardMsg>(json);
                         var def = DB.Mob(m.s);
-                        if (def != null && w.local != null) w.local.OnKillReward(def, m.share > 0f ? m.share : 1f);
+                        if (def != null && w.local != null) w.local.OnKillReward(def, m.share > 0f ? m.share : 1f, m.hasPos ? new Vector3(m.x, m.y, m.z) : (Vector3?)null);
                         break;
                     }
                 case "mobhit":
@@ -1209,6 +1214,12 @@ namespace M2
                     }
                 case "tstate":
                     Temple.ApplyState(JsonUtility.FromJson<TempleStateMsg>(json));
+                    break;
+                case "mine":
+                    Mine.ApplyState(JsonUtility.FromJson<MineStateMsg>(json));
+                    break;
+                case "dreset":
+                    World.ApplyDungeonReset(JsonUtility.FromJson<DungeonResetMsg>(json).map);
                     break;
                 case "thz":
                     Temple.ReceiveHazard(JsonUtility.FromJson<HazardMsg>(json));
@@ -1259,6 +1270,8 @@ namespace M2
 
         // ---------- Zapečetěný chrám ----------
         public void HostSendTemple(TempleStateMsg m) { if (role == NetRole.Host) Broadcast("tstate", m); }
+        public void HostSendMine(MineStateMsg m) { if (role == NetRole.Host) Broadcast("mine", m); }
+        public void HostSendDungeonReset(int map) { if (role == NetRole.Host) Broadcast("dreset", new DungeonResetMsg { map = map }); }
         public void HostSendHazard(HazardMsg m) { if (role == NetRole.Host) Broadcast("thz", m); }
         public void ClientSendLever(int i) { if (role == NetRole.Client) Send(server, "tlever", new IdMsg { id = i }); }
     }

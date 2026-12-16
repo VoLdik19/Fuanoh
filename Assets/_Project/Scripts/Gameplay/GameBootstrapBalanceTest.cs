@@ -100,6 +100,30 @@ namespace M2
                 ok &= kOk;
                 log.AppendLine("Exp Lv" + lv + ": need=" + need.ToString("N0") + " per " + mob + "=" + perKill.ToString("N0") + " kills=" + kills + (lv >= 50 ? (kOk ? " OK" : " FAIL") : ""));
             }
+            // v0.20.0 (Q1): Lv 10–49, monstrum zhruba na levelu hráče – s bonusem ×2 od Lv 20 má být na level 30–220 zabití (dřív až 420)
+            foreach (var (lv, mob) in new[] { (10, "red_boar"), (15, "grizzly"), (20, "oath_soldier"), (25, "savage_minion"), (30, "savage_general"), (35, "orc_scout"), (40, "orc_hunter"), (45, "orc_brute"), (49, "orc_raider") })
+            {
+                var m = DB.Mob(mob);
+                if (m == null) { log.AppendLine("Exp Lv" + lv + ": mob " + mob + " missing FAIL"); ok = false; continue; }
+                long perKill = (long)(m.exp * DB.MobExpRate(m.level) * Character.ExpLevelFactor(lv, m.level));
+                long kills = DB.ExpToNext(lv) / System.Math.Max(1L, perKill);
+                bool kOk = kills >= 30 && kills <= 220;
+                ok &= kOk;
+                log.AppendLine("Exp mid Lv" + lv + " (" + mob + " Lv" + m.level + ", bonus x" + DB.MidMobExpBonus(m.level).ToString("0.00") + "): kills=" + kills + (kOk ? " OK" : " FAIL"));
+            }
+            // v0.20.0 (Q1): úkoly – odměna v podílech levelu (příběh 0,2–2, vedlejší 0,45, denní 0,35)
+            {
+                var sb = new StringBuilder("Quest rewards (levels): ");
+                bool qOk = true;
+                foreach (var q in Quests.List)
+                {
+                    double f = q.rewardExp / (double)DB.ExpToNext(q.minLevel);
+                    if (f < 0.15 || f > 2.05) qOk = false;
+                    sb.Append(q.minLevel).Append(':').Append(f.ToString("0.0#")).Append(' ');
+                }
+                ok &= qOk;
+                log.AppendLine(sb + (qOk ? " OK" : " FAIL"));
+            }
             for (int lv = 50; lv < 75; lv++) total += DB.ExpToNext(lv);
             log.AppendLine("Exp total Lv50->75=" + total.ToString("N0"));
 

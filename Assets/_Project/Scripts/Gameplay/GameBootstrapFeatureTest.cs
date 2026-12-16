@@ -516,6 +516,228 @@ namespace M2
                 yield return Shot(dir, "f20_telegraph", 0.6f);
             }
 
+            // --- v0.19.0: oživení, světelné sloupy kořisti, Doly Černé rudy ---
+            {
+                // oživení: ztráta jen z plněné kuličky, 10–15 % z ní, se šancí 40 %
+                long need = ch.ExpNeeded, q = need / 4;
+                ch.data.exp = q * 2 + q / 2;
+                long l1 = ch.ReviveHerePenalty(0.2f);                 // ztráta 12,5 % kuličky
+                long e1 = ch.data.exp;
+                long l2 = ch.ReviveHerePenalty(0.5f);                 // bez ztráty (nad 40 %)
+                ch.data.exp = q * 2 + q / 50;
+                long l3 = ch.ReviveHerePenalty(0.0f);                 // jen 2 % nad začátkem kuličky → víc nevezme
+                bool rok = l1 == (long)(q * 0.125f) && e1 >= q * 2 && l2 == 0 && l3 == q / 50 && ch.data.exp == q * 2;
+                log.AppendLine("Revive penalty: q=" + q + " l1=" + l1 + " l2=" + l2 + " l3=" + l3 + (rok ? " OK" : " FAIL"));
+                // smrt sama nic nebere, vesnice nic nebere, oživení zde: 5 % HP, ochrana, monstra nevidí
+                ch.data.exp = q * 3;
+                Vector3 here = player.transform.position;
+                ch.hp = 1f; player.TakeTrapDamage(1f, "test");
+                bool deadNoLoss = player.IsDead && ch.data.exp == q * 3;
+                yield return new WaitForSeconds(0.3f);
+                yield return Shot(dir, "f25_death_window", 0.4f);
+                player.Respawn(true);
+                bool townNoLoss = ch.data.exp == q * 3 && !player.IsDead;
+                player.TeleportTo(here, 0f);
+                ch.hp = 1f; player.TakeTrapDamage(1f, "test");
+                player.Respawn(false);
+                float hp01 = ch.hp / ch.stats.maxHP;
+                bool guarded = player.reviveGuard > 0f && player.Hidden;
+                float hpBefore = ch.hp; player.ReceiveMobAttack(null, 99999); player.TakeTrapDamage(0.5f, "test");
+                bool immune = Mathf.Approximately(ch.hp, hpBefore) && !player.IsDead;
+                yield return new WaitForSeconds(LocalPlayer.ReviveGuardSeconds + 0.5f);
+                bool guardEnds = player.reviveGuard <= 0f && !player.Hidden;
+                bool dok = deadNoLoss && townNoLoss && Mathf.Abs(hp01 - LocalPlayer.ReviveHereHp) < 0.01f && guarded && immune && guardEnds;
+                log.AppendLine("Revive: deathNoLoss=" + deadNoLoss + " townNoLoss=" + townNoLoss + " hp=" + (hp01 * 100f).ToString("0.0") + "% guard=" + guarded + " immune=" + immune + " ends=" + guardEnds + (dok ? " OK" : " FAIL"));
+                ch.hp = ch.stats.maxHP;
+
+                // světelné sloupy: 0 bonusů nic, 1 bonus modrý, 2 (max dropu) zlatý a vyšší
+                var rng = new System.Random(7);
+                var gp = WorldMap.At(player.transform.position).Ground(player.transform.position + player.transform.forward * 3f);
+                var drops = new System.Collections.Generic.List<GroundItem>();
+                for (int k = 0; k < 3; k++)
+                {
+                    var it = new ItemInstance("battle_sword", 1, 2); it.RollBonuses(rng, k);
+                    drops.Add(world.SpawnDrop(it, 0, gp + player.transform.right * (k - 1) * 1.6f, 0));
+                }
+                bool bok = drops[0].beam == null && drops[1].beam != null && drops[2].beam != null && drops[2].beam.height > drops[1].beam.height && drops[1].beam.tier == 1 && drops[2].beam.tier == 2;
+                log.AppendLine("Loot beam: b0=" + (drops[0].beam != null) + " h1=" + (drops[1].beam != null ? drops[1].beam.height.ToString("0.0") : "-") + " h2=" + (drops[2].beam != null ? drops[2].beam.height.ToString("0.0") : "-") + (bok ? " OK" : " FAIL"));
+                camRig.yaw = player.transform.eulerAngles.y + 180f; camRig.pitch = 18f; camRig.distance = 9f;
+                yield return Shot(dir, "f26_loot_beams", 0.8f);
+                foreach (var d in drops) if (d != null) world.RemoveDrop(d.id, true);
+
+                // vchody do dungeonů se strážcem: krypta Nevrethu v Sodenu, štola dolů v Puertonu
+                {
+                    int lvG = ch.data.level; bool unl = ch.data.nevrethUnlocked;
+                    var gb = new System.Text.StringBuilder(); bool gok = true;
+                    foreach (int gd in DungeonGate.Dungeons)
+                    {
+                        player.TeleportTo(DungeonGate.Arrive(gd), 0f);
+                        yield return new WaitForSeconds(0.8f);
+                        Npc gGuard = null;
+                        foreach (var n in world.npcs) if (n != null && n.kind == NpcKind.DungeonGuard && n.gateDungeon == gd) gGuard = n;
+                        bool safe = WorldMap.InVillage(player.transform.position);
+                        Vector3 toG = gGuard != null ? gGuard.transform.position - player.transform.position : Vector3.forward;
+                        camRig.yaw = Mathf.Atan2(toG.x, toG.z) * Mathf.Rad2Deg + 25f; camRig.pitch = 16f; camRig.distance = 13f;
+                        yield return Shot(dir, "f33_gate_" + gd, 1.2f);
+                        if (gGuard != null) { gameUI.OpenNpc(gGuard); yield return Shot(dir, "f34_gate_dialog_" + gd, 0.5f); }
+                        ch.data.level = gd == Mine.MapIndex ? 40 : 25; ch.data.nevrethUnlocked = true;
+                        Mine.ResetState();
+                        bool entered = DungeonGate.TryEnter(player, gd, out string why) && WorldMap.At(player.transform.position).index == gd;
+                        yield return new WaitForSeconds(0.5f);
+                        // ven portálem/oživením se vrací ke vchodu
+                        Vector3 back = World.TownSpawnFor(player.transform.position);
+                        bool backOk = DungeonGate.SafeAt(back) && WorldMap.At(back).index == DungeonGate.MapOf(gd);
+                        player.TeleportTo(back, 0f);
+                        if (gd == Mine.MapIndex) { Mine.ResetState(); world.ResetMineForTest(); }
+                        yield return new WaitForSeconds(0.4f);
+                        bool one = gGuard != null && safe && entered && backOk;
+                        if (!one) gok = false;
+                        gb.Append(" " + gd + ":gGuard=" + (gGuard != null) + " safe=" + safe + " in=" + entered + " back=" + backOk);
+                        gameUI.OpenNpc(null);
+                    }
+                    ch.data.level = lvG; ch.data.nevrethUnlocked = unl; ch.Recompute();
+                    log.AppendLine("Dungeon gates:" + gb + (gok ? " OK" : " FAIL"));
+                }
+
+                // v0.20.0: nástěnky, elity, sběr, reset dungeonu po odchodu všech
+                {
+                    var vb = new System.Text.StringBuilder(); bool vok = true;
+                    int boards = 0;
+                    foreach (var n in world.npcs) if (n != null && n.kind == NpcKind.NoticeBoard)
+                    {
+                        boards++;
+                        int bm = WorldMap.At(n.transform.position).index;
+                        Vector3 front = n.transform.position + n.transform.forward * 5f;
+                        player.TeleportTo(WorldMap.GroundAt(front), 0f);
+                        camRig.yaw = n.transform.eulerAngles.y + 180f + 20f; camRig.pitch = 14f; camRig.distance = 9f;
+                        yield return Shot(dir, "f35_board_" + bm, 1.0f);
+                        bool inVil = WorldMap.InVillage(n.transform.position);
+                        if (!inVil) vok = false;
+                        vb.Append(" board" + bm + "=" + inVil);
+                    }
+                    if (boards != 2) vok = false;
+                    // elity: stojí v doupěti v pásmu
+                    foreach (var (eid, ezone, _) in World.Elites)
+                    {
+                        Monster em = null;
+                        foreach (var m in world.monsters.Values) if (m != null && !m.dead && m.def.id == eid) em = m;
+                        var z = World.FindZone(ezone);
+                        var emap = em != null ? WorldMap.At(em.transform.position) : null;
+                        bool inZone = em != null && emap.ZoneAt(em.transform.position) == z;
+                        if (!inZone) vok = false;
+                        vb.Append(" " + eid + "=" + inZone);
+                        if (em != null && eid == "elite_vargas")
+                        {
+                            player.TeleportTo(em.transform.position + new Vector3(0, 0, -9f), 0f);
+                            player.reviveGuard = 30f;
+                            camRig.yaw = 0f; camRig.pitch = 22f; camRig.distance = 8f;
+                            yield return Shot(dir, "f36_elite", 0.6f);
+                            player.reviveGuard = 0f;
+                        }
+                    }
+                    // sběr: všechny tři sady mají body v pásmu, model se postaví
+                    foreach (var gs in Gather.Sets)
+                    {
+                        var pts = Gather.Points(gs);
+                        var map = WorldMap.All[gs.map];
+                        bool inZ = pts.Count > 0;
+                        foreach (var pt in pts) if (map.ZoneAt(pt)?.name != Loc.T(gs.zone)) inZ = false;
+                        if (!inZ) vok = false;
+                        vb.Append(" gather_" + gs.id + "=" + pts.Count + (inZ ? "" : "!"));
+                    }
+                    {
+                        var show = new GameObject("GatherShow").transform;
+                        Vector3 c0 = player.transform.position + new Vector3(0, 0, 4f);
+                        for (int k = 0; k < Gather.Sets.Length; k++) GatherNode.Create(show, Gather.Sets[k], k, WorldMap.GroundAt(c0 + new Vector3((k - 1) * 2.2f, 0, 0)));
+                        camRig.yaw = 0f; camRig.pitch = 20f; camRig.distance = 6f;
+                        yield return Shot(dir, "f37_gather_nodes", 0.8f);
+                        Destroy(show.gameObject);
+                    }
+                    // reset Nevrethu: zabij skupinu, vstup a odchod → po DungeonResetDelay zase plno
+                    int full = 0; foreach (var m in world.monsters.Values) if (m != null && !m.dead && WorldMap.At(m.transform.position).index == Dungeon.MapIndex) full++;
+                    int lvR = ch.data.level; ch.data.level = 30; ch.data.nevrethUnlocked = true;
+                    player.TeleportTo(Dungeon.W(Dungeon.EntranceLocal.x, Dungeon.EntranceLocal.z), 0f);
+                    player.reviveGuard = 20f;
+                    yield return new WaitForSeconds(1.2f);
+                    int killed = 0;
+                    foreach (var m in new System.Collections.Generic.List<Monster>(world.monsters.Values))
+                        if (m != null && !m.dead && !m.def.isBoss && WorldMap.At(m.transform.position).index == Dungeon.MapIndex && killed < 6) { world.HitMonster(m, m.hp + 10, false, player, 0f); killed++; }
+                    yield return new WaitForSeconds(0.5f);
+                    vb.Append(" killed=" + killed + " at=" + WorldMap.At(player.transform.position).index);
+                    int afterKill = 0; foreach (var m in world.monsters.Values) if (m != null && !m.dead && WorldMap.At(m.transform.position).index == Dungeon.MapIndex) afterKill++;
+                    player.TeleportTo(World.TownSpawnFor(player.transform.position), 0f);
+                    player.reviveGuard = 0f;
+                    yield return new WaitForSeconds(World.DungeonResetDelay + 2.5f);
+                    int afterReset = 0; foreach (var m in world.monsters.Values) if (m != null && !m.dead && WorldMap.At(m.transform.position).index == Dungeon.MapIndex) afterReset++;
+                    bool resetOk = full > 0 && afterKill == full - killed && afterReset == full;
+                    if (!resetOk) vok = false;
+                    vb.Append(" reset=" + full + "/" + afterKill + "/" + afterReset);
+                    bool sanctum = Temple.CanEnterSanctum(player, out _);
+                    if (!sanctum) vok = false;
+                    vb.Append(" sanctum=" + sanctum);
+                    ch.data.level = lvR; ch.Recompute();
+                    log.AppendLine("v0.20 world:" + vb + (vok ? " OK" : " FAIL"));
+                }
+
+                // Doly Černé rudy: vstup spustí výpravu, boss → truhla podle času, úklid vyhodí do Sodenu, vypršení času
+                int lvKeep = ch.data.level; ch.data.level = 40; ch.Recompute();
+                Mine.ResetState();
+                bool canEnter = Mine.CanEnter(player, out _);
+                Mine.Enter(player);
+                yield return new WaitForSeconds(0.6f);
+                int expected = 0; foreach (var g in Mine.Groups) expected += g.ids.Length;
+                int inMine = 0; Monster boss = null;
+                foreach (var m in world.monsters.Values) if (m != null && !m.dead && Mine.In(m.transform.position)) { inMine++; if (m.def.id == Mine.BossId) boss = m; }
+                bool started = Mine.State == Mine.RunState.Running && inMine == expected && boss != null && Mine.In(player.transform.position);
+                camRig.yaw = 0f; camRig.pitch = 26f; camRig.distance = 14f;
+                yield return Shot(dir, "f27_mine_entrance", 1.2f);
+                player.TeleportTo(Mine.W(75f, -66f), 0f);
+                ch.hp = ch.stats.maxHP;
+                yield return Shot(dir, "f28_mine_cavern", 1.2f);
+                player.TeleportTo(Mine.W(72f, 16f), 0f);
+                ch.hp = ch.stats.maxHP;
+                yield return Shot(dir, "f29_mine_smelter", 1.2f);
+                // boss: dojít do sluje a zabít ho (čas ~0:05 → zlatá truhla)
+                player.TeleportTo(Mine.W(-17f, 6f), 0f);
+                ch.hp = ch.stats.maxHP;
+                yield return new WaitForSeconds(0.5f);
+                camRig.yaw = 0f; camRig.pitch = 22f; camRig.distance = 13f;
+                yield return Shot(dir, "f30_mine_boss_timer", 0.6f);
+                if (boss != null) world.HitMonster(boss, boss.hp + 10, false, player, 0f);
+                yield return new WaitForSeconds(0.6f);
+                bool done = Mine.State == Mine.RunState.Done && Mine.Tier == 0 && DungeonChest.CurrentMine != null && DungeonChest.CurrentMine.Lootable;
+                long exp0 = ch.data.exp; int lv0 = ch.data.level; long yang0 = ch.data.yang;
+                if (DungeonChest.CurrentMine != null)
+                {
+                    player.TeleportTo(DungeonChest.CurrentMine.transform.position + new Vector3(0, 0, -3f), 0f);
+                    yield return new WaitForSeconds(0.3f);
+                    DungeonChest.CurrentMine.Open(player);
+                }
+                bool looted = (ch.data.exp > exp0 || ch.data.level > lv0) && ch.data.yang > yang0 && DungeonChest.CurrentMine != null && !DungeonChest.CurrentMine.Lootable;
+                camRig.yaw = 180f; camRig.pitch = 24f; camRig.distance = 9f;
+                yield return Shot(dir, "f31_mine_chest", 0.8f);
+                // po odměně úklid: hráče to vyhodí do Sodenu, doly jsou pak volné
+                Mine.TestShift(Mine.DoneSeconds + 1f);
+                yield return new WaitForSeconds(1.2f);
+                bool kicked = WorldMap.At(player.transform.position).index == WorldMap.ValleyIndex && DungeonGate.SafeAt(player.transform.position);
+                yield return new WaitForSeconds(Mine.CloseSeconds + 0.5f);
+                bool idle = Mine.State == Mine.RunState.Idle;
+                // druhá výprava: vypršení času
+                Mine.Enter(player);
+                yield return new WaitForSeconds(0.5f);
+                bool second = Mine.State == Mine.RunState.Running;
+                Mine.TestShift(Mine.TimeLimit + 1f);
+                yield return new WaitForSeconds(0.6f);
+                int left = 0; foreach (var m in world.monsters.Values) if (m != null && Mine.In(m.transform.position)) left++;
+                bool failed = Mine.State == Mine.RunState.Failed && left == 0;
+                yield return Shot(dir, "f32_mine_failed", 0.3f);
+                yield return new WaitForSeconds(4f);
+                bool kicked2 = WorldMap.At(player.transform.position).index == WorldMap.ValleyIndex;
+                ch.data.level = lvKeep; ch.Recompute(); ch.hp = ch.stats.maxHP;
+                bool mok = canEnter && started && done && looted && kicked && idle && second && failed && kicked2;
+                log.AppendLine("H2 mine: canEnter=" + canEnter + " started=" + started + " mobs=" + inMine + "/" + expected + " done=" + done + " tier=" + Mine.TierName(Mine.Tier) + " looted=" + looted + " kicked=" + kicked + " idle=" + idle + " second=" + second + " timeUp=" + failed + " kicked2=" + kicked2 + (mok ? " OK" : " FAIL"));
+            }
+
             // --- NPC a koryto u Stájníka, připomínka úkolu ---
             Npc stable = null;
             foreach (var n in world.npcs) if (n != null && n.kind == NpcKind.Stablemaster) stable = n;

@@ -86,6 +86,14 @@ namespace M2
         public string itemId;
     }
 
+    /// <summary>v0.20.0 (Q7): stav vedlejšího úkolu v uložené hře.</summary>
+    [Serializable]
+    public class SideQuestState
+    {
+        public string id;
+        public int state, progress;
+    }
+
     [Serializable]
     public class PlayerData
     {
@@ -127,6 +135,10 @@ namespace M2
         public List<string> tips;
         public bool mounted;
         public List<string> friends = new List<string>();   // v0.14.0: jména přátel (M6)
+        // v0.20.0 (Q7): vedlejší úkoly (stav 1 = přijatý, 2 = odevzdaný) a (Q8) denní úkol z nástěnky (den, stav 0/1/2, postup, pásmo a level z doby přijetí)
+        public List<SideQuestState> sideQuests = new List<SideQuestState>();
+        public int dailyDay = -1, dailyState, dailyProgress, dailyLevel;
+        public string dailyTarget;
 
         public static PlayerData CreateNew(string name, int job = 0, int gender = 0)
         {

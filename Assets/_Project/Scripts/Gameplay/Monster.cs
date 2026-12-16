@@ -433,6 +433,7 @@ namespace M2
         {
             if (dead) return;
             if (def.id == Temple.BossId) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * Temple.BossDamageTakenMul()));   // odolnost podle počtu hráčů v chrámu
+            if (def.id == Mine.BossId) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * Mine.BossDamageTakenMul()));       // v0.19.0: i Hrudar v dolech
             lastHitTime = Time.time;
             hp -= dmg;
             rig.Flash();
@@ -528,6 +529,7 @@ namespace M2
             if (def.isMetin) FX.Burst(transform.position + Vector3.up * 2f, new Color(0.3f, 0.3f, 0.35f), 30, 6f);
             if (def.id == Dungeon.BossId) Dungeon.OnBossDied();
             if (def.id == Temple.BossId) Temple.OnBossDied();
+            if (def.id == Mine.BossId) Mine.OnBossDied();
             Sfx.Play(def.isMetin ? SfxId.MetinBreak : SfxId.MobDie, 0.8f, transform.position);
             if ((def.isMetin || def.isBoss) && Camera.main != null && (Camera.main.transform.position - transform.position).sqrMagnitude < 40f * 40f) CameraRig.Shake(def.isBoss ? 0.3f : 0.2f);
         }
@@ -542,6 +544,7 @@ namespace M2
         public int ownerId;
         public float spawnTime;
         Transform vis;
+        public LootBeam.Beam beam;
 
         public string Label => yang > 0 ? Loc.Money(yang) : item.count > 1 ? item.DisplayName + " (" + item.count + ")" : item.DisplayName;
 
@@ -550,7 +553,8 @@ namespace M2
             get
             {
                 if (yang > 0) return new Color(1f, 0.9f, 0.4f);
-                if (item.Def.IsEquip && item.bonuses.Count > 0) return new Color(0.6f, 0.85f, 1f);
+                int tier = LootBeam.Tier(item);
+                if (tier > 0) return Color.Lerp(LootBeam.TierColor(tier), Color.white, 0.25f);
                 return Color.white;
             }
         }
@@ -569,6 +573,7 @@ namespace M2
                     Res.Prim(PrimitiveType.Cylinder, vis, new Vector3(i * 0.08f - 0.08f, 0.05f + i * 0.04f, 0), new Vector3(0.22f, 0.02f, 0.22f), Res.Emissive(new Color(1f, 0.8f, 0.2f), 0.4f));
             }
             else if (!SpawnModel(it.Def, it.plus)) SpawnShape(it.Def);
+            if (yang == 0) beam = LootBeam.Attach(transform, it);   // v0.19.0: světelný sloup nad vzácnou kořistí
             var col = gameObject.AddComponent<SphereCollider>();
             col.isTrigger = true; col.radius = 0.5f; col.center = new Vector3(0, 0.2f, 0);
             gameObject.layer = 2;

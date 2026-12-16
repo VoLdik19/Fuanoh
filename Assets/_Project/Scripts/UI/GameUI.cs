@@ -89,7 +89,7 @@ namespace M2
             dialogNpc = n;
             changeConfirm = 0;
             shopNpc = null; showSmith = false;
-            showQuest = false;
+            showQuest = false; questSel = null;
             if (n == null || player == null) return;
             player.OnTalkTo(n);
             var mk = Quests.MarkFor(n, player.ch);
@@ -461,6 +461,7 @@ namespace M2
             DrawInvitePrompt();
             UpdateTips();
             DrawTip();
+            DrawMineTimer();
             DrawBigBanner();
             DrawDragged();
             ShopDragTick();
@@ -1724,7 +1725,7 @@ namespace M2
         {
             bool open = true;
             var n = dialogNpc;
-            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman || n.kind == NpcKind.Stablemaster ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : 240;
+            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman || n.kind == NpcKind.Stablemaster ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : n.kind == NpcKind.DungeonGuard ? 330 : 240;
             Window(ref dialogRect, 6, n.npcName, ref open);
             if (!open) { dialogNpc = null; return; }
             float x = dialogRect.x + 14, y = dialogRect.y + 34, w = dialogRect.width - 28;
@@ -1733,13 +1734,14 @@ namespace M2
             if (n.kind == NpcKind.SkillTeacher) { DrawSkillTeacher(x, y, w, by); return; }
             if (n.kind == NpcKind.OldWoman) { DrawOldWoman(x, y, w, by); return; }
             if (n.kind == NpcKind.Stablemaster) { DrawStablemaster(x, y, w, by); return; }
+            if (n.kind == NpcKind.DungeonGuard) { DrawDungeonGuard(n, x, y, w, by); return; }
             GUI.Label(new Rect(x, y, w, 90), n.Greeting, UIStyle.label);
+            // v0.20.0: tlačítka vedle sebe (dřív se „Obchod“ a „Úkoly“ u obchodníků překrývaly)
             float bx = x;
-            if (n.shopItems != null && GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Obchod"), UIStyle.button)) { shopNpc = n; dialogNpc = null; showInv = true; return; }
-            if (n.kind == NpcKind.Blacksmith && GUI.Button(new Rect(bx, by, 130, 28), Loc.T("Vylepšit předmět"), UIStyle.button)) { OpenSmith(n); return; }
+            if (n.shopItems != null) { if (GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Obchod"), UIStyle.button)) { shopNpc = n; dialogNpc = null; showInv = true; return; } bx += 116; }
+            if (n.kind == NpcKind.Blacksmith) { if (GUI.Button(new Rect(bx, by, 130, 28), Loc.T("Vylepšit předmět"), UIStyle.button)) { OpenSmith(n); return; } bx += 136; }
             bool questNpc = n.kind == NpcKind.Guard || Quests.MarkFor(n, player.ch) != Quests.Mark.None;
-            if (questNpc && GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Úkoly"), UIStyle.button)) { showQuest = true; return; }
-            if (questNpc && n.shopItems == null && n.kind != NpcKind.Blacksmith && n.kind != NpcKind.Storekeeper) bx += 116;
+            if (questNpc) { if (GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Úkoly"), UIStyle.button)) { questSel = null; showQuest = true; return; } bx += 116; }
             if (n.kind == NpcKind.Storekeeper && GUI.Button(new Rect(bx, by, 130, 28), Loc.T("Otevřít sklad"), UIStyle.button)) { OpenStorage(n); return; }
             if (n.kind == NpcKind.Teleporter)
             {
@@ -1765,12 +1767,6 @@ namespace M2
                     }
                     ty += 32;
                 }
-                if (GUI.Button(new Rect(x, ty, bw, 28), player.ch.data.nevrethUnlocked ? Loc.T("Do: Podzemí Nevreth (Lv 20+)") : Loc.T("Podzemí Nevreth (zamčeno)"), UIStyle.button))
-                {
-                    if (TryEnterDungeon()) dialogNpc = null;
-                    return;
-                }
-                ty += 32;
                 float vy = top;
                 if (twoCol)
                 {
@@ -1793,15 +1789,29 @@ namespace M2
             if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) dialogNpc = null;
         }
 
-        /// <summary>Teleportér → Podzemí Nevreth: od levelu 20 a po úkolu „Co je pod námi“.</summary>
+        /// <summary>Strážce podzemí (Soden) → Podzemí Nevreth: od levelu 20 a po úkolu „Co je pod námi“.</summary>
         public bool TryEnterDungeon()
         {
-            if (player.ch.data.level < Dungeon.MinLevel) { player.ch.Msg(Loc.T("Do Podzemí Nevreth tě pustím až od levelu 20.")); return false; }
-            if (!player.ch.data.nevrethUnlocked) { player.ch.Msg(Loc.T("Nevreth je zapečetěný. Nejdřív zjisti, co leží pod Reekou (úkol „Co je pod námi“)."), new Color(1f, 0.6f, 0.4f)); return false; }
-            player.TeleportTo(Dungeon.W(Dungeon.EntranceLocal.x + Random.Range(-2f, 2f), Dungeon.EntranceLocal.z + Random.Range(-1f, 1f)), 0f);
-            player.ch.Msg(Loc.T("Sestoupil jsi do Podzemí Nevreth. Na konci chodeb čeká Morvak, pán Nevrethu."), new Color(0.75f, 0.6f, 1f));
-            Sfx.Play(SfxId.Teleport);
-            return true;
+            if (DungeonGate.TryEnter(player, Dungeon.MapIndex, out string why)) return true;
+            player.ch.Msg(why, new Color(1f, 0.6f, 0.4f));
+            return false;
+        }
+
+        /// <summary>v0.19.0: strážce vchodu do dungeonu – popis, level a otázka, zda vstoupit.</summary>
+        void DrawDungeonGuard(Npc n, float x, float y, float w, float by)
+        {
+            int d = n.gateDungeon;
+            string txt = DungeonGate.Description(d);
+            if (d == Mine.MapIndex && Mine.State == Mine.RunState.Running) txt += Loc.T("\n\nV dolech právě probíhá výprava – můžeš se k ní připojit.");
+            GUI.Label(new Rect(x, y, w, by - y - 34), txt, UIStyle.label);
+            UIStyle.Shadow(new Rect(x, by - 30, w, 22), "<b>" + DungeonGate.Question(d) + "</b>", UIStyle.label, UIStyle.goldC);
+            if (GUI.Button(new Rect(x, by, 150, 28), Loc.T("Ano, vstoupit"), UIStyle.button))
+            {
+                if (DungeonGate.TryEnter(player, d, out string why)) dialogNpc = null;
+                else player.ch.Msg(why, new Color(1f, 0.6f, 0.4f));
+                return;
+            }
+            if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Ne, sbohem"), UIStyle.button)) dialogNpc = null;
         }
 
         /// <summary>Mistr dovedností: na levelu 5 si hráč vybere jednu ze dvou skupin dovedností svého povolání.</summary>
@@ -1884,15 +1894,18 @@ namespace M2
         // ---------- Smrt, menu, nápověda ----------
         void DrawDeath()
         {
-            var r = new Rect(W / 2 - 150, H / 2 - 60, 300, 120);
+            var r = new Rect(W / 2 - 170, H / 2 - 75, 340, 150);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             Mark(r);
             GUI.Label(new Rect(r.x, r.y + 12, r.width, 24), Loc.T("Byl jsi poražen"), UIStyle.title);
+            // v0.19.0: co která volba stojí
+            GUI.Label(new Rect(r.x + 16, r.y + 98, 150, 46), Loc.T("5 % životů, krátká ochrana, 40% šance na ztrátu kousku EXP"), UIStyle.labelSmall);
+            GUI.Label(new Rect(r.xMax - 166, r.y + 98, 150, 46), Loc.T("Bez ztráty EXP"), UIStyle.labelSmall);
             GUI.enabled = player.deadTime > 3f;
-            if (GUI.Button(new Rect(r.x + 20, r.y + 60, 120, 32), player.deadTime > 3f ? Loc.T("Oživit zde") : Loc.T("Oživit zde (") + Mathf.CeilToInt(3f - player.deadTime) + ")", UIStyle.button)) player.Respawn(false);
+            if (GUI.Button(new Rect(r.x + 20, r.y + 60, 130, 32), player.deadTime > 3f ? Loc.T("Oživit zde") : Loc.T("Oživit zde (") + Mathf.CeilToInt(3f - player.deadTime) + ")", UIStyle.button)) player.Respawn(false);
             GUI.enabled = true;
-            if (GUI.Button(new Rect(r.xMax - 140, r.y + 60, 120, 32), Loc.T("Oživit ve vesnici"), UIStyle.button)) player.Respawn(true);
+            if (GUI.Button(new Rect(r.xMax - 150, r.y + 60, 130, 32), Loc.T("Oživit ve vesnici"), UIStyle.button)) player.Respawn(true);
         }
 
         void DrawEsc()

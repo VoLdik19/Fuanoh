@@ -1230,3 +1230,227 @@ Rozumím ||| Got it
 Vypnout tipy ||| Turn off tips
 Šipka k cíli úkolu ||| Quest goal arrow
 Tipy v pravou chvíli ||| Contextual tips
+ truhla čeká v sluji. |||  chest is waiting in the den.
+ truhla |||  chest
+5 % životů, krátká ochrana, 40% šance na ztrátu kousku EXP ||| 5 % HP, short protection, 40% chance to lose a bit of EXP
+Bez ztráty EXP ||| No EXP loss
+Bronzová ||| Bronze
+Do Dolů Černé rudy tě pustím až od levelu 35. ||| I can only let you into the Black Ore Mines from level 35.
+Do: Doly Černé rudy (probíhá výprava) ||| To: Black Ore Mines (run in progress)
+Do: Doly Černé rudy (časovka) ||| To: Black Ore Mines (timed run)
+Doly Černé rudy   ||| Black Ore Mines  
+Doly Černé rudy (od Lv 35) ||| Black Ore Mines (from Lv 35)
+Doly Černé rudy ||| Black Ore Mines
+Dozorce dolů ||| Mine Overseer
+Hotovo za  ||| Done in 
+Hrudar padl za  ||| Hrudar fell in 
+Hrudar, pán Černé rudy ||| Hrudar, Lord of the Black Ore
+Kopáč Kostěného klanu ||| Bone Clan Digger
+Ochrana po oživení skončila. ||| Revival protection has ended.
+Otevřel jsi truhlu z dolů ( ||| You opened the mine chest (
+Oživení ve vesnici nic nestojí. Oživení na místě tě vrátí s 5 % životů a může vzít kousek EXP z kuličky, která se právě plní. Silnější výbavu ti vylepší kovář. ||| Reviving in the village costs nothing. Reviving on the spot brings you back with 5 % HP and may take a bit of EXP from the orb that is filling. The blacksmith can make your gear stronger.
+Oživení zde tě stálo  ||| Reviving here cost you 
+Připojil ses k probíhající výpravě v Dolech Černé rudy. ||| You joined the run in progress in the Black Ore Mines.
+Rudný golem ||| Ore Golem
+Sestoupil jsi do Dolů Černé rudy. Hrudar čeká na konci štol – máš 15 minut. ||| You descended into the Black Ore Mines. Hrudar waits at the end of the tunnels – you have 15 minutes.
+Stříbrná ||| Silver
+Truhla patří těm, kdo byli u Hrudarova pádu. ||| The chest belongs to those who were there when Hrudar fell.
+V dolech se ještě uklízí po minulé výpravě. Zkus to za  ||| The mines are still being cleared after the last run. Try again in 
+Vrhač z dolů ||| Mine Slinger
+Vrátil ses z dolů do Sodenu. ||| You returned from the mines to Soden.
+Východ do Sodenu ||| Exit to Soden
+Výprava začala! Doběhni k Hrudarovi do 15 minut. Čím rychleji, tím lepší truhla. ||| The run has started! Reach Hrudar within 15 minutes. The faster you are, the better the chest.
+Zlatá ||| Gold
+Čas vypršel ||| Time is up
+Čas vypršel. Hrudar zavalil štoly – doly tě vyhodí ven. ||| Time is up. Hrudar collapsed the tunnels – the mines throw you out.
+Vstupní štola ||| Entrance Tunnel
+Přístupová štola ||| Access Tunnel
+Rozcestí ||| Crossroads
+Kolejová štola ||| Rail Tunnel
+Rudná jeskyně ||| Ore Cavern
+Šachta ||| Shaft
+Tavírna ||| Smelter
+Západní štola ||| West Tunnel
+Hrudarova sluj ||| Hrudar's Den
+Ano, vstoupit ||| Yes, enter
+Chceš vstoupit? ||| Do you want to enter?
+Ne, sbohem ||| No, farewell
+Krypta Nevrethu ||| Nevreth Crypt
+Strážce dolů ||| Mine Warden
+Strážce podzemí ||| Underground Warden
+Vstup do Dolů Černé rudy ||| Black Ore Mines Entrance
+Východ z dolů ||| Exit from the mines
+Východ z podzemí ||| Exit from the underground
+Vrátil ses z dolů. ||| You returned from the mines.
+Dojdi do Podzemí Nevreth (Strážce podzemí v Sodenu) ||| Go to the Nevreth Depths (Underground Warden in Soden)
+Mohu tě přenést do jiné vesnice říše nebo do Údolí Puertono (od levelu 30). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat? ||| I can take you to another village of the realm or to the Puertono Valley (from level 30). The wardens at the entrances will let you into the underground. Where do you wish to travel?
+Nevreth je otevřený. Vchod je krypta u brány do Reeky na jihu Sodenu, hlídá ji Strážce podzemí. Sestup do hlubin a rozhlédni se, co tam dole je. ||| Nevreth is open. The entrance is a crypt by the gate to Reeka in the south of Soden, guarded by the Underground Warden. Descend into the depths and look around.
+Pod námi leží Nevreth, staré vězení. Pečeť ho zavírala a teď je otevřený. Strážce podzemí u krypty v Sodenu, kousek od brány do Reeky, tě tam pustí. Buď opatrný. ||| Beneath us lies Nevreth, an old prison. The seal kept it shut and now it is open. The Underground Warden at the crypt in Soden, near the gate to Reeka, will let you in. Be careful.
+Tahle krypta vede do Podzemí Nevreth, starého vězení pod říší. V chodbách číhají stínoví vlci, strážci, lučištníci a kamenní drtiči. V trůnní síni čeká Morvak, pán Nevrethu.\n\nVstup je od levelu 20 a jen pro ty, kdo vědí, co leží pod námi (úkol „Co je pod námi“). Kdo je u Morvakova pádu, dostane truhlu s odměnou. ||| This crypt leads to the Nevreth Depths, an old prison beneath the realm. Shadow wolves, guards, archers and stone crushers lurk in its halls. In the throne room waits Morvak, lord of Nevreth.\n\nEntry is from level 20 and only for those who know what lies beneath us (quest “What Lies Beneath”). Everyone present at Morvak's fall gets a reward chest.
+Za mnou jsou Doly Černé rudy. Kostěný klan tam dole těží rudu pro orky a hlídají ho kopáči, vrhači, rudní golemi a dozorci. Na konci štol sedí jejich pán Hrudar.\n\nVstup je od levelu 35. Jakmile vstoupíš, máš 15 minut, abys Hrudara porazil. Čím rychleji, tím lepší truhla: zlatá do 7 minut, stříbrná do 10, bronzová do 15. Nejlépe jdi s partou. ||| Behind me lie the Black Ore Mines. The Bone Clan mines ore for the orcs down there, guarded by diggers, slingers, ore golems and overseers. At the end of the tunnels sits their master Hrudar.\n\nEntry is from level 35. Once you enter, you have 15 minutes to defeat Hrudar. The faster, the better the chest: gold within 7 minutes, silver within 10, bronze within 15. Best go with a party.
+\n\nV dolech právě probíhá výprava – můžeš se k ní připojit. ||| \n\nAn expedition is under way in the mines – you can join it.
+Strážce podzemí u krypty v Sodenu tě teď pustí do Podzemí Nevreth. ||| The Underground Warden at the crypt in Soden will now let you into the Nevreth Depths.
+# v0.20.0 – úkoly (Q1–Q8)
+Jednooký Grar ||| One-Eyed Grar
+Popelavý Vargas ||| Vargas the Ashen
+Krvavý Ugrash ||| Ugrash the Bloody
+Sběr přerušil útok. ||| An attack interrupted your gathering.
+Nový vedlejší úkol „ ||| New side quest “
+Stepní vlčáci napadají i za bílého dne. Vypadají vyděšeně, jako by před něčím utíkali. Zbav nás 12 z nich. ||| Steppe wolfhounds attack even in broad daylight. They look frightened, as if fleeing from something. Rid us of 12 of them.
+Dvanáct vlků a ani jeden neutekl. Stařenka chtěla s někým mluvit o kamenech, co padají z nebe. Zajdi za ní. ||| Twelve wolves and not one got away. The Old Woman wanted to talk to someone about the stones falling from the sky. Go and see her.
+Zabij 12 Stepních vlčáků (Okolí vesnice) ||| Kill 12 Steppe Wolfhounds (Village Outskirts)
+Na pláních za okružní cestou se objevili mraziví vlčáci a s nimi všechno, co před mrazem utíká. Všude, kde šlapou, zůstává jinovatka. Vyčisti Vlčí pláně – počítá se každé monstrum, které tam zabiješ. ||| Frost wolves have appeared on the plains beyond the ring road, and with them everything that flees the frost. Wherever they tread, rime is left behind. Clear the Wolf Plains – every monster you kill there counts.
+Zabij 35 nepřátel v pásmu Vlčí pláně ||| Kill 35 enemies in the Wolf Plains zone
+Kameny padají čím dál častěji. Znič tři z nich. Až se rozpadnou, dívej se, kam se stáčí jejich kouř. ||| The stones are falling more and more often. Destroy three of them. When they crumble, watch where their smoke drifts.
+Znič 3 kameny Fuanoh ||| Destroy 3 Fuanoh stones
+Na Vlčích pláních se potuluje obrovský vlk s jedním okem. Lovci mu říkají Grar. Kde se objeví, tam smečky přestávají utíkat a začnou útočit. Najdi ho a poraz ho. ||| A huge one-eyed wolf roams the Wolf Plains. Hunters call him Grar. Wherever he shows up, the packs stop fleeing and start attacking. Find him and defeat him.
+Grar padl a smečky se rozprchly. Cesta do hor ale vede přes Medvědí lesy a tam je to horší. ||| Grar has fallen and the packs have scattered. But the road to the mountains leads through the Bear Woods, and it is worse there.
+Poraz Jednookého Grara (Vlčí pláně) ||| Defeat One-Eyed Grar (Wolf Plains)
+Lesní brumláci, rudí kanci a šedí vlci přepadají každého, kdo jde po cestě do hor. Vyčisti Medvědí lesy, ať se dá projít. ||| Forest growlers, red boars and grey wolves ambush everyone on the road to the mountains. Clear the Bear Woods so people can get through.
+Cesta je volná. Stařenka tě shání – potřebuje něco z lesa. ||| The road is clear. The Old Woman is looking for you – she needs something from the forest.
+Zabij 40 nepřátel v pásmu Medvědí lesy ||| Kill 40 enemies in the Bear Woods zone
+Mateřídouška z lesa ||| Thyme from the Woods
+Kouř z rozbitých kamenů otrávil studnu. Pomůže jen mateřídouška, která roste v Medvědích lesích – svítí slabě do zelena, nepřehlédneš ji. Natrhej mi 8 trsů. Dej pozor, při trhání tě monstra vyruší. ||| Smoke from the shattered stones has poisoned the well. Only wild thyme from the Bear Woods can help – it glows faintly green, you can't miss it. Pick me 8 bunches. Careful, monsters will interrupt you while you pick.
+Voda je zase čistá. Mistr dovedností se po tobě sháněl, prý ví něco o pánovi smečky. ||| The water is clean again. The Skill Master was asking about you – he says he knows something about the lord of the pack.
+Natrhej 8 trsů mateřídoušky (Medvědí lesy) ||| Pick 8 bunches of wild thyme (Bear Woods)
+U pečeti se usadili vojáci, kteří ji měli hlídat. Teď ji hlídají před námi. Zabij 15 Strážců Zlomené pečeti. ||| The soldiers who were supposed to guard the seal have settled by it. Now they guard it from us. Kill 15 Broken Seal Wardens.
+Zabij 15 Strážců Zlomené pečeti (Tygří hory) ||| Kill 15 Broken Seal Wardens (Tiger Mountains)
+Chodby Nevrethu hlídají staří vězni, stínoví vlci a drtiči, kteří slouží svému pánovi. Projdi podzemím a zabij 20 z nich – na jeden průchod to stačí. ||| The corridors of Nevreth are guarded by old prisoners, shade wolves and brutes who serve their master. Go through the depths and kill 20 of them – one run is enough.
+Vězni říkali jméno svého pána? Morvak... Ten, kdo přivolává kameny. Je v trůnní síni. ||| The prisoners spoke their master's name? Morvak... The one who summons the stones. He is in the throne room.
+Zabij 20 nepřátel v Podzemí Nevreth ||| Kill 20 enemies in the Nevreth Depths
+Klan Rudých tesáků sbírá střepy kamenů a prodává je. Zabij 15 jejich pobudů, ať vidí, že Soden se nedá. ||| The Red Fang clan collects stone shards and sells them. Kill 15 of their vagrants so they see that Soden won't give in.
+Zabij 15 Pobudů Rudých tesáků (Soden) ||| Kill 15 Red Fang Vagrants (Soden)
+Ze střepu Fuanohu Popela umím vytavit Černou rudu, nejtvrdší kov, jaký znám. Znič 2 Fuanohy Popela a já ti ukuju zbraň. ||| From a shard of the Fuanoh of Ash I can smelt Black Ore, the hardest metal I know. Destroy 2 Fuanohs of Ash and I'll forge you a weapon.
+Znič 2 Fuanohy Popela (Soden) ||| Destroy 2 Fuanohs of Ash (Soden)
+Mlha v kaňonu je kouř z pálení střepů. Hlídají ji bojovníci a lučištníci Popelavé mlhy i generálové Rudých tesáků. Vyčisti Kaňon Popelavé mlhy – počítá se každý, koho tam zabiješ. ||| The mist in the canyon is smoke from burning shards. It is guarded by Ash Mist warriors and archers and by Red Fang generals. Clear the Ash Mist Canyon – everyone you kill there counts.
+Mlha řídne. Kupkyně tě ale shání – v kaňonu jí uvízla karavana. ||| The mist is thinning. But the Trader is looking for you – her caravan got stuck in the canyon.
+Zabij 45 nepřátel v pásmu Kaňon Popelavé mlhy ||| Kill 45 enemies in the Ash Mist Canyon zone
+Ztracená karavana ||| The Lost Caravan
+Moje karavana s lektvary se v mlze ztratila a vozkové utekli. Bedny se zásobami zůstaly rozházené po Kaňonu Popelavé mlhy. Najdi mi jich 6 – poznáš je podle modré plachty. ||| My caravan of potions got lost in the mist and the drivers ran away. The supply crates are scattered all over the Ash Mist Canyon. Find me 6 of them – you'll know them by their blue tarps.
+Zásoby jsou zpátky! Mezi bednami byl orčí šíp… Strážce Sodenu říká, že se k hradbám dostali orčí zvědové. ||| The supplies are back! Among the crates was an orc arrow… The Guard of Soden says orc scouts have reached the walls.
+Najdi 6 beden se zásobami (Kaňon Popelavé mlhy) ||| Find 6 supply crates (Ash Mist Canyon)
+Orčí zvědové, prakovníci a válečníci už chodí až k našim hradbám. Na okraji údolí jich je plno. Vyčisti Okraj údolí, ať nevědí, kde stojíme. ||| Orc scouts, slingers and warriors now come right up to our walls. The valley rim is full of them. Clear the Valley Rim so they don't learn where we stand.
+Zabij 45 nepřátel v pásmu Okraj údolí ||| Kill 45 enemies in the Valley Rim zone
+Kostěný klan skupuje rudu a staví z ní něco ve výšinách. Zabij 15 jeho válečníků. ||| The Bone Clan buys up ore and builds something with it in the heights. Kill 15 of its warriors.
+Zabij 15 Válečníků Kostěného klanu (Soden) ||| Kill 15 Bone Clan Warriors (Soden)
+Orkové kovají zbraně u kamenů Fuanoh – kov je pak tvrdší. Znič 2 Fuanohy Války na okraji údolí, ať nemají kde kovat. ||| The orcs forge weapons by the Fuanoh stones – the metal comes out harder. Destroy 2 Fuanohs of War on the valley rim so they have nowhere to forge.
+Bez kamenů jim zbraně praskají. Tady máš něco z mé dílny. Kovář ale zjistil, odkud klan bere rudu – zajdi za ním. ||| Without the stones their weapons crack. Here's something from my workshop. But the Blacksmith found out where the clan gets its ore – go and see him.
+Znič 2 Fuanohy Války (Okraj údolí) ||| Destroy 2 Fuanohs of War (Valley Rim)
+Doly Kostěného klanu ||| The Bone Clan's Mines
+Kostěný klan rudu jen nekupuje – sám ji těží v Dolech Černé rudy. Vchod je štola na severovýchodě Údolí Puertono, hlídá ho Strážce dolů. Sestup dolů a zabij 20 kopáčů, vrhačů, golemů nebo dozorců. ||| The Bone Clan doesn't just buy ore – it mines it itself in the Black Ore Mines. The entrance is an adit in the northeast of the Puertono Valley, guarded by the Mine Warden. Go down and kill 20 diggers, slingers, golems or overseers.
+Doly utichly a ruda přestane téct k orkům. Teď za Strážcem Sodenu – je čas na náčelníka. ||| The mines have gone quiet and the ore will stop flowing to the orcs. Now go to the Guard of Soden – it's time for the chieftain.
+Zabij 20 nepřátel v Dolech Černé rudy (Strážce dolů v Puertonu) ||| Kill 20 enemies in the Black Ore Mines (Mine Warden in Puertono)
+Orčí lovci střílejí z Totemové rokle na každého, kdo jde k chrámu. Zabij jich 15. ||| Orc hunters shoot from the Totem Ravine at anyone heading for the temple. Kill 15 of them.
+Zabij 15 Orčích lovců (Totemová rokle) ||| Kill 15 Orc Hunters (Totem Ravine)
+Šamani z rokle sbírají kouř z rozbitých kamenů do totemů a berserkři je hlídají. Vyčisti Totemovou rokli, než toho kouře nasbírají dost. ||| The shamans of the ravine gather smoke from shattered stones into totems, and berserkers guard them. Clear the Totem Ravine before they gather enough of it.
+Zabij 45 nepřátel v pásmu Totemová rokle ||| Kill 45 enemies in the Totem Ravine zone
+Fuanohy Krve a Zkázy dávají orkům sílu. Znič 3 kameny v údolí – jakékoli, hlavně ať jich ubude. ||| The Fuanohs of Blood and Ruin give the orcs strength. Destroy 3 stones in the valley – any of them, as long as there are fewer.
+Cítíš, jak údolí slábne? Ještě Krvavé kly a ten, kdo jim velí. ||| Can you feel the valley weakening? Now the Blood Tusks and the one who commands them.
+Znič 3 kameny Fuanoh (Údolí orků) ||| Destroy 3 Fuanoh stones (Orc Valley)
+Veteráni klanu Krvavých klů poslouchají jen jednoho – Krvavého Ugrashe, Gorthakova pobočníka. Chodí po tábořišti kolem chrámu se svou stráží. Poraz ho a klan ztratí hlavu. ||| The Blood Tusk veterans obey only one – Ugrash the Bloody, Gorthak's lieutenant. He walks the camps around the temple with his guard. Defeat him and the clan loses its head.
+Ugrash padl a tábořiště hoří. Teď už zbývá jen ten, kdo jim velí. ||| Ugrash has fallen and the camps are burning. Only the one who commands them remains.
+Poraz Krvavého Ugrashe (Tábořiště Krvavých klů) ||| Defeat Ugrash the Bloody (Blood Tusk Camps)
+Ten klíč od Gorthaka je jen polovina. Druhou Strážci spáleniště rozbili a úlomky rozházeli po Popelavé pláni na severozápadním okraji údolí, aby ji nikdo nesložil. Úlomky slabě žhnou rudě. Najdi jich 6. ||| Gorthak's key is only one half. The Ashland Wardens smashed the other half and scattered the shards over the Ash Plain on the northwestern rim of the valley so nobody could put it together. The shards glow faintly red. Find 6 of them.
+Tohle je ona – druhá polovina! Když úlomky přiložím k sobě, znak se rozzáří… a pálí. Kovář v Sodenu ví, jak ty dvě poloviny spojit. ||| This is it – the other half! When I put the shards together, the sign lights up… and burns. The Blacksmith in Soden knows how to join the two halves.
+Najdi 6 úlomků klíče (Popelavá pláň, SZ okraj údolí) ||| Find 6 key shards (Ash Plain, NW valley rim)
+Chrámoví strážci orků, krvaví kněží a zvěstovatelé zkázy cítí, že se o bránu někdo zajímá. Vyčisti Chrámové předhůří, ať chrám zůstane, kde je, dokud ho neotevřeme my. ||| The orc temple guardians, blood priests and doombringers sense that someone is interested in the gate. Clear the Temple Foothills so the temple stays as it is until we open it.
+Zabij 45 nepřátel v pásmu Chrámové předhůří ||| Kill 45 enemies in the Temple Foothills zone
+Chrám hlídají kamenní strážci, kněží a runoví dozorci. Nejsou živí – drží je runy, které Kharzulovi kněží vyryli. Projdi chrámem a rozbij 30 z nich, uvidíš, kam runy vedou. ||| The temple is guarded by stone guardians, priests and rune wardens. They aren't alive – they are held together by runes carved by Kharzul's priests. Go through the temple and smash 30 of them, and you'll see where the runes lead.
+Zabij 30 nepřátel v Zapečetěném chrámu ||| Kill 30 enemies in the Sealed Temple
+Vůdci smeček ||| Pack Leaders
+Ledoví vůdci smeček vedou vlky až k plotům. Když padne vůdce, smečka se rozuteče. Zabij jich 6. ||| Frost pack leaders lead the wolves right up to our fences. When the leader falls, the pack scatters. Kill 6 of them.
+Smečky bez vůdců jsou jen vyděšení vlci. Díky, teď se aspoň vyspím. ||| Packs without leaders are just frightened wolves. Thanks, now at least I'll get some sleep.
+Zabij 6 Ledových vůdců smečky (Vlčí pláně) ||| Kill 6 Frost Pack Leaders (Wolf Plains)
+Tygří kůže ||| Tiger Hides
+Z tygří kůže šiju nejlepší vycpávky pod zbroj. Pruhovaní slídilové v Tygřích horách mají kůži tvrdou jako kůra. Zabij jich 12. ||| I sew the best armour padding from tiger hide. The striped stalkers in the Tiger Mountains have hides as tough as bark. Kill 12 of them.
+Krásné kůže. Z těch ušiju vycpávky pro celou stráž – a pro tebe tohle. ||| Beautiful hides. I'll sew padding for the whole guard from these – and this is for you.
+Zabij 12 Pruhovaných slídilů (Tygří hory) ||| Kill 12 Striped Stalkers (Tiger Mountains)
+Sněžní pruhouni ||| Snow Stripers
+Sněžní pruhouni sestoupili z vrcholků a loví u pečeti. Prý je vábí kouř z kamenů. Zabij jich 8, než najdou cestu dolů. ||| Snow stripers have come down from the peaks and hunt by the seal. They say the smoke from the stones draws them. Kill 8 of them before they find their way down.
+Pruhouni jsou zpátky ve skalách. Vezmi si tohle, ať máš čím bojovat dál. ||| The stripers are back in the rocks. Take this, so you have something to fight with.
+Zabij 8 Sněžných pruhounů (Tygří hory) ||| Kill 8 Snow Stripers (Tiger Mountains)
+Střelci z plání ||| Archers of the Plains
+Střelci Rudých tesáků střílejí po každém, kdo nese rudu do Sodenu. Zabij jich 12. ||| Red Fang archers shoot at anyone carrying ore to Soden. Kill 12 of them.
+Karavany zase chodí. Tady máš něco na památku. ||| The caravans are moving again. Here's something to remember me by.
+Zabij 12 Střelců Rudých tesáků (Pláně Rudých tesáků) ||| Kill 12 Red Fang Archers (Red Fang Plains)
+Šípy z mlhy ||| Arrows from the Mist
+Z mlhy v kaňonu létají šípy. Střelci Popelavé mlhy tam čekají na každého, kdo se přiblíží. Zabij jich 12. ||| Arrows fly out of the mist in the canyon. Ash Mist archers wait there for anyone who comes close. Kill 12 of them.
+Kaňon je tišší. Snad se tam teď odvážím pro dřevo. ||| The canyon is quieter. Maybe I'll dare to go there for wood now.
+Zabij 12 Střelců Popelavé mlhy (Kaňon Popelavé mlhy) ||| Kill 12 Ash Mist Archers (Ash Mist Canyon)
+Vargas byl můj učeň. Pak utekl do kaňonu k Popelavé mlze a teď jim kuje zbraně a sám je nosí. Poraz ho – a přines mi jeho kladivo. ||| Vargas was my apprentice. Then he ran off to the Ash Mist in the canyon, and now he forges their weapons and wears them himself. Defeat him – and bring me his hammer.
+Tohle kladivo jsem mu kdysi dal… Škoda ho. Vezmi si runu, zaslouží si lepšího majitele než on. ||| I gave him this hammer once… A pity about him. Take this rune, it deserves a better owner than he was.
+Poraz Popelavého Vargase (Kaňon Popelavé mlhy) ||| Defeat Vargas the Ashen (Ash Mist Canyon)
+Orčí praky ||| Orc Slings
+Orčí prakovníci trefují i ptáky v letu. Když jdu mezi tábořišti, chodím shrbený. Zabij 12 Orčích prakovníků na okraji údolí. ||| Orc slingers can hit a bird in flight. When I walk between the camps, I go hunched over. Kill 12 Orc Slingers on the valley rim.
+Konečně můžu chodit vzpřímeně. Díky. ||| At last I can walk upright. Thanks.
+Zabij 12 Orčích prakovníků (Okraj údolí) ||| Kill 12 Orc Slingers (Valley Rim)
+Zuřivci z výšin ||| Berserkers of the Heights
+Zuřivci Kostěného klanu přepadli můj vůz a rozbili všechny lahvičky. Zabij jich 12, ať to nemají zadarmo. ||| Bone Clan berserkers raided my cart and smashed every bottle. Kill 12 of them so they don't get away with it.
+To jim stačí. Tady máš lektvary – ty, co přežily. ||| That'll do. Here are some potions – the ones that survived.
+Zabij 12 Zuřivců Kostěného klanu (Výšiny Kostěného klanu) ||| Kill 12 Bone Clan Berserkers (Bone Clan Heights)
+Berserkři z rokle ||| Berserkers of the Ravine
+Orčí berserkři z Totemové rokle útočí na tábořiště a necítí bolest. Zabij jich 12, než se dostanou až sem. ||| Orc berserkers from the Totem Ravine attack the camps and feel no pain. Kill 12 of them before they get here.
+Tábořiště je v bezpečí. Vezmi si runu, mně by k ničemu nebyla. ||| The camp is safe. Take this rune, it would be no use to me.
+Zabij 12 Orčích berserkrů (Totemová rokle) ||| Kill 12 Orc Berserkers (Totem Ravine)
+Nájezdníci ||| Raiders
+Orčí nájezdníci kradou zásoby z tábořišť a střílejí z dálky. Zabij jich 12 v Tábořišti Krvavých klů. ||| Orc raiders steal supplies from the camps and shoot from afar. Kill 12 of them in the Blood Tusk Camps.
+Zásoby zase dojdou až k nám. Díky. ||| Supplies will reach us again. Thanks.
+Zabij 12 Orčích nájezdníků (Tábořiště Krvavých klů) ||| Kill 12 Orc Raiders (Blood Tusk Camps)
+Pustošitelé ||| Ravagers
+Orčí pustošitelé z Popelavé pláně pálí všechno, co najdou, i stromy kolem tábořišť. Zabij jich 12. ||| Orc ravagers from the Ash Plain burn everything they find, even the trees around the camps. Kill 12 of them.
+Kouř z pláně řídne. Tady máš, co jsem našel u jednoho z nich. ||| The smoke over the plain is thinning. Here, this is what I found on one of them.
+Zabij 12 Orčích pustošitelů (Popelavá pláň) ||| Kill 12 Orc Ravagers (Ash Plain)
+Kněží chrámu ||| Temple Priests
+Orčí kněží v prvním patře chrámu léčí kamenné strážce a znovu jim vrývají runy. Zabij jich 12 a strážci budou křehčí. ||| Orc priests on the first floor of the temple heal the stone guardians and carve new runes into them. Kill 12 of them and the guardians will be more brittle.
+Bez kněží se runy rozpadají samy. Dobře. ||| Without the priests the runes crumble on their own. Good.
+Zabij 12 Orčích kněží chrámu (Zapečetěný chrám) ||| Kill 12 Orc Temple Priests (Sealed Temple)
+Runoví dozorci ||| Rune Wardens
+Runoví dozorci ve druhém patře chrámu hlídají pasti. Každý nosí runu, kterou bych ráda prozkoumala. Zabij jich 10. ||| Rune wardens on the second floor of the temple guard the traps. Each carries a rune I'd like to study. Kill 10 of them.
+Ty runy jsou starší než chrám… Vezmi si tuhle, mně stačí jedna. ||| These runes are older than the temple… Take this one, one is enough for me.
+Zabij 10 Runových dozorců (Zapečetěný chrám) ||| Kill 10 Rune Wardens (Sealed Temple)
+Plamen pro výheň ||| Flame for the Forge
+Plamenní kněží v chrámu nosí plamen, který nezhasne. S ním bych kul i obsidián. Zabij jich 10 a přines mi jejich žár. ||| The flame priests in the temple carry a fire that never goes out. With it I could forge even obsidian. Kill 10 of them and bring me their heat.
+Ten žár je neskutečný. Za to ti něco dlužím – tady. ||| That heat is incredible. I owe you for this – here.
+Zabij 10 Plamenných kněží (Zapečetěný chrám) ||| Kill 10 Flame Priests (Sealed Temple)
+Obsidiánová kůže ||| Obsidian Skin
+Obsidiánoví kolosové v chrámu mají kůži tvrdší než ocel. Zabij jich 8 a já zjistím, jak ji zpracovat. ||| The obsidian colossi in the temple have skin harder than steel. Kill 8 of them and I'll work out how to process it.
+Obsidián se dá kovat jen v plameni z chrámu… ale už vím jak. Díky. ||| Obsidian can only be forged in the flame from the temple… but now I know how. Thanks.
+Zabij 8 Obsidiánových kolosů (Zapečetěný chrám) ||| Kill 8 Obsidian Colossi (Sealed Temple)
+v Zapečetěném chrámu ||| in the Sealed Temple
+v pásmu  ||| in the zone 
+Denní úkol:  ||| Daily quest: 
+Vzkaz na nástěnce: „Kdo vyčistí okolí, dostane od rady odměnu. Platí do půlnoci.“ Zabij 40 nepřátel  ||| A note on the board: “Whoever clears the surroundings gets a reward from the council. Valid until midnight.” Kill 40 enemies 
+. Kámen Fuanoh se počítá za 5. ||| . A Fuanoh stone counts as 5.
+Na nástěnce je připíchnutý váček s odměnou a vzkaz: „Díky. Zítra tu bude další prosba.“ ||| A pouch with a reward is pinned to the board with a note: “Thank you. There'll be another request here tomorrow.”
+Zabij 40 nepřátel  ||| Kill 40 enemies 
+Nástěnka (Reeka, Soden) ||| Notice Board (Reeka, Soden)
+Nástěnka ||| Notice Board
+Kharzul padl! U oltáře se objevila truhla s odměnou. Až všichni chrám opustí, probudí se znovu. ||| Kharzul has fallen! A chest with a reward has appeared by the altar. Once everyone leaves the temple, he will awaken again.
+Na nástěnce visí vzkazy od vesničanů. Jeden je čerstvý – rada vesnice za něj slibuje odměnu. Každý den visí nový. ||| Notes from the villagers hang on the board. One is fresh – the village council promises a reward for it. There's a new one every day.
+hotovo, jdi za:  ||| done, go to: 
+mimo dungeon ||| outside the dungeon
+mimo pásmo ||| outside the zone
+Sbírám:  ||| Gathering: 
+Pásmo = oblast mapy s vlastními monstry (název vidíš u minimapy). Počítá se každé monstrum, které v něm zabiješ, kámen Fuanoh za  ||| A zone = an area of the map with its own monsters (its name is shown by the minimap). Every monster you kill in it counts, a Fuanoh stone as 
+Počítá se každé monstrum v dungeonu – stačí jeden průchod. Když dungeon všichni opustí, obnoví se. ||| Every monster in the dungeon counts – one run is enough. When everyone leaves the dungeon, it resets.
+Klikni na svítící věc a chvíli ji sbírej. Pohyb nebo zásah sběr přeruší. ||| Click a glowing item and gather it for a moment. Moving or getting hit interrupts gathering.
+Vedlejší úkol ||| Side quest
+Denní úkol ||| Daily quest
+Vyber úkol: ||| Choose a quest:
+hotovo – jdi za:  ||| done – go to: 
+Splněno:  ||| Completed: 
+Nepřijaté:  ||| Not accepted: 
+Denní úkol (nástěnka v Reece a Sodenu) ||| Daily quest (notice board in Reeka and Soden)
+Dnes splněno – zítra bude nový. ||| Done for today – there'll be a new one tomorrow.
+odevzdej na nástěnce ||| hand it in at the notice board
+Na nástěnce čeká nový úkol. ||| A new quest is waiting on the notice board.
+Pásma ||| Zones
+Každá mapa je rozdělená na pásma s vlastními monstry – název pásma, kde stojíš, vidíš nad minimapou. Úkol „v pásmu“ počítá každé monstrum, které v něm zabiješ, kámen Fuanoh za  ||| Every map is divided into zones with their own monsters – the name of the zone you are standing in is shown above the minimap. A quest “in a zone” counts every monster you kill there, a Fuanoh stone as 
+. Mimo pásmo ti tracker napíše (mimo pásmo). ||| . Outside the zone the tracker shows (outside the zone).
+Sběr ||| Gathering
+Věci k úkolu v pásmu svítí. Klikni na ně, dojdi k nim a chvíli počkej – pohyb nebo útok monstra sběr přeruší. ||| Items for a quest glow in their zone. Click one, walk up to it and wait a moment – moving or a monster's attack interrupts gathering.
+Na nástěnce v Reece a v Sodenu visí každý den nový úkol podle tvého levelu. Od levelu 15 za něj dostaneš runy, které přidávají a mění bonusy. ||| A new quest appears on the notice boards in Reeka and Soden every day, matched to your level. From level 15 it rewards runes that add and change bonuses.
+Někteří obyvatelé mají vlastní prosby – poznáš je podle žlutého ! nad hlavou. Vedlejší úkoly můžeš plnit souběžně s příběhem, každý jen jednou. ||| Some residents have requests of their own – you'll recognise them by the yellow ! above their heads. You can do side quests alongside the story, each one only once.
+Mateřídouška ||| Wild Thyme
+Bedna se zásobami ||| Supply Crate
+Úlomek klíče ||| Key Shard

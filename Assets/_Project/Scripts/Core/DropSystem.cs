@@ -6,6 +6,9 @@ namespace M2
 {
     public static class DropSystem
     {
+        /// <summary>Nejvíc bonusů, které může mít předmět z dropu (podle toho se škáluje světelný sloup, <see cref="LootBeam"/>).</summary>
+        public const int MaxDropBonuses = 2;
+
         /// <summary>Vrátí seznam dropnutých předmětů a yang. Když je hráč o 16+ levelů výš (wiki), padají jen materiály (vlčí dráp, kančí kel, medvědí žluč…) – nic jiného ani yang.</summary>
         public static List<ItemInstance> Roll(MobDef mob, int playerLevel, int yangBonus, out int yang)
         {
@@ -31,6 +34,7 @@ namespace M2
                     var it = new ItemInstance(def.id, 1, RollPlus(rng, mob));
                     int bonusCount = rng.NextDouble() < 0.35 ? (rng.NextDouble() < 0.35 ? 2 : 1) : 0;
                     if (mob.isBoss) bonusCount = Mathf.Max(bonusCount, 2);
+                    bonusCount = Mathf.Min(bonusCount, MaxDropBonuses);
                     it.RollBonuses(rng, bonusCount);
                     list.Add(it);
                 }

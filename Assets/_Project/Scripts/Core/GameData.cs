@@ -116,6 +116,7 @@ namespace M2
         public bool isMetin;
         public bool isAnimal = true;
         public bool ranged;             // lučištník – střílí šípy z dálky
+        public bool elite;              // v0.20.0 (Q2): pojmenovaný elitní nepřítel pro úkol (silnější, vlastní doupě, obnova po 2 min)
         public string summonId;         // boss: koho vyvolává
         public bool horns;              // vzhled: rohy (Bestiální)
         public bool orc;                // vzhled: ork (zelená kůže, kly, bez helmy) – Údolí orků
@@ -225,7 +226,9 @@ namespace M2
 
         /// <summary>Násobek EXP z monster (v0.9.0: hráč na levelu nestagnuje; vyšší levely víc, protože tabulka EXP roste rychleji).</summary>
         /// <summary>Násobek EXP z monstra. v0.10.1: monstra od Lv 50 (Popelavá pláň, chrám, Fuanohy, bossové) dávají ×2,5, aby Lv 50–75 nebyl nekonečný grind.</summary>
-        public static float MobExpRate(int mobLevel) => (3f + mobLevel * 0.12f) * (mobLevel >= ExpSoftLevel ? HighMobExpBonus : 1f);
+        /// <summary>v0.20.0 (Q1): monstra Lv 12–49 dávají víc EXP: ×1→×2 mezi Lv 12 a 20, pak ×2 a od Lv 40 plynule k ×2,5 na Lv 50 (dřív 200–400 zabití na level).</summary>
+        public static float MobExpRate(int mobLevel) => (3f + mobLevel * 0.12f) * (mobLevel >= ExpSoftLevel ? HighMobExpBonus : MidMobExpBonus(mobLevel));
+        public static float MidMobExpBonus(int mobLevel) => mobLevel < 40 ? 1f + Mathf.Clamp01((mobLevel - 12) / 8f) : 2f + (mobLevel - 40) / 20f;
         public const float HighMobExpBonus = 2.5f;
 
         /// <summary>Monstra z Podzemí Nevreth – mají vlastní bonus k EXP, aby se dungeon vyplatil farmit zhruba do Lv 36.</summary>
@@ -599,6 +602,14 @@ namespace M2
             Mob(new MobDef { id = "nev_brute", name = Loc.T("Kamenný drtič"), level = 26, hp = 7500, atkMin = 140, atkMax = 175, def = 55, exp = 1900, model = ModelKind.Ape, color = new Color(0.34f, 0.32f, 0.38f), scale = 1.35f, aggressive = true, isAnimal = false, attackRange = 2.6f, attackCooldown = 2.0f, moveSpeed = 3.6f, yangMin = 400, yangMax = 800 });
             Mob(new MobDef { id = "boss_nevreth", name = Loc.T("Morvak, pán Nevrethu"), level = 28, hp = 52000, atkMin = 175, atkMax = 225, def = 62, exp = 60000, model = ModelKind.Soldier, color = new Color(0.22f, 0.18f, 0.28f), scale = 1.9f, aggressive = true, isBoss = true, isAnimal = false, horns = true, summonId = "nev_shade_wolf", attackRange = 3.2f, attackCooldown = 2.0f, aggroRange = 14f, moveSpeed = 4.2f, yangMin = 30000, yangMax = 50000 });
 
+            // v0.19.0 (H2): Doly Černé rudy (časovka pro partu, Lv 35+) – Kostěný klan tu těží rudu pro orky
+            var mineC = new Color(0.34f, 0.26f, 0.2f);
+            Mob(new MobDef { id = "mine_digger", name = Loc.T("Kopáč Kostěného klanu"), level = 36, hp = 6800, atkMin = 190, atkMax = 230, def = 72, exp = 2400, model = ModelKind.Soldier, color = mineC, scale = 1.1f, aggressive = true, horns = true, isAnimal = false, aggroRange = 10f, yangMin = 260, yangMax = 520 });
+            Mob(new MobDef { id = "mine_slinger", name = Loc.T("Vrhač z dolů"), level = 37, hp = 5600, atkMin = 195, atkMax = 235, def = 64, exp = 2400, model = ModelKind.Soldier, color = mineC * 1.25f, scale = 1.05f, aggressive = true, horns = true, ranged = true, aggroRange = 13f, attackRange = 11f, attackCooldown = 2.1f, isAnimal = false, yangMin = 260, yangMax = 520 });
+            Mob(new MobDef { id = "ore_golem", name = Loc.T("Rudný golem"), level = 39, hp = 16000, atkMin = 230, atkMax = 280, def = 92, exp = 6200, model = ModelKind.Golem, color = new Color(0.22f, 0.18f, 0.26f), scale = 1.3f, aggressive = true, aggroRange = 9f, isAnimal = false, attackRange = 2.8f, attackCooldown = 2.1f, moveSpeed = 3.5f, yangMin = 500, yangMax = 1000 });
+            Mob(new MobDef { id = "mine_overseer", name = Loc.T("Dozorce dolů"), level = 40, hp = 11500, atkMin = 225, atkMax = 275, def = 84, exp = 4400, model = ModelKind.Soldier, color = new Color(0.45f, 0.16f, 0.12f), scale = 1.3f, aggressive = true, horns = true, isAnimal = false, moveSpeed = 5f, attackCooldown = 1.4f, yangMin = 400, yangMax = 800 });
+            Mob(new MobDef { id = "boss_mine", name = Loc.T("Hrudar, pán Černé rudy"), level = 42, hp = 110000, atkMin = 265, atkMax = 335, def = 92, exp = 90000, model = ModelKind.Soldier, color = new Color(0.2f, 0.15f, 0.18f), scale = 2f, aggressive = true, isBoss = true, horns = true, isAnimal = false, summonId = "mine_digger", attackRange = 3.4f, attackCooldown = 1.9f, aggroRange = 14f, moveSpeed = 4.2f, yangMin = 30000, yangMax = 50000 });
+
             // Metin kameny
             Mob(new MobDef { id = "metin_sorrow", name = Loc.T("Fuanoh Ozvěny"), level = 5, hp = 3000, def = 5, exp = 500, model = ModelKind.Metin, color = new Color(0.35f, 0.35f, 0.4f), isMetin = true, isAnimal = false, yangMin = 300, yangMax = 700, metinSpawns = new[] { "wild_dog", "wolf", "alpha_wolf" } });
             Mob(new MobDef { id = "metin_combat", name = Loc.T("Fuanoh Hněvu"), level = 10, hp = 6500, def = 12, exp = 1100, model = ModelKind.Metin, color = new Color(0.3f, 0.32f, 0.45f), isMetin = true, isAnimal = false, yangMin = 700, yangMax = 1500, metinSpawns = new[] { "blue_wolf", "wild_boar", "alpha_blue_wolf" } });
@@ -617,6 +628,11 @@ namespace M2
             Mob(new MobDef { id = "metin_temple", name = Loc.T("Fuanoh Chrámu"), level = 65, hp = 150000, def = 150, exp = 140000, model = ModelKind.Metin, color = new Color(0.35f, 0.05f, 0.08f), isMetin = true, isAnimal = false, yangMin = 45000, yangMax = 70000, metinSpawns = new[] { "rune_warden", "flame_priest", "obsidian_golem" } });
             Mob(new MobDef { id = "metin_curse", name = Loc.T("Fuanoh Prokletí"), level = 53, hp = 95000, def = 112, exp = 60000, model = ModelKind.Metin, color = new Color(0.16f, 0.08f, 0.2f), isMetin = true, isAnimal = false, yangMin = 30000, yangMax = 48000, metinSpawns = new[] { "orc_templar", "orc_blood_priest", "orc_templar" } });
 
+            // v0.20.0 (Q2): elitní nepřátelé pro úkoly – stojí ve svém doupěti s doprovodem, obnoví se po 2 minutách
+            Mob(new MobDef { id = "elite_grar", name = Loc.T("Jednooký Grar"), level = 11, hp = 4200, atkMin = 62, atkMax = 74, def = 20, exp = 700, model = ModelKind.Wolf, color = new Color(0.32f, 0.34f, 0.42f), scale = 1.75f, aggressive = true, elite = true, aggroRange = 11f, yangMin = 400, yangMax = 800 });
+            Mob(new MobDef { id = "elite_vargas", name = Loc.T("Popelavý Vargas"), level = 35, hp = 38000, atkMin = 215, atkMax = 255, def = 74, exp = 9500, model = ModelKind.Soldier, color = new Color(0.25f, 0.24f, 0.26f), scale = 1.35f, aggressive = true, elite = true, isAnimal = false, aggroRange = 11f, yangMin = 3000, yangMax = 6000 });
+            Mob(new MobDef { id = "elite_ugrash", name = Loc.T("Krvavý Ugrash"), level = 49, hp = 88000, atkMin = 330, atkMax = 390, def = 108, exp = 40000, model = ModelKind.Soldier, color = new Color(0.45f, 0.12f, 0.1f), scale = 1.6f, aggressive = true, elite = true, orc = true, isAnimal = false, aggroRange = 12f, yangMin = 8000, yangMax = 15000 });
+
             // Drop tabulky
             foreach (var m in Mobs.Values)
             {
@@ -634,6 +650,16 @@ namespace M2
                     }
                 }
                 m.drops.Add(new DropEntry("town_scroll", 0.01f));
+                // v0.19.0: v Dolech Černé rudy padá ruda (úkol „Obchod se střepy“ a vylepšování)
+                if (m.id.StartsWith("mine_") || m.id == "ore_golem") m.drops.Add(new DropEntry("mat_black_ore", 0.25f));
+                if (m.id == "boss_mine") m.drops.Add(new DropEntry("mat_black_ore", 1f, 3, 6));
+                if (m.elite)
+                {
+                    m.drops.Add(new DropEntry("skill_book", 0.35f));
+                    m.drops.Add(new DropEntry(RefineMatByLevel(m.level), 1f, 1, 3));
+                    m.drops.Add(new DropEntry("enchant_item", 0.3f));
+                    m.drops.Add(new DropEntry("reinforce_item", 0.15f));
+                }
                 if (m.isMetin || m.isBoss)
                 {
                     m.drops.Add(new DropEntry("skill_book", m.isBoss ? 1f : 0.6f));
@@ -658,7 +684,7 @@ namespace M2
                     if (!it.IsEquip) continue;
                     int diff = m.level - it.level;
                     if (diff < -2 || diff > 12) continue;
-                    float ch = m.isMetin || m.isBoss ? 0.35f : 0.018f;
+                    float ch = m.isMetin || m.isBoss ? 0.35f : m.elite ? 0.12f : 0.018f;
                     if (it.type == ItemType.Weapon) ch *= 0.45f; // zbraní je víc druhů (meče, vějíře/zvonky, dýky)
                     m.drops.Add(new DropEntry(it.id, ch));
                 }

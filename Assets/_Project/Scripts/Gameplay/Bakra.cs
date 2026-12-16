@@ -9,6 +9,7 @@ namespace M2
     /// </summary>
     public static class BakraBuilder
     {
+        public static readonly Vector3 BoardLocal = new Vector3(5f, 0, -8.5f);   // v0.20.0 (Q8)
         static readonly Color sandstone = new Color(0.86f, 0.76f, 0.58f);
         static readonly Color wallStone = new Color(0.62f, 0.56f, 0.48f);
         static readonly Color wallDark = new Color(0.45f, 0.4f, 0.35f);
@@ -81,6 +82,7 @@ namespace M2
             VillageBuilder.StoreCrates(statics, map, new Vector3(-6f, 0, -20f), 17f);
             w.npcs.Add(Npc.Create(root, NpcKind.Storekeeper, Loc.T("Skladník"), G(-6f, -20f), 17f, new Color(0.4f, 0.32f, 0.22f), null, "npc_storekeeper"));
             w.npcs.Add(Npc.Create(root, NpcKind.Villager, Loc.T("Obyvatel Sodenu"), G(-4f, -9f), 160f, new Color(0.6f, 0.55f, 0.35f), null, "npc_soden_resident"));
+            w.npcs.Add(Npc.CreateBoard(root, G(BoardLocal.x, BoardLocal.z), 200f));   // v0.20.0 (Q8): nástěnka s denním úkolem
 
             Nature(statics, map);
             var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(50f, 1f, 50f), Water.Material(new Color(0.36f, 0.52f, 0.52f, 0.35f), new Color(0.1f, 0.26f, 0.32f, 0.9f), new Color(0.7f, 0.74f, 0.78f)));

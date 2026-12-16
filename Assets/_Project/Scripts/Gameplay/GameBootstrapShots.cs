@@ -127,7 +127,7 @@ namespace M2
 
             // 4) podzemí Nevreth: vstupní chodba, místo s monstry, doupě bosse
             WorldMap nev = null;
-            foreach (var m in WorldMap.All) if (m.IsDungeon && !m.IsTemple) nev = m;
+            foreach (var m in WorldMap.All) if (m.index == Dungeon.MapIndex) nev = m;
             if (nev != null)
             {
                 Vector3 e = nev.townSpawn;

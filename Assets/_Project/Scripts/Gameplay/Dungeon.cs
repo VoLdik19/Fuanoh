@@ -44,7 +44,7 @@ namespace M2
         };
 
         /// <summary>Chodby a síně podzemní mapy (Nevreth nebo Zapečetěný chrám).</summary>
-        public static Vector4[] AreasOf(int mapIndex) => mapIndex == Temple.MapIndex ? Temple.Areas : Areas;
+        public static Vector4[] AreasOf(int mapIndex) => mapIndex == Temple.MapIndex ? Temple.Areas : mapIndex == Mine.MapIndex ? Mine.Areas : Areas;
 
         /// <summary>Jak daleko je bod mimo chodby Nevrethu (záporné = uvnitř).</summary>
         public static float OutsideDistance(float lx, float lz) => OutsideDistance(Areas, lx, lz);
@@ -66,7 +66,9 @@ namespace M2
         /// <summary>Může tu stát monstrum o poloměru r (světové souřadnice)?</summary>
         public static bool Walkable(Vector3 world, float r)
         {
-            if (WorldMap.At(world).IsTemple) return Temple.Walkable(world, r);
+            var wm = WorldMap.At(world);
+            if (wm.IsTemple) return Temple.Walkable(world, r);
+            if (wm.index == Mine.MapIndex) return Mine.Walkable(world, r);
             var l = world - Origin;
             return OutsideDistance(l.x, l.z) <= -r;
         }
@@ -76,6 +78,7 @@ namespace M2
         public static string AreaName(Vector3 world)
         {
             if (WorldMap.At(world).IsTemple) return Temple.AreaName(world);
+            if (WorldMap.At(world).index == Mine.MapIndex) return Mine.AreaName(world);
             var l = world - Origin;
             for (int i = Areas.Length - 1; i >= 0; i--)
             {
@@ -160,10 +163,9 @@ namespace M2
             Res.Prim(PrimitiveType.Cube, statics, throne + new Vector3(0, 2.4f, 1.4f), new Vector3(2.6f, 4f, 0.6f), stone, true);
             Res.Prim(PrimitiveType.Cube, statics, throne + new Vector3(0, 4.6f, 1.4f), new Vector3(3.2f, 0.4f, 0.7f), Res.Emissive(new Color(0.4f, 0.18f, 0.7f), 0.5f));
             // portály ven (do Reeky): ve vstupní síni a v trůnní síni za truhlou
-            var reeka = WorldMap.All[0];
-            Vector3 home = reeka.townSpawn + new Vector3(-6f, 0, -14f);
-            Portal.Create(root, W(ExitLocal.x, ExitLocal.z), home, Loc.T("Východ do Reeky"));
-            Portal.Create(root, W(BossExitLocal.x, BossExitLocal.z), home, Loc.T("Východ do Reeky"));
+            Vector3 home = DungeonGate.Arrive(MapIndex);   // v0.19.0: ven ke kryptě u brány v Sodenu
+            Portal.Create(root, W(ExitLocal.x, ExitLocal.z), home, Loc.T("Východ z podzemí"));
+            Portal.Create(root, W(BossExitLocal.x, BossExitLocal.z), home, Loc.T("Východ z podzemí"));
             MeshMerge.Merge(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
@@ -292,7 +294,9 @@ namespace M2
     /// <summary>Truhla po Morvakovi. Kliknutím k ní hráč dojde a otevře ji.</summary>
     public class DungeonChest : MonoBehaviour
     {
-        public static DungeonChest Current, CurrentTemple;
+        public static DungeonChest Current, CurrentTemple, CurrentMine;
+        public enum Kind { Nevreth, Temple, Mine }
+        public Kind kind;
         public int serial;
         float lifetime = 240f;
         Transform lid;
@@ -301,26 +305,33 @@ namespace M2
         /// <summary>Truhla po Kharzulovi (Zapečetěný chrám) – jiná odměna a vlastní seznam, kdo byl u bosse.</summary>
         public bool temple;
 
-        public static void Spawn(Vector3 pos, int serial, bool temple = false)
+        public static void Spawn(Vector3 pos, int serial, bool temple = false) => Spawn(pos, serial, temple ? Kind.Temple : Kind.Nevreth);
+
+        public static void Spawn(Vector3 pos, int serial, Kind kind)
         {
-            Clear(temple);
+            bool temple = kind == Kind.Temple;
+            Clear(kind);
             var go = new GameObject("DungeonChest");
             go.transform.position = WorldMap.GroundAt(pos);
             go.transform.rotation = Quaternion.Euler(0, 180f, 0);
             var c = go.AddComponent<DungeonChest>();
             c.serial = serial;
             c.temple = temple;
+            c.kind = kind;
             c.BuildVisual();
             var col = go.AddComponent<BoxCollider>();
             col.isTrigger = true; col.size = new Vector3(1.8f, 1.4f, 1.2f); col.center = new Vector3(0, 0.7f, 0);
             go.layer = 2;
             FX.Ring(go.transform.position, 3f, new Color(1f, 0.8f, 0.3f));
-            if (temple) CurrentTemple = c; else Current = c;
+            if (kind == Kind.Temple) CurrentTemple = c; else if (kind == Kind.Mine) CurrentMine = c; else Current = c;
         }
 
-        public static void Clear(bool temple = false)
+        public static void Clear(bool temple = false) => Clear(temple ? Kind.Temple : Kind.Nevreth);
+
+        public static void Clear(Kind kind)
         {
-            if (temple) { if (CurrentTemple != null) Destroy(CurrentTemple.gameObject); CurrentTemple = null; }
+            if (kind == Kind.Temple) { if (CurrentTemple != null) Destroy(CurrentTemple.gameObject); CurrentTemple = null; }
+            else if (kind == Kind.Mine) { if (CurrentMine != null) Destroy(CurrentMine.gameObject); CurrentMine = null; }
             else { if (Current != null) Destroy(Current.gameObject); Current = null; }
         }
 
@@ -328,6 +339,7 @@ namespace M2
         {
             var t = transform;
             Color wood = new Color(0.35f, 0.2f, 0.1f), gold = new Color(0.9f, 0.7f, 0.25f);
+            if (kind == Kind.Mine) gold = Mine.TierColor(Mine.Tier) * 0.9f;   // kování truhly v barvě stupně (zlato / stříbro / bronz)
             Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.4f, 0), new Vector3(1.4f, 0.8f, 0.9f), wood);
             for (int s = -1; s <= 1; s += 2) Res.Prim(PrimitiveType.Cube, t, new Vector3(0.45f * s, 0.42f, 0), new Vector3(0.1f, 0.84f, 0.94f), gold);
             lid = new GameObject("lid").transform;
@@ -342,12 +354,12 @@ namespace M2
             glow.type = LightType.Point; glow.color = new Color(1f, 0.8f, 0.35f); glow.range = 6f; glow.intensity = 2.5f;
         }
 
-        public bool Lootable => temple ? Temple.CanLoot(serial) : Dungeon.CanLoot(serial);
+        public bool Lootable => kind == Kind.Mine ? Mine.CanLoot(serial) : temple ? Temple.CanLoot(serial) : Dungeon.CanLoot(serial);
 
         void Update()
         {
             lifetime -= Time.deltaTime;
-            if (lifetime <= 0f) { Clear(temple); return; }
+            if (lifetime <= 0f) { Clear(kind); return; }
             bool open = !Lootable;
             lid.localRotation = Quaternion.Slerp(lid.localRotation, Quaternion.Euler(open ? -70f : 0f, 0, 0), Time.deltaTime * 6f);
             glow.intensity = open ? 0.6f : 2f + Mathf.Sin(Time.time * 3f) * 0.6f;
@@ -357,6 +369,7 @@ namespace M2
         public void Open(LocalPlayer p)
         {
             if (temple) { OpenTemple(p); return; }
+            if (kind == Kind.Mine) { OpenMine(p); return; }
             if (!Lootable) { p.ch.Msg(Dungeon.lootedSerial == serial ? Loc.T("Tuhle truhlu už jsi vybral.") : Loc.T("Truhla patří těm, kdo byli u Morvakova pádu."), new Color(1f, 0.7f, 0.4f)); return; }
             Dungeon.lootedSerial = serial;
             var items = Dungeon.RollLoot(p.ch.data.job, out int yang);
@@ -369,6 +382,22 @@ namespace M2
             p.ch.AddExp(chestExp);
             p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
             FX.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.8f, 0.3f), 24, 5f);
+            Sfx.Play(SfxId.ChestOpen);
+        }
+
+        void OpenMine(LocalPlayer p)
+        {
+            if (!Lootable) { p.ch.Msg(Mine.lootedSerial == serial ? Loc.T("Tuhle truhlu už jsi vybral.") : Loc.T("Truhla patří těm, kdo byli u Hrudarova pádu."), new Color(1f, 0.7f, 0.4f)); return; }
+            Mine.lootedSerial = serial;
+            int tier = Mine.Tier;
+            var items = Mine.RollLoot(p.ch.data.job, tier, out int yang);
+            p.ch.Msg(Loc.T("Otevřel jsi truhlu z dolů (") + Mine.TierName(tier) + ", " + Mine.Clock(Mine.FinishTime) + "):", Mine.TierColor(tier));
+            p.GiveItem(null, yang);
+            foreach (var it in items) p.GiveItem(it, 0);
+            long chestExp = Mine.ChestExp(p.ch.data.level, tier);
+            p.ch.AddExp(chestExp);
+            p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
+            FX.Burst(transform.position + Vector3.up * 1.2f, Mine.TierColor(tier), 24, 5f);
             Sfx.Play(SfxId.ChestOpen);
         }
 

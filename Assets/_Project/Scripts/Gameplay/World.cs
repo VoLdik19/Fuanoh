@@ -31,7 +31,8 @@ namespace M2
         {
             var m = WorldMap.At(p);
             if (m.IsTemple) return WorldMap.GroundAt(OrcValleyBuilder.TempleStairs + new Vector3(0, 0, -8f));   // z chrámu ven ke schodům
-            if (m.IsDungeon) m = WorldMap.All[0];                 // z podzemí zpět do Reeky
+            if (m.IsMine) return DungeonGate.Arrive(Mine.MapIndex);              // v0.19.0: ke vchodu do dolů (Puertono)
+            if (m.IsDungeon) return DungeonGate.Arrive(Dungeon.MapIndex);        // v0.19.0: ke kryptě Nevrethu (Soden)
             if (m.IsValley) return WorldMap.GroundAt(OrcValleyBuilder.TeleporterWorld(OrcValleyBuilder.NearestTeleporter(p)) + new Vector3(0, 0, 3f));   // nejbližší tábořiště
             return WorldMap.GroundAt(m.townSpawn);
         }
@@ -54,7 +55,7 @@ namespace M2
             StopBackgroundBuild();
             WorldMap.All.Clear();
             Instancer.Clear();
-            maps = new WorldMap[5];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám
+            maps = new WorldMap[6];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám, Doly Černé rudy
             mapBuilt = new bool[maps.Length];
             for (int i = 0; i < maps.Length; i++)
             {
@@ -116,10 +117,12 @@ namespace M2
                 case 1:
                     BakraBuilder.Build(root, this, maps[1]);
                     Portal.Create(root, maps[1].portalPos, maps[0].portalPos, Loc.T("Brána do Reeky"));
+                    DungeonGate.BuildFor(1, root, this);
                     break;
                 case 2: Dungeon.Build(root, this); break;
-                case WorldMap.ValleyIndex: OrcValleyBuilder.Build(root, this, maps[WorldMap.ValleyIndex]); break;
+                case WorldMap.ValleyIndex: OrcValleyBuilder.Build(root, this, maps[WorldMap.ValleyIndex]); DungeonGate.BuildFor(WorldMap.ValleyIndex, root, this); break;
                 case 4: Temple.Build(root, this); break;
+                case Mine.MapIndex: Mine.Build(root, this); break;
             }
             long content = sw.ElapsedMilliseconds - c0;
             GfxQuality.TagDecor(root);
@@ -250,7 +253,22 @@ namespace M2
             if (g != null) g.members.Add(m);
             if (defId == Dungeon.BossId) Dungeon.OnBossSpawned();
             if (defId == Temple.BossId) Temple.OnBossSpawned();
+            if (defId == Mine.BossId) Mine.OnBossSpawned();
+            if (d.elite) EliteRing(go.transform, d.scale);
             return m;
+        }
+
+        /// <summary>v0.20.0 (Q2): rudý kruh pod elitou, ať je mezi ostatními monstry poznat.</summary>
+        static void EliteRing(Transform parent, float scale)
+        {
+            var go = new GameObject("elite_ring");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0, 0.06f, 0);
+            go.AddComponent<MeshFilter>().sharedMesh = Temple.Annulus(0.75f * scale, 1.0f * scale);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = Res.Emissive(new Color(1f, 0.25f, 0.12f), 1.6f);
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
         }
 
         public void RemoveMonster(Monster m)
@@ -349,8 +367,8 @@ namespace M2
             float part = share.Count > 1 ? (1f + 0.2f * (share.Count - 1)) / share.Count : 1f;
             foreach (int pid in share)
             {
-                if (local != null && pid == local.playerId) local.OnKillReward(m.def, part);
-                else Net.I?.HostSendReward(pid, m.def.id, part);
+                if (local != null && pid == local.playerId) local.OnKillReward(m.def, part, m.transform.position);
+                else Net.I?.HostSendReward(pid, m.def.id, part, m.transform.position);
             }
             // drop
             int yangBonus = local != null && killerId == local.playerId ? local.ch.stats.yangBonus : 0;
@@ -465,9 +483,124 @@ namespace M2
             var tm = new MonsterGroup { isMetin = true, mobIds = new[] { "metin_temple" }, center = Temple.W(Temple.MetinLocal), respawnDelay = 300f };
             groups.Add(tm);
             SpawnGroup(tm);
+            // v0.20.0 (Q2): elity pro úkoly – vlastní doupě v pásmu (mimo cesty), s doprovodem, obnova po 2 minutách
+            foreach (var (id, zone, escort) in Elites)
+            {
+                var z = FindZone(zone);
+                if (z == null) continue;
+                var g = new MonsterGroup { zone = z, mobIds = new[] { id, escort, escort }, center = EliteLair(id), respawnDelay = 120f };
+                groups.Add(g);
+                SpawnGroup(g);
+            }
+            // v0.19.0 (H2): Doly Černé rudy – skupiny se rozestaví až při startu výpravy (Mine.HostTick), samy se neobnovují
+            Mine.groups.Clear();
+            foreach (var (c, ids) in Mine.Groups)
+                Mine.groups.Add(new MonsterGroup { isBoss = ids[0] == Mine.BossId, mobIds = ids, center = Mine.Origin + c, respawnDelay = 1e7f });
         }
 
-        Vector3 RandomPointInZone(System.Random rng, WorldMap.Zone z)
+        /// <summary>v0.20.0 (Q2): elitní nepřátelé – id, pásmo, doprovod.</summary>
+        public static readonly (string id, string zone, string escort)[] Elites =
+        {
+            ("elite_grar", "Vlčí pláně", "blue_wolf"),
+            ("elite_vargas", "Kaňon Popelavé mlhy", "blackwind_soldier"),
+            ("elite_ugrash", "Tábořiště Krvavých klů", "orc_veteran"),
+        };
+
+        public static WorldMap.Zone FindZone(string czName)
+        {
+            string n = Loc.T(czName);
+            foreach (var m in WorldMap.All) foreach (var z in m.zones) if (z.name == n) return z;
+            return null;
+        }
+
+        /// <summary>Doupě elity: bod v pásmu co nejdál od cest a vesnice (pevné semínko, stejné u hostu i klientů).</summary>
+        public static Vector3 EliteLair(string id)
+        {
+            string zn = null;
+            foreach (var e in Elites) if (e.id == id) zn = e.zone;
+            var z = zn != null ? FindZone(zn) : null;
+            if (z == null) return Vector3.zero;
+            int seed = 0x5151; foreach (char c in id) seed = seed * 31 + c;
+            var rng = new System.Random(seed & 0x7fffffff);
+            Vector3 best = RandomPointInZone(rng, z); float bestScore = -1f;
+            var map = WorldMap.At(best);
+            for (int i = 0; i < 40; i++)
+            {
+                var p = RandomPointInZone(rng, z);
+                float score = map != null ? Mathf.Min(map.PathDistance(p.x - map.origin.x, p.z - map.origin.z), 40f) : 0f;
+                if (score > bestScore) { bestScore = score; best = p; }
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------------ v0.20.0 (Q5): dungeon se obnoví, když ho všichni opustí
+        public static readonly int[] ResettingDungeons = { Dungeon.MapIndex, Temple.MapIndex };
+        readonly Dictionary<int, float> emptySince = new Dictionary<int, float>();
+        readonly HashSet<int> visited = new HashSet<int>();
+        public const float DungeonResetDelay = 3f;
+
+        void DungeonResetTick()
+        {
+            foreach (int mi in ResettingDungeons)
+            {
+                int n = 0;
+                foreach (var a in avatars) if (a != null && WorldMap.At(a.Pos)?.index == mi) n++;
+                if (n > 0) { visited.Add(mi); emptySince.Remove(mi); continue; }
+                if (!visited.Contains(mi)) continue;
+                if (!emptySince.TryGetValue(mi, out float t0)) { emptySince[mi] = Time.time; continue; }
+                if (Time.time - t0 < DungeonResetDelay) continue;
+                ResetDungeon(mi);
+            }
+        }
+
+        /// <summary>Host: všechna monstra v dungeonu znovu, vyvolaná pryč, truhla pryč, pasti a páky do výchozího stavu.</summary>
+        public void ResetDungeon(int mapIndex)
+        {
+            visited.Remove(mapIndex); emptySince.Remove(mapIndex);
+            var dead = new List<Monster>();
+            foreach (var m in monsters.Values) if (m != null && WorldMap.At(m.transform.position)?.index == mapIndex) dead.Add(m);
+            foreach (var m in dead) RemoveMonster(m);
+            groups.RemoveAll(g => g.temporary && WorldMap.At(g.center)?.index == mapIndex);
+            foreach (var g in groups)
+                if (!g.temporary && WorldMap.At(g.center)?.index == mapIndex) SpawnGroup(g);
+            ApplyDungeonReset(mapIndex);
+            Net.I?.HostSendDungeonReset(mapIndex);
+            if (local != null) Debug.Log("[M2] Dungeon reset " + mapIndex);
+        }
+
+        /// <summary>Host i klient: truhla a stav dungeonu.</summary>
+        public static void ApplyDungeonReset(int mapIndex)
+        {
+            if (mapIndex == Dungeon.MapIndex && DungeonChest.Current != null) Object.Destroy(DungeonChest.Current.gameObject);
+            if (mapIndex == Temple.MapIndex)
+            {
+                if (DungeonChest.CurrentTemple != null) Object.Destroy(DungeonChest.CurrentTemple.gameObject);
+                Temple.ClearHazards(false);
+                Temple.ResetState();
+            }
+        }
+
+        /// <summary>Testy: uklidí monstra v dolech (po zkušebním vstupu).</summary>
+        public void ResetMineForTest()
+        {
+            var list = new List<Monster>();
+            foreach (var m in monsters.Values) if (m != null && Mine.In(m.transform.position)) list.Add(m);
+            foreach (var m in list) DespawnMonster(m);
+        }
+
+        /// <summary>v0.19.0: rozestaví skupinu hned (výprava do dolů).</summary>
+        public void RespawnGroup(MonsterGroup g) => SpawnGroup(g);
+
+        /// <summary>v0.19.0: odstraní monstrum bez kořisti a bez obnovy skupiny (úklid dolů). Klienti ho smažou s dalším úplným stavem.</summary>
+        public void DespawnMonster(Monster m)
+        {
+            if (m == null) return;
+            monsters.Remove(m.id);
+            if (m.group != null) m.group.members.Remove(m);
+            Destroy(m.gameObject);
+        }
+
+        public static Vector3 RandomPointInZone(System.Random rng, WorldMap.Zone z)
         {
             for (int tries = 0; tries < 60; tries++)
             {
@@ -492,6 +625,7 @@ namespace M2
                 if (z.map.Height(p.x, p.z) < z.map.waterLevel + 0.3f) continue;
                 if (WorldMap.NearAnyLair(p, 25f)) continue;
                 if ((p - z.map.portalPos).magnitude < 20f) continue;
+                if (DungeonGate.NearGate(p, 30f)) continue;   // v0.19.0: u vchodů do dungeonů se nespawnuje
                 return z.map.Ground(p);
             }
             return z.map.Ground(z.map.origin + (z.radius > 0f ? new Vector3(z.center.x, 0, z.center.y) : new Vector3(z.rMin + 5f, 0, 0)));
@@ -574,13 +708,18 @@ namespace M2
             }
         }
 
+        float mineT;
+
         void Update()
         {
             UpdateLod();
+            Mine.LocalTick(local);
+            if (authority && spawnsCreated) { mineT -= Time.deltaTime; if (mineT <= 0f) { mineT = 0.25f; Mine.HostTick(this); } }
             if (!authority || !spawnsCreated) return;
             spawnCheck -= Time.deltaTime;
             if (spawnCheck > 0f) return;
             spawnCheck = 1f;
+            DungeonResetTick();
             foreach (var g in groups)
             {
                 if (g.respawnAt > 0f && Time.time > g.respawnAt)
@@ -599,6 +738,7 @@ namespace M2
             ClearAllMonsters();
             groups.Clear();
             spawnsCreated = false;
+            Mine.ResetState();
             nextMobId = 1; nextDropId = 1;
         }
 

@@ -48,12 +48,21 @@ namespace M2
             if (Time.unscaledTime - tipStart < TipLife) return;
             if (ch.hp <= 0f)
             {
-                T("death", true, Loc.T("Padl jsi"), Loc.T("Přišel jsi o 2 % zkušeností potřebných na další level. Oživit se můžeš tady, nebo ve vesnici. Silnější výbavu ti vylepší kovář."));
+                T("death", true, Loc.T("Padl jsi"), Loc.T("Oživení ve vesnici nic nestojí. Oživení na místě tě vrátí s 5 % životů a může vzít kousek EXP z kuličky, která se právě plní. Silnější výbavu ti vylepší kovář."));
                 return;
             }
             T("smith", showSmith, Loc.T("Kovář"), Loc.T("Přetáhni předmět do okna kováře. Vylepšení stojí luny a může se nepovést – Svitek ochrany zajistí, že se předmět nezničí."));
             T("skillpoint", d.skillPoints > 0 && d.skillGroup != 0, Loc.T("Dovednostní bod"), Loc.T("Máš volný bod. Otevři Dovednosti (") + K(Act.Skills) + Loc.T(") a klikni na + u dovednosti. Dovednost pak přetáhni na spodní lištu."));
             T("dungeon", WorldMap.At(player.transform.position)?.index == Dungeon.MapIndex, Loc.T("Podzemí"), Loc.T("Monstra tu jsou silnější a útočí ve skupinách. Jdi v partě, nebo si vezmi dost lektvarů."));
+            // v0.20.0: pásma, sběr, nástěnka, vedlejší úkoly
+            bool zoneQ = false, gatherQ = false;
+            foreach (var aq in Quests.Active(d)) { if (aq.IsZone || aq.IsMapKill) zoneQ = true; if (aq.type == QuestType.Gather) gatherQ = true; }
+            T("zones", zoneQ, Loc.T("Pásma"), Loc.T("Každá mapa je rozdělená na pásma s vlastními monstry – název pásma, kde stojíš, vidíš nad minimapou. Úkol „v pásmu“ počítá každé monstrum, které v něm zabiješ, kámen Fuanoh za ") + Quests.MetinZoneValue + Loc.T(". Mimo pásmo ti tracker napíše (mimo pásmo)."));
+            T("gather", gatherQ, Loc.T("Sběr"), Loc.T("Věci k úkolu v pásmu svítí. Klikni na ně, dojdi k nim a chvíli počkej – pohyb nebo útok monstra sběr přeruší."));
+            T("board", d.level >= 3 && (WorldMap.At(player.transform.position)?.index ?? 9) <= 1 && WorldMap.InVillage(player.transform.position), Loc.T("Nástěnka"), Loc.T("Na nástěnce v Reece a v Sodenu visí každý den nový úkol podle tvého levelu. Od levelu 15 za něj dostaneš runy, které přidávají a mění bonusy."));
+            bool sideAvail = false;
+            foreach (var sq in Quests.Sides) if (d.level >= sq.minLevel && Quests.SideState(d, sq.id) == null) { sideAvail = true; break; }
+            T("side", sideAvail, Loc.T("Vedlejší úkoly"), Loc.T("Někteří obyvatelé mají vlastní prosby – poznáš je podle žlutého ! nad hlavou. Vedlejší úkoly můžeš plnit souběžně s příběhem, každý jen jednou."));
             bool bonus = false, potion = false;
             foreach (var e in d.inventory)
             {

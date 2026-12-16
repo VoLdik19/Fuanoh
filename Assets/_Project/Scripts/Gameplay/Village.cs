@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace M2
 {
-    public enum NpcKind { Blacksmith, WeaponShop, ArmorShop, GeneralStore, Guard, Villager, Teleporter, SkillTeacher, OldWoman, Storekeeper, Stablemaster }
+    public enum NpcKind { Blacksmith, WeaponShop, ArmorShop, GeneralStore, Guard, Villager, Teleporter, SkillTeacher, OldWoman, Storekeeper, Stablemaster, DungeonGuard, NoticeBoard }
 
     public class Npc : MonoBehaviour
     {
@@ -11,6 +11,8 @@ namespace M2
         public string npcName;
         public string[] shopItems;
         public HumanoidRig rig;
+        /// <summary>v0.19.0: strážce vchodu – do kterého dungeonu (index mapy) pouští, jinak -1.</summary>
+        public int gateDungeon = -1;
         float idleT;
         Transform staff;   // hůl Teleportéra / Stařenky: stojí svisle a jen sleduje ruku (nejde skrz předloktí)
 
@@ -93,6 +95,51 @@ namespace M2
             return n;
         }
 
+        /// <summary>
+        /// v0.20.0 (Q8): nástěnka s denním úkolem – „NPC“ bez postavy (rig = null): dva kůly, stříška, deska s připíchnutými vzkazy.
+        /// </summary>
+        public static Npc CreateBoard(Transform parent, Vector3 pos, float rotY)
+        {
+            var go = new GameObject("NPC " + Loc.T("Nástěnka"));
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0, rotY, 0);
+            var n = go.AddComponent<Npc>();
+            n.kind = NpcKind.NoticeBoard; n.npcName = Loc.T("Nástěnka");
+            var t = go.transform;
+            Color wood = new Color(0.42f, 0.28f, 0.15f), dark = new Color(0.3f, 0.2f, 0.11f), roof = new Color(0.5f, 0.22f, 0.15f);
+            foreach (float x in new[] { -0.95f, 0.95f })
+            {
+                Res.Prim(PrimitiveType.Cube, t, new Vector3(x, 1.2f, 0), new Vector3(0.14f, 2.4f, 0.14f), dark);
+                Res.Prim(PrimitiveType.Cube, t, new Vector3(x, 0.06f, 0), new Vector3(0.3f, 0.12f, 0.3f), new Color(0.45f, 0.45f, 0.43f));   // kámen pod kůlem
+            }
+            Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 1.45f, 0), new Vector3(1.8f, 1.15f, 0.07f), wood);   // deska
+            Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 2.07f, 0), new Vector3(1.95f, 0.09f, 0.12f), dark);
+            Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.84f, 0), new Vector3(1.95f, 0.09f, 0.12f), dark);
+            var r1 = Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 2.5f, 0.2f), new Vector3(2.3f, 0.06f, 0.62f), roof);
+            r1.transform.localRotation = Quaternion.Euler(-32f, 0, 0);
+            var r2 = Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 2.5f, -0.2f), new Vector3(2.3f, 0.06f, 0.62f), roof);
+            r2.transform.localRotation = Quaternion.Euler(32f, 0, 0);
+            // vzkazy: papíry různé velikosti, jeden (denní úkol) svítí, ať je vidět z dálky
+            var papers = new (float x, float y, float w, float h, float rot)[] { (-0.55f, 1.62f, 0.42f, 0.5f, -4f), (0.05f, 1.55f, 0.36f, 0.44f, 3f), (0.55f, 1.7f, 0.34f, 0.3f, -2f), (0.45f, 1.22f, 0.4f, 0.32f, 5f), (-0.4f, 1.15f, 0.3f, 0.26f, 2f) };
+            for (int i = 0; i < papers.Length; i++)
+            {
+                var p = papers[i];
+                var mat = i == 1 ? Res.Emissive(new Color(1f, 0.88f, 0.55f), 0.6f) : Res.Lit(new Color(0.88f, 0.84f, 0.72f));
+                var pg = Res.Prim(PrimitiveType.Cube, t, new Vector3(p.x, p.y, 0.045f), new Vector3(p.w, p.h, 0.01f), mat);
+                pg.transform.localRotation = Quaternion.Euler(0, 0, p.rot);
+                Res.Prim(PrimitiveType.Sphere, t, new Vector3(p.x, p.y + p.h * 0.4f, 0.055f), Vector3.one * 0.04f, new Color(0.7f, 0.15f, 0.12f));   // připínáček
+            }
+            var col = go.AddComponent<BoxCollider>();
+            col.isTrigger = true; col.center = new Vector3(0, 1.3f, 0); col.size = new Vector3(2.1f, 2.6f, 1f);
+            go.layer = 2;
+            var block = new GameObject("block");
+            block.transform.SetParent(go.transform, false);
+            var bc = block.AddComponent<BoxCollider>();
+            bc.center = new Vector3(0, 1.2f, 0); bc.size = new Vector3(2.1f, 2.4f, 0.3f);
+            return n;
+        }
+
         void LateUpdate()
         {
             if (staff == null || rig == null || rig.weaponHolder == null) return;
@@ -128,7 +175,9 @@ namespace M2
                     case NpcKind.Storekeeper: return Loc.T("Vítej u skladu! Co tu uložíš, to na tebe počká – a dostanou se k tomu i tvé ostatní postavy. Mám pro tebe pět přihrádek.");
                     case NpcKind.Teleporter:
                         if (WorldMap.At(transform.position).IsValley) return Loc.T("Vítej na okraji Údolí Puertono. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí.");
-                        return Loc.T("Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30), nebo dolů do Podzemí Nevreth (od levelu 20). Kam si přeješ cestovat?");
+                        return Loc.T("Mohu tě přenést do jiné vesnice říše nebo do Údolí Puertono (od levelu 30). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat?");
+                    case NpcKind.DungeonGuard: return DungeonGate.Description(gateDungeon);
+                    case NpcKind.NoticeBoard: return Loc.T("Na nástěnce visí vzkazy od vesničanů. Jeden je čerstvý – rada vesnice za něj slibuje odměnu. Každý den visí nový.");
                     case NpcKind.Stablemaster: return Loc.T("Pěšky je to po říši daleko, viď? Mám tu koně pro ty, kdo se osvědčí.");
                 }
                 return Loc.T("Krásný den, že?");
@@ -254,6 +303,7 @@ namespace M2
             Paddock(statics, root, map);
             BrokenSeal(statics, map);
             w.npcs.Add(Npc.Create(root, NpcKind.Stablemaster, Loc.T("Stájník"), map.Ground(StablemasterPos), 160f, new Color(0.45f, 0.4f, 0.3f), null, "npc_stablemaster"));
+            w.npcs.Add(Npc.CreateBoard(root, map.Ground(BoardPos), 160f));   // v0.20.0 (Q8)
 
             // stromy, kameny, voda
             Nature(statics, map);
@@ -266,6 +316,7 @@ namespace M2
         }
 
         public static readonly Vector3 StablemasterPos = new Vector3(-27f, 0, 3.6f);
+        public static readonly Vector3 BoardPos = new Vector3(-3.5f, 0, 4.5f);
 
         /// <summary>Ohrada s koněm, žlabem a seníkem vedle Stájníka.</summary>
         /// <summary>Zlomená pečeť v Tygřích horách (cíl úkolu „Hlídka v horách“): kamenný kruh, rozbitý oltář a prasklá zářící deska.</summary>

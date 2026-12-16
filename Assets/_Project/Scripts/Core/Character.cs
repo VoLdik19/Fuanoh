@@ -230,11 +230,23 @@ namespace M2
             OnChanged?.Invoke();
         }
 
-        public void DeathPenalty()
+        public const float ReviveLossChance = 0.4f, ReviveLossMin = 0.10f, ReviveLossMax = 0.15f;
+
+        /// <summary>v0.19.0: oživení na místě. S šancí 40 % zmizí 10–15 % jedné EXP kuličky (čtvrtina levelu),
+        /// ale jen z té, která se právě plní – nikdy pod její začátek. roll = 0..1 (testy ho dávají napevno).</summary>
+        public long ReviveHerePenalty(float roll)
         {
-            long loss = ExpNeeded * 2 / 100;
-            data.exp = Math.Max(0, data.exp - loss);
-            if (loss > 0) Msg(Loc.T("Ztratil jsi ") + loss + Loc.T(" zkušeností."), new Color(1f, 0.5f, 0.5f));
+            if (roll >= ReviveLossChance) return 0;
+            long quarter = ExpNeeded / 4;
+            if (quarter <= 0) return 0;
+            long start = data.exp / quarter * quarter;
+            float pct = Mathf.Lerp(ReviveLossMin, ReviveLossMax, roll / ReviveLossChance);
+            long loss = Math.Min((long)(quarter * pct), data.exp - start);
+            if (loss <= 0) return 0;
+            data.exp -= loss;
+            Msg(Loc.T("Oživení zde tě stálo ") + loss.ToString("N0") + Loc.T(" zkušeností."), new Color(1f, 0.5f, 0.5f));
+            OnChanged?.Invoke();
+            return loss;
         }
 
         public bool AddStat(int which)

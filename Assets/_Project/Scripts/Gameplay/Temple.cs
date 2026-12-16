@@ -275,14 +275,8 @@ namespace M2
             return true;
         }
 
-        /// <summary>Do svatyně (k bossovi) se smí znovu až 30 minut po jeho pádu (uloženo v postavě).</summary>
-        public static bool CanEnterSanctum(LocalPlayer p, out string why)
-        {
-            why = null;
-            long left = p.ch.data.templeBossReadyAt - Now;
-            if (left > 0) { why = Loc.T("Svatyně je zavřená, Kharzul se znovu probouzí. Zkus to za ") + Mathf.CeilToInt(left / 60f) + Loc.T(" min."); return false; }
-            return true;
-        }
+        /// <summary>v0.20.0: svatyně je otevřená vždy – chrám se obnoví, když ho všichni opustí (dřív 30 min čekání po pádu Kharzula).</summary>
+        public static bool CanEnterSanctum(LocalPlayer p, out string why) { why = null; return true; }
 
         public static long Now => System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -698,8 +692,7 @@ namespace M2
             DungeonChest.Spawn(W(ChestLocal), killSerial, true);
             if (eligible)
             {
-                w.local.ch.data.templeBossReadyAt = Now + BossCooldownSeconds;
-                w.local.ch.Msg(Loc.T("Kharzul padl! U oltáře se objevila truhla s odměnou. Svatyně se znovu otevře za 30 minut."), new Color(1f, 0.8f, 0.4f));
+                w.local.ch.Msg(Loc.T("Kharzul padl! U oltáře se objevila truhla s odměnou. Až všichni chrám opustí, probudí se znovu."), new Color(1f, 0.8f, 0.4f));
                 w.local.ch.Changed();
             }
         }

@@ -22,7 +22,7 @@ namespace M2
             d.equipment[4] = new ItemInstance("rune_shoes", 1, 7);
             d.equipment[5] = new ItemInstance("gold_bracelet", 1, 5);
             log.AppendLine("Maps=" + WorldMap.All.Count + " temple=" + WorldMap.All[Temple.MapIndex].mapName + " areas=" + Temple.Areas.Length + " rocks=" + Temple.Rocks.Length + " fires=" + Temple.Fires.Length);
-            Check(WorldMap.All.Count == 5 && WorldMap.All[Temple.MapIndex].IsTemple && WorldMap.All[Temple.MapIndex].IsDungeon, "5 maps, temple is underground");
+            Check(WorldMap.All.Count == 6 && WorldMap.All[Temple.MapIndex].IsTemple && WorldMap.All[Temple.MapIndex].IsDungeon, "6 maps, temple is underground");
 
             // --- všechny důležité body leží v chodbách
             foreach (var (name, l) in new[] { ("entrance", Temple.EntranceLocal), ("exit", Temple.ExitLocal), ("f1down", Temple.F1DownLocal), ("f1arrive", Temple.F1ArriveLocal),
@@ -151,13 +151,12 @@ namespace M2
             camRig.yaw = 0f; camRig.pitch = 18f; camRig.distance = 12f;
             yield return Shot(dir, "t09_metin_temple", 1.5f);
 
-            // --- zámek svatyně (30 min po zabití bosse)
+            // --- svatyně: v0.20.0 bez čekání (staré uložené čekání nevadí)
             var sanct = FindPortal(Temple.W(Temple.F2DownLocal));
             Check(sanct != null && sanct.canUse != null, "sanctum stairs with condition");
             d.templeBossReadyAt = Temple.Now + 600;
-            Check(sanct != null && !sanct.canUse(player), "sanctum locked by cooldown");
+            Check(sanct != null && sanct.canUse(player), "sanctum open despite old cooldown");
             d.templeBossReadyAt = 0;
-            Check(sanct != null && sanct.canUse(player), "sanctum open without cooldown");
             if (sanct != null) sanct.Use(player);
             yield return new WaitForSeconds(1f);
             Check(Temple.FloorAt(player.transform.position) == 3, "stairs to sanctum");
@@ -199,7 +198,7 @@ namespace M2
                 world.HitMonster(boss, boss.hp + 10, false, player, 0f);
                 yield return new WaitForSeconds(1.5f);
                 Check(boss.dead && DungeonChest.CurrentTemple != null && DungeonChest.CurrentTemple.Lootable, "chest after boss for those present");
-                Check(d.templeBossReadyAt > Temple.Now + 1700, "30 min cooldown stored on character");
+                Check(d.templeBossReadyAt <= Temple.Now, "no sanctum cooldown stored (v0.20.0)");
                 Check(Temple.HazardCount == 0, "hazards cleared after boss death");
                 if (DungeonChest.CurrentTemple != null)
                 {

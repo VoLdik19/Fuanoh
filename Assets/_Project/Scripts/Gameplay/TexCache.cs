@@ -10,7 +10,7 @@ namespace M2
     /// </summary>
     public static class TexCache
     {
-        public const int Gen = 1;   // zvýšit při změně vzhledu terénu (GroundColor, BuildTexture, výšky)
+        public const int Gen = 2;   // zvýšit při změně vzhledu terénu (GroundColor, BuildTexture, výšky)
         public static bool Enabled = true;
         public static int Hits, Misses;
 

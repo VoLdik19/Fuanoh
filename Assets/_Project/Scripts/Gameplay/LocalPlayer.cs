@@ -55,13 +55,18 @@ namespace M2
         public float deadTime;
         public bool InCombat => Time.time - lastCombatTime < 6f;
         public override bool IsDead => ch == null || ch.hp <= 0;
-        public override bool Hidden => ch != null && ch.stealthTime > 0f;
+        public override bool Hidden => ch != null && (ch.stealthTime > 0f || reviveGuard > 0f);
+        /// <summary>v0.19.0: ochrana po oživení na místě – hráč je nesmrtelný a monstra ho nevidí (útok ji ukončí).</summary>
+        public float reviveGuard;
+        public const float ReviveGuardSeconds = 6f;
+        public const float ReviveHereHp = 0.05f;
         bool ghostShown;
         float stealthStrikeUntil;
 
         /// <summary>Útok/dovednost ruší kamufláž; první úder z ní je silnější.</summary>
         void BreakStealth()
         {
+            reviveGuard = 0f;
             if (ch.stealthTime <= 0f) return;
             ch.stealthTime = 0f;
             stealthStrikeUntil = Time.time + 1.2f;
@@ -155,8 +160,9 @@ namespace M2
         // ---------- Avatar ----------
         public override void ReceiveMobAttack(Monster m, int attack)
         {
-            if (IsDead) return;
+            if (IsDead || reviveGuard > 0f) return;
             lastCombatTime = Time.time;
+            CancelGather(true);
             int dmg = ch.TakeHit(attack);
             rig.Flash();
             Sfx.Play(SfxId.PlayerHurt, 0.6f);
@@ -177,7 +183,7 @@ namespace M2
         /// <summary>Zranění od pasti nebo útoku bosse v chrámu: podíl max. HP bez obrany (aby past zraňovala stejně na každém levelu).</summary>
         public void TakeTrapDamage(float pctMaxHp, string what)
         {
-            if (IsDead) return;
+            if (IsDead || reviveGuard > 0f) return;
             lastCombatTime = Time.time;
             int dmg = Mathf.Max(1, Mathf.RoundToInt(ch.stats.maxHP * pctMaxHp));
             ch.hp -= dmg;
@@ -203,21 +209,34 @@ namespace M2
             deadTime = 0f;
             attackT = -1f; skillT = -1f;
             attackTarget = null; moveDest = null;
-            ch.DeathPenalty();
+            reviveGuard = 0f;
             ch.Msg(Loc.T("Byl jsi poražen."), new Color(1f, 0.4f, 0.4f));
             Net.I?.SendPlayerState(this, true);
         }
 
+        /// <summary>v0.19.0: ve vesnici bez ztráty EXP a s polovinou HP; na místě s 5 % HP, krátkou ochranou
+        /// a 40% šancí, že zmizí 10–15 % z právě plněné EXP kuličky (nikdy pod její začátek).</summary>
         public void Respawn(bool inTown)
         {
-            ch.hp = ch.stats.maxHP * 0.5f;
-            ch.sp = Mathf.Max(ch.sp, ch.stats.maxSP * 0.3f);
             rig.dead = false;
-            if (inTown) TeleportTo(World.TownSpawnFor(transform.position), 0f);
+            if (inTown)
+            {
+                ch.hp = ch.stats.maxHP * 0.5f;
+                ch.sp = Mathf.Max(ch.sp, ch.stats.maxSP * 0.3f);
+                TeleportTo(World.TownSpawnFor(transform.position), 0f);
+            }
+            else
+            {
+                ch.hp = Mathf.Max(1f, ch.stats.maxHP * ReviveHereHp);
+                ch.sp = Mathf.Max(ch.sp, ch.stats.maxSP * 0.1f);
+                reviveGuard = ReviveGuardSeconds;
+                ch.ReviveHerePenalty(Random.value);
+                FX.Ring(transform.position, 2.2f, new Color(1f, 0.92f, 0.6f));
+            }
             Net.I?.SendPlayerState(this, true);
         }
 
-        public void OnKillReward(MobDef m, float share = 1f)
+        public void OnKillReward(MobDef m, float share = 1f, Vector3? at = null)
         {
             float f = Character.ExpLevelFactor(ch.data.level, m.level);
             bool dungeon = DB.IsDungeonMob(m.id);
@@ -236,12 +255,17 @@ namespace M2
                 ch.Msg(Loc.T("Úkol „Kanci na pastvině“: ") + d.horseQuestProgress + "/" + HorseQuestCount, new Color(0.6f, 1f, 0.6f));
                 if (d.horseQuestProgress >= HorseQuestCount) ch.Msg(Loc.T("Úkol splněn! Vrať se ke Stájníkovi."), new Color(0.6f, 1f, 0.6f));
             }
-            var q = Quests.Current(d);
-            if (d.questAccepted && q != null && q.type == QuestType.Kill && Quests.Matches(q, m) && d.questProgress < q.count)
+            // v0.20.0: všechny přijaté úkoly (příběh, vedlejší, denní); „v pásmu“ a „v dungeonu“ podle místa, kde monstrum padlo
+            Vector3 pos = at ?? transform.position;
+            foreach (var q in Quests.Active(d))
             {
-                d.questProgress++;
-                ch.Msg(Loc.T("Úkol „") + q.title + "“: " + d.questProgress + "/" + q.count, new Color(0.6f, 1f, 0.6f));
-                if (d.questProgress >= q.count) QuestObjectiveDone(q);
+                int v = Quests.KillValue(q, m, pos);
+                int cur = Quests.RawProgress(d, q);
+                if (v <= 0 || cur >= q.count) continue;
+                cur = Mathf.Min(q.count, cur + v);
+                Quests.SetProgress(d, q, cur);
+                ch.Msg(Loc.T("Úkol „") + q.title + "“: " + cur + "/" + q.count, new Color(0.6f, 1f, 0.6f));
+                if (cur >= q.count) QuestObjectiveDone(q);
             }
         }
 
@@ -728,7 +752,7 @@ namespace M2
         /// <summary>Soupeř nás zasáhl (atk = jeho útok, obranu si odečteme sami). Při porážce zůstane 1 HP a souboj končí.</summary>
         public void ReceivePvpHit(int from, int atk, bool crit, bool reflected = false)
         {
-            if (IsDead) return;
+            if (IsDead || reviveGuard > 0f) return;
             lastCombatTime = Time.time;
             int dmg = ch.TakeHit(Mathf.Clamp(atk, 0, 100000));
             if (!reflected && ch.reflectTime > 0f && ch.reflectPct > 0 && dmg > 0)
@@ -835,10 +859,41 @@ namespace M2
         static readonly Color QuestGreen = new Color(0.6f, 1f, 0.6f);
 
         /// <summary>Cíl úkolu je splněný: zpráva, zvuk a upozornění, za kým jít.</summary>
+        // ---------- v0.20.0 (Q3): sběr z mapy ----------
+        GatherNode gathering; float gatherT; Vector3 gatherPos;
+        /// <summary>0–1 při sběru, jinak -1 (ukazatel v UI).</summary>
+        public float GatherProgress => gathering != null ? Mathf.Clamp01(gatherT / Gather.Seconds) : -1f;
+        public string GatherLabel => gathering != null ? gathering.label : null;
+
+        void UpdateGather(float dt, Vector3 move)
+        {
+            if (gathering == null) return;
+            bool moved = move.sqrMagnitude > 0f || attackTarget != null || Busy || (transform.position - gatherPos).sqrMagnitude > 0.25f;
+            if (moved || ch.hp <= 0f) { CancelGather(false); return; }
+            FaceTo(gathering.transform.position, dt * 8f);
+            gatherT += dt;
+            if (gatherT >= Gather.Seconds) { var g = gathering; gathering = null; Sfx.Play(SfxId.Pickup, 0.8f); Gather.Collected(this, g); }
+        }
+
+        /// <summary>Zásah nebo pohyb sběr přeruší.</summary>
+        public void CancelGather(bool hit)
+        {
+            if (gathering == null) return;
+            gathering = null;
+            if (hit) ch.Msg(Loc.T("Sběr přerušil útok."), new Color(1f, 0.6f, 0.4f));
+        }
+
+        /// <summary>Testy: sebrat věc hned (bez chůze a čekání).</summary>
+        public void TestGather(GatherNode n) => Gather.Collected(this, n);
+
+        public void GatherObjectiveDone(QuestDef q) => QuestObjectiveDone(q);
+
+        readonly System.Collections.Generic.HashSet<string> objectiveShown = new System.Collections.Generic.HashSet<string>();
+        static string QKey(QuestDef q, PlayerData d) => q.kind == QuestKind.Main ? "m" + d.questStage : q.kind == QuestKind.Side ? q.id : "d" + d.dailyDay;
+
         void QuestObjectiveDone(QuestDef q)
         {
-            if (questDoneShown == ch.data.questStage) return;
-            questDoneShown = ch.data.questStage;
+            if (!objectiveShown.Add(QKey(q, ch.data))) return;
             string who = Quests.NpcLabel(q.turnIn, q.turnInMap);
             ch.Msg(Loc.T("Cíl úkolu splněn! Vrať se za: ") + who, QuestGreen);
             GameUI.I?.QuestBanner(Loc.T("Cíl úkolu splněn"), q.title + " – " + Loc.T("jdi za: ") + who);
@@ -853,6 +908,7 @@ namespace M2
             if (questTickT > 0f) return;
             questTickT = 0.5f;
             var d = ch.data;
+            Gather.Tick(this);
             // vedlejší úkol Stájníka: oznámit jednou, jakmile na něj hráč má level
             if (d.horseQuest == 0 && d.level >= HorseQuestLevel && !horseAnnounced)
             {
@@ -863,9 +919,10 @@ namespace M2
                 Sfx.Play(SfxId.QuestNew);
             }
             var q = Quests.Current(d);
-            if (q == null) return;
+            if (q == null) { SideTick(d); return; }
             if (!d.questAccepted)
             {
+                SideTick(d);
                 if (d.level >= q.minLevel && questAvailShown != d.questStage)
                 {
                     questAvailShown = d.questStage;
@@ -883,6 +940,22 @@ namespace M2
                 QuestObjectiveDone(q);
             }
             if (q.type == QuestType.Collect && Quests.Done(q, ch)) QuestObjectiveDone(q);
+            SideTick(d);
+        }
+
+        /// <summary>v0.20.0 (Q7): nové vedlejší úkoly ohlásit jednou (jen zprávou, ať neruší příběh).</summary>
+        readonly System.Collections.Generic.HashSet<string> sideAnnounced = new System.Collections.Generic.HashSet<string>();
+        void SideTick(PlayerData d)
+        {
+            foreach (var sq in Quests.Sides)
+            {
+                if (d.level < sq.minLevel || sideAnnounced.Contains(sq.id)) continue;
+                var st = Quests.SideState(d, sq.id);
+                sideAnnounced.Add(sq.id);
+                if (st != null && st.state != 0) continue;
+                if (d.level >= sq.minLevel + 6) continue;   // staré úkoly nepřipomínat
+                ch.Msg(Loc.T("Nový vedlejší úkol „") + sq.title + Loc.T("“ – jdi za: ") + Quests.NpcLabel(sq.giver, sq.giverMap), new Color(1f, 0.85f, 0.4f));
+            }
         }
 
         bool QuestPlaceReached(QuestDef q)
@@ -907,20 +980,31 @@ namespace M2
             if (q != null && d.questAccepted && q.type == QuestType.Talk && Quests.IsTurnIn(q, n) && d.questProgress < 1) d.questProgress = 1;
         }
 
-        public void AcceptQuest()
+        public void AcceptQuest() => AcceptQuest(Quests.Current(ch.data));
+
+        /// <summary>Přijme úkol (příběh / vedlejší / denní).</summary>
+        public void AcceptQuest(QuestDef q)
         {
-            var d = ch.data; var q = Quests.Current(d);
-            if (q == null || d.questAccepted || d.level < q.minLevel) return;
-            d.questAccepted = true; d.questProgress = 0;
+            var d = ch.data;
+            if (q == null || Quests.Accepted(d, q) || d.level < q.minLevel) return;
+            switch (q.kind)
+            {
+                case QuestKind.Main: if (Quests.Current(d) != q) return; d.questAccepted = true; d.questProgress = 0; objectiveShown.Remove("m" + d.questStage); break;
+                case QuestKind.Side: { var st = Quests.SideState(d, q.id, true); if (st.state != 0) return; st.state = 1; st.progress = 0; break; }
+                default: if (d.dailyState != 0) return; d.dailyState = 1; d.dailyProgress = 0; d.dailyTarget = q.target; d.dailyLevel = d.level; break;
+            }
+            if (q.type == QuestType.Gather) Gather.ResetTaken(q.target);
             ch.Msg(Loc.T("Přijat úkol: ") + q.title + " – " + q.goal, QuestGreen);
             Sfx.Play(SfxId.QuestAccept);
             ch.Changed();
         }
 
         /// <summary>Odevzdání úkolu: odměny (EXP, luny, předměty), u „přines“ odebere předměty. Vrací false, když není místo v inventáři.</summary>
-        public bool TurnInQuest()
+        public bool TurnInQuest() => TurnInQuest(Quests.Current(ch.data));
+
+        public bool TurnInQuest(QuestDef q)
         {
-            var d = ch.data; var q = Quests.Current(d);
+            var d = ch.data;
             if (q == null || !Quests.Done(q, ch)) return false;
             var items = new System.Collections.Generic.List<ItemInstance>();
             if (q.items != null) foreach (var r in q.items) items.Add(new ItemInstance(DB.ForJob(r.id, d.job), r.count, r.plus));
@@ -942,16 +1026,18 @@ namespace M2
             if (q.heroTitle) d.heroTitle = true;
             if (q.unlocksTemple) d.templeUnlocked = true;
             if (q.sealTitle) d.sealTitle = true;
-            d.questStage++; d.questAccepted = false; d.questProgress = 0;
+            if (q.kind == QuestKind.Main) { d.questStage++; d.questAccepted = false; d.questProgress = 0; }
+            else if (q.kind == QuestKind.Side) Quests.SideState(d, q.id, true).state = 2;
+            else d.dailyState = 2;
             ch.Msg(Loc.T("Úkol „") + q.title + Loc.T("“ splněn!"), QuestGreen);
             ch.Msg(Loc.T("Odměna: ") + Quests.RewardText(q, d.job), new Color(0.85f, 0.95f, 1f));
-            if (q.unlocksNevreth) ch.Msg(Loc.T("Teleportér tě teď pustí do Podzemí Nevreth."), new Color(0.75f, 0.6f, 1f));
+            if (q.unlocksNevreth) ch.Msg(Loc.T("Strážce podzemí u krypty v Sodenu tě teď pustí do Podzemí Nevreth."), new Color(0.75f, 0.6f, 1f));
             if (q.heroTitle) ch.Msg(Loc.T("Získal jsi titul: Hrdina Reeky!"), new Color(1f, 0.8f, 0.3f));
             if (q.unlocksTemple) ch.Msg(Loc.T("Pečeť chrámu Puertono se rozzářila rudě – teď tě pustí dovnitř (od Lv 50)."), new Color(1f, 0.55f, 0.45f));
             if (q.sealTitle) ch.Msg(Loc.T("Získal jsi titul: Strážce pečeti!"), new Color(1f, 0.8f, 0.3f));
             Sfx.Play(SfxId.QuestComplete);
             var next = Quests.Current(d);
-            if (q.chapter > 0 && (next == null || next.chapter != q.chapter))   // v0.18.0 (U8): poslední úkol kapitoly
+            if (q.kind == QuestKind.Main && q.chapter > 0 && (next == null || next.chapter != q.chapter))   // v0.18.0 (U8): poslední úkol kapitoly
                 GameUI.I?.BigBanner(Loc.T("Kapitola ") + q.chapter + Loc.T(" dokončena"), q.title, new Color(1f, 0.7f, 0.35f));
             else GameUI.I?.QuestBanner(Loc.T("Úkol splněn!"), q.title);
             FX.LevelUp(transform.position);
@@ -1266,6 +1352,7 @@ namespace M2
             float dt = Time.deltaTime;
             if (ch == null) return;
             ch.Tick(dt, InCombat);
+            if (reviveGuard > 0f) { reviveGuard -= dt; if (reviveGuard <= 0f) ch.Msg(Loc.T("Ochrana po oživení skončila.")); }
             Social.Tick();
             QuestTick(Time.deltaTime);
             if (pvpTarget != null && (pvpTarget.playerId != Social.duelWith || pvpTarget.IsDead)) pvpTarget = null;
@@ -1364,6 +1451,7 @@ namespace M2
                     FaceTo(chestTarget.transform.position, 1f);
                     if (chestTarget is DungeonChest dc) dc.Open(this);
                     else if (chestTarget is TempleLever tl) tl.Pull(this);
+                    else if (chestTarget is GatherNode gn) { gathering = gn; gatherT = 0f; gatherPos = transform.position; }
                     chestTarget = null;
                 }
             }
@@ -1395,6 +1483,7 @@ namespace M2
                 StartAttack();
             }
 
+            if (gathering != null) UpdateGather(dt, move);
             if (attackT >= 0f) { UpdateAttack(dt); move = Vector3.zero; }
             if (skillT >= 0f) { UpdateSkill(dt); move = Vector3.zero; }
 
@@ -1509,6 +1598,7 @@ namespace M2
                 if (g != null) { pickTarget = g; attackTarget = null; moveDest = null; talkTarget = null; return; }
                 MonoBehaviour chest = h.collider.GetComponent<DungeonChest>();
                 if (chest == null) chest = h.collider.GetComponent<TempleLever>();
+                if (chest == null) chest = h.collider.GetComponent<GatherNode>();
                 if (chest != null) { chestTarget = chest; attackTarget = null; moveDest = null; talkTarget = null; pickTarget = null; pvpTarget = null; return; }
                 var rp = h.collider.GetComponentInParent<RemotePlayer>();
                 if (rp != null && rp.playerId == Social.duelWith && !rp.IsDead) { pvpTarget = rp; attackTarget = null; moveDest = null; talkTarget = null; pickTarget = null; return; }

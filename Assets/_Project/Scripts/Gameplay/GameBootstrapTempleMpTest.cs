@@ -103,7 +103,7 @@ namespace M2
             t = 0f;
             while (t < 20f && DungeonChest.CurrentTemple == null) { t += Time.deltaTime; if (!player.IsDead) player.ch.hp = player.ch.stats.maxHP; yield return null; }
             Check(DungeonChest.CurrentTemple != null && DungeonChest.CurrentTemple.Lootable, role + " chest spawned and lootable");
-            Check(data.templeBossReadyAt > Temple.Now + 1700, role + " sanctum cooldown stored");
+            Check(data.templeBossReadyAt <= Temple.Now, role + " no sanctum cooldown (v0.20.0)");
             if (DungeonChest.CurrentTemple != null)
             {
                 long y0 = data.yang; int inv0 = data.inventory.Count;

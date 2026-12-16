@@ -54,7 +54,8 @@ namespace M2
 
 
         /// <summary>Podzemní mapa (chodby vyhloubené ve skále): Podzemí Nevreth a Zapečetěný chrám.</summary>
-        public bool IsDungeon => index == Dungeon.MapIndex || index == Temple.MapIndex;
+        public bool IsDungeon => index == Dungeon.MapIndex || index == Temple.MapIndex || index == Mine.MapIndex;
+        public bool IsMine => index == Mine.MapIndex;
         public bool IsTemple => index == Temple.MapIndex;
         public const int ValleyIndex = 3;
         public const int ValleyMinLevel = 30;
@@ -67,6 +68,7 @@ namespace M2
             var m = At(p);
             if (m.IsDungeon) return false;
             if (m.IsValley && OrcValleyBuilder.TeleporterCampAt(p) >= 0) return true;   // tábořiště Teleportérů – bezpečno
+            if (DungeonGate.SafeAt(p)) return true;                                       // v0.19.0: vchody do dungeonů
             Vector3 l = p - m.origin;
             if (m.squareVillage) return Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z)) < m.villageRadius + 4f;
             return new Vector2(l.x, l.z).magnitude < m.villageRadius + 4f;
@@ -77,6 +79,7 @@ namespace M2
             var m = At(p);
             if (m.IsDungeon) return Dungeon.AreaName(p);
             if (m.IsValley) { int tc = OrcValleyBuilder.TeleporterCampAt(p); if (tc >= 0) return Loc.T(OrcValleyBuilder.TeleporterNames[tc]); }
+            int gd = DungeonGate.GateAt(p); if (gd >= 0) return gd == Mine.MapIndex ? Loc.T("Vstup do Dolů Černé rudy") : Loc.T("Krypta Nevrethu");
             if (InVillage(p)) return m.villageName;
             var z = m.ZoneAt(p);
             return z != null ? z.name : m.mapName;
@@ -151,7 +154,15 @@ namespace M2
             return best;
         }
 
+        /// <summary>v0.19.0: výška s vyrovnaným okolím vchodů do dungeonů (DungeonGate).</summary>
         float RawHeight(float x, float z)
+        {
+            float h = RawHeight0(x, z);
+            if (index == 1 || index == ValleyIndex) h = DungeonGate.Flatten(index, x, z, h, RawHeight0);
+            return h;
+        }
+
+        float RawHeight0(float x, float z)
         {
             // podzemí: rovná podlaha v chodbách a síních, všude jinde skála (chodby jsou do ní vyhloubené)
             if (IsDungeon)
@@ -310,6 +321,19 @@ namespace M2
                 fogColor = new Color(0.09f, 0.08f, 0.12f);
                 villageMusic = "nevreth_mystery"; wildMusic = "nevreth_mystery";
                 bossLairs = new[] { origin + Dungeon.BossLocal };
+                zones = new Zone[0];
+                return;
+            }
+            if (idx == Mine.MapIndex)
+            {
+                mapName = Loc.T("Doly Černé rudy"); villageName = Loc.T("Doly Černé rudy");
+                villageRadius = -100f; squareVillage = false;
+                townSpawn = origin + Mine.EntranceLocal;
+                portalPos = origin + new Vector3(0, 0, -9999f);
+                waterLevel = -50f;
+                fogColor = new Color(0.1f, 0.08f, 0.09f);
+                villageMusic = "nevreth_mystery"; wildMusic = "nevreth_mystery";
+                bossLairs = new[] { origin + Mine.BossLocal };
                 zones = new Zone[0];
                 return;
             }
@@ -481,6 +505,18 @@ namespace M2
             {
                 // tmavý kámen, podlaha s dlažbou
                 float od = Dungeon.OutsideDistance(Dungeon.AreasOf(index), lx, lz);
+                if (IsMine)
+                {
+                    // doly: udusaná hlína a štěrk, stěny tmavá skála s fialovými žilkami Černé rudy
+                    Color mf = Color.Lerp(new Color(0.27f, 0.21f, 0.16f), new Color(0.36f, 0.29f, 0.22f), noise);
+                    if (Mathf.PerlinNoise(lx * 0.9f, lz * 0.9f) > 0.68f) mf *= 0.82f;
+                    Color mw = Color.Lerp(new Color(0.13f, 0.11f, 0.12f), new Color(0.22f, 0.19f, 0.19f), noise);
+                    float vein = Mathf.PerlinNoise(lx * 0.35f + 11f, lz * 0.35f + 5f);
+                    if (vein > 0.7f) mw = Color.Lerp(mw, new Color(0.4f, 0.2f, 0.6f), (vein - 0.7f) * 2.2f);
+                    c = Color.Lerp(mf, mw, Mathf.InverseLerp(-0.2f, 1.2f, od));
+                    c.a = 1f;
+                    return c;
+                }
                 if (IsTemple)
                 {
                     // chrám: tmavé čedičové desky (3 m), mezi nimi rudé spáry; stěny černé s nádechem do ruda

@@ -38,13 +38,15 @@ namespace M2
             var t = new NavTarget();
             int tmap = -1;
             var q = Quests.Current(d);
-            if (q != null && (!d.questAccepted ? d.level >= q.minLevel : true))
-            {
-                if (!d.questAccepted) NpcTarget(ref t, ref tmap, q.giver, q.giverMap);
-                else if (q.type == QuestType.Talk || Quests.Done(q, ch)) NpcTarget(ref t, ref tmap, q.turnIn, q.turnInMap);
-                else if (q.type == QuestType.Goto) PlaceTarget(ref t, ref tmap, q.target, q.goal);
-                else MobTarget(ref t, ref tmap, q, null, pp, here);
-            }
+            if (q != null && (!d.questAccepted ? d.level >= q.minLevel : true)) QuestTarget(ref t, ref tmap, q, pp, here);
+            // v0.20.0: když příběh nemá kam vést (čeká na level), vede přijatý vedlejší nebo denní úkol
+            if (!t.valid)
+                foreach (var aq in Quests.Active(d))
+                {
+                    if (aq.kind == QuestKind.Main) continue;
+                    QuestTarget(ref t, ref tmap, aq, pp, here);
+                    if (t.valid) break;
+                }
             if (!t.valid && d.horseQuest == 1)
             {
                 if (d.horseQuestProgress >= LocalPlayer.HorseQuestCount) NpcTarget(ref t, ref tmap, NpcKind.Stablemaster, 0);
@@ -84,6 +86,79 @@ namespace M2
             return t;
         }
 
+        void QuestTarget(ref NavTarget t, ref int tmap, QuestDef q, Vector3 pp, WorldMap here)
+        {
+            var ch = player.ch;
+            bool acc = Quests.Accepted(ch.data, q);
+            if (!acc || q.type == QuestType.Talk || Quests.Done(q, ch))
+            {
+                var k = acc ? q.turnIn : q.giver; int map = acc ? q.turnInMap : q.giverMap;
+                if (k == NpcKind.NoticeBoard) BoardTarget(ref t, ref tmap, pp, here);
+                else NpcTarget(ref t, ref tmap, k, map);
+            }
+            else if (q.type == QuestType.Goto) PlaceTarget(ref t, ref tmap, q.target, q.goal);
+            else if (q.type == QuestType.Gather) GatherTarget(ref t, ref tmap, q, pp);
+            else if (q.IsMapKill)
+            {
+                int dm = Quests.MapOf(q);
+                if (here != null && here.index == dm) MobTarget(ref t, ref tmap, q, null, pp, here);
+                if (!t.valid)
+                {
+                    if (here != null && here.index == dm) return;   // vše mrtvé – nic neukazovat
+                    if (dm == Temple.MapIndex) PlaceTarget(ref t, ref tmap, "temple", q.goal);
+                    else { tmap = DungeonGate.MapOf(dm); t = new NavTarget { valid = true, npc = true, pos = DungeonGate.GuardPos(dm), label = DungeonGate.GuardName(dm) }; }
+                }
+            }
+            else if (q.IsZone)
+            {
+                var z = Quests.FindZone(q, out var zm);
+                if (z == null) return;
+                bool inZone = here == zm && zm.ZoneAt(pp) == z;
+                if (inZone) MobTarget(ref t, ref tmap, q, null, pp, here);
+                if (!t.valid)
+                {
+                    Vector3 c;
+                    if (z.radius > 0f) c = zm.origin + new Vector3(z.center.x, 0, z.center.y);
+                    else
+                    {
+                        Vector3 dir = here == zm ? pp - zm.origin : Vector3.back; dir.y = 0;
+                        if (dir.sqrMagnitude < 1f) dir = Vector3.forward;
+                        c = zm.origin + dir.normalized * ((z.rMin + z.rMax) * 0.5f);
+                    }
+                    tmap = zm.index;
+                    t = new NavTarget { valid = true, pos = c, label = z.name };
+                    if (inZone) t.valid = false;   // v pásmu bez živých monster: šipka by kroužila
+                }
+            }
+            else MobTarget(ref t, ref tmap, q, null, pp, here);
+        }
+
+        /// <summary>Nejbližší nástěnka na této mapě, jinak v Reece.</summary>
+        static void BoardTarget(ref NavTarget t, ref int tmap, Vector3 pp, WorldMap here)
+        {
+            Npc best = null; float bd = float.MaxValue;
+            foreach (var n in World.I.npcs)
+            {
+                if (n == null || n.kind != NpcKind.NoticeBoard || WorldMap.At(n.transform.position) != here) continue;
+                float dd = (n.transform.position - pp).sqrMagnitude;
+                if (dd < bd) { bd = dd; best = n; }
+            }
+            if (best != null) { tmap = here.index; t = new NavTarget { valid = true, npc = true, pos = best.transform.position, label = best.npcName }; return; }
+            NpcTarget(ref t, ref tmap, NpcKind.NoticeBoard, 0);
+        }
+
+        static void GatherTarget(ref NavTarget t, ref int tmap, QuestDef q, Vector3 pp)
+        {
+            var s = Gather.Find(q.target);
+            if (!s.HasValue) return;
+            var n = Gather.Nearest(pp);
+            if (n != null) { tmap = s.Value.map; t = new NavTarget { valid = true, pos = n.transform.position, label = n.label }; return; }
+            var pts = Gather.Points(s.Value);
+            if (pts.Count == 0) return;
+            tmap = s.Value.map;
+            t = new NavTarget { valid = true, pos = pts[0], label = Loc.T(s.Value.zone) };
+        }
+
         static void NpcTarget(ref NavTarget t, ref int tmap, NpcKind k, int map)
         {
             tmap = map;
@@ -99,7 +174,7 @@ namespace M2
             {
                 case "seal": p = Quests.SealPos; m = 0; break;
                 case "soden": m = 1; p = WorldMap.All[m].townSpawn; break;
-                case "dungeon": m = Dungeon.MapIndex; p = WorldMap.All[m].townSpawn; break;
+                case "dungeon": m = 1; p = DungeonGate.GuardPos(Dungeon.MapIndex); break;   // v0.19.0: ke Strážci podzemí u krypty v Sodenu
                 case "valley": m = WorldMap.ValleyIndex; p = WorldMap.All[m].townSpawn; break;
                 case "temple": m = WorldMap.ValleyIndex; p = WorldMap.All[m].origin + new Vector3(0f, 0, -18f); break;
                 default: return;
@@ -118,7 +193,7 @@ namespace M2
                 bool ok;
                 if (mobId != null) ok = m.def.id == mobId;
                 else if (q.type == QuestType.Collect) { ok = false; foreach (var e in m.def.drops) if (e.itemId == q.target) { ok = true; break; } }
-                else ok = Quests.Matches(q, m.def);
+                else ok = Quests.Matches(q, m.def, m.transform.position);
                 if (!ok) continue;
                 bool isHere = WorldMap.At(m.transform.position) == here;
                 float dd = (m.transform.position - pp).sqrMagnitude;
