@@ -666,7 +666,7 @@ namespace M2
                     if (!md.isMetin) continue;
                     var holder = new GameObject(md.id).transform;
                     holder.SetParent(show, false);
-                    Vector3 p = c0 + new Vector3((n - 3) * 3.6f, 0, 0);
+                    Vector3 p = c0 + new Vector3((n - 5) * 4.6f, 0, 0);   // podstavce v0.21.1 mají ~2 m poloměr
                     p.y = WorldMap.At(p).Ground(p).y;
                     holder.position = p;
                     var rig = MetinRig.Build(holder, md.color, 1f, md.id);

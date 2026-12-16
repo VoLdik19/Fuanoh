@@ -777,6 +777,52 @@ namespace M2
                     log.AppendLine("v0.21:" + wb + (wok ? " OK" : " FAIL"));
                 }
 
+                // v0.21.1: remaster kamenů Fuanoh – přehlídka všech 13 na náměstí Údolí Puertono
+                {
+                    WorldMap valley = null;
+                    foreach (var vm in WorldMap.All) if (vm.villageMusic == "valley_mix_camp") valley = vm;
+                    var sb = new System.Text.StringBuilder(); bool sok = valley != null;
+                    if (valley != null)
+                    {
+                        Vector3 c = valley.origin + new Vector3(0, 0, -26f);
+                        var hidden = new System.Collections.Generic.List<Monster>();
+                        foreach (var mm in world.monsters.Values) if (mm != null && mm.gameObject.activeSelf && mm.Dist(c) < 40f) { mm.gameObject.SetActive(false); hidden.Add(mm); }
+                        var show = new GameObject("StoneShowcase21").transform;
+                        var rigsS = new System.Collections.Generic.List<(string id, Transform t)>();
+                        int n = 0, fromModel = 0, newMats = 0;
+                        foreach (var md in DB.Mobs.Values)
+                        {
+                            if (!md.isMetin) continue;
+                            int row = n < 7 ? 0 : 1, col = n < 7 ? n : n - 7;
+                            var holder = new GameObject(md.id).transform;
+                            holder.SetParent(show, false);
+                            holder.position = WorldMap.GroundAt(c + new Vector3((col - 3f + row * 0.5f) * 4.8f, 0, row == 0 ? 5f : -2f));
+                            var srig = MetinRig.Build(holder, md.color, 1f, md.id);
+                            var model = srig.transform.Find("stone/model");
+                            if (model != null)
+                            {
+                                fromModel++;
+                                model.localRotation = Quaternion.Euler(0, 200f, 0);
+                                foreach (var r in model.GetComponentsInChildren<Renderer>())
+                                    if (r.sharedMaterials.Length >= 5) newMats++;
+                            }
+                            rigsS.Add((md.id, holder));
+                            n++;
+                        }
+                        player.TeleportTo(WorldMap.GroundAt(c + new Vector3(0, 0, -12f)), 0f);
+                        player.reviveGuard = 30f;
+                        camRig.yaw = 0f; camRig.pitch = 24f; camRig.distance = 20f;
+                        yield return Shot(dir, "f47_stones_all", 2.0f);
+                        Destroy(show.gameObject);
+                        foreach (var mm in hidden) if (mm != null) mm.gameObject.SetActive(true);
+                        player.reviveGuard = 0f;
+                        sok = n == 13 && fromModel == 13 && newMats >= 13;
+                        sb.Append(" stones=" + n + " models=" + fromModel + " newMats=" + newMats);
+                        player.TeleportTo(World.TownSpawnFor(player.transform.position), 0f);
+                    }
+                    log.AppendLine("v0.21.1 stones:" + sb + (sok ? " OK" : " FAIL"));
+                }
+
                 // Doly Černé rudy: vstup spustí výpravu, boss → truhla podle času, úklid vyhodí do Sodenu, vypršení času
                 int lvKeep = ch.data.level; ch.data.level = 40; ch.Recompute();
                 Mine.ResetState();

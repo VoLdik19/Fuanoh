@@ -1618,6 +1618,8 @@ namespace M2
             { "metin_blood", new Color(1f, 0.12f, 0.1f) },
             { "metin_ruin", new Color(0.7f, 1f, 0.2f) },
             { "metin_curse", new Color(0.85f, 0.3f, 1f) },
+            { "metin_ash", new Color(1f, 0.45f, 0.1f) },
+            { "metin_temple", new Color(1f, 0.62f, 0.22f) },
         };
 
         public static MetinRig Build(Transform parent, Color c, float scale, string id = null)
@@ -1688,9 +1690,15 @@ namespace M2
             go.name = "model";
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0);
+            // materiály z fuanoh_stones.py (remaster v0.21.1): Rock / Dark / Light / Glow / Base / Metal / Wood / Bone
             var rock = Res.Lit(rockColor, 0.35f);
+            var dark = Res.Lit(rockColor * 0.5f, 0.3f);
+            var light = Res.Lit(new Color(Mathf.Min(1f, rockColor.r * 1.35f + 0.07f), Mathf.Min(1f, rockColor.g * 1.35f + 0.07f), Mathf.Min(1f, rockColor.b * 1.35f + 0.07f)), 0.4f);
             var glow = Res.Emissive(glowColor, 1.1f);
             var rubble = Res.Lit(new Color(0.36f, 0.34f, 0.31f));
+            var metal = Res.Lit(new Color(0.42f, 0.34f, 0.24f), 0.6f);
+            var wood = Res.Lit(new Color(0.34f, 0.23f, 0.14f));
+            var bone = Res.Lit(new Color(0.84f, 0.79f, 0.66f), 0.4f);
             bool any = false;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
@@ -1698,7 +1706,9 @@ namespace M2
                 for (int i = 0; i < mats.Length; i++)
                 {
                     string n = mats[i] != null ? mats[i].name : "";
-                    mats[i] = n.StartsWith("Glow") ? glow : n.StartsWith("Base") ? rubble : rock;
+                    mats[i] = n.StartsWith("Glow") ? glow : n.StartsWith("Base") ? rubble : n.StartsWith("Dark") ? dark
+                            : n.StartsWith("Light") ? light : n.StartsWith("Metal") ? metal : n.StartsWith("Wood") ? wood
+                            : n.StartsWith("Bone") ? bone : rock;
                 }
                 r.sharedMaterials = mats;
                 any = true;
