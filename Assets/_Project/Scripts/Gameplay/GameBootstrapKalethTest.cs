@@ -185,6 +185,36 @@ namespace M2
                     camRig.yaw = Quaternion.LookRotation(-dirOut).eulerAngles.y + 70f; camRig.pitch = 12f; camRig.distance = 6f;
                     yield return Shot(dir, "k40_mining_raise", 0.38f);
                     yield return Shot(dir, "k41_mining_hit", 0.17f);
+                    {
+                        // v0.25.2: obě ruce na násadě – vzdálenost levé ruky od násady a průnik paží do těla během švihu
+                        var hr = player.rig as HumanoidRig; float worstGap = 0f, worstClip = 0f, gapPh = 0f, clipPh = 0f; string clipWhat = "";
+                        var phases = new System.Text.StringBuilder();
+                        var tp = player.GetComponent<ToolPose>();
+                        float ts = Time.time;
+                        while (Time.time - ts < 2.0f && LifeSkills.Active)
+                        {
+                            yield return new WaitForEndOfFrame();
+                            if (hr != null && hr.handL != null && hr.weaponHolder != null && tp != null)
+                            {
+                                Vector3 a0 = hr.weaponHolder.position, a1 = tp.TipWorld;
+                                Vector3 ab = a1 - a0; float k = Vector3.Dot(hr.handL.position - a0, ab) / ab.sqrMagnitude;   // přímka násady (levá ruka je pod úchopem)
+                                float gap = Vector3.Distance(hr.handL.position, a0 + ab * k);
+                                if (gap > worstGap) { worstGap = gap; gapPh = LifeSkills.SwingPhase; }
+                                float cd = hr.ClipDepth(out string w); if (cd > worstClip) { worstClip = cd; clipWhat = w; clipPh = LifeSkills.SwingPhase; }
+                                if (phases.Length < 4000) phases.Append(LifeSkills.SwingPhase.ToString("F2") + ":" + (gap * 100f).ToString("F0") + "/" + (cd * 1000f).ToString("F0") + " ");
+                            }
+                        }
+                        log.AppendLine("Mining grip: left hand max " + (worstGap * 100f).ToString("F1") + " cm from handle (phase " + gapPh.ToString("F2") + "), clip " + (worstClip * 1000f).ToString("F0") + " mm " + clipWhat + " (phase " + clipPh.ToString("F2") + ")");
+                        log.AppendLine("Mining phases phase:gapCm/clipMm " + phases);
+                        float tw = Time.time;
+                        while (LifeSkills.Active && !(LifeSkills.SwingPhase > 0.82f && LifeSkills.SwingPhase < 0.86f) && Time.time - tw < 2f) yield return null;
+                        yield return Shot(dir, "k42_mining_return", 0f);
+                        tw = Time.time;
+                        while (LifeSkills.Active && !(LifeSkills.SwingPhase > 0.01f && LifeSkills.SwingPhase < 0.05f) && Time.time - tw < 2f) yield return null;
+                        yield return Shot(dir, "k43_mining_rest", 0f);
+                        Check(worstGap < 0.15f, "both hands on the pickaxe handle");   // měří se kloub zápěstí (od dlaně na násadě ~8 cm)
+                        Check(worstClip < 0.025f, "mining swing without clipping");
+                    }
                     float t0 = Time.time;
                     while (LifeSkills.Active && Time.time - t0 < 8f) yield return null;
                     log.AppendLine("Copper ore +" + (ch.inv.Count("ore_copper") - before) + " mineLvl=" + LifeSkills.MineLvl(ch.data) + " exp=" + ch.data.mineExp + " veinAvailable=" + copper.Available);

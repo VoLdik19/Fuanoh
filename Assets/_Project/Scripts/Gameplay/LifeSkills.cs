@@ -124,7 +124,7 @@ namespace M2
             if (pose == null) pose = p.gameObject.GetComponent<ToolPose>();
             if (pose == null) pose = p.gameObject.AddComponent<ToolPose>();
             pose.rig = rig;
-            pose.SetTool(holder, go);
+            pose.SetTool(holder, go, model == "pickaxe" ? 0.08f : -1f);
         }
 
         static void HideTool(LocalPlayer p)
@@ -439,7 +439,8 @@ namespace M2
         public Vector3 TipWorld => holder != null ? holder.TransformPoint(tipLocal) : transform.position + Vector3.up * 2f;
 
         /// <summary>Zjistí osu násady (od úchopu k nejvzdálenějšímu konci) a druhou nejdelší osu (hlavice krumpáče).</summary>
-        public void SetTool(Transform h, GameObject model)
+        /// <param name="buttKeep">≥ 0: model se posune po násadě tak, aby pod úchopem zbylo jen tolik násady (krumpáč se drží u konce).</param>
+        public void SetTool(Transform h, GameObject model, float buttKeep = -1f)
         {
             holder = h;
             holder.localRotation = Quaternion.identity;
@@ -454,6 +455,13 @@ namespace M2
             int j = -1;
             for (int k = 0; k < 3; k++) if (k != i && (j < 0 || ext[k] > ext[j])) j = k;
             sec = Axis(j);
+            if (buttKeep >= 0f)
+            {
+                float butt = reach[i] - 2f * ext[i];   // vzdálenost konce násady za úchopem (záporná = konec je pod rukou)
+                float slide = Mathf.Max(0f, -butt - buttKeep);
+                model.transform.localPosition += ax * slide;
+                tipLocal += ax * slide;
+            }
             w = 0f;
         }
 
@@ -465,9 +473,9 @@ namespace M2
             if (mode == 0 || holder == null) { w = 0f; return; }
             float dt = Time.deltaTime;
             w = Mathf.MoveTowards(w, 1f, dt * 6f);
+            if (mode == 2) { MiningIK(); return; }
             Quaternion aR, aL; float eR, eL, lean, ang;
-            if (mode == 1) Fishing(out aR, out aL, out eR, out eL, out lean, out ang, dt);
-            else Mining(out aR, out aL, out eR, out eL, out lean, out ang);
+            Fishing(out aR, out aL, out eR, out eL, out lean, out ang, dt);
             rig.armR.localRotation = Quaternion.Slerp(rig.armR.localRotation, aR, w);
             if (rig.armL != null) rig.armL.localRotation = Quaternion.Slerp(rig.armL.localRotation, aL, w);
             if (rig.elbowR != null) rig.elbowR.localRotation = Quaternion.Slerp(rig.elbowR.localRotation, Quaternion.Euler(eR, 0, 0), w);
@@ -525,21 +533,82 @@ namespace M2
             }
         }
 
-        void Mining(out Quaternion aR, out Quaternion aL, out float eR, out float eL, out float lean, out float ang)
+        /// <summary>Násada v rovině vpřed–nahoru postavy, úhel ang nad vodorovnou (90 = svisle vzhůru, > 90 = za hlavu).</summary>
+        Vector3 ToolDir(float ang)
+        {
+            float a = ang * Mathf.Deg2Rad;
+            return (transform.forward * Mathf.Cos(a) + Vector3.up * Mathf.Sin(a)).normalized;
+        }
+
+        void AimTool(Vector3 d)
+        {
+            Vector3 p = Vector3.Cross(d, transform.right);
+            var want = Quaternion.LookRotation(d, p) * Quaternion.Inverse(Quaternion.LookRotation(ax, sec));
+            holder.rotation = Quaternion.Slerp(holder.parent.rotation, want, w);
+        }
+
+        /// <summary>Klíčová póza švihu krumpáčem: pravá ruka (prostor trupu: boky = 0, +Z dopředu), směr lokte, úhel násady, předklon.</summary>
+        struct SwingKey { public float s, ang, lean; public Vector3 h, pole; public SwingKey(float s, Vector3 h, float ang, float lean, Vector3 pole) { this.s = s; this.h = h; this.ang = ang; this.lean = lean; this.pole = pole; } }
+        // cíle rukou leží v dosahu obou ramen (ramena ±0,31 m, paže ~0,5 m) – obě ruce tak vždy drží násadu
+        static readonly SwingKey[] swing =
+        {
+            new SwingKey(0f,    new Vector3(-0.12f, 0.32f, 0.38f), 40f,  8f,   new Vector3(0.8f, -0.5f, -0.2f)),   // pohotovost před pasem
+            new SwingKey(0.14f, new Vector3(-0.08f, 0.48f, 0.40f), 56f,  2f,   new Vector3(0.8f, -0.45f, -0.05f)),  // začíná zvedat
+            new SwingKey(0.28f, new Vector3(0.02f, 0.68f, 0.33f), 86f,  -4f,  new Vector3(0.8f, -0.4f, 0.1f)),    // zvedá před sebou
+            new SwingKey(0.50f, new Vector3(0.02f, 0.84f, 0.26f), 128f, -12f, new Vector3(0.7f, -0.3f, 0.6f)),    // nad hlavou, hlavice za zády
+            new SwingKey(0.56f, new Vector3(0.02f, 0.72f, 0.36f), 60f,  6f,    new Vector3(0.7f, -0.1f, 0.2f)),    // švih přes čelo
+            new SwingKey(LifeSkills.SwingHit, new Vector3(0.02f, 0.36f, 0.37f), -60f, 26f, new Vector3(0.7f, 0.2f, -0.3f)),   // úder do žíly (předklon)
+            new SwingKey(0.74f, new Vector3(0.02f, 0.36f, 0.37f), -60f, 26f, new Vector3(0.7f, 0.2f, -0.3f)),   // dojezd
+            new SwingKey(0.87f, new Vector3(-0.06f, 0.44f, 0.38f), 10f,  10f,  new Vector3(0.8f, -0.1f, -0.3f)),   // vytažení z žíly
+            new SwingKey(1f,    new Vector3(-0.12f, 0.32f, 0.38f), 40f,  8f,   new Vector3(0.8f, -0.5f, -0.2f)),
+        };
+
+        /// <summary>Krumpáč obouruč (v0.25.2): pravá ruka vede švih po klíčových pózách (IK), levá drží konec násady pod ní –
+        /// obě ruce jsou na násadě po celou dobu nápřahu i úderu.</summary>
+        void MiningIK()
         {
             float s = LifeSkills.SwingPhase;
-            // pohotovost: krumpáč šikmo před tělem
-            Quaternion rR = Quaternion.Euler(-42f, -10f, 6f), rL = Quaternion.Euler(-38f, 26f, -4f);
-            float reR = -35f, reL = -45f, rLean = 6f, rAng = 10f;
-            float rise = Smooth(0.05f, 0.5f, s);
-            float slam = Mathf.Clamp01((s - 0.5f) / (LifeSkills.SwingHit - 0.5f)); slam = 1f - (1f - slam) * (1f - slam);
-            float back = Smooth(0.72f, 1f, s);
-            aR = Quaternion.Slerp(Quaternion.Slerp(Quaternion.Slerp(rR, Quaternion.Euler(-168f, -6f, 14f), rise), Quaternion.Euler(-55f, -8f, 6f), slam), rR, back);
-            aL = Quaternion.Slerp(Quaternion.Slerp(Quaternion.Slerp(rL, Quaternion.Euler(-158f, 18f, -8f), rise), Quaternion.Euler(-52f, 22f, -6f), slam), rL, back);
-            eR = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(reR, -95f, rise), -8f, slam), reR, back);
-            eL = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(reL, -95f, rise), -18f, slam), reL, back);
-            lean = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(rLean, -12f, rise), 26f, slam), rLean, back);
-            ang = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(rAng, 125f, rise), -50f, slam), rAng, back);
+            int k = 0;
+            while (k < swing.Length - 2 && s > swing[k + 1].s) k++;
+            var a = swing[k]; var b = swing[k + 1];
+            float u = Mathf.Clamp01((s - a.s) / Mathf.Max(1e-4f, b.s - a.s));
+            u = b.s <= LifeSkills.SwingHit && a.s >= 0.5f ? u * u : Mathf.SmoothStep(0f, 1f, u);   // švih dolů zrychluje
+            float lean = Mathf.Lerp(a.lean, b.lean, u), ang = Mathf.Lerp(a.ang, b.ang, u);
+            Vector3 hR = Vector3.Lerp(a.h, b.h, u), poleR = Vector3.Lerp(a.pole, b.pole, u);
+            if (rig.torso != null) rig.torso.localRotation = Quaternion.Slerp(rig.torso.localRotation, Quaternion.Euler(lean, 0, 0), w);
+            Vector3 d = ToolDir(ang);
+            // obě ruce musí na násadu dosáhnout: když levá nedosáhne na konec násady, posune se úchop k levému rameni
+            // a pravá paže se dopočítá znovu (délky paží měřené ve světě – lokální délky rigu jsou škálované)
+            var parR = rig.armR.parent;
+            float reachL = rig.armL != null && rig.elbowL != null && rig.handL != null
+                ? (Vector3.Distance(rig.armL.position, rig.elbowL.position) + Vector3.Distance(rig.elbowL.position, rig.handL.position)) * 0.93f : 0f;
+            Quaternion qR = rig.armR.localRotation, q0 = qR, e0 = rig.elbowR != null ? rig.elbowR.localRotation : Quaternion.identity; float elR = 0f;
+            for (int it = 0; it < 3; it++)
+            {
+                rig.ArmIK(false, hR, poleR, out qR, out elR);
+                rig.armR.localRotation = qR;
+                if (rig.elbowR != null) rig.elbowR.localRotation = Quaternion.Euler(elR, 0, 0);
+                if (reachL <= 0f) break;
+                Vector3 toL = holder.position - d * GripGap - rig.armL.position;
+                float ex = toL.magnitude - reachL;
+                if (ex <= 0.005f) break;
+                hR -= parR.InverseTransformVector(toL.normalized * (ex + 0.01f));
+            }
+            if (w < 1f)
+            {
+                rig.armR.localRotation = Quaternion.Slerp(q0, qR, w);
+                if (rig.elbowR != null) rig.elbowR.localRotation = Quaternion.Slerp(e0, Quaternion.Euler(elR, 0, 0), w);
+            }
+            AimTool(d);
+            // levá ruka na konci násady pod pravou (násada má pod úchopem 0,3 m)
+            if (rig.armL == null) return;
+            var par = rig.armL.parent;
+            Vector3 hL = par.InverseTransformPoint(holder.position - d * GripGap);
+            rig.ArmIK(true, hL, new Vector3(-poleR.x, poleR.y, poleR.z), out var qL, out float elL);
+            rig.armL.localRotation = Quaternion.Slerp(rig.armL.localRotation, qL, w);
+            if (rig.elbowL != null) rig.elbowL.localRotation = Quaternion.Slerp(rig.elbowL.localRotation, Quaternion.Euler(elL, 0, 0), w);
         }
+
+        public const float GripGap = 0.07f;
     }
 }

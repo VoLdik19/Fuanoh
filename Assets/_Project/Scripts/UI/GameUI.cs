@@ -711,6 +711,8 @@ namespace M2
             return true;
         }
 
+        int expLevel = -1; long expExp = -1; float expFrac, expNext; string expLabel = "";
+
         void DrawTaskbar()
         {
             var ch = player.ch;
@@ -726,8 +728,21 @@ namespace M2
             UIStyle.Bar(new Rect(bx, by + 24, 210, 18), ch.sp / Mathf.Max(1, ch.stats.maxSP), UIStyle.spTex, Mathf.FloorToInt(ch.sp) + " / " + ch.stats.maxSP);
             // EXP kuličky
             float ex = bx + 226;
-            long need = ch.ExpNeeded;
-            float frac = need > 0 ? Mathf.Clamp01(ch.data.exp / (float)need) : 0f;
+            // EXP se přepočítá jen při změně levelu, když je myš nad kuličkami, nebo jednou za 2 s (ne při každé GUI události)
+            var expArea = new Rect(ex, by, 120, 48);
+            bool expHover = expArea.Contains(Event.current.mousePosition);
+            if (expLevel != ch.data.level || expHover || Time.unscaledTime >= expNext)
+            {
+                expNext = Time.unscaledTime + 2f;
+                if (expLevel != ch.data.level || expExp != ch.data.exp)
+                {
+                    expLevel = ch.data.level; expExp = ch.data.exp;
+                    long need = ch.ExpNeeded;
+                    expFrac = need > 0 ? Mathf.Clamp01(ch.data.exp / (float)need) : 0f;
+                    expLabel = "Lv. " + expLevel + "  " + (expFrac * 100f).ToString("0.0") + " %";
+                }
+            }
+            float frac = expFrac;
             for (int i = 0; i < 4; i++)
             {
                 var r = new Rect(ex + i * 30, by + 4, 26, 26);
@@ -738,7 +753,8 @@ namespace M2
                     GUI.DrawTextureWithTexCoords(new Rect(r.x, r.yMax - hh, r.width, hh), UIStyle.ballFull, new Rect(0, 0, 1, f));
                 }
             }
-            UIStyle.Shadow(new Rect(ex, by + 30, 120, 16), "Lv. " + ch.data.level + "  " + (frac * 100f).ToString("0.0") + " %", UIStyle.labelCenter, UIStyle.goldC);
+            UIStyle.Shadow(new Rect(ex, by + 30, 120, 16), expLabel, UIStyle.labelCenter, UIStyle.goldC);
+            if (expHover) tipText = ch.data.exp.ToString("N0") + " / " + ch.ExpNeeded.ToString("N0") + " EXP";
             // rychlé sloty
             float qx = ex + 132;
             for (int i = 0; i < 8; i++)

@@ -204,6 +204,7 @@ namespace M2
         public void AddExp(long amount)
         {
             if (amount <= 0 || data.level >= DB.MaxLevel) return;
+            bool leveled = false;
             amount = amount * (100 + stats.expBonus) / 100;
             data.exp += amount;
             data.stExpTotal += amount; SessionExp += amount;   // v0.21.0 (K8)
@@ -231,8 +232,10 @@ namespace M2
                 sp = stats.maxSP;
                 Msg(Loc.T("Postoupil jsi na level ") + data.level + "!", new Color(1f, 0.85f, 0.2f));
                 OnLevelUp?.Invoke();
+                leveled = true;
             }
-            OnChanged?.Invoke();
+            // samotná EXP nemění vzhled ani statistiky – OnChanged (přepočet vzhledu, odeslání stavu) jen při novém levelu
+            if (leveled) OnChanged?.Invoke();
         }
 
         public const float ReviveLossChance = 0.4f, ReviveLossMin = 0.10f, ReviveLossMax = 0.15f;

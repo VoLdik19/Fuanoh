@@ -593,6 +593,21 @@ namespace M2
             }
         }
 
+        /// <summary>v0.25.2: IK paže pro nářadí (ToolPose). Cíl ruky a směr lokte v prostoru rodiče paže (trup); paže neprojde tělem.</summary>
+        /// <summary>Dosah paže (rameno → ruka) a poloha ramene v prostoru trupu.</summary>
+        public float ArmReach(bool left, out Vector3 shoulder)
+        {
+            shoulder = left ? armL.localPosition : armR.localPosition;
+            return left ? ArmLen(elbowL) + ForeLen(handL) : ArmLen(elbowR) + ForeLen(weaponHolder);
+        }
+
+        public void ArmIK(bool left, Vector3 target, Vector3 pole, out Quaternion upper, out float elbowDeg)
+        {
+            if (!clipInit) InitClip();
+            if (left) SafeSolve(armL.localPosition, ArmLen(elbowL), ForeLen(handL), target, pole, out upper, out elbowDeg);
+            else SafeSolve(armR.localPosition, ArmLen(elbowR), ForeLen(weaponHolder), target, pole, out upper, out elbowDeg);
+        }
+
         /// <summary>Vytlačí bod z těla (trup + hlava) po nejkratší cestě ven, s rezervou na tloušťku ruky.</summary>
         Vector3 PushOut(Vector3 p)
         {
@@ -796,7 +811,10 @@ namespace M2
                     }
                 }
             }
-            if (weaponObj != null && weaponObj.transform.parent == weaponHolder) Mesh(weaponObj, "zbraň");
+            // jen viditelné věci v ruce (schovaná zbraň při těžení se nepočítá, nářadí ano)
+            if (weaponHolder != null)
+                foreach (Transform c in weaponHolder)
+                    if (c.gameObject.activeInHierarchy) Mesh(c.gameObject, c.gameObject == weaponObj ? "zbraň" : "nářadí");
             Mesh(offhandObj, "dýka L");
             what = w;
             return worst;
