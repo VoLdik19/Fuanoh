@@ -75,27 +75,7 @@ namespace M2
             transform.rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
             netPos = pos;
             gameObject.name = d.name + "#" + id;
-            switch (d.model)
-            {
-                case ModelKind.Soldier:
-                    var h = d.orc ? HumanoidRig.Build(transform, d.color, d.color * 0.6f, d.scale * 1.05f, false, OrcSkin(d.id))
-                                  : HumanoidRig.Build(transform, d.color, d.color * 0.6f, d.scale * 1.05f);
-                    string sword = d.level > 36 ? "battle_sword" : d.level > 22 ? "broad_sword" : "crescent_sword";
-                    string helm = d.horns || d.orc ? null : "iron_helmet";
-                    if (d.orc && !d.ranged) sword = d.level >= 46 ? "justice_sword" : "battle_sword";
-                    if (d.ranged) h.SetEquipment(null, 0, null, 0, helm, null);
-                    else h.SetEquipment(sword, d.level > 22 ? 7 : 0, null, 0, helm, d.level > 22 && !d.orc ? "round_shield" : null);
-                    h.SetArmorColor(d.color);
-                    if (d.ranged) { var wood = new Color(0.4f, 0.25f, 0.12f); HumanoidRig.PrimitiveBow(h.BowMount, Res.Lit(wood), wood); }
-                    if (d.horns) BuildHorns(h.head);
-                    if (d.orc) BuildOrc(h, d);
-                    rig = h; radius = 0.5f * d.scale; break;
-                case ModelKind.Ape: rig = ApeRig.Build(transform, d.color, d.scale); radius = 0.7f * d.scale; break;
-                case ModelKind.Golem: rig = ApeRig.Build(transform, d.color, d.scale, "Models/Animals/golem"); radius = 0.75f * d.scale; break;
-                case ModelKind.TempleBoss: rig = ApeRig.Build(transform, d.color, d.scale, "Models/Animals/temple_boss"); radius = 0.85f * d.scale; break;
-                case ModelKind.Metin: rig = MetinRig.Build(transform, d.color, 1f, d.id); radius = 1.3f; break;
-                default: rig = QuadrupedRig.Build(transform, d.model, d.color, d.scale); radius = 0.55f * d.scale + (d.model == ModelKind.Bear ? 0.3f : 0f); break;
-            }
+            rig = BuildRig(transform, d, out radius);
             var col = gameObject.AddComponent<CapsuleCollider>();
             col.isTrigger = true;
             col.radius = radius + 0.2f;
@@ -111,6 +91,60 @@ namespace M2
             block.height = d.isMetin ? 4f : Mathf.Max(1.2f, 1.6f * d.scale);
             block.center = new Vector3(0, block.height / 2f, 0);
             wanderAt = Time.time + Random.Range(1f, 6f);
+        }
+
+        /// <summary>v0.23.0: model frakce pro lidská a orčí monstra (Resources/Models/Mobs).</summary>
+        public static string MobModelPath(MobDef d)
+        {
+            string id = d.id, m;
+            // v0.23.1: vybraní bossové mají vlastní model (Tools/blender/mobs/bosses.py --game)
+            if (id == "boss_orc_warlord" || id == "boss_bestial_captain" || id == "boss_nevreth" || id == "boss_mine") return "Models/Mobs/" + id;
+            if (id.StartsWith("oath_")) m = "mob_oath";
+            else if (id.StartsWith("savage_")) m = "mob_savage";
+            else if (id == "blackwind_archer") m = "mob_blackwind_f";
+            else if (id.StartsWith("blackwind_") || id == "elite_vargas") m = "mob_blackwind";
+            else if (id.StartsWith("bestial_") || id == "boss_bestial_captain") m = "mob_bestial";
+            else if (id.StartsWith("nev_") || id == "boss_nevreth") m = "mob_nevreth";
+            else if (id.StartsWith("mine_") || id == "boss_mine") m = "mob_miner";
+            else if (id == "orc_shaman" || id == "orc_blood_priest" || id == "temple_priest") m = "mob_orc_shaman";
+            else if (id == "temple_acolyte" || id == "rune_warden" || id == "flame_priest" || id == "temple_reaper") m = "mob_temple";
+            else if (d.orc || id.StartsWith("orc_") || id == "elite_ugrash") m = "mob_orc";
+            else return null;
+            return "Models/Mobs/" + m;
+        }
+
+        /// <summary>Roucho (kněží, šamani) – bez štítu.</summary>
+        static bool IsRobed(MobDef d) { var p = MobModelPath(d); return p != null && (p.EndsWith("_shaman") || p.EndsWith("mob_temple")); }
+
+        /// <summary>Postaví model monstra (sdílí hra i galerie mobů v testu -mobtest).</summary>
+        public static Rig BuildRig(Transform t, MobDef d, out float radius)
+        {
+            Rig r;
+            switch (d.model)
+            {
+                case ModelKind.Soldier:
+                    var h = d.orc ? HumanoidRig.Build(t, d.color, d.color * 0.6f, d.scale * 1.05f, false, OrcSkin(d.id))
+                                  : HumanoidRig.Build(t, d.color, d.color * 0.6f, d.scale * 1.05f);
+                    // v0.23.0: model frakce z Blenderu (Tools/blender/mobs/humans.py) – stejné tělo a animace jako hráč
+                    string mpath = MobModelPath(d);
+                    bool model = mpath != null && h.UseModel(mpath);
+                    string sword = d.level > 36 ? "battle_sword" : d.level > 22 ? "broad_sword" : "crescent_sword";
+                    string helm = d.horns || d.orc || model ? null : "iron_helmet";
+                    if (d.orc && !d.ranged) sword = d.level >= 46 ? "justice_sword" : "battle_sword";
+                    if (d.ranged) h.SetEquipment(null, 0, null, 0, helm, null);
+                    else h.SetEquipment(sword, d.level > 22 ? 7 : 0, null, 0, helm, d.level > 22 && !d.orc && !IsRobed(d) ? "round_shield" : null);
+                    h.SetArmorColor(d.color);
+                    if (d.ranged) { var wood = new Color(0.4f, 0.25f, 0.12f); HumanoidRig.PrimitiveBow(h.BowMount, Res.Lit(wood), wood); }
+                    if (d.horns && !model) BuildHorns(h.head);
+                    if (d.orc && !model) BuildOrc(h, d);
+                    r = h; radius = 0.5f * d.scale; break;
+                case ModelKind.Ape: r = ApeRig.Build(t, d.color, d.scale, d.id == "boss_rock_ape" ? "Models/Animals/boss_rock_ape" : "Models/Animals/ape"); radius = 0.7f * d.scale; break;
+                case ModelKind.Golem: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/golem"); radius = 0.75f * d.scale; break;
+                case ModelKind.TempleBoss: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/temple_boss"); radius = 0.85f * d.scale; break;
+                case ModelKind.Metin: r = MetinRig.Build(t, d.color, 1f, d.id); radius = 1.3f; break;
+                default: r = QuadrupedRig.Build(t, d.model, d.color, d.scale, d.id == "boss_wolf_king" ? "Models/Animals/boss_wolf_king" : null); radius = 0.55f * d.scale + (d.model == ModelKind.Bear ? 0.3f : 0f); break;
+            }
+            return r;
         }
 
         public WorldMap Map => wmap != null ? wmap : (wmap = WorldMap.At(transform.position));

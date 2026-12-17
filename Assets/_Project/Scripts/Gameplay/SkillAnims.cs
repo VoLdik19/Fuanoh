@@ -448,6 +448,8 @@ namespace M2
         bool bladeSet;
 
         /// <summary>Póza dovednosti v čase t (0–1). Výstup ve stejných proměnných jako běžné údery v Animate.</summary>
+        float skillSpinYaw;
+
         void SkillPose(float t, ref Quaternion armLRot, ref Quaternion armRRot, ref float elL, ref float elR, ref Quaternion torsoRot,
                        ref float lunge, ref float bob, ref float legLX, ref float legRX, ref float kneeLX, ref float kneeRX, ref float legLZ, ref float legRZ)
         {
@@ -465,6 +467,7 @@ namespace M2
             if (!spin || i == 0 || i == keys.Length - 2) u = Mathf.SmoothStep(0f, 1f, u);   // otočky lineárně, jinak by se točení na každé póze zastavilo
 
             Vector3 torsoE = Vector3.Lerp(a.torso, b.torso, u);
+            if (spin) { skillSpinYaw = torsoE.y; torsoE.y = 0f; }   // otočku převezme celé tělo (Rigs.Animate)
             torsoRot = Quaternion.Euler(torsoE.x, torsoE.y, torsoE.z);
             // pravá ruka (zbraň)
             SafeSolve(armR.localPosition, ArmLen(elbowR), ForeLen(weaponHolder), Vector3.Lerp(a.hR, b.hR, u), Vector3.Lerp(a.pR, b.pR, u), out armRRot, out elR);
@@ -525,11 +528,14 @@ namespace M2
             torsoRot = Quaternion.Euler(-3f * draw * w - aim * 0.25f * w, yaw * w, 0);
             var inv = Quaternion.Inverse(Quaternion.Euler(0, yaw * w, 0));   // cíle rukou podle toho, jak je trup zrovna natočený
             var aimRot = Quaternion.Euler(-aim * 0.75f * w, 0, 0);   // zbytek náklonu dělá trup
-            Vector3 sh = new Vector3(0f, 0.55f, 0f);
+            if (!clipInit) InitClip();
+            Vector3 sh = new Vector3(0f, clipShoulderY, 0f);   // původní postavy 0,55
             Vector3 Aim(Vector3 p) => sh + aimRot * (p - sh);
-            Vector3 bowHand = Aim(new Vector3(0.0f, 0.64f, 0.82f));
-            Vector3 atString = bowHand + aimRot * new Vector3(0.16f, -0.02f, -0.4f);   // šíp založený, tětiva lehce napnutá (ruka blíž k pravému rameni)
-            Vector3 anchor = new Vector3(0.06f, 0.74f, 0.14f);          // tětiva u brady (míření nahoru dělá luková ruka a záklon)
+            // kratší paže (nové modely): luk blíž k tělu, ať na něj ruka dosáhne a druhá ruka nejde přes hrudník
+            float reach = Mathf.Clamp((ArmLen(elbowL) + ForeLen(handL)) / 0.61f, 0.6f, 1f);
+            Vector3 bowHand = Aim(new Vector3(0.0f, clipShoulderY + 0.09f, 0.82f * reach));
+            Vector3 atString = bowHand + aimRot * new Vector3(0.16f, -0.02f, -0.4f * reach);   // šíp založený, tětiva lehce napnutá (ruka blíž k pravému rameni)
+            Vector3 anchor = new Vector3(0.06f, clipNeckY - 0.04f, 0.14f + (headR - 0.13f) * 1.3f);   // tětiva u brady (míření nahoru dělá luková ruka a záklon)
             Vector3 follow = anchor + new Vector3(0.14f, 0.02f, -0.12f);
             Vector3 handR = ph == 0 ? atString : ph == 1 ? Vector3.Lerp(atString, anchor, pu) : ph == 2 ? Vector3.Lerp(anchor, follow, pu) : Vector3.Lerp(follow, atString, Mathf.SmoothStep(0f, 1f, pu));
             var guardR = new Key(0f);
@@ -570,11 +576,20 @@ namespace M2
                 }
             // ani jiný loket nepomůže (natažená paže těsně kolem hrudníku): ruka se posune kousek od těla
             Vector3 outDir = new Vector3(Mathf.Sign(shoulder.x) * 0.5f, 0f, target.z >= torsoBox.center.z ? 1f : -1f).normalized;
-            for (int step = 1; step <= 8; step++)
+            for (int step = 1; step <= 16; step++)
             {
-                SolveArmE(shoulder, l1, l2, target + outDir * (step * 0.025f), bestPole, out var q, out var el, out var e2, out var h2);
-                float d = ArmDepth(shoulder, e2, h2);
-                if (d < bestD) { bestD = d; upper = q; elbowDeg = el; if (d <= 0f) return; }
+                // ruka o kus dál od těla (až 40 cm); v každém kroku se znovu zkusí i natočení lokte (v0.22.0: užší ramena nových modelů)
+                var tg = target + outDir * (step * 0.025f);
+                var ax2 = tg - shoulder;
+                for (int ps = 0; ps <= 8; ps++)
+                    for (int sg = -1; sg <= 1; sg += 2)
+                    {
+                        if (ps == 0 && sg > 0) continue;
+                        var p = ps == 0 ? bestPole : Quaternion.AngleAxis(sg * ps * 20f, ax2) * bestPole;
+                        SolveArmE(shoulder, l1, l2, tg, p, out var q, out var el, out var e2, out var h2);
+                        float d = ArmDepth(shoulder, e2, h2);
+                        if (d < bestD) { bestD = d; upper = q; elbowDeg = el; if (d <= 0f) return; }
+                    }
             }
         }
 
@@ -730,14 +745,18 @@ namespace M2
 
         // ---------------------------------------------------------------- objem těla
         Bounds torsoBox; float headR; Vector3 headC; bool clipInit;
+        internal float clipShoulderX = 0.37f, clipShoulderY = 0.55f, clipNeckY = 0.78f, clipHeadK = 1f, clipHeadUp = 0.08f;   // nastaví UseModel
 
         void InitClip()
         {
             clipInit = true;
             // hrudník (bez ramenních chráničů, límce a pláště): boky až ramena, v prostoru trupu
-            torsoBox = new Bounds(new Vector3(0f, 0.345f, 0f), new Vector3(0.46f, 0.63f, 0.28f));
-            headC = head != null ? torso.InverseTransformPoint(head.position) + new Vector3(0, 0.08f, 0) : new Vector3(0, 0.86f, 0);
-            headR = 0.13f;
+            // v0.22.0: podle rozměrů modelu (užší ramena ženy, větší hlava) – u původních modelů vyjde stejný kvádr
+            float halfW = Mathf.Min(0.23f, clipShoulderX * 0.875f);
+            float top = Mathf.Min(0.66f, Mathf.Max(clipShoulderY, clipNeckY - 0.12f));   // u původních modelů krk 0.78 → 0.66
+            torsoBox = new Bounds(new Vector3(0f, (0.03f + top) * 0.5f, 0f), new Vector3(halfW * 2f, top - 0.03f, 0.28f * halfW / 0.23f));
+            headC = head != null ? torso.InverseTransformPoint(head.position) + new Vector3(0, clipHeadUp, 0) : new Vector3(0, 0.86f, 0);
+            headR = 0.13f * clipHeadK;
         }
 
         float Depth(Vector3 world, float radius) => DepthLocal(torso.InverseTransformPoint(world), radius);

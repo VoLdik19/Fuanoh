@@ -6,6 +6,49 @@ namespace M2
     /// <summary>Rychlý vizuální test (-featuretest &lt;složka&gt; -looktest): kůň v klidu a ve cvalu, země na všech mapách.</summary>
     public partial class GameBootstrap
     {
+        /// <summary>v0.22.0: portréty postav vlastní kamerou (4 pohledy, list 4 × 2).</summary>
+        IEnumerator Portraits(string dir, System.Collections.Generic.List<Transform> rigs, string tag)
+        {
+            yield return new WaitForSeconds(0.6f);
+            var cg = new GameObject("PortraitCam"); var cam = cg.AddComponent<Camera>();
+            cam.enabled = false; cam.nearClipPlane = 0.03f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.55f, 0.6f, 0.66f);
+            var lg = new GameObject("PortraitLight").AddComponent<Light>(); lg.type = LightType.Point; lg.range = 6f; lg.intensity = 2.5f;
+            const int W = 512, Hh = 640;
+            var rt = new RenderTexture(W, Hh, 24); cam.targetTexture = rt;
+            var sheet = new Texture2D(W * 4, Hh * 2, TextureFormat.RGB24, false);
+            var tile = new Texture2D(W, Hh, TextureFormat.RGB24, false);
+            string[] views = { "front", "side", "back", "face" };
+            for (int v = 0; v < views.Length; v++)
+            {
+                for (int i = 0; i < rigs.Count; i++)
+                {
+                    var hr = rigs[i].GetComponentInChildren<HumanoidRig>();
+                    var fwd = rigs[i].forward;
+                    var dirV = v == 0 || v == 3 ? fwd : v == 1 ? Quaternion.Euler(0, 70f, 0) * fwd : -fwd;
+                    if (v == 3)
+                    {
+                        var hp = hr.head.position + Vector3.up * 0.12f;
+                        cam.fieldOfView = 24f; cam.transform.position = hp + dirV * 1.1f + Vector3.up * 0.05f; cam.transform.LookAt(hp);
+                    }
+                    else
+                    {
+                        var c = rigs[i].position + Vector3.up * 1.05f;
+                        cam.fieldOfView = 34f; cam.transform.position = c + dirV * 3.6f + Vector3.up * 0.25f; cam.transform.LookAt(c);
+                    }
+                    lg.transform.position = cam.transform.position + Vector3.up * 0.6f;
+                    // ostatní postavy schovat, ať nepřekáží
+                    for (int j = 0; j < rigs.Count; j++) rigs[j].gameObject.SetActive(j == i);
+                    yield return null;
+                    cam.Render();
+                    RenderTexture.active = rt; tile.ReadPixels(new Rect(0, 0, W, Hh), 0, 0); RenderTexture.active = null;
+                    sheet.SetPixels((i / 2) * W, (1 - i % 2) * Hh, W, Hh, tile.GetPixels());
+                }
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, tag + "_" + views[v] + ".png"), sheet.EncodeToPNG());
+            }
+            foreach (var r in rigs) r.gameObject.SetActive(true);
+            cam.targetTexture = null; Destroy(rt); Destroy(cg); Destroy(lg.gameObject); Destroy(sheet); Destroy(tile);
+        }
+
         /// <summary>G2 (v0.14.0): všechna 4 povolání × 2 pohlaví s nejslabší a nejlepší výbavou, zepředu, zezadu a zblízka.</summary>
         IEnumerator GearLineup(string dir, System.Text.StringBuilder log)
         {
@@ -68,6 +111,18 @@ namespace M2
                         yield return Shot(dir, "g1" + job + "_gear_top_job" + job, 0.5f);
                         foreach (var r in rigs) r.position -= pt.right * Vector3.Dot(pt.position - mid, pt.right) + pt.forward * -2.6f;
                     }
+                    // v0.22.0: portréty vlastní kamerou (celá postava a hlava zepředu, z boku a zezadu; s helmou i bez)
+                    foreach (var r in rigs) { r.gameObject.SetActive(true); r.rotation = Quaternion.Euler(0, pt.eulerAngles.y + 180f, 0); }
+                    yield return Portraits(dir, rigs, "p0_helm");
+                    for (int i = 0; i < rigs.Count; i++)
+                    {
+                        int job = i / 2;
+                        var hr = rigs[i].GetComponentInChildren<HumanoidRig>();
+                        int kind = job == DB.JobShaman ? 2 : job == DB.JobNinja ? (i % 2 == 1 ? 4 : 3) : -1;
+                        hr.SetEquipment(Pick(ItemType.Weapon, job, true, kind)?.id, 9, Pick(ItemType.Armor, job, true)?.id, 9, null, Pick(ItemType.Shield, job, true)?.id,
+                                        Pick(ItemType.Shoes, job, true)?.id, Pick(ItemType.Bracelet, job, true)?.id);
+                    }
+                    yield return Portraits(dir, rigs, "p1_nohelm");
                 }
             }
             Destroy(root.gameObject);

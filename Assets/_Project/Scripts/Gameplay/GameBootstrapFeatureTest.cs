@@ -68,6 +68,13 @@ namespace M2
                 Application.Quit();
                 yield break;
             }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-mobtest") >= 0)
+            {
+                yield return MobTest(dir, log);
+                File.WriteAllText(Path.Combine(dir, "log.txt"), log.ToString());
+                Application.Quit();
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shotstest") >= 0)
             {
                 yield return ShotsTest(dir, log);

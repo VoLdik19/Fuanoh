@@ -11,7 +11,7 @@ namespace M2
         public bool dead;
         protected float walkPhase;
         protected float attackT = -1f, attackDur = 0.5f;
-        protected int attackKind;
+        protected int attackKind, attackCount;
         protected float hitT = -1f;
         protected float deadT;
         protected readonly List<Renderer> rends = new List<Renderer>();
@@ -116,6 +116,7 @@ namespace M2
         public virtual void PlayAttack(int kind, float duration)
         {
             attackKind = kind;
+            attackCount++;
             attackDur = Mathf.Max(0.1f, duration);
             attackT = 0f;
         }
@@ -162,6 +163,9 @@ namespace M2
         protected static Material AnimalMat(string n, Color c)
         {
             c.a = 1f;
+            // v0.23.0: pevné barvy z nových modelů (Col_RRGGBB) a svítící (Glow_RRGGBB) – oči, zuby, drápy, nos
+            if ((n.StartsWith("Col_") || n.StartsWith("Glow_")) && ColorUtility.TryParseHtmlString("#" + n.Substring(n.IndexOf('_') + 1, 6), out var hc))
+                return n.StartsWith("Glow_") ? Res.Emissive(hc, 1.6f) : Res.Lit(hc, hc.r + hc.g + hc.b > 2.4f ? 0.45f : 0.1f);
             if (n.StartsWith("Dark")) { var d = c * 0.62f; d.a = 1f; return Res.Lit(d); }
             if (n.StartsWith("Light")) return Res.Lit(Color.Lerp(c, new Color(0.92f, 0.86f, 0.74f), 0.5f));
             if (n.StartsWith("Eye")) return Res.Emissive(new Color(1f, 0.3f, 0.1f), 1.2f);
@@ -219,6 +223,14 @@ namespace M2
     public partial class HumanoidRig : Rig
     {
         public Transform body, torso, head, armL, armR, legL, legR, weaponHolder, shieldHolder, helmet;
+        Transform robeF, robeB;   // v0.23.2: spodek roucha (přední díl sleduje nohu vpředu, zadní nohu vzadu)
+        /// <summary>Natočí díly roucha podle stehen (úhel X: záporný = noha vpředu).</summary>
+        void RobeFollow(float legLX, float legRX, float back = 1f)
+        {
+            if (robeF == null) return;
+            robeF.localRotation = Quaternion.Euler(Mathf.Min(0f, Mathf.Min(legLX, legRX)) * 0.9f, 0, 0);
+            robeB.localRotation = Quaternion.Euler(Mathf.Max(0f, Mathf.Max(legLX, legRX)) * 0.9f * back, 0, 0);
+        }
         /// <summary>Lokty, kolena a levá ruka (dvoudílné končetiny); bowMount = úchyt luku, drží svislou polohu a jen sleduje levou ruku.</summary>
         public Transform elbowL, elbowR, kneeL, kneeR, handL, bowMount;
         bool jointed = true;   // model má předloktí a holeně zvlášť (starší modely ne → lokty a kolena se neohýbají)
@@ -364,12 +376,18 @@ namespace M2
             string[] extra = { "ForeL", "ForeR", "ShinL", "ShinR" };
             foreach (var t in go.GetComponentsInChildren<Transform>(true))
                 if (System.Array.IndexOf(extra, t.name) >= 0 && !found.ContainsKey(t.name)) found[t.name] = t;
+            // v0.23.2: spodek roucha (šaman) – přední a zadní díl s kloubem v kyčlích, sledují nohy
+            foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                if ((t.name == "RobeF" || t.name == "RobeB") && !found.ContainsKey(t.name)) found[t.name] = t;
             bool split = found.ContainsKey("ForeL") && found.ContainsKey("ForeR") && found.ContainsKey("ShinL") && found.ContainsKey("ShinR");
 
             // postava má koukat dopředu (+Z): špičky bot míří dopředu od kyčle
             var leg = found["LegL"];
             var mf = leg.GetComponent<MeshFilter>();
-            if (mf != null && mf.sharedMesh != null &&
+            // v0.22.0: modely se značkami (HelmetBase) mají směr daný exportem – odhad podle stehen u sukní a boků selhával
+            bool marked = false;
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name == "HelmetBase") marked = true;
+            if (!marked && mf != null && mf.sharedMesh != null &&
                 root.InverseTransformPoint(leg.TransformPoint(mf.sharedMesh.bounds.center)).z < root.InverseTransformPoint(leg.position).z)
                 go.transform.localRotation = Quaternion.Euler(0, 180f, 0);
             // levá/pravá podle skutečné polohy (import může zrcadlit osu X)
@@ -380,6 +398,13 @@ namespace M2
             // polohy kloubů v klidu (před přepojením dílů)
             var restPos = new Dictionary<string, Vector3>();
             foreach (var kv in found) restPos[kv.Key] = root.InverseTransformPoint(kv.Value.position);
+            // v0.22.0: značky z Blenderu (prázdné objekty) – úchop zbraně v dlani a okraj helmy
+            var marks = new Dictionary<string, Vector3>();
+            foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                if ((t.name == "HandL" || t.name == "HandR" || t.name == "HelmetBase" || t.name == "HelmetEdge") && !marks.ContainsKey(t.name))
+                    marks[t.name] = root.InverseTransformPoint(t.position);
+            if (marks.ContainsKey("HandL") && marks.ContainsKey("HandR") && marks["HandL"].x > marks["HandR"].x)
+                (marks["HandL"], marks["HandR"]) = (marks["HandR"], marks["HandL"]);
 
             // pryč se starým vzhledem (primitiva, doplňky povolání, předchozí model)
             foreach (var g in modelParts) Discard(g);
@@ -430,14 +455,56 @@ namespace M2
                 var rel = rootRotInv * part.rotation;
                 var ls = part.lossyScale; var rs = root.lossyScale;
                 part.SetParent(pivot, false);
-                part.localPosition = Vector3.zero;
+                // trup: kloub zůstává v boku 0.95 (animace), díl se posune, když má model boky jinde (menší žena)
+                part.localPosition = n == "Torso" ? restPos["Torso"] - hip : Vector3.zero;
                 part.localRotation = rel;
                 part.localScale = new Vector3(ls.x / rs.x, ls.y / rs.y, ls.z / rs.z);
                 modelParts.Add(part.gameObject);
             }
+            // v0.23.2: díly roucha na vlastních kloubech v trupu (výška kyčlí), natáčí je Animate podle nohou
+            if (robeF != null) Discard(robeF.gameObject);
+            if (robeB != null) Discard(robeB.gameObject);
+            robeF = robeB = null;
+            foreach (var rn in new[] { "RobeF", "RobeB" })
+            {
+                if (!found.ContainsKey(rn)) continue;
+                var part = found[rn];
+                var pv = Res.Pivot(rn == "RobeF" ? "robeF" : "robeB", body, restPos[rn] - hip);
+                var rel = rootRotInv * part.rotation;
+                var ls = part.lossyScale; var rs = root.lossyScale;
+                part.SetParent(pv, false);
+                part.localPosition = Vector3.zero;
+                part.localRotation = rel;
+                part.localScale = new Vector3(ls.x / rs.x, ls.y / rs.y, ls.z / rs.z);
+                modelParts.Add(part.gameObject);
+                if (rn == "RobeF") robeF = pv; else robeB = pv;
+            }
             Discard(go);
             // hlava modelu je vyšší než koule z primitiv – helma o kus výš
             helmet.localPosition = new Vector3(0, 0.1f, 0);
+            helmet.localScale = Vector3.one;
+            if (split && marks.ContainsKey("HandL") && marks.ContainsKey("HandR"))
+            {
+                // úchop zbraně přesně ve středu dlaně (modely s jinou délkou paží); štít zůstane na předloktí
+                weaponHolder.localPosition = marks["HandR"] - restPos["ForeR"] + new Vector3(0, 0, 0.02f);
+                handL.localPosition = marks["HandL"] - restPos["ForeL"] + new Vector3(0, 0, 0.02f);
+                if (shieldHolder != null) shieldHolder.localPosition = new Vector3(-0.07f, -0.06f, 0.05f);
+            }
+            if (marks.ContainsKey("HelmetBase") && marks.ContainsKey("HelmetEdge"))
+            {
+                // okraj helmy podle značky, velikost podle šířky hlavy (helmy mají okraj HelmetWidth)
+                float k = Mathf.Max(0.5f, (marks["HelmetEdge"] - marks["HelmetBase"]).magnitude / (HelmetWidth * 0.5f));
+                helmet.localScale = Vector3.one * k;
+                helmet.localPosition = marks["HelmetBase"] - restPos["Head"] - new Vector3(0, HelmetLift * k, 0);
+            }
+            // objem těla pro hlídání průniků paží (SkillAnims.InitClip)
+            clipShoulderX = Mathf.Abs(restPos["ArmL"].x);
+            clipShoulderY = restPos["ArmL"].y - hip.y;
+            clipNeckY = restPos["Head"].y - hip.y;
+            clipHeadK = helmet.localScale.x;
+            // střed hlavy: u modelů se značkou kousek pod okrajem helmy (velká hlava), jinak 8 cm nad krkem
+            clipHeadUp = marks.ContainsKey("HelmetBase") ? (marks["HelmetBase"].y - restPos["Head"].y) * 0.75f : 0.08f;
+            clipInit = false;
             modelPath = path;
             SetArmorColor(armorCol);
             return true;
@@ -1029,6 +1096,7 @@ namespace M2
             body.localRotation = Quaternion.Euler(6f * move01 + horse.saddlePitch * 0.7f, 0, 0);
             legL.localRotation = Quaternion.Euler(RiderLegPitch, 0, -RiderLegSpread);
             legR.localRotation = Quaternion.Euler(RiderLegPitch, 0, RiderLegSpread);
+            RobeFollow(RiderLegPitch, RiderLegPitch);
             if (jointed && kneeL != null) { kneeL.localRotation = Quaternion.Euler(55f, 0, 0); kneeR.localRotation = Quaternion.Euler(55f, 0, 0); }
             if (attackT < 0f)
             {
@@ -1061,17 +1129,21 @@ namespace M2
             }
             float bob = Mathf.Abs(Mathf.Sin(walkPhase)) * 0.06f * move01 + Mathf.Sin(Time.time * 2f) * 0.01f;
             body.localRotation = Quaternion.Euler(move01 * 8f, 0, 0);
-            float sw = Mathf.Sin(walkPhase) * 35f * move01;
+            // v0.23.2: v dlouhém rouchu kratší kroky (o 30 %)
+            float stride = robeF != null ? 0.7f : 1f;
+            float sw = Mathf.Sin(walkPhase) * 35f * move01 * stride;
             float legLX = sw, legRX = -sw;
             // kolena: noha, která jde dozadu a zvedá se, se ohne
-            float kneeLX = 4f + Mathf.Max(0f, Mathf.Sin(walkPhase - 1.1f)) * 60f * move01;
-            float kneeRX = 4f + Mathf.Max(0f, Mathf.Sin(walkPhase + Mathf.PI - 1.1f)) * 60f * move01;
+            float kneeLX = 4f + Mathf.Max(0f, Mathf.Sin(walkPhase - 1.1f)) * 60f * move01 * stride;
+            float kneeRX = 4f + Mathf.Max(0f, Mathf.Sin(walkPhase + Mathf.PI - 1.1f)) * 60f * move01 * stride;
             Quaternion armLRot = Quaternion.Euler(-sw * 0.8f + 10f, 0, -8f);
             // bojový postoj: paže mírně dopředu, předloktí se zbraní míří vpřed
             Quaternion armRRot = Quaternion.Euler(-18f + sw * 0.5f, 0, 10f);
             float elL = -14f - Mathf.Max(0f, sw) * 0.5f, elR = -32f;
             Quaternion torsoRot = Quaternion.identity;
             float lunge = 0f, legLZ = 0f, legRZ = 0f;
+            float spinYaw = 0f;   // otočky: točí se celá postava (tělo i s nohama), ne jen trup
+            skillSpinYaw = 0f;
 
             if (attackT >= 0f && attackKind >= SkillKind)
                 SkillPose(attackT, ref armLRot, ref armRRot, ref elL, ref elR, ref torsoRot, ref lunge, ref bob, ref legLX, ref legRX, ref kneeLX, ref kneeRX, ref legLZ, ref legRZ);
@@ -1145,7 +1217,7 @@ namespace M2
                         armRRot = Quaternion.Euler(-10f, 0, 85f);
                         armLRot = Quaternion.Euler(-10f, 0, -85f);
                         elR = elL = -6f;
-                        torsoRot = Quaternion.Euler(0, Mathf.Lerp(0, -360f, Mathf.SmoothStep(0, 1, t)), 0);
+                        spinYaw = (Mathf.Lerp(0, -360f, Mathf.SmoothStep(0, 1, t)));
                         break;
                     case 0: // šikmý sek zprava doleva před tělem: nápřah vpravo nahoře, sek končí vpředu vlevo (čepel nejde přes trup)
                         {
@@ -1222,7 +1294,7 @@ namespace M2
                         armRRot = Quaternion.Euler(-85f, 0, 75f);
                         armLRot = Quaternion.Euler(-60f, 0, -70f);
                         elR = -10f; elL = -20f;
-                        torsoRot = Quaternion.Euler(0, Mathf.Lerp(0, -360f, Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - 0.15f) / 0.7f))), 0);
+                        spinYaw = (Mathf.Lerp(0, -360f, Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - 0.15f) / 0.7f))));
                         bob += Mathf.Sin(Mathf.Clamp01((t - 0.1f) / 0.8f) * Mathf.PI) * 0.2f;
                         kneeLX += 30f * step; kneeRX += 30f * step;
                         break;
@@ -1257,7 +1329,7 @@ namespace M2
                         armRRot = Quaternion.Euler(-90f, 0, 80f);
                         elR = -8f;
                         armLRot = Quaternion.Euler(-20f, 0, -60f);
-                        torsoRot = Quaternion.Euler(0, Mathf.Lerp(0, -360f, Mathf.SmoothStep(0, 1, t)), 0);
+                        spinYaw = (Mathf.Lerp(0, -360f, Mathf.SmoothStep(0, 1, t)));
                         break;
                 }
             }
@@ -1280,6 +1352,15 @@ namespace M2
             }
             legL.localRotation = Quaternion.Euler(legLX, 0, legLZ);
             legR.localRotation = Quaternion.Euler(legRX, 0, legRZ);
+            RobeFollow(legLX, legRX);
+            if (skillSpinYaw != 0f) spinYaw = skillSpinYaw;
+            if (spinYaw != 0f && attackT >= 0f)
+            {
+                // celá postava se otočí kolem své osy; trup jen o kousek předbíhá boky, ať to vypadá živě
+                float lead = -20f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(attackT));
+                body.localRotation = Quaternion.Euler(0, spinYaw - lead, 0) * body.localRotation;
+                torsoRot = Quaternion.Euler(0, lead, 0) * torsoRot;
+            }
             if (hitT >= 0f) torsoRot *= Quaternion.Euler(-17f * Mathf.Sin(hitT * Mathf.PI), 0, 0);
             float k = 1f - Mathf.Exp(-dt * 25f);
             bool atk = attackT >= 0f;
@@ -1341,6 +1422,10 @@ namespace M2
         public Transform neck;
         public Transform[] shins = new Transform[4];
         bool isHorse;
+        // v0.23.0: nová zvířata – posun těla (move), čelist, styl útoku podle druhu
+        public Transform mover, jaw;
+        bool isBeast;
+        RigJobs.Style style;
         float seed, gait, move, nextToss = 4f, tossT = -1f, swatT = -1f, nextSwat = 3f;
         /// <summary>Zvednutí a náklon hřbetu koně (m, stupně) – jezdec se houpe s ním.</summary>
         public float saddleBob, saddlePitch;
@@ -1392,7 +1477,7 @@ namespace M2
             tail.localRotation = Quaternion.Euler(-35f * move + Mathf.Sin(t * 11f) * 6f * move, Mathf.Sin(t * 1.1f) * 8f * (1f - move) + swat + Mathf.Sin(t * 7f) * 10f * move, 0);
         }
 
-        public static QuadrupedRig Build(Transform parent, ModelKind kind, Color c, float scale)
+        public static QuadrupedRig Build(Transform parent, ModelKind kind, Color c, float scale, string model = null)
         {
             var root = new GameObject("Quadruped").transform;
             root.SetParent(parent, false);
@@ -1416,7 +1501,33 @@ namespace M2
                     return rig;
                 }
             }
-            // model z Blenderu (Resources/Models/Animals/<druh>.fbx), jinak náhradní zvíře z primitiv
+            // v0.23.0: zvíře s krkem, čelistí a dvoudílnými nohami (Tools/blender/mobs/beasts.py)
+            var bp = PartsFromModel(root, model ?? "Models/Animals/" + kind.ToString().ToLower(), c, "Body", "Neck", "Head", "Jaw", "Tail", "Leg0", "Leg1", "Leg2", "Leg3", "Shin0", "Shin1", "Shin2", "Shin3");
+            if (bp != null)
+            {
+                rig.mover = new GameObject("move").transform; rig.mover.SetParent(root, false);
+                rig.body = bp["Body"]; rig.body.SetParent(rig.mover, true);
+                rig.neck = bp["Neck"]; rig.neck.SetParent(rig.body, true);
+                rig.head = bp["Head"]; rig.head.SetParent(rig.neck, true);
+                rig.jaw = bp["Jaw"]; rig.jaw.SetParent(rig.head, true);
+                rig.tail = bp["Tail"]; rig.tail.SetParent(rig.body, true);
+                for (int i = 0; i < 4; i++)
+                {
+                    rig.legs[i] = bp["Leg" + i]; rig.shins[i] = bp["Shin" + i];
+                    rig.legs[i].SetParent(rig.body, true);       // nohy jsou pod tělem – medvěd se zvedne na zadní, tygr skočí i s tlapami
+                    rig.shins[i].SetParent(rig.legs[i], true);
+                }
+                // přední/zadní a levá/pravá podle skutečné polohy (import může zrcadlit osy)
+                System.Array.Sort(rig.legs, (a, b) => { float za = root.InverseTransformPoint(a.position).z, zb = root.InverseTransformPoint(b.position).z; return Mathf.Abs(za - zb) > 0.05f ? zb.CompareTo(za) : root.InverseTransformPoint(a.position).x.CompareTo(root.InverseTransformPoint(b.position).x); });
+                for (int i = 0; i < 4; i++) rig.shins[i] = rig.legs[i].GetChild(rig.legs[i].childCount - 1);
+                rig.legLen = root.InverseTransformPoint(rig.legs[0].position).y;
+                rig.isBeast = true;
+                rig.seed = Random.value * 100f;
+                rig.style = kind == ModelKind.Boar ? RigJobs.Style.Charge : kind == ModelKind.Bear ? RigJobs.Style.Bear : kind == ModelKind.Tiger ? RigJobs.Style.Pounce : RigJobs.Style.Bite;
+                rig.CollectRenderers();
+                return rig;
+            }
+            // starší model z Blenderu (Resources/Models/Animals/<druh>.fbx), jinak náhradní zvíře z primitiv
             var parts = PartsFromModel(root, "Models/Animals/" + kind.ToString().ToLower(), c, "Body", "Head", "Tail", "Leg0", "Leg1", "Leg2", "Leg3");
             if (parts != null)
             {
@@ -1475,6 +1586,24 @@ namespace M2
         protected override void Animate(float dt)
         {
             // v0.17.0 (O2): póza se počítá v Burst jobu (RigJobs) – tady jen vstupy
+            if (isBeast && RigJobs.Enabled)
+            {
+                if (RigJobs.Has(this) || RigJobs.Register(this, (transform, RigJobs.Kind.QRoot, legLen), (mover, RigJobs.Kind.BMove, 0f), (body, RigJobs.Kind.BBody, 0f),
+                        (neck, RigJobs.Kind.BNeck, 0f), (head, RigJobs.Kind.BHead, 0f), (jaw, RigJobs.Kind.BJaw, 0f), (tail, RigJobs.Kind.BTail, 0f),
+                        (legs[0], RigJobs.Kind.BLeg, 0f), (legs[1], RigJobs.Kind.BLeg, 1f), (legs[2], RigJobs.Kind.BLeg, 2f), (legs[3], RigJobs.Kind.BLeg, 3f),
+                        (shins[0], RigJobs.Kind.BShin, 0f), (shins[1], RigJobs.Kind.BShin, 1f), (shins[2], RigJobs.Kind.BShin, 2f), (shins[3], RigJobs.Kind.BShin, 3f)))
+                { RigJobs.Submit(this, walkPhase, move01, attackT, hitT, deadT, dead, (byte)style, attackKind, attackCount, seed); return; }
+            }
+            if (isBeast)
+            {
+                // záloha bez jobů (RigJobs vypnuté): jen chůze a smrt
+                transform.localRotation = dead ? Quaternion.Euler(0, 0, 90f * Mathf.Clamp01(deadT * 3f)) : Quaternion.identity;
+                transform.localPosition = dead ? new Vector3(0, legLen * 0.6f * Mathf.Clamp01(deadT * 3f), 0) : Vector3.zero;
+                float s = Mathf.Sin(walkPhase * 1.3f) * 30f * move01;
+                legs[0].localRotation = legs[3].localRotation = Quaternion.Euler(s, 0, 0);
+                legs[1].localRotation = legs[2].localRotation = Quaternion.Euler(-s, 0, 0);
+                return;
+            }
             if (!isHorse && RigJobs.Enabled)
             {
                 if (bodyBaseY < 0f && !dead) bodyBaseY = body.localPosition.y;
@@ -1570,7 +1699,7 @@ namespace M2
             // v0.17.0 (O2): póza v Burst jobu (RigJobs)
             if (RigJobs.Enabled && (RigJobs.Has(this) || RigJobs.Register(this, (body, RigJobs.Kind.ABody, bodyBaseY),
                     (legL, RigJobs.Kind.ALegL, 0f), (legR, RigJobs.Kind.ALegR, 0f), (armL, RigJobs.Kind.AArmL, 0f), (armR, RigJobs.Kind.AArmR, 0f))))
-            { RigJobs.Submit(this, walkPhase, move01, attackT, hitT, deadT, dead); return; }
+            { RigJobs.Submit(this, walkPhase, move01, attackT, hitT, deadT, dead, 0, attackKind, attackCount, 0f); return; }
             if (dead)
             {
                 float f = Mathf.Clamp01(deadT * 2f);

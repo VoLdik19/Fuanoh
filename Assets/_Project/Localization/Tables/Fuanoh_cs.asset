@@ -3632,6 +3632,2446 @@ MonoBehaviour:
     m_Localized: "LTM = koupit (Shift = 10\xD7), p\u0159et\xE1hni p\u0159edm\u011Bt sem = prodat"
     m_Metadata:
       m_Items: []
+  - m_Id: 3033159913431040
+    m_Localized: "Siln\xFD proti kamen\u016Fm Fuanoh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956992
+    m_Localized: "Pou\u017Eij a vyber dovednost na \xFArovni 10 a\u017E S9: zv\xFD\u0161\xED ji o 1 (10 \u2192 S1 \u2026 S9 \u2192 S10)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956993
+    m_Localized: "Pou\u017Eij a vyber dovednost na \xFArovni S10 a\u017E G5: zv\xFD\u0161\xED ji o 1 (S10 \u2192 G1 \u2026 G5 \u2192 G6)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956994
+    m_Localized: "Kapitola 3 \u2013 P\xE1n Nevrethu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956995
+    m_Localized: "Kapitola 4 \u2013 Klany Sodenu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956996
+    m_Localized: "P\u0159i\u0161el si pro n\u011B mu\u017E s kost\u011Bnou maskou. Kost\u011Bn\xFD klan! A Teleport\xE9r tady v Sodenu \u0159\xEDk\xE1, \u017Ee ruda putuje je\u0161t\u011B d\xE1l, za hory. Zajdi za n\xEDm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956997
+    m_Localized: "Mlha \u0159\xEDdne. Jen\u017Ee zat\xEDmco jsi bojoval v ka\u0148onu, dostali se k hradb\xE1m or\u010D\xED zv\u011Bdov\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956998
+    m_Localized: "V\xE1le\u010Dn\xEDci padli, ale n\xE1\u010Deln\xEDk je po\u0159\xE1d ve v\xFD\u0161in\xE1ch. Ne\u017E na n\u011Bj p\u016Fjde\u0161, zajdi za Zbrojmistrem, ptal se na kameny z \xFAdol\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956999
+    m_Localized: "N\xE1\u010Deln\xEDk padl! U n\u011Bj jsi na\u0161el smlouvu s orky \u2013 klan jim prod\xE1val rudu za zlato. Str\xE1\u017Ece br\xE1ny v Reece mus\xED v\u011Bd\u011Bt, \u017Ee se orkov\xE9 chystaj\xED k v\xE1lce."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957000
+    m_Localized: "Nevreth je otev\u0159en\xFD a Teleport\xE9r t\u011B tam po\u0161le. Sestup do hlubin a rozhl\xE9dni se, co tam dole je."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957001
+    m_Localized: "Kameny p\u0159estaly padat... Cel\xE1 Reeka ti d\u011Bkuje. Od dne\u0161n\xEDho dne jsi Hrdina Reeky. A tahle zbra\u0148 pat\u0159\xED tob\u011B. Str\xE1\u017Ece br\xE1ny ale sly\u0161el, \u017Ee st\u0159epy, kter\xE9 u\u017E spadly, n\u011Bkdo skupuje."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957002
+    m_Localized: "Tak\u017Ee je to pravda. Cel\xE9 \xFAdol\xED pat\u0159\xED ork\u016Fm a ti se modl\xED k n\u011B\u010Demu v chr\xE1mu. Str\xE1\u017Ece Sodenu ale \u0159\xEDk\xE1, \u017Ee nejd\u0159\xEDv mus\xEDme zastavit klany, kter\xE9 jim rudu dod\xE1vaj\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957003
+    m_Localized: "Dojdi do \xDAdol\xED ork\u016F (Teleport\xE9r, Lv 30+)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957004
+    m_Localized: "Zv\u011Bdov\xE9 se st\xE1hli. Te\u010F Kost\u011Bn\xFD klan \u2013 to on ork\u016Fm prod\xE1v\xE1 rudu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957005
+    m_Localized: "Bez kamen\u016F jim zbran\u011B praskaj\xED. Tady m\xE1\u0161 n\u011Bco z m\xE9 d\xEDlny. A te\u010F za Str\xE1\u017Ecem Sodenu \u2013 je \u010Das na n\xE1\u010Deln\xEDka."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151296
+    m_Localized: "P\u0159edh\u016F\u0159\xED chr\xE1mu je tich\xE9. Te\u010F odnes kl\xED\u010D ke Sta\u0159ence \u2013 ona v\xED, co je za tou pe\u010Det\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151297
+    m_Localized: "V\xEDtej na okraji \xDAdol\xED Puertono. Tady jsou orkov\xE9 nejslab\u0161\xED, sm\u011Brem k chr\xE1mu uprost\u0159ed s\xEDl\xED. Mohu t\u011B p\u0159en\xE9st do vesnic nebo k dal\u0161\xEDm t\xE1bo\u0159i\u0161t\xEDm v \xFAdol\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151298
+    m_Localized: "Mohu t\u011B p\u0159en\xE9st do jin\xE9 vesnice \u0159\xED\u0161e, do \xDAdol\xED Puertono (od levelu 30), nebo dol\u016F do Podzem\xED Nevreth (od levelu 20). Kam si p\u0159eje\u0161 cestovat?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151299
+    m_Localized: "\xDAdol\xED Puertono (od Lv 30)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151300
+    m_Localized: "Do: \xDAdol\xED Puertono (Lv 30+)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151301
+    m_Localized: "Do \xDAdol\xED Puertono t\u011B pust\xEDm a\u017E od levelu 30. Orkov\xE9 tam nikoho ne\u0161et\u0159\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151302
+    m_Localized: "Jsi na okraji \xFAdol\xED, tady jsou orkov\xE9 nejslab\u0161\xED. Nejsiln\u011Bj\u0161\xED jsou uprost\u0159ed u chr\xE1mu. Dal\u0161\xED Teleport\xE9\u0159i stoj\xED na severu, v\xFDchod\u011B a z\xE1pad\u011B."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151303
+    m_Localized: ", Knih mistrovstv\xED: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151304
+    m_Localized: "Obsidi\xE1nov\xFD me\u010D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151305
+    m_Localized: "Me\u010D pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151306
+    m_Localized: "Runov\xFD v\u011Bj\xED\u0159"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151307
+    m_Localized: "Zvonek pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151308
+    m_Localized: "Obsidi\xE1nov\xE1 d\xFDka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151309
+    m_Localized: "D\xFDka pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151310
+    m_Localized: "Obsidi\xE1nov\xFD luk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151311
+    m_Localized: "Luk pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151312
+    m_Localized: "Obsidi\xE1nov\xE1 zbroj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151313
+    m_Localized: "Zbroj pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151314
+    m_Localized: "Runov\xE1 helma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151315
+    m_Localized: "Chr\xE1mov\xFD \u0161t\xEDt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151316
+    m_Localized: "Runov\xE9 boty"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151317
+    m_Localized: "Zlat\xFD n\xE1ramek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151318
+    m_Localized: "Zlat\xFD n\xE1hrdeln\xEDk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151319
+    m_Localized: "Zlat\xE9 n\xE1u\u0161nice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151320
+    m_Localized: "Kniha mistrovstv\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151321
+    m_Localized: "Pou\u017Eij a vyber dovednost na \xFArovni G6 a\u017E P2: zv\xFD\u0161\xED ji o 1 (G6 \u2192 P1 \u2026 P2 \u2192 P3)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151322
+    m_Localized: "Str\xE1\u017Ece sp\xE1leni\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151323
+    m_Localized: "St\u0159elec sp\xE1leni\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151324
+    m_Localized: "Or\u010D\xED pusto\u0161itel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151325
+    m_Localized: "Chr\xE1mov\xFD akolyta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151326
+    m_Localized: "Or\u010D\xED kn\u011Bz chr\xE1mu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151327
+    m_Localized: "Kamenn\xFD str\xE1\u017Ece"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151328
+    m_Localized: "Prastar\xFD str\xE1\u017Ece"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151329
+    m_Localized: "Runov\xFD dozorce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151330
+    m_Localized: "Plamenn\xFD kn\u011Bz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151331
+    m_Localized: "Obsidi\xE1nov\xFD kolos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151332
+    m_Localized: "Chr\xE1mov\xFD \u017Enec"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151333
+    m_Localized: "Kharzul, str\xE1\u017Ece pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151334
+    m_Localized: "Fuanoh Sp\xE1leni\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151335
+    m_Localized: "Fuanoh Chr\xE1mu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151336
+    m_Localized: "Truhla pat\u0159\xED t\u011Bm, kdo byli u Kharzulova p\xE1du."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151337
+    m_Localized: "Otev\u0159el jsi Kharzulovu truhlu:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151338
+    m_Localized: " \u2013 padl jsi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151339
+    m_Localized: "Pe\u010De\u0165 chr\xE1mu Puertono se rozz\xE1\u0159ila rud\u011B \u2013 te\u010F t\u011B pust\xED dovnit\u0159 (od Lv 50)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151340
+    m_Localized: "Z\xEDskal jsi titul: Str\xE1\u017Ece pe\u010Deti!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151341
+    m_Localized: "Pe\u010De\u0165 chr\xE1mu pulzuje rud\xFDm sv\u011Btlem. Vstup do kruhu u schod\u016F t\u011B vt\xE1hne dovnit\u0159."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151342
+    m_Localized: "Kapitola 6 \u2013 Zape\u010Det\u011Bn\xFD chr\xE1m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151343
+    m_Localized: "Druh\xE1 polovina kl\xED\u010De"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151344
+    m_Localized: "Ten kl\xED\u010D od Gorthaka je jen polovina. Druhou nos\xED Str\xE1\u017Eci sp\xE1leni\u0161t\u011B \u2013 orkov\xE9, kte\u0159\xED hl\xEDdaj\xED Popelavou pl\xE1\u0148 na severoz\xE1padn\xEDm okraji \xFAdol\xED. P\xE1l\xED tam kosti a modl\xED se k chr\xE1mu. Zabij 25 z nich a hledej u nich kus \u010Dern\xE9 rudy se stejn\xFDm znakem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151345
+    m_Localized: "Tohle je ona \u2013 druh\xE1 polovina! Kdy\u017E je p\u0159ilo\u017E\xEDm k sob\u011B, znak se rozz\xE1\u0159\xED\u2026 a p\xE1l\xED. Kov\xE1\u0159 v Sodenu v\xED, jak ty dv\u011B poloviny spojit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151346
+    m_Localized: "Zabij 25 Str\xE1\u017Ec\u016F sp\xE1leni\u0161t\u011B (Popelav\xE1 pl\xE1\u0148, SZ okraj \xFAdol\xED)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151347
+    m_Localized: "\u017D\xE1r sp\xE1leni\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151348
+    m_Localized: "Poloviny kl\xED\u010De spoj\xEDm jen v \u017E\xE1ru kamene Fuanoh. Na Popelav\xE9 pl\xE1ni stoj\xED Fuanohy Sp\xE1leni\u0161t\u011B \u2013 zni\u010D dva a p\u0159ines mi jejich st\u0159epy, roz\u017Ehav\xEDm je ve v\xFDhni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151349
+    m_Localized: "Kl\xED\u010D je cel\xFD. Pod\xEDvej se na ten znak \u2013 to nen\xED or\u010D\xED p\xEDsmo. Je star\u0161\xED ne\u017E orkov\xE9\u2026 Ne\u017E ho pou\u017Eije\u0161, Teleport\xE9r v Reece chce, abys vy\u010Distil p\u0159edh\u016F\u0159\xED chr\xE1mu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151350
+    m_Localized: "Zni\u010D 2 Fuanohy Sp\xE1leni\u0161t\u011B (Popelav\xE1 pl\xE1\u0148)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151351
+    m_Localized: "Otev\u0159en\xED pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151352
+    m_Localized: "Ten znak je jm\xE9no: Kharzul. Str\xE1\u017Ece, kter\xE9ho orkov\xE9 do chr\xE1mu zav\u0159eli, proto\u017Ee ho nedok\xE1zali zab\xEDt. Pe\u010De\u0165 nedr\u017E\xED orky venku \u2013 dr\u017E\xED jeho uvnit\u0159. Dojdi s kl\xED\u010Dem k br\xE1n\u011B chr\xE1mu a pak to oznam Teleport\xE9rovi na okraji \xFAdol\xED. A\u017E pe\u010De\u0165 povol\xED, bude\u0161 prvn\xED, kdo vstoup\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151353
+    m_Localized: "Kl\xED\u010D zapadl a pe\u010De\u0165 se rozz\xE1\u0159ila rud\u011B\u2026 Sly\u0161\xED\u0161 to? Kroky. Kamenn\xE9. Pe\u010De\u0165 t\u011B te\u010F pust\xED dovnit\u0159 \u2013 vstoup\xED\u0161 rud\xFDm kruhem u schod\u016F. Bu\u010F opatrn\xFD, chr\xE1m m\xE1 t\u0159i patra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151354
+    m_Localized: "Dojdi k br\xE1n\u011B chr\xE1mu Puertono a promluv si s Teleport\xE9rem v \xFAdol\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151355
+    m_Localized: "Kamenn\xED str\xE1\u017Eci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151356
+    m_Localized: "S\xEDn\u011B str\xE1\u017E\xED v prvn\xEDm pat\u0159e hl\xEDdaj\xED kamenn\xED str\xE1\u017Eci. Nejsou \u017Eiv\xED \u2013 dr\u017E\xED je runy, kter\xE9 Kharzulovi kn\u011B\u017E\xED vyryli. Rozbij 25 Kamenn\xFDch str\xE1\u017Ec\u016F a uvid\xED\u0161, kam runy vedou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151357
+    m_Localized: "Runy z jejich hrud\xED vedou dol\u016F, do past\xED ve druh\xE9m pat\u0159e. Kharzul tam ukryl k\xE1men Fuanoh, ze kter\xE9ho bere s\xEDlu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151358
+    m_Localized: "Zabij 25 Kamenn\xFDch str\xE1\u017Ec\u016F (Chr\xE1m \u2013 S\xEDn\u011B str\xE1\u017E\xED)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151359
+    m_Localized: "Srdce past\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151360
+    m_Localized: "Ve druh\xE9m pat\u0159e chr\xE1mu jsou padaj\xEDc\xED kameny a ohniv\xE9 trysky \u2013 d\xEDvej se na zna\u010Dky na zemi. Za zam\u010Den\xFDmi dve\u0159mi (otev\u0159ou je dv\u011B p\xE1ky nar\xE1z) stoj\xED Fuanoh Chr\xE1mu, Kharzulovo srdce. Zni\u010D ho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151361
+    m_Localized: "Fuanoh Chr\xE1mu se rozpadl a Kharzul za\u0159val tak, \u017Ee se zat\u0159\xE1sly hradby Sodenu. Te\u010F je slab\u0161\xED ne\u017E kdykoli p\u0159edt\xEDm. Je \u010Das."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151362
+    m_Localized: "Zni\u010D Fuanoh Chr\xE1mu (Chr\xE1m \u2013 S\xED\u0148 Fuanohu, 2. patro)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151363
+    m_Localized: "Str\xE1\u017Ece pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151364
+    m_Localized: "Kharzul \u010Dek\xE1 ve Svatyni pe\u010Deti pod druh\xFDm patrem. A\u017E ho zran\xED\u0161, probud\xED str\xE1\u017Ece a rozp\xE1l\xED podlahu \u2013 a nakonec bude cht\xEDt strhnout cel\xFD chr\xE1m s sebou. Necho\u010F s\xE1m. A vra\u0165 se."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151365
+    m_Localized: "Vr\xE1til ses\u2026 a Kharzul ne. Pe\u010De\u0165 u\u017E nikoho nedr\u017E\xED, proto\u017Ee u\u017E nen\xED koho dr\u017Eet. Od dne\u0161n\xEDho dne jsi Str\xE1\u017Ece pe\u010Deti. Tohle pat\u0159\xED tob\u011B."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151366
+    m_Localized: "Poraz Kharzula, str\xE1\u017Ece pe\u010Deti (Chr\xE1m \u2013 Svatyn\u011B pe\u010Deti)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151367
+    m_Localized: "vstup do Zape\u010Det\u011Bn\xE9ho chr\xE1mu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151368
+    m_Localized: "titul Str\xE1\u017Ece pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151369
+    m_Localized: "Zape\u010Det\u011Bn\xFD chr\xE1m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151370
+    m_Localized: . patro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151371
+    m_Localized: "Ob\u011B p\xE1ky jsou p\u0159epnut\xE9 \u2013 kamenn\xE9 dve\u0159e se se sk\u0159\xEDpotem otev\xEDraj\xED!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151372
+    m_Localized: "Pe\u010De\u0165 chr\xE1mu dr\u017E\xED. Polovina kl\xED\u010De nesta\u010D\xED \u2013 nejd\u0159\xEDv spl\u0148 \xFAkoly kapitoly 6 (Sta\u0159enka v Reece)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151373
+    m_Localized: "Pe\u010De\u0165 t\u011B odhodila. Do chr\xE1mu se d\xE1 vstoupit a\u017E od levelu 50."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151374
+    m_Localized: "Svatyn\u011B je zav\u0159en\xE1, Kharzul se znovu probouz\xED. Zkus to za "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151375
+    m_Localized: "Vstoupil jsi do Zape\u010Det\u011Bn\xE9ho chr\xE1mu. S\xEDn\u011B str\xE1\u017E\xED \u2013 1. patro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151376
+    m_Localized: "V\xFDchod do \xDAdol\xED ork\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151377
+    m_Localized: "Dol\u016F: Pasti (2. patro)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151378
+    m_Localized: "Sestoupil jsi do 2. patra \u2013 Pasti. D\xE1vej pozor na zna\u010Dky na zemi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151379
+    m_Localized: "Nahoru: S\xEDn\u011B str\xE1\u017E\xED (1. patro)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151380
+    m_Localized: "Vr\xE1til ses do 1. patra \u2013 S\xEDn\u011B str\xE1\u017E\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151381
+    m_Localized: "Dol\u016F: Svatyn\u011B pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151382
+    m_Localized: "Sestoupil jsi do Svatyn\u011B pe\u010Deti. Kharzul \u010Dek\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151383
+    m_Localized: 'Nahoru: Pasti (2. patro)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151384
+    m_Localized: "Vr\xE1til ses do 2. patra \u2013 Pasti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151385
+    m_Localized: "Kharzul: \u201EStr\xE1\u017Eci, vsta\u0148te!\u201C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151386
+    m_Localized: "Kharzul: \u201EPe\u010De\u0165 se l\xE1me\u2026 cel\xFD chr\xE1m se z\u0159\xEDt\xED s v\xE1mi!\u201C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151387
+    m_Localized: "\xDAder Kharzula"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151388
+    m_Localized: "L\xE1va"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151389
+    m_Localized: "Ohe\u0148"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151390
+    m_Localized: "Kharzul padl! U olt\xE1\u0159e se objevila truhla s odm\u011Bnou. Svatyn\u011B se znovu otev\u0159e za 30 minut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151391
+    m_Localized: "Padaj\xEDc\xED k\xE1men"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151392
+    m_Localized: "Dve\u0159e u\u017E jsou otev\u0159en\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151393
+    m_Localized: "P\xE1ka p\u0159epnuta! Druhou p\xE1ku mus\xED spolubojovn\xEDk p\u0159epnout sou\u010Dasn\u011B (do 2 s)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151394
+    m_Localized: "P\xE1ka p\u0159epnuta! Rychle k druh\xE9 p\xE1ce \u2013 vydr\u017E\xED jen p\xE1r sekund."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151395
+    m_Localized: "Popelav\xE1 pl\xE1\u0148"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151396
+    m_Localized: "Chodba akolyt\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151397
+    m_Localized: "S\xED\u0148 kn\u011B\u017E\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151398
+    m_Localized: "Kn\u011B\u017Esk\xE1 chodba"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151399
+    m_Localized: "Velk\xE1 s\xED\u0148"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151400
+    m_Localized: "Schodi\u0161t\u011B do hlubin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151401
+    m_Localized: Podesta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151402
+    m_Localized: "Chodba padaj\xEDc\xEDch kamen\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151403
+    m_Localized: "Str\xE1\u017En\xED s\xED\u0148"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151404
+    m_Localized: "Ohniv\xE1 chodba"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151405
+    m_Localized: "S\xED\u0148 p\xE1k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151406
+    m_Localized: "Zam\u010Den\xE1 chodba"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151407
+    m_Localized: "S\xED\u0148 Fuanohu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151408
+    m_Localized: "Chodba plamen\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151409
+    m_Localized: "Schodi\u0161t\u011B do svatyn\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151410
+    m_Localized: "P\u0159eds\xED\u0148 svatyn\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151411
+    m_Localized: Chodba ke svatyni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151412
+    m_Localized: "Svatyn\u011B pe\u010Deti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151413
+    m_Localized: "Ji\u017En\xED t\xE1bo\u0159i\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151414
+    m_Localized: "Severn\xED t\xE1bo\u0159i\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151415
+    m_Localized: "V\xFDchodn\xED t\xE1bo\u0159i\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151416
+    m_Localized: "Z\xE1padn\xED t\xE1bo\u0159i\u0161t\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151417
+    m_Localized: "jemn\xFD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151418
+    m_Localized: "v\xFDrazn\xFD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151419
+    m_Localized: "(jin\xE1 mapa)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151420
+    m_Localized: Zvuk a hra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151421
+    m_Localized: Grafika
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151422
+    m_Localized: "Dal\u0161\xED c\xEDl s\xE1m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151423
+    m_Localized: "Kdy\u017E padne c\xEDl ozna\u010Den\xFD lev\xFDm klikem, za\xFAto\u010D\xED\u0161 na nejbli\u017E\u0161\xED monstrum, kter\xE9 t\u011B napad\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151424
+    m_Localized: Kvalita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151425
+    m_Localized: "Vyhlazov\xE1n\xED hran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151426
+    m_Localized: "Bloom (z\xE1\u0159e)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151427
+    m_Localized: "Jemn\xE9 st\xEDny v roz\xEDch a pod p\u0159edm\u011Bty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151428
+    m_Localized: "Barvy, vin\u011Btace; bez nich se vypne i bloom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151429
+    m_Localized: "Elix\xEDr Hbitosti vyprchal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151430
+    m_Localized: "Elix\xEDr Pohyblivosti vyprchal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151431
+    m_Localized: "Elix\xEDr Hbitosti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151432
+    m_Localized: "Elix\xEDr Pohyblivosti"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151433
+    m_Localized: na
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151434
+    m_Localized: " odm\xEDtl obchod."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151435
+    m_Localized: " prob\u011Bhl."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151436
+    m_Localized: " pr\xE1v\u011B obchoduje s n\u011Bk\xFDm jin\xFDm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151437
+    m_Localized: ' s tebou chce obchodovat.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151438
+    m_Localized: " za\u010Dal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151439
+    m_Localized: " zru\u0161il obchod."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151440
+    m_Localized: "<b>Chat:</b> Enter (p\u0159\xEDkazy /help, /pos, /save, /online)\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151441
+    m_Localized: "<b>Gamepad:</b> lev\xE1 p\xE1\u010Dka = ch\u016Fze, prav\xE1 = kamera (s RT zoom), A = \xFAtok, B = sebrat,\n  X/Y/LB/RB = sloty 1\u20134 (s LT F1\u2013F4), Start = menu, Select = invent\xE1\u0159, R3 = k\u016F\u0148\n\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151442
+    m_Localized: "<b>Obchod:</b> PTM na hr\xE1\u010De \u2192 Obchodovat, v invent\xE1\u0159i PTM = nab\xEDdnout p\u0159edm\u011Bt\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151443
+    m_Localized: "Barvy pro barvoslep\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151444
+    m_Localized: "B\u011Bhem souboje se obchodovat ned\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151445
+    m_Localized: "Druh\xFD hr\xE1\u010D potvrdil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151446
+    m_Localized: "Druh\xFD hr\xE1\u010D se odpojil, obchod byl zru\u0161en."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151447
+    m_Localized: "Hr\xE1\u010D je moc daleko (max. 10 m)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151448
+    m_Localized: "Nem\xE1\u0161 tolik lun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151449
+    m_Localized: "Nem\xE1\u0161 v invent\xE1\u0159i m\xEDsto na p\u0159edm\u011Bty druh\xE9ho hr\xE1\u010De."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151450
+    m_Localized: "N\xE1vrat do menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151451
+    m_Localized: "Obchod byl zru\u0161en."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151452
+    m_Localized: "Obchod nelze za\u010D\xEDt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151453
+    m_Localized: "Obchod s hr\xE1\u010Dem "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151454
+    m_Localized: Obchodovat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151455
+    m_Localized: "Okno obchodu je pln\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151456
+    m_Localized: "PTM = nab\xEDdnout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151457
+    m_Localized: "PTM v invent\xE1\u0159i = nab\xEDdnout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151458
+    m_Localized: Potvrdit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151459
+    m_Localized: "P\u0159\xEDstupnost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151460
+    m_Localized: "U\u017E obchoduje\u0161."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151461
+    m_Localized: "Velikost UI a p\xEDsma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151462
+    m_Localized: "Vzd\xE1lili jste se od sebe, obchod byl zru\u0161en."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151463
+    m_Localized: "V\xFDm\u011Bna za "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151464
+    m_Localized: "Za\u010Dal souboj, obchod byl zru\u0161en."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151465
+    m_Localized: "\u010Cek\xE1 se na druh\xE9ho hr\xE1\u010De\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151466
+    m_Localized: "\u017D\xE1dost o obchod odesl\xE1na: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151467
+    m_Localized: " = zav\u0159\xEDt mapu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151468
+    m_Localized: "<b>Kamera:</b> prav\xE9 tla\u010D\xEDtko + my\u0161, kole\u010Dko nebo {0}/{1} = zoom, {2}/{3} = oto\u010Dit, {4}/{5} = n\xE1klon\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151469
+    m_Localized: "<b>Kl\xE1vesy</b> si m\u016F\u017Ee\u0161 zm\u011Bnit v Menu \u2192 Nastaven\xED \u2192 Ovl\xE1d\xE1n\xED.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151470
+    m_Localized: "<b>K\u016F\u0148:</b> {0} nebo PTM na St\u0159\xEDbrnou medaili. <b>Parta a souboj:</b> PTM na hr\xE1\u010De\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151471
+    m_Localized: "<b>Okna:</b> {0} = invent\xE1\u0159, {1} = postava, {2} = dovednosti, {3} = \xFAkoly, {4} = mapa, {5} = tato n\xE1pov\u011Bda, {6} = panel v\xFDkonu, Esc = menu\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151472
+    m_Localized: "<b>Pohyb:</b> {0} (podle kamery) nebo klik / dr\u017Een\xED lev\xE9ho tla\u010D\xEDtka my\u0161i\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151473
+    m_Localized: "<b>Rychl\xE9 sloty:</b> {0} (PTM na slot = pou\u017E\xEDt, Shift+PTM nebo p\u0159eta\u017Een\xED mimo li\u0161tu = vypr\xE1zdnit)\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151474
+    m_Localized: "<b>Sebrat p\u0159edm\u011Bt:</b> {0} nebo ~ (nebo klik na p\u0159edm\u011Bt)\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151475
+    m_Localized: "<b>{0}</b> (dr\u017Eet) = jm\xE9na v\u0161ech postav a monster v okol\xED\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151476
+    m_Localized: "<b>\xDAtok:</b> {0} (dr\u017Een\xEDm combo 4 \xFAder\u016F) nebo klik na monstrum\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151477
+    m_Localized: "\u2022 \xDAkoly d\xE1vaj\xED NPC s <b>!</b> nad hlavou, <b>?</b> = odevzdat \xFAkol. P\u0159ehled \xFAkol\u016F: {0}.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151478
+    m_Localized: "Ch\u016Fze doleva"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151479
+    m_Localized: "Ch\u016Fze doprava"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151480
+    m_Localized: "Ch\u016Fze dop\u0159edu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151481
+    m_Localized: "Ch\u016Fze dozadu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151482
+    m_Localized: "Doup\u011B bosse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151483
+    m_Localized: "Gamepad m\xE1 pevn\xE9 rozlo\u017Een\xED (viz n\xE1pov\u011Bda)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151484
+    m_Localized: "Jm\xE9na v okol\xED (dr\u017Eet)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151485
+    m_Localized: Kamera doleva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151486
+    m_Localized: Kamera doprava
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151487
+    m_Localized: "Klikni na kl\xE1vesu a stiskni novou (i s Ctrl, Shift nebo Alt). Esc = zru\u0161it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151488
+    m_Localized: "Kl\xE1vesu m\u011Bla akce \u201E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151489
+    m_Localized: "\u201C, ta te\u010F \u017E\xE1dnou nem\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151490
+    m_Localized: "Lev\xFD Alt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151491
+    m_Localized: "Lev\xFD Ctrl"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151492
+    m_Localized: "Lev\xFD Shift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151493
+    m_Localized: "Prav\xFD Alt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151494
+    m_Localized: "Prav\xFD Ctrl"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151495
+    m_Localized: "Prav\xFD Shift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151496
+    m_Localized: Mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151497
+    m_Localized: "Mezern\xEDk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151498
+    m_Localized: Nasednout / sesednout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151499
+    m_Localized: "N\xE1klon dol\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151500
+    m_Localized: "N\xE1klon nahoru"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151501
+    m_Localized: "N\xE1pov\u011Bda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151502
+    m_Localized: "Odd\xE1lit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151503
+    m_Localized: "P\u0159ibl\xED\u017Eit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151504
+    m_Localized: "Panel v\xFDkonu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151505
+    m_Localized: "Rychl\xFD slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151506
+    m_Localized: "Sebrat p\u0159edm\u011Bt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151507
+    m_Localized: "Stiskni kl\xE1vesu\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151508
+    m_Localized: "V\xFDchoz\xED kl\xE1vesy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151509
+    m_Localized: "\xDAtok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151510
+    m_Localized: "Nelze zalo\u017Eit m\xEDstnost: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151511
+    m_Localized: "M\xEDstnost p\u0159es internet, k\xF3d: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151512
+    m_Localized: "relay neodpov\xEDd\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151513
+    m_Localized: "Spojen\xED s relay p\u0159eru\u0161eno, obnovuji m\xEDstnost "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151514
+    m_Localized: "Spojen\xED s relay obnoveno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151515
+    m_Localized: "M\xEDstnost zanikla \u2013 spojen\xED s relay serverem se nepoda\u0159ilo obnovit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151516
+    m_Localized: "P\u0159ipojeno do m\xEDstnosti "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151517
+    m_Localized: "K\xF3d m\xEDstnosti m\xE1 6 znak\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151518
+    m_Localized: "Nelze se p\u0159ipojit k relay serveru: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151519
+    m_Localized: ' byl vyhozen: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151520
+    m_Localized: "Spojen\xED p\u0159eru\u0161eno, obnovuji\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151521
+    m_Localized: "Spojen\xED obnoveno, \u010Dek\xE1m na server\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151522
+    m_Localized: "Spojen\xED se serverem se nepoda\u0159ilo obnovit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151523
+    m_Localized: "K\xF3d m\xEDstnosti: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151524
+    m_Localized: "Kop\xEDrovat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151525
+    m_Localized: "K\xF3d m\xEDstnosti zkop\xEDrov\xE1n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151526
+    m_Localized: "Hostitel ztratil spojen\xED, \u010Dek\xE1m\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151527
+    m_Localized: "Obnovuji spojen\xED\u2026 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151528
+    m_Localized: "zahlcen\xED zpr\xE1vami"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151529
+    m_Localized: "podez\u0159en\xED na podv\xE1d\u011Bn\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151530
+    m_Localized: " ztratil spojen\xED, \u010Dek\xE1 se na jeho n\xE1vrat\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151531
+    m_Localized: " se vr\xE1til do hry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151532
+    m_Localized: "Hostitel ztratil spojen\xED, \u010Dek\xE1m na jeho n\xE1vrat\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151533
+    m_Localized: "Hostitel je zp\u011Bt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151534
+    m_Localized: "P\u0159ipojeno (spojen\xED obnoveno)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151535
+    m_Localized: "Spojen\xED obnoveno \u2013 v\xEDtej zp\u011Bt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151536
+    m_Localized: "relay odm\xEDtl spojen\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151537
+    m_Localized: "Hostitel t\u011B odpojil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151538
+    m_Localized: "Relay odm\xEDtl p\u0159evzet\xED m\xEDstnosti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151539
+    m_Localized: "M\xEDstnost s t\xEDmto k\xF3dem neexistuje."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151540
+    m_Localized: "Hostitel m\xE1 jinou verzi hry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151541
+    m_Localized: "Hostitel m\xEDstnost opustil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151542
+    m_Localized: "P\u0159\xEDli\u0161 velk\xE1 zpr\xE1va."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151543
+    m_Localized: "Relay je pln\xFD nebo bylo moc pokus\u016F, zkus to za chv\xEDli."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151544
+    m_Localized: "Spojen\xED bylo zahlcen\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151545
+    m_Localized: "Spojen\xED s relay serverem bylo p\u0159eru\u0161eno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151546
+    m_Localized: "P\u0159es internet (k\xF3d m\xEDstnosti)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151547
+    m_Localized: Hostovat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151548
+    m_Localized: "K\xF3d:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151549
+    m_Localized: "P\u0159ipojit se k\xF3dem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151550
+    m_Localized: "Hostitel p\u0159es internet (k\xF3d dostane\u0161 po startu)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151551
+    m_Localized: "P\u0159ipojen\xED do m\xEDstnosti "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151552
+    m_Localized: "Po\u0161li kamar\xE1d\u016Fm k\xF3d "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151553
+    m_Localized: " \u2013 p\u0159ipoj\xED se v menu p\u0159es \u201EP\u0159ipojit se k\xF3dem\u201C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151554
+    m_Localized: "P\u0159\xE1tel\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151555
+    m_Localized: "Soukrom\xE9 zpr\xE1vy funguj\xED jen ve h\u0159e v\xEDce hr\xE1\u010D\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151556
+    m_Localized: "Hr\xE1\u010D "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151557
+    m_Localized: " nen\xED ve h\u0159e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151558
+    m_Localized: '[Od '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151559
+    m_Localized: '[Pro '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151560
+    m_Localized: "P\u0159\xEDkazy: /help, /pos, /save, /online, /w jm\xE9no text (soukrom\xE1 zpr\xE1va), /r text (odpov\u011B\u010F), /pritel jm\xE9no"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151561
+    m_Localized: "Pou\u017Eit\xED: /w jm\xE9no text"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151562
+    m_Localized: "Zat\xEDm ti nikdo nepsal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151563
+    m_Localized: "Pou\u017Eit\xED: /r text"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151564
+    m_Localized: "S\xE1m sebe do p\u0159\xE1tel p\u0159idat nejde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151565
+    m_Localized: " u\u017E je mezi p\u0159\xE1teli."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151566
+    m_Localized: "Seznam p\u0159\xE1tel je pln\xFD (50)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151567
+    m_Localized: "P\u0159id\xE1n do p\u0159\xE1tel: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151568
+    m_Localized: "Odebr\xE1n z p\u0159\xE1tel: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151569
+    m_Localized: "P\u0159\xEDtel "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151570
+    m_Localized: ' je online.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151571
+    m_Localized: " ode\u0161el ze hry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151572
+    m_Localized: "P\u0159idat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151573
+    m_Localized: Napsat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151574
+    m_Localized: Odebrat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151575
+    m_Localized: "Zat\xEDm nikdo. P\u0159idej jm\xE9no naho\u0159e nebo prav\xFDm tla\u010D\xEDtkem na hr\xE1\u010De \u2192 P\u0159idat do p\u0159\xE1tel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151576
+    m_Localized: "Soukrom\xE1 zpr\xE1va: /w jm\xE9no text, odpov\u011B\u010F: /r text"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151577
+    m_Localized: "Napsat zpr\xE1vu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151578
+    m_Localized: "P\u0159idat do p\u0159\xE1tel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151579
+    m_Localized: "S\xED\u0165: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151580
+    m_Localized: " (komprese \u2212"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151581
+    m_Localized: "Ve\u0159ejn\xE1 hra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151582
+    m_Localized: "Ve\u0159ejn\xE9 hry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151583
+    m_Localized: "Na\u010D\xEDt\xE1m\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151584
+    m_Localized: "Relay server nedostupn\xFD: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151585
+    m_Localized: "\u017D\xE1dn\xE1 ve\u0159ejn\xE1 hra neb\u011B\u017E\xED. Zalo\u017E ji p\u0159es Hostovat + Ve\u0159ejn\xE1 hra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151586
+    m_Localized: Obnovit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151587
+    m_Localized: "Hr\xE1\u010Di: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151588
+    m_Localized: Plno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151589
+    m_Localized: "P\u0159ipojit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151590
+    m_Localized: "Zvuky prost\u0159ed\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151591
+    m_Localized: "Hra b\u011B\u017Eela pomalu ("
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151592
+    m_Localized: " ms na sn\xEDmek), kvalita grafiky sn\xED\u017Eena na: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151593
+    m_Localized: ". Zm\u011Bn\xED\u0161 ji v Nastaven\xED \u2192 Grafika."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151594
+    m_Localized: "Nov\xFD level!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151595
+    m_Localized: "Dos\xE1hl jsi levelu "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151596
+    m_Localized: "P\u0159edm\u011Bt je zam\u010Den\xFD (Ctrl + PTM odemkne)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151597
+    m_Localized: 'Kapitola '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151598
+    m_Localized: " dokon\u010Dena"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151599
+    m_Localized: "Nov\xE1 dovednost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151600
+    m_Localized: "P\u0159edm\u011Bt zam\u010Den: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151601
+    m_Localized: "P\u0159edm\u011Bt odem\u010Den: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151602
+    m_Localized: "Nem\xE1\u0161 \u017E\xE1dn\xFD odpad k prodeji."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151603
+    m_Localized: "Prod\xE1n odpad: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151604
+    m_Localized: ' ks za '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151605
+    m_Localized: Koupit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151606
+    m_Localized: "LTM = koupit (Shift = po\u010Det kus\u016F), p\u0159et\xE1hni p\u0159edm\u011Bt sem = prodat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151607
+    m_Localized: "\u017D\xE1dn\xFD odpad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151608
+    m_Localized: 'Opravdu? '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151609
+    m_Localized: Prodat odpad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151610
+    m_Localized: "V\xFDbava bez vylep\u0161en\xED a bonus\u016F, kterou nem\u016F\u017Ee\u0161 nosit nebo je o 15+ level\u016F slab\u0161\xED. Zam\u010Den\xE9 p\u0159edm\u011Bty (Ctrl + PTM) se neprodaj\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151611
+    m_Localized: "Kamera se nat\xE1\u010D\xED za postavou"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151612
+    m_Localized: "V\xEDtej ve Fuanoh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151613
+    m_Localized: "Klik na zem = ch\u016Fze, klik na monstrum = \xFAtok. \xDAkol m\xE1\u0161 vlevo naho\u0159e a zlat\xE1 \u0161ipka ukazuje k c\xEDli. Cel\xE9 ovl\xE1d\xE1n\xED: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151614
+    m_Localized: Padl jsi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151615
+    m_Localized: "P\u0159i\u0161el jsi o 2 % zku\u0161enost\xED pot\u0159ebn\xFDch na dal\u0161\xED level. O\u017Eivit se m\u016F\u017Ee\u0161 tady, nebo ve vesnici. Siln\u011Bj\u0161\xED v\xFDbavu ti vylep\u0161\xED kov\xE1\u0159."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151616
+    m_Localized: "P\u0159et\xE1hni p\u0159edm\u011Bt do okna kov\xE1\u0159e. Vylep\u0161en\xED stoj\xED luny a m\u016F\u017Ee se nepov\xE9st \u2013 Svitek ochrany zajist\xED, \u017Ee se p\u0159edm\u011Bt nezni\u010D\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151617
+    m_Localized: "Dovednostn\xED bod"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151618
+    m_Localized: "M\xE1\u0161 voln\xFD bod. Otev\u0159i Dovednosti ("
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151619
+    m_Localized: ") a klikni na + u dovednosti. Dovednost pak p\u0159et\xE1hni na spodn\xED li\u0161tu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151620
+    m_Localized: "Podzem\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151621
+    m_Localized: "Monstra tu jsou siln\u011Bj\u0161\xED a \xFAto\u010D\xED ve skupin\xE1ch. Jdi v part\u011B, nebo si vezmi dost lektvar\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151622
+    m_Localized: "P\u0159edm\u011Bt s bonusy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151623
+    m_Localized: "Bonusy p\u0159edm\u011Btu uvid\xED\u0161 po najet\xED my\u0161\xED. Ctrl + prav\xE9 tla\u010D\xEDtko p\u0159edm\u011Bt zamkne, aby ses ho omylem nezbavil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151624
+    m_Localized: Lektvary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151625
+    m_Localized: "P\u0159et\xE1hni lektvar z invent\xE1\u0159e na spodn\xED li\u0161tu a pij ho kl\xE1vesou "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151626
+    m_Localized: "Pln\xFD invent\xE1\u0159"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151627
+    m_Localized: "Nepot\u0159ebnou v\xFDbavu prod\xE1\u0161 u obchodn\xEDka tla\u010D\xEDtkem Prodat odpad. Ostatn\xED si m\u016F\u017Ee\u0161 ulo\u017Eit u Skladn\xEDka."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151628
+    m_Localized: "K\u016F\u0148"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151629
+    m_Localized: "Na kon\u011B nasedne\u0161 a sesedne\u0161 kl\xE1vesou "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151630
+    m_Localized: ". Na koni b\u011B\u017E\xED\u0161 rychleji, p\u0159i \xFAtoku sesedne\u0161 s\xE1m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151631
+    m_Localized: "Ko\u0159ist"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151632
+    m_Localized: "Klikni na p\u0159edm\u011Bt na zemi, nebo stiskni "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151633
+    m_Localized: " a sebere\u0161 nejbli\u017E\u0161\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151634
+    m_Localized: "Rozum\xEDm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151635
+    m_Localized: Vypnout tipy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151636
+    m_Localized: "\u0160ipka k c\xEDli \xFAkolu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151637
+    m_Localized: "Tipy v pravou chv\xEDli"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151638
+    m_Localized: " truhla \u010Dek\xE1 v sluji."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151639
+    m_Localized: ' truhla'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151640
+    m_Localized: "5 % \u017Eivot\u016F, kr\xE1tk\xE1 ochrana, 40% \u0161ance na ztr\xE1tu kousku EXP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151641
+    m_Localized: "Bez ztr\xE1ty EXP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151642
+    m_Localized: "Bronzov\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151643
+    m_Localized: "Do Dol\u016F \u010Cern\xE9 rudy t\u011B pust\xEDm a\u017E od levelu 35."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151644
+    m_Localized: "Do: Doly \u010Cern\xE9 rudy (prob\xEDh\xE1 v\xFDprava)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151645
+    m_Localized: "Do: Doly \u010Cern\xE9 rudy (\u010Dasovka)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151646
+    m_Localized: "Doly \u010Cern\xE9 rudy  "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151647
+    m_Localized: "Doly \u010Cern\xE9 rudy (od Lv 35)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151648
+    m_Localized: "Doly \u010Cern\xE9 rudy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151649
+    m_Localized: "Dozorce dol\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151650
+    m_Localized: 'Hotovo za '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151651
+    m_Localized: 'Hrudar padl za '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151652
+    m_Localized: "Hrudar, p\xE1n \u010Cern\xE9 rudy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151653
+    m_Localized: "Kop\xE1\u010D Kost\u011Bn\xE9ho klanu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151654
+    m_Localized: "Ochrana po o\u017Eiven\xED skon\u010Dila."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151655
+    m_Localized: "Otev\u0159el jsi truhlu z dol\u016F ("
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151656
+    m_Localized: "O\u017Eiven\xED ve vesnici nic nestoj\xED. O\u017Eiven\xED na m\xEDst\u011B t\u011B vr\xE1t\xED s 5 % \u017Eivot\u016F a m\u016F\u017Ee vz\xEDt kousek EXP z kuli\u010Dky, kter\xE1 se pr\xE1v\u011B pln\xED. Siln\u011Bj\u0161\xED v\xFDbavu ti vylep\u0161\xED kov\xE1\u0159."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151657
+    m_Localized: "O\u017Eiven\xED zde t\u011B st\xE1lo "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151658
+    m_Localized: "P\u0159ipojil ses k prob\xEDhaj\xEDc\xED v\xFDprav\u011B v Dolech \u010Cern\xE9 rudy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151659
+    m_Localized: "Rudn\xFD golem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151660
+    m_Localized: "Sestoupil jsi do Dol\u016F \u010Cern\xE9 rudy. Hrudar \u010Dek\xE1 na konci \u0161tol \u2013 m\xE1\u0161 15 minut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151661
+    m_Localized: "St\u0159\xEDbrn\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151662
+    m_Localized: "Truhla pat\u0159\xED t\u011Bm, kdo byli u Hrudarova p\xE1du."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151663
+    m_Localized: "V dolech se je\u0161t\u011B ukl\xEDz\xED po minul\xE9 v\xFDprav\u011B. Zkus to za "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151664
+    m_Localized: "Vrha\u010D z dol\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151665
+    m_Localized: "Vr\xE1til ses z dol\u016F do Sodenu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151666
+    m_Localized: "V\xFDchod do Sodenu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151667
+    m_Localized: "V\xFDprava za\u010Dala! Dob\u011Bhni k Hrudarovi do 15 minut. \u010C\xEDm rychleji, t\xEDm lep\u0161\xED truhla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151668
+    m_Localized: "Zlat\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151669
+    m_Localized: "\u010Cas vypr\u0161el"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151670
+    m_Localized: "\u010Cas vypr\u0161el. Hrudar zavalil \u0161toly \u2013 doly t\u011B vyhod\xED ven."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151671
+    m_Localized: "Vstupn\xED \u0161tola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151672
+    m_Localized: "P\u0159\xEDstupov\xE1 \u0161tola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151673
+    m_Localized: "Rozcest\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151674
+    m_Localized: "Kolejov\xE1 \u0161tola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151675
+    m_Localized: "Rudn\xE1 jeskyn\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151676
+    m_Localized: "\u0160achta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151677
+    m_Localized: "Tav\xEDrna"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151678
+    m_Localized: "Z\xE1padn\xED \u0161tola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151679
+    m_Localized: Hrudarova sluj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151680
+    m_Localized: Ano, vstoupit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151681
+    m_Localized: "Chce\u0161 vstoupit?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151682
+    m_Localized: Ne, sbohem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151683
+    m_Localized: Krypta Nevrethu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151684
+    m_Localized: "Str\xE1\u017Ece dol\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151685
+    m_Localized: "Str\xE1\u017Ece podzem\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151686
+    m_Localized: "Vstup do Dol\u016F \u010Cern\xE9 rudy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151687
+    m_Localized: "V\xFDchod z dol\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151688
+    m_Localized: "V\xFDchod z podzem\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151689
+    m_Localized: "Vr\xE1til ses z dol\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151690
+    m_Localized: "Dojdi do Podzem\xED Nevreth (Str\xE1\u017Ece podzem\xED v Sodenu)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151691
+    m_Localized: "Mohu t\u011B p\u0159en\xE9st do jin\xE9 vesnice \u0159\xED\u0161e nebo do \xDAdol\xED Puertono (od levelu 30). Do podzem\xED t\u011B pust\xED str\xE1\u017Eci u vchod\u016F. Kam si p\u0159eje\u0161 cestovat?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151692
+    m_Localized: "Nevreth je otev\u0159en\xFD. Vchod je krypta u br\xE1ny do Reeky na jihu Sodenu, hl\xEDd\xE1 ji Str\xE1\u017Ece podzem\xED. Sestup do hlubin a rozhl\xE9dni se, co tam dole je."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151693
+    m_Localized: "Pod n\xE1mi le\u017E\xED Nevreth, star\xE9 v\u011Bzen\xED. Pe\u010De\u0165 ho zav\xEDrala a te\u010F je otev\u0159en\xFD. Str\xE1\u017Ece podzem\xED u krypty v Sodenu, kousek od br\xE1ny do Reeky, t\u011B tam pust\xED. Bu\u010F opatrn\xFD."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151694
+    m_Localized: "Tahle krypta vede do Podzem\xED Nevreth, star\xE9ho v\u011Bzen\xED pod \u0159\xED\u0161\xED. V chodb\xE1ch \u010D\xEDhaj\xED st\xEDnov\xED vlci, str\xE1\u017Eci, lu\u010Di\u0161tn\xEDci a kamenn\xED drti\u010Di. V tr\u016Fnn\xED s\xEDni \u010Dek\xE1 Morvak, p\xE1n Nevrethu.\n\nVstup je od levelu 20 a jen pro ty, kdo v\u011Bd\xED, co le\u017E\xED pod n\xE1mi (\xFAkol \u201ECo je pod n\xE1mi\u201C). Kdo je u Morvakova p\xE1du, dostane truhlu s odm\u011Bnou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151695
+    m_Localized: "Za mnou jsou Doly \u010Cern\xE9 rudy. Kost\u011Bn\xFD klan tam dole t\u011B\u017E\xED rudu pro orky a hl\xEDdaj\xED ho kop\xE1\u010Di, vrha\u010Di, rudn\xED golemi a dozorci. Na konci \u0161tol sed\xED jejich p\xE1n Hrudar.\n\nVstup je od levelu 35. Jakmile vstoup\xED\u0161, m\xE1\u0161 15 minut, abys Hrudara porazil. \u010C\xEDm rychleji, t\xEDm lep\u0161\xED truhla: zlat\xE1 do 7 minut, st\u0159\xEDbrn\xE1 do 10, bronzov\xE1 do 15. Nejl\xE9pe jdi s partou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151696
+    m_Localized: "\n\nV dolech pr\xE1v\u011B prob\xEDh\xE1 v\xFDprava \u2013 m\u016F\u017Ee\u0161 se k n\xED p\u0159ipojit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151697
+    m_Localized: "Str\xE1\u017Ece podzem\xED u krypty v Sodenu t\u011B te\u010F pust\xED do Podzem\xED Nevreth."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151698
+    m_Localized: "Jednook\xFD Grar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151699
+    m_Localized: "Popelav\xFD Vargas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151700
+    m_Localized: "Krvav\xFD Ugrash"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151701
+    m_Localized: "Sb\u011Br p\u0159eru\u0161il \xFAtok."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151702
+    m_Localized: "Nov\xFD vedlej\u0161\xED \xFAkol \u201E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151703
+    m_Localized: "Stepn\xED vl\u010D\xE1ci napadaj\xED i za b\xEDl\xE9ho dne. Vypadaj\xED vyd\u011B\u0161en\u011B, jako by p\u0159ed n\u011B\u010D\xEDm ut\xEDkali. Zbav n\xE1s 12 z nich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151704
+    m_Localized: "Dvan\xE1ct vlk\u016F a ani jeden neutekl. Sta\u0159enka cht\u011Bla s n\u011Bk\xFDm mluvit o kamenech, co padaj\xED z nebe. Zajdi za n\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151705
+    m_Localized: "Zabij 12 Stepn\xEDch vl\u010D\xE1k\u016F (Okol\xED vesnice)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151706
+    m_Localized: "Na pl\xE1n\xEDch za okru\u017En\xED cestou se objevili mraziv\xED vl\u010D\xE1ci a s nimi v\u0161echno, co p\u0159ed mrazem ut\xEDk\xE1. V\u0161ude, kde \u0161lapou, z\u016Fst\xE1v\xE1 jinovatka. Vy\u010Disti Vl\u010D\xED pl\xE1n\u011B \u2013 po\u010D\xEDt\xE1 se ka\u017Ed\xE9 monstrum, kter\xE9 tam zabije\u0161."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151707
+    m_Localized: "Zabij 35 nep\u0159\xE1tel v p\xE1smu Vl\u010D\xED pl\xE1n\u011B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151708
+    m_Localized: "Kameny padaj\xED \u010D\xEDm d\xE1l \u010Dast\u011Bji. Zni\u010D t\u0159i z nich. A\u017E se rozpadnou, d\xEDvej se, kam se st\xE1\u010D\xED jejich kou\u0159."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151709
+    m_Localized: "Zni\u010D 3 kameny Fuanoh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151710
+    m_Localized: "Na Vl\u010D\xEDch pl\xE1n\xEDch se potuluje obrovsk\xFD vlk s jedn\xEDm okem. Lovci mu \u0159\xEDkaj\xED Grar. Kde se objev\xED, tam sme\u010Dky p\u0159est\xE1vaj\xED ut\xEDkat a za\u010Dnou \xFAto\u010Dit. Najdi ho a poraz ho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151711
+    m_Localized: "Grar padl a sme\u010Dky se rozprchly. Cesta do hor ale vede p\u0159es Medv\u011Bd\xED lesy a tam je to hor\u0161\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151712
+    m_Localized: "Poraz Jednook\xE9ho Grara (Vl\u010D\xED pl\xE1n\u011B)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151713
+    m_Localized: "Lesn\xED bruml\xE1ci, rud\xED kanci a \u0161ed\xED vlci p\u0159epadaj\xED ka\u017Ed\xE9ho, kdo jde po cest\u011B do hor. Vy\u010Disti Medv\u011Bd\xED lesy, a\u0165 se d\xE1 proj\xEDt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151714
+    m_Localized: "Cesta je voln\xE1. Sta\u0159enka t\u011B sh\xE1n\xED \u2013 pot\u0159ebuje n\u011Bco z lesa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151715
+    m_Localized: "Zabij 40 nep\u0159\xE1tel v p\xE1smu Medv\u011Bd\xED lesy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151716
+    m_Localized: "Mate\u0159\xEDdou\u0161ka z lesa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151717
+    m_Localized: "Kou\u0159 z rozbit\xFDch kamen\u016F otr\xE1vil studnu. Pom\u016F\u017Ee jen mate\u0159\xEDdou\u0161ka, kter\xE1 roste v Medv\u011Bd\xEDch les\xEDch \u2013 sv\xEDt\xED slab\u011B do zelena, nep\u0159ehl\xE9dne\u0161 ji. Natrhej mi 8 trs\u016F. Dej pozor, p\u0159i trh\xE1n\xED t\u011B monstra vyru\u0161\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151718
+    m_Localized: "Voda je zase \u010Dist\xE1. Mistr dovednost\xED se po tob\u011B sh\xE1n\u011Bl, pr\xFD v\xED n\u011Bco o p\xE1novi sme\u010Dky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151719
+    m_Localized: "Natrhej 8 trs\u016F mate\u0159\xEDdou\u0161ky (Medv\u011Bd\xED lesy)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151720
+    m_Localized: "U pe\u010Deti se usadili voj\xE1ci, kte\u0159\xED ji m\u011Bli hl\xEDdat. Te\u010F ji hl\xEDdaj\xED p\u0159ed n\xE1mi. Zabij 15 Str\xE1\u017Ec\u016F Zlomen\xE9 pe\u010Deti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151721
+    m_Localized: "Zabij 15 Str\xE1\u017Ec\u016F Zlomen\xE9 pe\u010Deti (Tyg\u0159\xED hory)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151722
+    m_Localized: "Chodby Nevrethu hl\xEDdaj\xED sta\u0159\xED v\u011Bzni, st\xEDnov\xED vlci a drti\u010Di, kte\u0159\xED slou\u017E\xED sv\xE9mu p\xE1novi. Projdi podzem\xEDm a zabij 20 z nich \u2013 na jeden pr\u016Fchod to sta\u010D\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151723
+    m_Localized: "V\u011Bzni \u0159\xEDkali jm\xE9no sv\xE9ho p\xE1na? Morvak... Ten, kdo p\u0159ivol\xE1v\xE1 kameny. Je v tr\u016Fnn\xED s\xEDni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151724
+    m_Localized: "Zabij 20 nep\u0159\xE1tel v Podzem\xED Nevreth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151725
+    m_Localized: "Klan Rud\xFDch tes\xE1k\u016F sb\xEDr\xE1 st\u0159epy kamen\u016F a prod\xE1v\xE1 je. Zabij 15 jejich pobud\u016F, a\u0165 vid\xED, \u017Ee Soden se ned\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151726
+    m_Localized: "Zabij 15 Pobud\u016F Rud\xFDch tes\xE1k\u016F (Soden)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151727
+    m_Localized: "Ze st\u0159epu Fuanohu Popela um\xEDm vytavit \u010Cernou rudu, nejtvrd\u0161\xED kov, jak\xFD zn\xE1m. Zni\u010D 2 Fuanohy Popela a j\xE1 ti ukuju zbra\u0148."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151728
+    m_Localized: "Zni\u010D 2 Fuanohy Popela (Soden)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151729
+    m_Localized: "Mlha v ka\u0148onu je kou\u0159 z p\xE1len\xED st\u0159ep\u016F. Hl\xEDdaj\xED ji bojovn\xEDci a lu\u010Di\u0161tn\xEDci Popelav\xE9 mlhy i gener\xE1lov\xE9 Rud\xFDch tes\xE1k\u016F. Vy\u010Disti Ka\u0148on Popelav\xE9 mlhy \u2013 po\u010D\xEDt\xE1 se ka\u017Ed\xFD, koho tam zabije\u0161."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151730
+    m_Localized: "Mlha \u0159\xEDdne. Kupkyn\u011B t\u011B ale sh\xE1n\xED \u2013 v ka\u0148onu j\xED uv\xEDzla karavana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151731
+    m_Localized: "Zabij 45 nep\u0159\xE1tel v p\xE1smu Ka\u0148on Popelav\xE9 mlhy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151732
+    m_Localized: "Ztracen\xE1 karavana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151733
+    m_Localized: "Moje karavana s lektvary se v mlze ztratila a vozkov\xE9 utekli. Bedny se z\xE1sobami z\u016Fstaly rozh\xE1zen\xE9 po Ka\u0148onu Popelav\xE9 mlhy. Najdi mi jich 6 \u2013 pozn\xE1\u0161 je podle modr\xE9 plachty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151734
+    m_Localized: "Z\xE1soby jsou zp\xE1tky! Mezi bednami byl or\u010D\xED \u0161\xEDp\u2026 Str\xE1\u017Ece Sodenu \u0159\xEDk\xE1, \u017Ee se k hradb\xE1m dostali or\u010D\xED zv\u011Bdov\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151735
+    m_Localized: "Najdi 6 beden se z\xE1sobami (Ka\u0148on Popelav\xE9 mlhy)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151736
+    m_Localized: "Or\u010D\xED zv\u011Bdov\xE9, prakovn\xEDci a v\xE1le\u010Dn\xEDci u\u017E chod\xED a\u017E k na\u0161im hradb\xE1m. Na okraji \xFAdol\xED jich je plno. Vy\u010Disti Okraj \xFAdol\xED, a\u0165 nev\u011Bd\xED, kde stoj\xEDme."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151737
+    m_Localized: "Zabij 45 nep\u0159\xE1tel v p\xE1smu Okraj \xFAdol\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151738
+    m_Localized: "Kost\u011Bn\xFD klan skupuje rudu a stav\xED z n\xED n\u011Bco ve v\xFD\u0161in\xE1ch. Zabij 15 jeho v\xE1le\u010Dn\xEDk\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151739
+    m_Localized: "Zabij 15 V\xE1le\u010Dn\xEDk\u016F Kost\u011Bn\xE9ho klanu (Soden)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151740
+    m_Localized: "Orkov\xE9 kovaj\xED zbran\u011B u kamen\u016F Fuanoh \u2013 kov je pak tvrd\u0161\xED. Zni\u010D 2 Fuanohy V\xE1lky na okraji \xFAdol\xED, a\u0165 nemaj\xED kde kovat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151741
+    m_Localized: "Bez kamen\u016F jim zbran\u011B praskaj\xED. Tady m\xE1\u0161 n\u011Bco z m\xE9 d\xEDlny. Kov\xE1\u0159 ale zjistil, odkud klan bere rudu \u2013 zajdi za n\xEDm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151742
+    m_Localized: "Zni\u010D 2 Fuanohy V\xE1lky (Okraj \xFAdol\xED)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151743
+    m_Localized: "Doly Kost\u011Bn\xE9ho klanu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151744
+    m_Localized: "Kost\u011Bn\xFD klan rudu jen nekupuje \u2013 s\xE1m ji t\u011B\u017E\xED v Dolech \u010Cern\xE9 rudy. Vchod je \u0161tola na severov\xFDchod\u011B \xDAdol\xED Puertono, hl\xEDd\xE1 ho Str\xE1\u017Ece dol\u016F. Sestup dol\u016F a zabij 20 kop\xE1\u010D\u016F, vrha\u010D\u016F, golem\u016F nebo dozorc\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151745
+    m_Localized: "Doly utichly a ruda p\u0159estane t\xE9ct k ork\u016Fm. Te\u010F za Str\xE1\u017Ecem Sodenu \u2013 je \u010Das na n\xE1\u010Deln\xEDka."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151746
+    m_Localized: "Zabij 20 nep\u0159\xE1tel v Dolech \u010Cern\xE9 rudy (Str\xE1\u017Ece dol\u016F v Puertonu)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151747
+    m_Localized: "Or\u010D\xED lovci st\u0159\xEDlej\xED z Totemov\xE9 rokle na ka\u017Ed\xE9ho, kdo jde k chr\xE1mu. Zabij jich 15."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151748
+    m_Localized: "Zabij 15 Or\u010D\xEDch lovc\u016F (Totemov\xE1 rokle)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151749
+    m_Localized: "\u0160amani z rokle sb\xEDraj\xED kou\u0159 z rozbit\xFDch kamen\u016F do totem\u016F a berserk\u0159i je hl\xEDdaj\xED. Vy\u010Disti Totemovou rokli, ne\u017E toho kou\u0159e nasb\xEDraj\xED dost."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151750
+    m_Localized: "Zabij 45 nep\u0159\xE1tel v p\xE1smu Totemov\xE1 rokle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151751
+    m_Localized: "Fuanohy Krve a Zk\xE1zy d\xE1vaj\xED ork\u016Fm s\xEDlu. Zni\u010D 3 kameny v \xFAdol\xED \u2013 jak\xE9koli, hlavn\u011B a\u0165 jich ubude."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151752
+    m_Localized: "C\xEDt\xED\u0161, jak \xFAdol\xED sl\xE1bne? Je\u0161t\u011B Krvav\xE9 kly a ten, kdo jim vel\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151753
+    m_Localized: "Zni\u010D 3 kameny Fuanoh (\xDAdol\xED ork\u016F)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151754
+    m_Localized: "Veter\xE1ni klanu Krvav\xFDch kl\u016F poslouchaj\xED jen jednoho \u2013 Krvav\xE9ho Ugrashe, Gorthakova pobo\u010Dn\xEDka. Chod\xED po t\xE1bo\u0159i\u0161ti kolem chr\xE1mu se svou str\xE1\u017E\xED. Poraz ho a klan ztrat\xED hlavu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151755
+    m_Localized: "Ugrash padl a t\xE1bo\u0159i\u0161t\u011B ho\u0159\xED. Te\u010F u\u017E zb\xFDv\xE1 jen ten, kdo jim vel\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151756
+    m_Localized: "Poraz Krvav\xE9ho Ugrashe (T\xE1bo\u0159i\u0161t\u011B Krvav\xFDch kl\u016F)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151757
+    m_Localized: "Ten kl\xED\u010D od Gorthaka je jen polovina. Druhou Str\xE1\u017Eci sp\xE1leni\u0161t\u011B rozbili a \xFAlomky rozh\xE1zeli po Popelav\xE9 pl\xE1ni na severoz\xE1padn\xEDm okraji \xFAdol\xED, aby ji nikdo neslo\u017Eil. \xDAlomky slab\u011B \u017Ehnou rud\u011B. Najdi jich 6."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151758
+    m_Localized: "Tohle je ona \u2013 druh\xE1 polovina! Kdy\u017E \xFAlomky p\u0159ilo\u017E\xEDm k sob\u011B, znak se rozz\xE1\u0159\xED\u2026 a p\xE1l\xED. Kov\xE1\u0159 v Sodenu v\xED, jak ty dv\u011B poloviny spojit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151759
+    m_Localized: "Najdi 6 \xFAlomk\u016F kl\xED\u010De (Popelav\xE1 pl\xE1\u0148, SZ okraj \xFAdol\xED)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151760
+    m_Localized: "Chr\xE1mov\xED str\xE1\u017Eci ork\u016F, krvav\xED kn\u011B\u017E\xED a zv\u011Bstovatel\xE9 zk\xE1zy c\xEDt\xED, \u017Ee se o br\xE1nu n\u011Bkdo zaj\xEDm\xE1. Vy\u010Disti Chr\xE1mov\xE9 p\u0159edh\u016F\u0159\xED, a\u0165 chr\xE1m z\u016Fstane, kde je, dokud ho neotev\u0159eme my."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151761
+    m_Localized: "Zabij 45 nep\u0159\xE1tel v p\xE1smu Chr\xE1mov\xE9 p\u0159edh\u016F\u0159\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151762
+    m_Localized: "Chr\xE1m hl\xEDdaj\xED kamenn\xED str\xE1\u017Eci, kn\u011B\u017E\xED a runov\xED dozorci. Nejsou \u017Eiv\xED \u2013 dr\u017E\xED je runy, kter\xE9 Kharzulovi kn\u011B\u017E\xED vyryli. Projdi chr\xE1mem a rozbij 30 z nich, uvid\xED\u0161, kam runy vedou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151763
+    m_Localized: "Zabij 30 nep\u0159\xE1tel v Zape\u010Det\u011Bn\xE9m chr\xE1mu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151764
+    m_Localized: "V\u016Fdci sme\u010Dek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151765
+    m_Localized: "Ledov\xED v\u016Fdci sme\u010Dek vedou vlky a\u017E k plot\u016Fm. Kdy\u017E padne v\u016Fdce, sme\u010Dka se rozute\u010De. Zabij jich 6."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151766
+    m_Localized: "Sme\u010Dky bez v\u016Fdc\u016F jsou jen vyd\u011B\u0161en\xED vlci. D\xEDky, te\u010F se aspo\u0148 vysp\xEDm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151767
+    m_Localized: "Zabij 6 Ledov\xFDch v\u016Fdc\u016F sme\u010Dky (Vl\u010D\xED pl\xE1n\u011B)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151768
+    m_Localized: "Tyg\u0159\xED k\u016F\u017Ee"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151769
+    m_Localized: "Z tyg\u0159\xED k\u016F\u017Ee \u0161iju nejlep\u0161\xED vycp\xE1vky pod zbroj. Pruhovan\xED sl\xEDdilov\xE9 v Tyg\u0159\xEDch hor\xE1ch maj\xED k\u016F\u017Ei tvrdou jako k\u016Fra. Zabij jich 12."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151770
+    m_Localized: "Kr\xE1sn\xE9 k\u016F\u017Ee. Z t\u011Bch u\u0161iju vycp\xE1vky pro celou str\xE1\u017E \u2013 a pro tebe tohle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151771
+    m_Localized: "Zabij 12 Pruhovan\xFDch sl\xEDdil\u016F (Tyg\u0159\xED hory)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151772
+    m_Localized: "Sn\u011B\u017En\xED pruhouni"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151773
+    m_Localized: "Sn\u011B\u017En\xED pruhouni sestoupili z vrcholk\u016F a lov\xED u pe\u010Deti. Pr\xFD je v\xE1b\xED kou\u0159 z kamen\u016F. Zabij jich 8, ne\u017E najdou cestu dol\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151774
+    m_Localized: "Pruhouni jsou zp\xE1tky ve skal\xE1ch. Vezmi si tohle, a\u0165 m\xE1\u0161 \u010D\xEDm bojovat d\xE1l."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151775
+    m_Localized: "Zabij 8 Sn\u011B\u017En\xFDch pruhoun\u016F (Tyg\u0159\xED hory)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151776
+    m_Localized: "St\u0159elci z pl\xE1n\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151777
+    m_Localized: "St\u0159elci Rud\xFDch tes\xE1k\u016F st\u0159\xEDlej\xED po ka\u017Ed\xE9m, kdo nese rudu do Sodenu. Zabij jich 12."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151778
+    m_Localized: "Karavany zase chod\xED. Tady m\xE1\u0161 n\u011Bco na pam\xE1tku."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151779
+    m_Localized: "Zabij 12 St\u0159elc\u016F Rud\xFDch tes\xE1k\u016F (Pl\xE1n\u011B Rud\xFDch tes\xE1k\u016F)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151780
+    m_Localized: "\u0160\xEDpy z mlhy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151781
+    m_Localized: "Z mlhy v ka\u0148onu l\xE9taj\xED \u0161\xEDpy. St\u0159elci Popelav\xE9 mlhy tam \u010Dekaj\xED na ka\u017Ed\xE9ho, kdo se p\u0159ibl\xED\u017E\xED. Zabij jich 12."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151782
+    m_Localized: "Ka\u0148on je ti\u0161\u0161\xED. Snad se tam te\u010F odv\xE1\u017E\xEDm pro d\u0159evo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151783
+    m_Localized: "Zabij 12 St\u0159elc\u016F Popelav\xE9 mlhy (Ka\u0148on Popelav\xE9 mlhy)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151784
+    m_Localized: "Vargas byl m\u016Fj u\u010De\u0148. Pak utekl do ka\u0148onu k Popelav\xE9 mlze a te\u010F jim kuje zbran\u011B a s\xE1m je nos\xED. Poraz ho \u2013 a p\u0159ines mi jeho kladivo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151785
+    m_Localized: "Tohle kladivo jsem mu kdysi dal\u2026 \u0160koda ho. Vezmi si runu, zaslou\u017E\xED si lep\u0161\xEDho majitele ne\u017E on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151786
+    m_Localized: "Poraz Popelav\xE9ho Vargase (Ka\u0148on Popelav\xE9 mlhy)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151787
+    m_Localized: "Or\u010D\xED praky"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151788
+    m_Localized: "Or\u010D\xED prakovn\xEDci trefuj\xED i pt\xE1ky v letu. Kdy\u017E jdu mezi t\xE1bo\u0159i\u0161ti, chod\xEDm shrben\xFD. Zabij 12 Or\u010D\xEDch prakovn\xEDk\u016F na okraji \xFAdol\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151789
+    m_Localized: "Kone\u010Dn\u011B m\u016F\u017Eu chodit vzp\u0159\xEDmen\u011B. D\xEDky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151790
+    m_Localized: "Zabij 12 Or\u010D\xEDch prakovn\xEDk\u016F (Okraj \xFAdol\xED)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151791
+    m_Localized: "Zu\u0159ivci z v\xFD\u0161in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151792
+    m_Localized: "Zu\u0159ivci Kost\u011Bn\xE9ho klanu p\u0159epadli m\u016Fj v\u016Fz a rozbili v\u0161echny lahvi\u010Dky. Zabij jich 12, a\u0165 to nemaj\xED zadarmo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151793
+    m_Localized: "To jim sta\u010D\xED. Tady m\xE1\u0161 lektvary \u2013 ty, co p\u0159e\u017Eily."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151794
+    m_Localized: "Zabij 12 Zu\u0159ivc\u016F Kost\u011Bn\xE9ho klanu (V\xFD\u0161iny Kost\u011Bn\xE9ho klanu)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151795
+    m_Localized: "Berserk\u0159i z rokle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151796
+    m_Localized: "Or\u010D\xED berserk\u0159i z Totemov\xE9 rokle \xFAto\u010D\xED na t\xE1bo\u0159i\u0161t\u011B a nec\xEDt\xED bolest. Zabij jich 12, ne\u017E se dostanou a\u017E sem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151797
+    m_Localized: "T\xE1bo\u0159i\u0161t\u011B je v bezpe\u010D\xED. Vezmi si runu, mn\u011B by k ni\u010Demu nebyla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151798
+    m_Localized: "Zabij 12 Or\u010D\xEDch berserkr\u016F (Totemov\xE1 rokle)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151799
+    m_Localized: "N\xE1jezdn\xEDci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151800
+    m_Localized: "Or\u010D\xED n\xE1jezdn\xEDci kradou z\xE1soby z t\xE1bo\u0159i\u0161\u0165 a st\u0159\xEDlej\xED z d\xE1lky. Zabij jich 12 v T\xE1bo\u0159i\u0161ti Krvav\xFDch kl\u016F."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151801
+    m_Localized: "Z\xE1soby zase dojdou a\u017E k n\xE1m. D\xEDky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151802
+    m_Localized: "Zabij 12 Or\u010D\xEDch n\xE1jezdn\xEDk\u016F (T\xE1bo\u0159i\u0161t\u011B Krvav\xFDch kl\u016F)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151803
+    m_Localized: "Pusto\u0161itel\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151804
+    m_Localized: "Or\u010D\xED pusto\u0161itel\xE9 z Popelav\xE9 pl\xE1n\u011B p\xE1l\xED v\u0161echno, co najdou, i stromy kolem t\xE1bo\u0159i\u0161\u0165. Zabij jich 12."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151805
+    m_Localized: "Kou\u0159 z pl\xE1n\u011B \u0159\xEDdne. Tady m\xE1\u0161, co jsem na\u0161el u jednoho z nich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151806
+    m_Localized: "Zabij 12 Or\u010D\xEDch pusto\u0161itel\u016F (Popelav\xE1 pl\xE1\u0148)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151807
+    m_Localized: "Kn\u011B\u017E\xED chr\xE1mu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151808
+    m_Localized: "Or\u010D\xED kn\u011B\u017E\xED v prvn\xEDm pat\u0159e chr\xE1mu l\xE9\u010D\xED kamenn\xE9 str\xE1\u017Ece a znovu jim vr\xFDvaj\xED runy. Zabij jich 12 a str\xE1\u017Eci budou k\u0159eh\u010D\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151809
+    m_Localized: "Bez kn\u011B\u017E\xED se runy rozpadaj\xED samy. Dob\u0159e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151810
+    m_Localized: "Zabij 12 Or\u010D\xEDch kn\u011B\u017E\xED chr\xE1mu (Zape\u010Det\u011Bn\xFD chr\xE1m)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151811
+    m_Localized: "Runov\xED dozorci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151812
+    m_Localized: "Runov\xED dozorci ve druh\xE9m pat\u0159e chr\xE1mu hl\xEDdaj\xED pasti. Ka\u017Ed\xFD nos\xED runu, kterou bych r\xE1da prozkoumala. Zabij jich 10."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151813
+    m_Localized: "Ty runy jsou star\u0161\xED ne\u017E chr\xE1m\u2026 Vezmi si tuhle, mn\u011B sta\u010D\xED jedna."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151814
+    m_Localized: "Zabij 10 Runov\xFDch dozorc\u016F (Zape\u010Det\u011Bn\xFD chr\xE1m)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151815
+    m_Localized: "Plamen pro v\xFDhe\u0148"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151816
+    m_Localized: "Plamenn\xED kn\u011B\u017E\xED v chr\xE1mu nos\xED plamen, kter\xFD nezhasne. S n\xEDm bych kul i obsidi\xE1n. Zabij jich 10 a p\u0159ines mi jejich \u017E\xE1r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151817
+    m_Localized: "Ten \u017E\xE1r je neskute\u010Dn\xFD. Za to ti n\u011Bco dlu\u017E\xEDm \u2013 tady."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151818
+    m_Localized: "Zabij 10 Plamenn\xFDch kn\u011B\u017E\xED (Zape\u010Det\u011Bn\xFD chr\xE1m)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151819
+    m_Localized: "Obsidi\xE1nov\xE1 k\u016F\u017Ee"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151820
+    m_Localized: "Obsidi\xE1nov\xED kolosov\xE9 v chr\xE1mu maj\xED k\u016F\u017Ei tvrd\u0161\xED ne\u017E ocel. Zabij jich 8 a j\xE1 zjist\xEDm, jak ji zpracovat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151821
+    m_Localized: "Obsidi\xE1n se d\xE1 kovat jen v plameni z chr\xE1mu\u2026 ale u\u017E v\xEDm jak. D\xEDky."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151822
+    m_Localized: "Zabij 8 Obsidi\xE1nov\xFDch kolos\u016F (Zape\u010Det\u011Bn\xFD chr\xE1m)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151823
+    m_Localized: "v Zape\u010Det\u011Bn\xE9m chr\xE1mu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151824
+    m_Localized: "v p\xE1smu "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151825
+    m_Localized: "Denn\xED \xFAkol: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151826
+    m_Localized: "Vzkaz na n\xE1st\u011Bnce: \u201EKdo vy\u010Dist\xED okol\xED, dostane od rady odm\u011Bnu. Plat\xED do p\u016Flnoci.\u201C Zabij 40 nep\u0159\xE1tel "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151827
+    m_Localized: ". K\xE1men Fuanoh se po\u010D\xEDt\xE1 za 5."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151828
+    m_Localized: "Na n\xE1st\u011Bnce je p\u0159ip\xEDchnut\xFD v\xE1\u010Dek s odm\u011Bnou a vzkaz: \u201ED\xEDky. Z\xEDtra tu bude dal\u0161\xED prosba.\u201C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151829
+    m_Localized: "Zabij 40 nep\u0159\xE1tel "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151830
+    m_Localized: "N\xE1st\u011Bnka (Reeka, Soden)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151831
+    m_Localized: "N\xE1st\u011Bnka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151832
+    m_Localized: "Kharzul padl! U olt\xE1\u0159e se objevila truhla s odm\u011Bnou. A\u017E v\u0161ichni chr\xE1m opust\xED, probud\xED se znovu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151833
+    m_Localized: "Na n\xE1st\u011Bnce vis\xED vzkazy od vesni\u010Dan\u016F. Jeden je \u010Derstv\xFD \u2013 rada vesnice za n\u011Bj slibuje odm\u011Bnu. Ka\u017Ed\xFD den vis\xED nov\xFD."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151834
+    m_Localized: 'hotovo, jdi za: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151835
+    m_Localized: mimo dungeon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151836
+    m_Localized: "mimo p\xE1smo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151837
+    m_Localized: "Sb\xEDr\xE1m: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151838
+    m_Localized: "P\xE1smo = oblast mapy s vlastn\xEDmi monstry (n\xE1zev vid\xED\u0161 u minimapy). Po\u010D\xEDt\xE1 se ka\u017Ed\xE9 monstrum, kter\xE9 v n\u011Bm zabije\u0161, k\xE1men Fuanoh za "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151839
+    m_Localized: "Po\u010D\xEDt\xE1 se ka\u017Ed\xE9 monstrum v dungeonu \u2013 sta\u010D\xED jeden pr\u016Fchod. Kdy\u017E dungeon v\u0161ichni opust\xED, obnov\xED se."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151840
+    m_Localized: "Klikni na sv\xEDt\xEDc\xED v\u011Bc a chv\xEDli ji sb\xEDrej. Pohyb nebo z\xE1sah sb\u011Br p\u0159eru\u0161\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151841
+    m_Localized: "Vedlej\u0161\xED \xFAkol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151842
+    m_Localized: "Denn\xED \xFAkol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151843
+    m_Localized: "Vyber \xFAkol:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151844
+    m_Localized: "hotovo \u2013 jdi za: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151845
+    m_Localized: "Spln\u011Bno: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151846
+    m_Localized: "Nep\u0159ijat\xE9: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151847
+    m_Localized: "Denn\xED \xFAkol (n\xE1st\u011Bnka v Reece a Sodenu)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151848
+    m_Localized: "Dnes spln\u011Bno \u2013 z\xEDtra bude nov\xFD."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151849
+    m_Localized: "odevzdej na n\xE1st\u011Bnce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151850
+    m_Localized: "Na n\xE1st\u011Bnce \u010Dek\xE1 nov\xFD \xFAkol."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151851
+    m_Localized: "P\xE1sma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151852
+    m_Localized: "Ka\u017Ed\xE1 mapa je rozd\u011Blen\xE1 na p\xE1sma s vlastn\xEDmi monstry \u2013 n\xE1zev p\xE1sma, kde stoj\xED\u0161, vid\xED\u0161 nad minimapou. \xDAkol \u201Ev p\xE1smu\u201C po\u010D\xEDt\xE1 ka\u017Ed\xE9 monstrum, kter\xE9 v n\u011Bm zabije\u0161, k\xE1men Fuanoh za "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151853
+    m_Localized: ". Mimo p\xE1smo ti tracker nap\xED\u0161e (mimo p\xE1smo)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151854
+    m_Localized: "Sb\u011Br"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151855
+    m_Localized: "V\u011Bci k \xFAkolu v p\xE1smu sv\xEDt\xED. Klikni na n\u011B, dojdi k nim a chv\xEDli po\u010Dkej \u2013 pohyb nebo \xFAtok monstra sb\u011Br p\u0159eru\u0161\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151856
+    m_Localized: "Na n\xE1st\u011Bnce v Reece a v Sodenu vis\xED ka\u017Ed\xFD den nov\xFD \xFAkol podle tv\xE9ho levelu. Od levelu 15 za n\u011Bj dostane\u0161 runy, kter\xE9 p\u0159id\xE1vaj\xED a m\u011Bn\xED bonusy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151857
+    m_Localized: "N\u011Bkte\u0159\xED obyvatel\xE9 maj\xED vlastn\xED prosby \u2013 pozn\xE1\u0161 je podle \u017Elut\xE9ho ! nad hlavou. Vedlej\u0161\xED \xFAkoly m\u016F\u017Ee\u0161 plnit soub\u011B\u017En\u011B s p\u0159\xEDb\u011Bhem, ka\u017Ed\xFD jen jednou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151858
+    m_Localized: "Mate\u0159\xEDdou\u0161ka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151859
+    m_Localized: "Bedna se z\xE1sobami"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151860
+    m_Localized: "\xDAlomek kl\xED\u010De"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151861
+    m_Localized: Boj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151862
+    m_Localized: "Denn\xED \xFAkoly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151863
+    m_Localized: "Dnes spln\u011Bno \u2013 nov\xFD za "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151864
+    m_Localized: "Dne\u0161n\xED \xFAkol m\xE1\u0161 spln\u011Bn\xFD. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151865
+    m_Localized: "Dne\u0161n\xED \xFAkol z n\xE1st\u011Bnky m\xE1\u0161 spln\u011Bn\xFD. Rada vesnice d\u011Bkuje \u2013 z\xEDtra tu bude viset nov\xFD vzkaz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151866
+    m_Localized: Dungeony
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151867
+    m_Localized: EXP celkem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151868
+    m_Localized: EXP za hodinu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151869
+    m_Localized: Hodnoty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151870
+    m_Localized: Kameny Fuanoh / elity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151871
+    m_Localized: "Klik do mapy = j\xEDt tam, prav\xE9 tla\u010D\xEDtko = zastavit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151872
+    m_Localized: "Kritick\xE9 z\xE1sahy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151873
+    m_Localized: "Nejsiln\u011Bj\u0161\xED z\xE1sah"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151874
+    m_Localized: "Nejvy\u0161\u0161\xED vylep\u0161en\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151875
+    m_Localized: "Nevreth / Doly / Chr\xE1m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151876
+    m_Localized: "Nov\xFD denn\xED \xFAkol za: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151877
+    m_Localized: "Odm\u011Bna za denn\xED \xFAkol: runy a zku\u0161enosti podle tv\xE9ho levelu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151878
+    m_Localized: "Pora\u017Een\xED bossov\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151879
+    m_Localized: "P\u0159edm\u011Bty"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151880
+    m_Localized: "P\u0159\xEDb\u011Bhov\xE9 \xFAkoly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151881
+    m_Localized: Smrti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151882
+    m_Localized: "Souboje: v\xFDhry / prohry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151883
+    m_Localized: Statistiky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151884
+    m_Localized: "U\u0161l\xE1 vzd\xE1lenost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151885
+    m_Localized: "Vylep\u0161en\xED: povedla / nepovedla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151886
+    m_Localized: "Vypit\xE9 lektvary"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151887
+    m_Localized: Zabito monster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151888
+    m_Localized: "Z\xEDskan\xE9 luny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151889
+    m_Localized: "m\u011B\u0159\xED se\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151890
+    m_Localized: "\u010Cas a postup"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

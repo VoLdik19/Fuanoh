@@ -61,12 +61,13 @@ namespace M2
 
             // ---- 1) průniky: každé povolání × pohlaví × slabá/silná zbraň, všechny dovednosti, t = 0..1 po 0,02
             int fails = 0;
+            var clips = new List<(SkillId s, int g, int v, float t)>();   // v0.23.1: nejhorší okamžik průniku na detailní snímky
             var probe = new GameObject("probe").transform; probe.SetParent(root, false);
             probe.position = pt.position + Vector3.up * 50f;
             for (int si = 0; si < (int)SkillId.Count; si++)
             {
                 var s = (SkillId)si; int job = SkillJob(s);
-                float worst = -1f, worstT = 0f; string worstWhat = "", worstRig = "";
+                float worst = -1f, worstT = 0f; string worstWhat = "", worstRig = ""; int worstG = 0, worstV = 0;
                 for (int g = 0; g < 2; g++)
                     for (int v = 0; v < 2; v++)
                     {
@@ -80,12 +81,12 @@ namespace M2
                         {
                             rig.TestPose(s, t);
                             float d = rig.ClipDepth(out string what);
-                            if (d > worst) { worst = d; worstT = t; worstWhat = what; worstRig = (g == 0 ? "muž " : "žena ") + w?.id + " " + rig.ClipInfo(); }
+                            if (d > worst) { worst = d; worstT = t; worstG = g; worstV = v; worstWhat = what; worstRig = (g == 0 ? "muž " : "žena ") + w?.id + " " + rig.ClipInfo(); }
                         }
                         Destroy(rig.gameObject);
                     }
                 bool ok = worst <= 0.02f;
-                if (!ok) fails++;
+                if (!ok) { fails++; clips.Add((s, worstG, worstV, worstT)); }
                 log.AppendLine("Anim " + s + ": průnik " + Mathf.RoundToInt(Mathf.Max(0f, worst) * 1000f) + " mm" + (worst > 0f ? " (" + worstWhat + ", t=" + worstT.ToString("0.00") + ", " + worstRig + ")" : "") + (ok ? " OK" : " FAIL"));
                 if (si % 6 == 5) yield return null;
             }
@@ -125,6 +126,31 @@ namespace M2
                     foreach (var r in rigs) r.rig.TestPose(r.s, 0.3f);
                     yield return Shot(dir, "a" + job + half + "b_job" + job + "_wind", 0.3f);
                 }
+            }
+            // ---- 3) v0.23.1: detail každého průniku – postava v nejhorším okamžiku a ±0,06 kolem něj, zepředu, z boku a zezadu
+            foreach (var c in clips)
+            {
+                int job = SkillJob(c.s);
+                for (int k = 0; k < 3; k++)
+                {
+                    foreach (Transform ch in shotRoot) Destroy(ch.gameObject);
+                    float[] yaws = { 180f, 90f, 0f };
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var go = new GameObject("c" + i).transform; go.SetParent(shotRoot, false);
+                        go.position = WorldMap.GroundAt(pt.position + pt.forward * 3.2f + pt.right * (i - 1) * 0.95f);
+                        go.rotation = Quaternion.Euler(0, pt.eulerAngles.y + yaws[i], 0);
+                        var rig = HumanoidRig.Build(go, Color.gray, new Color(0.25f, 0.2f, 0.18f));
+                        rig.SetJob(job, c.g);
+                        var w = Pick(job, c.v == 1, Kind(job, c.s, c.v));
+                        rig.SetEquipment(w?.id, 0, null, 0, null, null, null, null);
+                        rig.enabled = false;
+                        rig.TestPose(c.s, Mathf.Clamp01(c.t + (k - 1) * 0.06f));
+                    }
+                    camRig.yaw = pt.eulerAngles.y; camRig.pitch = 4f; camRig.distance = 1.6f;
+                    yield return Shot(dir, "clip_" + c.s + "_" + (k == 0 ? "1pred" : k == 1 ? "2nejhorsi" : "3po"), 0.4f);
+                }
+                log.AppendLine("Anim detail průniku " + c.s + ": t=" + c.t.ToString("0.00") + " ±0,06, snímky clip_" + c.s + "_*");
             }
             Destroy(root.gameObject);
             yield return FxTest(dir, log, Pick, Kind);

@@ -3675,6 +3675,2467 @@ MonoBehaviour:
     m_Localized: "LMB = buy (Shift = 10\xD7), drag an item here = sell"
     m_Metadata:
       m_Items: []
+  - m_Id: 3033159913431040
+    m_Localized: Strong against Fuanoh stones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956992
+    m_Localized: "Use it and pick a skill at level 10 to S9: raises it by 1 (10 \u2192 S1 \u2026 S9 \u2192 S10)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956993
+    m_Localized: "Use it and pick a skill at level S10 to G5: raises it by 1 (S10 \u2192 G1 \u2026 G5 \u2192 G6)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956994
+    m_Localized: "Chapter 3 \u2013 The Lord of Nevreth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956995
+    m_Localized: "Chapter 4 \u2013 The Clans of Soden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956996
+    m_Localized: A man in a bone mask came for them. The Bone Clan! And the Teleporter here in Soden says the ore travels even further, beyond the mountains. Go see him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956997
+    m_Localized: The mist is thinning. But while you fought in the canyon, orc scouts reached our walls.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956998
+    m_Localized: "The warriors have fallen, but the chieftain is still in the heights. Before you go after him, see the Weapon Master \u2013 he was asking about the stones from the valley."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967956999
+    m_Localized: "The chieftain has fallen! On him you found a pact with the orcs \u2013 the clan sold them ore for gold. The Gate Guard in Reeka must know the orcs are preparing for war."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957000
+    m_Localized: Nevreth is open and the Teleporter will send you there. Descend into the depths and see what lies below.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957001
+    m_Localized: The stones have stopped falling... All of Reeka thanks you. From this day you are the Hero of Reeka. And this weapon is yours. But the Gate Guard has heard that someone is buying up the shards that already fell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957002
+    m_Localized: So it's true. The whole valley belongs to the orcs, and they pray to something in the temple. But the Soden Guard says we must first stop the clans that supply them with ore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957003
+    m_Localized: Go to the Valley of Orcs (Teleporter, Lv 30+)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957004
+    m_Localized: "The scouts have pulled back. Now the Bone Clan \u2013 they are the ones selling ore to the orcs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159967957005
+    m_Localized: "Without the stones their weapons crack. Here's something from my workshop. Now go to the Soden Guard \u2013 it's time for the chieftain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151296
+    m_Localized: "The temple foothills are silent. Now take the key to the Old Woman \u2013 she knows what lies behind that seal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151297
+    m_Localized: Welcome to the edge of the Puertono Valley. The orcs are weakest here and grow stronger towards the temple in the middle. I can send you to the villages or to the other camps in the valley.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151298
+    m_Localized: I can send you to another village of the realm, to the Puertono Valley (from level 30), or down into the Nevreth Underground (from level 20). Where do you wish to travel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151299
+    m_Localized: Puertono Valley (from Lv 30)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151300
+    m_Localized: 'To: Puertono Valley (Lv 30+)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151301
+    m_Localized: I'll let you into the Puertono Valley from level 30. The orcs there spare no one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151302
+    m_Localized: You are at the edge of the valley, where the orcs are weakest. The strongest are in the middle by the temple. More Teleporters stand to the north, east and west.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151303
+    m_Localized: ', Master Books: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151304
+    m_Localized: Obsidian Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151305
+    m_Localized: Seal Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151306
+    m_Localized: Rune Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151307
+    m_Localized: Seal Bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151308
+    m_Localized: Obsidian Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151309
+    m_Localized: Seal Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151310
+    m_Localized: Obsidian Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151311
+    m_Localized: Seal Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151312
+    m_Localized: Obsidian Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151313
+    m_Localized: Seal Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151314
+    m_Localized: Rune Helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151315
+    m_Localized: Temple Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151316
+    m_Localized: Rune Boots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151317
+    m_Localized: Gold Bracelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151318
+    m_Localized: Gold Necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151319
+    m_Localized: Gold Earrings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151320
+    m_Localized: Master Book
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151321
+    m_Localized: "Use it and pick a skill at level G6 to P2: raises it by 1 (G6 \u2192 P1 \u2026 P2 \u2192 P3)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151322
+    m_Localized: Ashland Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151323
+    m_Localized: Ashland Archer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151324
+    m_Localized: Orc Ravager
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151325
+    m_Localized: Temple Acolyte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151326
+    m_Localized: Orc Temple Priest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151327
+    m_Localized: Stone Guardian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151328
+    m_Localized: Ancient Guardian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151329
+    m_Localized: Rune Warden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151330
+    m_Localized: Flame Priest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151331
+    m_Localized: Obsidian Colossus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151332
+    m_Localized: Temple Reaper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151333
+    m_Localized: Kharzul, Warden of the Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151334
+    m_Localized: Fuanoh of the Ashlands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151335
+    m_Localized: Fuanoh of the Temple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151336
+    m_Localized: The chest belongs to those who were there when Kharzul fell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151337
+    m_Localized: 'You opened Kharzul''s chest:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151338
+    m_Localized: " \u2013 you have fallen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151339
+    m_Localized: "The seal of the Puertono temple glows red \u2013 it will now let you in (from Lv 50)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151340
+    m_Localized: 'You earned the title: Warden of the Seal!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151341
+    m_Localized: The temple seal pulses with red light. Stepping into the circle by the stairs will pull you inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151342
+    m_Localized: "Chapter 6 \u2013 The Sealed Temple"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151343
+    m_Localized: The Other Half of the Key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151344
+    m_Localized: "Gorthak's key is only half. The other half is carried by the Ashland Guards \u2013 orcs who watch the Ash Plain on the north-western edge of the valley. They burn bones there and pray to the temple. Kill 25 of them and look for a piece of black ore bearing the same sign."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151345
+    m_Localized: "This is it \u2013 the other half! When I put them together, the sign lights up\u2026 and burns. The blacksmith in Soden knows how to join the two halves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151346
+    m_Localized: Kill 25 Ashland Guards (Ash Plain, NW edge of the valley)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151347
+    m_Localized: Heat of the Ashlands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151348
+    m_Localized: "I can only join the halves in the heat of a Fuanoh stone. Fuanohs of the Ashlands stand on the Ash Plain \u2013 destroy two and bring me their shards, I'll heat them in the forge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151349
+    m_Localized: "The key is whole. Look at that sign \u2013 it's not orcish script. It's older than the orcs\u2026 Before you use it, the Teleporter in Reeka wants you to clear the temple foothills."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151350
+    m_Localized: Destroy 2 Fuanohs of the Ashlands (Ash Plain)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151351
+    m_Localized: Opening the Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151352
+    m_Localized: "That sign is a name: Kharzul. A warden the orcs locked inside the temple because they could not kill him. The seal doesn't keep the orcs out \u2013 it keeps him in. Take the key to the temple gate and then tell the Teleporter at the edge of the valley. Once the seal gives way, you'll be the first to enter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151353
+    m_Localized: "The key clicked and the seal glowed red\u2026 Do you hear that? Footsteps. Stone ones. The seal will let you in now \u2013 step into the red circle by the stairs. Be careful, the temple has three floors."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151354
+    m_Localized: Go to the gate of the Puertono temple and talk to the Teleporter in the valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151355
+    m_Localized: Stone Guardians
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151356
+    m_Localized: "The Halls of the Guard on the first floor are watched by stone guardians. They aren't alive \u2013 runes carved by Kharzul's priests hold them together. Smash 25 Stone Guardians and you'll see where the runes lead."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151357
+    m_Localized: The runes from their chests lead down, into the traps on the second floor. Kharzul hid a Fuanoh stone there and draws his strength from it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151358
+    m_Localized: "Kill 25 Stone Guardians (Temple \u2013 Halls of the Guard)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151359
+    m_Localized: Heart of the Traps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151360
+    m_Localized: "The second floor of the temple has falling rocks and fire jets \u2013 watch the markers on the ground. Behind the locked door (two levers at once open it) stands the Fuanoh of the Temple, Kharzul's heart. Destroy it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151361
+    m_Localized: The Fuanoh of the Temple crumbled and Kharzul roared so loud the walls of Soden shook. He is weaker now than ever before. It's time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151362
+    m_Localized: "Destroy the Fuanoh of the Temple (Temple \u2013 Fuanoh Hall, floor 2)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151363
+    m_Localized: Warden of the Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151364
+    m_Localized: "Kharzul waits in the Sanctum of the Seal below the second floor. Once you wound him, he'll wake the guardians and set the floor ablaze \u2013 and in the end he'll try to bring the whole temple down with him. Don't go alone. And come back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151365
+    m_Localized: "You came back\u2026 and Kharzul didn't. The seal holds no one any more, because there's no one left to hold. From this day you are the Warden of the Seal. This belongs to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151366
+    m_Localized: "Defeat Kharzul, Warden of the Seal (Temple \u2013 Sanctum of the Seal)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151367
+    m_Localized: entry to the Sealed Temple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151368
+    m_Localized: title Warden of the Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151369
+    m_Localized: Sealed Temple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151370
+    m_Localized: floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151371
+    m_Localized: "Both levers are pulled \u2013 the stone door grinds open!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151372
+    m_Localized: "The temple seal holds. Half a key is not enough \u2013 first finish the chapter 6 quests (Old Woman in Reeka)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151373
+    m_Localized: The seal threw you back. The temple can only be entered from level 50.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151374
+    m_Localized: 'The sanctum is closed, Kharzul is reawakening. Try again in '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151375
+    m_Localized: "You entered the Sealed Temple. Halls of the Guard \u2013 1st floor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151376
+    m_Localized: Exit to the Valley of Orcs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151377
+    m_Localized: 'Down: Traps (floor 2)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151378
+    m_Localized: "You descended to floor 2 \u2013 Traps. Watch the markers on the ground."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151379
+    m_Localized: 'Up: Halls of the Guard (floor 1)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151380
+    m_Localized: "You returned to floor 1 \u2013 Halls of the Guard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151381
+    m_Localized: 'Down: Sanctum of the Seal'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151382
+    m_Localized: You descended into the Sanctum of the Seal. Kharzul is waiting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151383
+    m_Localized: 'Up: Traps (floor 2)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151384
+    m_Localized: "You returned to floor 2 \u2013 Traps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151385
+    m_Localized: "Kharzul: \u201CGuardians, rise!\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151386
+    m_Localized: "Kharzul: \u201CThe seal is breaking\u2026 the whole temple will fall with you!\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151387
+    m_Localized: Kharzul's blow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151388
+    m_Localized: Lava
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151389
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151390
+    m_Localized: Kharzul has fallen! A reward chest appeared by the altar. The sanctum opens again in 30 minutes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151391
+    m_Localized: Falling rock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151392
+    m_Localized: The door is already open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151393
+    m_Localized: Lever pulled! A companion must pull the other lever at the same time (within 2 s).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151394
+    m_Localized: "Lever pulled! Hurry to the other lever \u2013 it only holds for a few seconds."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151395
+    m_Localized: Ash Plain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151396
+    m_Localized: Acolytes' Corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151397
+    m_Localized: Priests' Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151398
+    m_Localized: Priests' Corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151399
+    m_Localized: Great Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151400
+    m_Localized: Stairs to the Depths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151401
+    m_Localized: Landing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151402
+    m_Localized: Corridor of Falling Rocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151403
+    m_Localized: Guard Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151404
+    m_Localized: Fire Corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151405
+    m_Localized: Lever Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151406
+    m_Localized: Locked Corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151407
+    m_Localized: Fuanoh Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151408
+    m_Localized: Corridor of Flames
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151409
+    m_Localized: Stairs to the Sanctum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151410
+    m_Localized: Sanctum Antechamber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151411
+    m_Localized: Sanctum Corridor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151412
+    m_Localized: Sanctum of the Seal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151413
+    m_Localized: Southern Camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151414
+    m_Localized: Northern Camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151415
+    m_Localized: Eastern Camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151416
+    m_Localized: Western Camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151417
+    m_Localized: gentle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151418
+    m_Localized: strong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151419
+    m_Localized: (other map)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151420
+    m_Localized: Sound & game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151421
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151422
+    m_Localized: Auto next target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151423
+    m_Localized: When the target you left-clicked dies, you attack the nearest monster that is attacking you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151424
+    m_Localized: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151425
+    m_Localized: Anti-aliasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151426
+    m_Localized: Bloom (glow)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151427
+    m_Localized: Soft shadows in corners and under objects.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151428
+    m_Localized: Colors, vignette; turning them off also disables bloom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151429
+    m_Localized: The Elixir of Agility wore off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151430
+    m_Localized: The Elixir of Mobility wore off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151431
+    m_Localized: Elixir of Agility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151432
+    m_Localized: Elixir of Mobility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151433
+    m_Localized: for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151434
+    m_Localized: ' declined the trade.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151435
+    m_Localized: ' is complete.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151436
+    m_Localized: ' is already trading with someone else.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151437
+    m_Localized: ' wants to trade with you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151438
+    m_Localized: ' started.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151439
+    m_Localized: ' cancelled the trade.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151440
+    m_Localized: '<b>Chat:</b> Enter (commands /help, /pos, /save, /online)
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151441
+    m_Localized: "<b>Gamepad:</b> left stick = walk, right stick = camera (zoom with RT), A = attack, B = pick up,\n  X/Y/LB/RB = slots 1\u20134 (with LT F1\u2013F4), Start = menu, Select = inventory, R3 = horse\n\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151442
+    m_Localized: "<b>Trade:</b> right-click a player \u2192 Trade, right-click in inventory = offer an item\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151443
+    m_Localized: Colour-blind colours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151444
+    m_Localized: You can't trade during a duel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151445
+    m_Localized: The other player confirmed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151446
+    m_Localized: The other player disconnected, the trade was cancelled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151447
+    m_Localized: The player is too far away (max. 10 m).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151448
+    m_Localized: You don't have that many luns.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151449
+    m_Localized: You don't have room in your inventory for the other player's items.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151450
+    m_Localized: Back to main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151451
+    m_Localized: The trade was cancelled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151452
+    m_Localized: The trade can't be started.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151453
+    m_Localized: 'Trade with '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151454
+    m_Localized: Trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151455
+    m_Localized: The trade window is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151456
+    m_Localized: RMB = offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151457
+    m_Localized: RMB in inventory = offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151458
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151459
+    m_Localized: Accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151460
+    m_Localized: You are already trading.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151461
+    m_Localized: UI and text size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151462
+    m_Localized: You moved apart, the trade was cancelled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151463
+    m_Localized: 'Exchange in '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151464
+    m_Localized: A duel started, the trade was cancelled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151465
+    m_Localized: "Waiting for the other player\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151466
+    m_Localized: 'Trade request sent: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151467
+    m_Localized: ' = close map'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151468
+    m_Localized: '<b>Camera:</b> right button + mouse, wheel or {0}/{1} = zoom, {2}/{3} = rotate, {4}/{5} = tilt
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151469
+    m_Localized: "<b>Keys</b> can be changed in Menu \u2192 Settings \u2192 Controls.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151470
+    m_Localized: '<b>Horse:</b> {0} or right-click the Silver Medal. <b>Party and duel:</b> right-click a player
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151471
+    m_Localized: '<b>Windows:</b> {0} = inventory, {1} = character, {2} = skills, {3} = quests, {4} = map, {5} = this help, {6} = performance panel, Esc = menu
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151472
+    m_Localized: '<b>Movement:</b> {0} (relative to camera) or click / hold the left mouse button
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151473
+    m_Localized: '<b>Quick slots:</b> {0} (right-click a slot = use, Shift+right-click or drag off the bar = clear)
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151474
+    m_Localized: '<b>Pick up item:</b> {0} or ~ (or click the item)
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151475
+    m_Localized: '<b>{0}</b> (hold) = names of all characters and monsters nearby
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151476
+    m_Localized: '<b>Attack:</b> {0} (hold for a 4-hit combo) or click a monster
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151477
+    m_Localized: "\u2022 Quests are given by NPCs with <b>!</b> above their head, <b>?</b> = hand in. Quest log: {0}.\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151478
+    m_Localized: Walk left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151479
+    m_Localized: Walk right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151480
+    m_Localized: Walk forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151481
+    m_Localized: Walk backward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151482
+    m_Localized: Boss lair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151483
+    m_Localized: The gamepad has a fixed layout (see help).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151484
+    m_Localized: Nearby names (hold)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151485
+    m_Localized: Camera left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151486
+    m_Localized: Camera right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151487
+    m_Localized: Click a key and press a new one (Ctrl, Shift or Alt allowed). Esc = cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151488
+    m_Localized: The key was used by "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151489
+    m_Localized: '", which now has none.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151490
+    m_Localized: Left Alt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151491
+    m_Localized: Left Ctrl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151492
+    m_Localized: Left Shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151493
+    m_Localized: Right Alt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151494
+    m_Localized: Right Ctrl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151495
+    m_Localized: Right Shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151496
+    m_Localized: Map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151497
+    m_Localized: Space
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151498
+    m_Localized: Mount / dismount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151499
+    m_Localized: Tilt down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151500
+    m_Localized: Tilt up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151501
+    m_Localized: Help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151502
+    m_Localized: Zoom out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151503
+    m_Localized: Zoom in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151504
+    m_Localized: Performance panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151505
+    m_Localized: Quick slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151506
+    m_Localized: Pick up item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151507
+    m_Localized: "Press a key\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151508
+    m_Localized: Default keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151509
+    m_Localized: Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151510
+    m_Localized: 'Cannot create room: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151511
+    m_Localized: 'Online room, code: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151512
+    m_Localized: relay is not responding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151513
+    m_Localized: 'Relay connection lost, restoring room '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151514
+    m_Localized: Relay connection restored.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151515
+    m_Localized: "The room is gone \u2013 could not reconnect to the relay server."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151516
+    m_Localized: 'Connected to room '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151517
+    m_Localized: The room code has 6 characters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151518
+    m_Localized: 'Cannot connect to the relay server: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151519
+    m_Localized: ' was kicked: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151520
+    m_Localized: "Connection lost, reconnecting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151521
+    m_Localized: "Reconnected, waiting for the server\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151522
+    m_Localized: Could not reconnect to the server.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151523
+    m_Localized: 'Room code: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151524
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151525
+    m_Localized: Room code copied.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151526
+    m_Localized: "The host lost connection, waiting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151527
+    m_Localized: "Reconnecting\u2026 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151528
+    m_Localized: message flooding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151529
+    m_Localized: suspected cheating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151530
+    m_Localized: " lost connection, waiting for them to return\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151531
+    m_Localized: ' is back in the game.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151532
+    m_Localized: "The host lost connection, waiting for them to return\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151533
+    m_Localized: The host is back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151534
+    m_Localized: Connected (connection restored)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151535
+    m_Localized: "Connection restored \u2013 welcome back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151536
+    m_Localized: the relay refused the connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151537
+    m_Localized: The host disconnected you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151538
+    m_Localized: The relay refused to restore the room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151539
+    m_Localized: No room with this code exists.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151540
+    m_Localized: The host has a different game version.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151541
+    m_Localized: The host left the room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151542
+    m_Localized: Message too large.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151543
+    m_Localized: The relay is full or there were too many attempts, try again later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151544
+    m_Localized: The connection was flooded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151545
+    m_Localized: The connection to the relay server was lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151546
+    m_Localized: Online (room code)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151547
+    m_Localized: Host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151548
+    m_Localized: 'Code:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151549
+    m_Localized: Join with code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151550
+    m_Localized: Online host (you get the code after start)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151551
+    m_Localized: 'Joining room '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151552
+    m_Localized: 'Send your friends the code '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151553
+    m_Localized: " \u2013 they join from the menu with \u201CJoin with code\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151554
+    m_Localized: Friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151555
+    m_Localized: Private messages only work in multiplayer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151556
+    m_Localized: 'Player '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151557
+    m_Localized: ' is not in the game.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151558
+    m_Localized: '[From '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151559
+    m_Localized: '[To '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151560
+    m_Localized: 'Commands: /help, /pos, /save, /online, /w name text (private message), /r text (reply), /friend name'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151561
+    m_Localized: 'Usage: /w name text'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151562
+    m_Localized: Nobody has messaged you yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151563
+    m_Localized: 'Usage: /r text'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151564
+    m_Localized: You can't add yourself as a friend.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151565
+    m_Localized: ' is already your friend.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151566
+    m_Localized: Your friend list is full (50).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151567
+    m_Localized: 'Added to friends: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151568
+    m_Localized: 'Removed from friends: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151569
+    m_Localized: 'Friend '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151570
+    m_Localized: ' is online.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151571
+    m_Localized: ' left the game.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151572
+    m_Localized: Add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151573
+    m_Localized: Message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151574
+    m_Localized: Remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151575
+    m_Localized: "No one yet. Add a name above or right-click a player \u2192 Add friend."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151576
+    m_Localized: 'Private message: /w name text, reply: /r text'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151577
+    m_Localized: Send message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151578
+    m_Localized: Add friend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151579
+    m_Localized: 'Net: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151580
+    m_Localized: " (compression \u2212"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151581
+    m_Localized: Public game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151582
+    m_Localized: Public games
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151583
+    m_Localized: "Loading\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151584
+    m_Localized: 'Relay server unreachable: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151585
+    m_Localized: No public game is running. Start one with Host + Public game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151586
+    m_Localized: Refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151587
+    m_Localized: 'Players: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151588
+    m_Localized: Full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151589
+    m_Localized: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151590
+    m_Localized: Ambient sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151591
+    m_Localized: The game was running slowly (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151592
+    m_Localized: ' ms per frame), graphics quality lowered to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151593
+    m_Localized: ". You can change it in Settings \u2192 Graphics."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151594
+    m_Localized: Level up!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151595
+    m_Localized: 'You reached level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151596
+    m_Localized: The item is locked (Ctrl + RMB unlocks it).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151597
+    m_Localized: 'Chapter '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151598
+    m_Localized: ' complete'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151599
+    m_Localized: New skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151600
+    m_Localized: 'Item locked: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151601
+    m_Localized: 'Item unlocked: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151602
+    m_Localized: You have no junk to sell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151603
+    m_Localized: 'Junk sold: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151604
+    m_Localized: ' pcs for '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151605
+    m_Localized: Buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151606
+    m_Localized: LMB = buy (Shift = quantity), drag an item here = sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151607
+    m_Localized: No junk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151608
+    m_Localized: 'Sure? '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151609
+    m_Localized: Sell junk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151610
+    m_Localized: Gear without upgrades or bonuses that you can't wear or that is 15+ levels below you. Locked items (Ctrl + RMB) are never sold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151611
+    m_Localized: Camera follows the character's facing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151612
+    m_Localized: Welcome to Fuanoh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151613
+    m_Localized: 'Click the ground = walk, click a monster = attack. Your quest is at the top left and the gold arrow points to the goal. All controls: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151614
+    m_Localized: You fell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151615
+    m_Localized: You lost 2 % of the experience needed for the next level. You can revive here or in the village. The blacksmith can make your gear stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151616
+    m_Localized: "Drag an item into the blacksmith window. Upgrading costs luny and can fail \u2013 a Protection Scroll keeps the item from being destroyed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151617
+    m_Localized: Skill point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151618
+    m_Localized: You have a free point. Open Skills (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151619
+    m_Localized: ) and click + next to a skill. Then drag the skill to the bottom bar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151620
+    m_Localized: Dungeon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151621
+    m_Localized: Monsters here are stronger and attack in groups. Go with a party or bring plenty of potions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151622
+    m_Localized: Item with bonuses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151623
+    m_Localized: Hover over an item to see its bonuses. Ctrl + right click locks it so you don't lose it by accident.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151624
+    m_Localized: Potions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151625
+    m_Localized: 'Drag a potion from your inventory to the bottom bar and drink it with key '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151626
+    m_Localized: Inventory full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151627
+    m_Localized: Sell unneeded gear at a merchant with the Sell junk button. You can store the rest with the Storekeeper.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151628
+    m_Localized: Horse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151629
+    m_Localized: 'Mount and dismount with '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151630
+    m_Localized: . You run faster on horseback and dismount automatically when you attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151631
+    m_Localized: Loot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151632
+    m_Localized: 'Click an item on the ground, or press '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151633
+    m_Localized: ' to pick up the nearest one.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151634
+    m_Localized: Got it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151635
+    m_Localized: Turn off tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151636
+    m_Localized: Quest goal arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151637
+    m_Localized: Contextual tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151638
+    m_Localized: ' chest is waiting in the den.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151639
+    m_Localized: ' chest'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151640
+    m_Localized: 5 % HP, short protection, 40% chance to lose a bit of EXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151641
+    m_Localized: No EXP loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151642
+    m_Localized: Bronze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151643
+    m_Localized: I can only let you into the Black Ore Mines from level 35.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151644
+    m_Localized: 'To: Black Ore Mines (run in progress)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151645
+    m_Localized: 'To: Black Ore Mines (timed run)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151646
+    m_Localized: 'Black Ore Mines  '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151647
+    m_Localized: Black Ore Mines (from Lv 35)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151648
+    m_Localized: Black Ore Mines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151649
+    m_Localized: Mine Overseer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151650
+    m_Localized: 'Done in '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151651
+    m_Localized: 'Hrudar fell in '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151652
+    m_Localized: Hrudar, Lord of the Black Ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151653
+    m_Localized: Bone Clan Digger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151654
+    m_Localized: Revival protection has ended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151655
+    m_Localized: You opened the mine chest (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151656
+    m_Localized: Reviving in the village costs nothing. Reviving on the spot brings you back with 5 % HP and may take a bit of EXP from the orb that is filling. The blacksmith can make your gear stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151657
+    m_Localized: 'Reviving here cost you '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151658
+    m_Localized: You joined the run in progress in the Black Ore Mines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151659
+    m_Localized: Ore Golem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151660
+    m_Localized: "You descended into the Black Ore Mines. Hrudar waits at the end of the tunnels \u2013 you have 15 minutes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151661
+    m_Localized: Silver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151662
+    m_Localized: The chest belongs to those who were there when Hrudar fell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151663
+    m_Localized: 'The mines are still being cleared after the last run. Try again in '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151664
+    m_Localized: Mine Slinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151665
+    m_Localized: You returned from the mines to Soden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151666
+    m_Localized: Exit to Soden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151667
+    m_Localized: The run has started! Reach Hrudar within 15 minutes. The faster you are, the better the chest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151668
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151669
+    m_Localized: Time is up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151670
+    m_Localized: "Time is up. Hrudar collapsed the tunnels \u2013 the mines throw you out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151671
+    m_Localized: Entrance Tunnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151672
+    m_Localized: Access Tunnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151673
+    m_Localized: Crossroads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151674
+    m_Localized: Rail Tunnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151675
+    m_Localized: Ore Cavern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151676
+    m_Localized: Shaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151677
+    m_Localized: Smelter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151678
+    m_Localized: West Tunnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151679
+    m_Localized: Hrudar's Den
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151680
+    m_Localized: Yes, enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151681
+    m_Localized: Do you want to enter?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151682
+    m_Localized: No, farewell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151683
+    m_Localized: Nevreth Crypt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151684
+    m_Localized: Mine Warden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151685
+    m_Localized: Underground Warden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151686
+    m_Localized: Black Ore Mines Entrance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151687
+    m_Localized: Exit from the mines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151688
+    m_Localized: Exit from the underground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151689
+    m_Localized: You returned from the mines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151690
+    m_Localized: Go to the Nevreth Depths (Underground Warden in Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151691
+    m_Localized: I can take you to another village of the realm or to the Puertono Valley (from level 30). The wardens at the entrances will let you into the underground. Where do you wish to travel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151692
+    m_Localized: Nevreth is open. The entrance is a crypt by the gate to Reeka in the south of Soden, guarded by the Underground Warden. Descend into the depths and look around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151693
+    m_Localized: Beneath us lies Nevreth, an old prison. The seal kept it shut and now it is open. The Underground Warden at the crypt in Soden, near the gate to Reeka, will let you in. Be careful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151694
+    m_Localized: "This crypt leads to the Nevreth Depths, an old prison beneath the realm. Shadow wolves, guards, archers and stone crushers lurk in its halls. In the throne room waits Morvak, lord of Nevreth.\n\nEntry is from level 20 and only for those who know what lies beneath us (quest \u201CWhat Lies Beneath\u201D). Everyone present at Morvak's fall gets a reward chest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151695
+    m_Localized: 'Behind me lie the Black Ore Mines. The Bone Clan mines ore for the orcs down there, guarded by diggers, slingers, ore golems and overseers. At the end of the tunnels sits their master Hrudar.
+
+
+      Entry is from level 35. Once you enter, you have 15 minutes to defeat Hrudar. The faster, the better the chest: gold within 7 minutes, silver within 10, bronze within 15. Best go with a party.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151696
+    m_Localized: "\n\nAn expedition is under way in the mines \u2013 you can join it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151697
+    m_Localized: The Underground Warden at the crypt in Soden will now let you into the Nevreth Depths.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151698
+    m_Localized: One-Eyed Grar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151699
+    m_Localized: Vargas the Ashen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151700
+    m_Localized: Ugrash the Bloody
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151701
+    m_Localized: An attack interrupted your gathering.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151702
+    m_Localized: "New side quest \u201C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151703
+    m_Localized: Steppe wolfhounds attack even in broad daylight. They look frightened, as if fleeing from something. Rid us of 12 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151704
+    m_Localized: Twelve wolves and not one got away. The Old Woman wanted to talk to someone about the stones falling from the sky. Go and see her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151705
+    m_Localized: Kill 12 Steppe Wolfhounds (Village Outskirts)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151706
+    m_Localized: "Frost wolves have appeared on the plains beyond the ring road, and with them everything that flees the frost. Wherever they tread, rime is left behind. Clear the Wolf Plains \u2013 every monster you kill there counts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151707
+    m_Localized: Kill 35 enemies in the Wolf Plains zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151708
+    m_Localized: The stones are falling more and more often. Destroy three of them. When they crumble, watch where their smoke drifts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151709
+    m_Localized: Destroy 3 Fuanoh stones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151710
+    m_Localized: A huge one-eyed wolf roams the Wolf Plains. Hunters call him Grar. Wherever he shows up, the packs stop fleeing and start attacking. Find him and defeat him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151711
+    m_Localized: Grar has fallen and the packs have scattered. But the road to the mountains leads through the Bear Woods, and it is worse there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151712
+    m_Localized: Defeat One-Eyed Grar (Wolf Plains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151713
+    m_Localized: Forest growlers, red boars and grey wolves ambush everyone on the road to the mountains. Clear the Bear Woods so people can get through.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151714
+    m_Localized: "The road is clear. The Old Woman is looking for you \u2013 she needs something from the forest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151715
+    m_Localized: Kill 40 enemies in the Bear Woods zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151716
+    m_Localized: Thyme from the Woods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151717
+    m_Localized: "Smoke from the shattered stones has poisoned the well. Only wild thyme from the Bear Woods can help \u2013 it glows faintly green, you can't miss it. Pick me 8 bunches. Careful, monsters will interrupt you while you pick."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151718
+    m_Localized: "The water is clean again. The Skill Master was asking about you \u2013 he says he knows something about the lord of the pack."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151719
+    m_Localized: Pick 8 bunches of wild thyme (Bear Woods)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151720
+    m_Localized: The soldiers who were supposed to guard the seal have settled by it. Now they guard it from us. Kill 15 Broken Seal Wardens.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151721
+    m_Localized: Kill 15 Broken Seal Wardens (Tiger Mountains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151722
+    m_Localized: "The corridors of Nevreth are guarded by old prisoners, shade wolves and brutes who serve their master. Go through the depths and kill 20 of them \u2013 one run is enough."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151723
+    m_Localized: The prisoners spoke their master's name? Morvak... The one who summons the stones. He is in the throne room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151724
+    m_Localized: Kill 20 enemies in the Nevreth Depths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151725
+    m_Localized: The Red Fang clan collects stone shards and sells them. Kill 15 of their vagrants so they see that Soden won't give in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151726
+    m_Localized: Kill 15 Red Fang Vagrants (Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151727
+    m_Localized: From a shard of the Fuanoh of Ash I can smelt Black Ore, the hardest metal I know. Destroy 2 Fuanohs of Ash and I'll forge you a weapon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151728
+    m_Localized: Destroy 2 Fuanohs of Ash (Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151729
+    m_Localized: "The mist in the canyon is smoke from burning shards. It is guarded by Ash Mist warriors and archers and by Red Fang generals. Clear the Ash Mist Canyon \u2013 everyone you kill there counts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151730
+    m_Localized: "The mist is thinning. But the Trader is looking for you \u2013 her caravan got stuck in the canyon."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151731
+    m_Localized: Kill 45 enemies in the Ash Mist Canyon zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151732
+    m_Localized: The Lost Caravan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151733
+    m_Localized: "My caravan of potions got lost in the mist and the drivers ran away. The supply crates are scattered all over the Ash Mist Canyon. Find me 6 of them \u2013 you'll know them by their blue tarps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151734
+    m_Localized: "The supplies are back! Among the crates was an orc arrow\u2026 The Guard of Soden says orc scouts have reached the walls."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151735
+    m_Localized: Find 6 supply crates (Ash Mist Canyon)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151736
+    m_Localized: Orc scouts, slingers and warriors now come right up to our walls. The valley rim is full of them. Clear the Valley Rim so they don't learn where we stand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151737
+    m_Localized: Kill 45 enemies in the Valley Rim zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151738
+    m_Localized: The Bone Clan buys up ore and builds something with it in the heights. Kill 15 of its warriors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151739
+    m_Localized: Kill 15 Bone Clan Warriors (Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151740
+    m_Localized: "The orcs forge weapons by the Fuanoh stones \u2013 the metal comes out harder. Destroy 2 Fuanohs of War on the valley rim so they have nowhere to forge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151741
+    m_Localized: "Without the stones their weapons crack. Here's something from my workshop. But the Blacksmith found out where the clan gets its ore \u2013 go and see him."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151742
+    m_Localized: Destroy 2 Fuanohs of War (Valley Rim)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151743
+    m_Localized: The Bone Clan's Mines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151744
+    m_Localized: "The Bone Clan doesn't just buy ore \u2013 it mines it itself in the Black Ore Mines. The entrance is an adit in the northeast of the Puertono Valley, guarded by the Mine Warden. Go down and kill 20 diggers, slingers, golems or overseers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151745
+    m_Localized: "The mines have gone quiet and the ore will stop flowing to the orcs. Now go to the Guard of Soden \u2013 it's time for the chieftain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151746
+    m_Localized: Kill 20 enemies in the Black Ore Mines (Mine Warden in Puertono)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151747
+    m_Localized: Orc hunters shoot from the Totem Ravine at anyone heading for the temple. Kill 15 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151748
+    m_Localized: Kill 15 Orc Hunters (Totem Ravine)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151749
+    m_Localized: The shamans of the ravine gather smoke from shattered stones into totems, and berserkers guard them. Clear the Totem Ravine before they gather enough of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151750
+    m_Localized: Kill 45 enemies in the Totem Ravine zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151751
+    m_Localized: "The Fuanohs of Blood and Ruin give the orcs strength. Destroy 3 stones in the valley \u2013 any of them, as long as there are fewer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151752
+    m_Localized: Can you feel the valley weakening? Now the Blood Tusks and the one who commands them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151753
+    m_Localized: Destroy 3 Fuanoh stones (Orc Valley)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151754
+    m_Localized: "The Blood Tusk veterans obey only one \u2013 Ugrash the Bloody, Gorthak's lieutenant. He walks the camps around the temple with his guard. Defeat him and the clan loses its head."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151755
+    m_Localized: Ugrash has fallen and the camps are burning. Only the one who commands them remains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151756
+    m_Localized: Defeat Ugrash the Bloody (Blood Tusk Camps)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151757
+    m_Localized: Gorthak's key is only one half. The Ashland Wardens smashed the other half and scattered the shards over the Ash Plain on the northwestern rim of the valley so nobody could put it together. The shards glow faintly red. Find 6 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151758
+    m_Localized: "This is it \u2013 the other half! When I put the shards together, the sign lights up\u2026 and burns. The Blacksmith in Soden knows how to join the two halves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151759
+    m_Localized: Find 6 key shards (Ash Plain, NW valley rim)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151760
+    m_Localized: The orc temple guardians, blood priests and doombringers sense that someone is interested in the gate. Clear the Temple Foothills so the temple stays as it is until we open it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151761
+    m_Localized: Kill 45 enemies in the Temple Foothills zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151762
+    m_Localized: "The temple is guarded by stone guardians, priests and rune wardens. They aren't alive \u2013 they are held together by runes carved by Kharzul's priests. Go through the temple and smash 30 of them, and you'll see where the runes lead."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151763
+    m_Localized: Kill 30 enemies in the Sealed Temple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151764
+    m_Localized: Pack Leaders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151765
+    m_Localized: Frost pack leaders lead the wolves right up to our fences. When the leader falls, the pack scatters. Kill 6 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151766
+    m_Localized: Packs without leaders are just frightened wolves. Thanks, now at least I'll get some sleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151767
+    m_Localized: Kill 6 Frost Pack Leaders (Wolf Plains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151768
+    m_Localized: Tiger Hides
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151769
+    m_Localized: I sew the best armour padding from tiger hide. The striped stalkers in the Tiger Mountains have hides as tough as bark. Kill 12 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151770
+    m_Localized: "Beautiful hides. I'll sew padding for the whole guard from these \u2013 and this is for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151771
+    m_Localized: Kill 12 Striped Stalkers (Tiger Mountains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151772
+    m_Localized: Snow Stripers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151773
+    m_Localized: Snow stripers have come down from the peaks and hunt by the seal. They say the smoke from the stones draws them. Kill 8 of them before they find their way down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151774
+    m_Localized: The stripers are back in the rocks. Take this, so you have something to fight with.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151775
+    m_Localized: Kill 8 Snow Stripers (Tiger Mountains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151776
+    m_Localized: Archers of the Plains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151777
+    m_Localized: Red Fang archers shoot at anyone carrying ore to Soden. Kill 12 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151778
+    m_Localized: The caravans are moving again. Here's something to remember me by.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151779
+    m_Localized: Kill 12 Red Fang Archers (Red Fang Plains)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151780
+    m_Localized: Arrows from the Mist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151781
+    m_Localized: Arrows fly out of the mist in the canyon. Ash Mist archers wait there for anyone who comes close. Kill 12 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151782
+    m_Localized: The canyon is quieter. Maybe I'll dare to go there for wood now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151783
+    m_Localized: Kill 12 Ash Mist Archers (Ash Mist Canyon)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151784
+    m_Localized: "Vargas was my apprentice. Then he ran off to the Ash Mist in the canyon, and now he forges their weapons and wears them himself. Defeat him \u2013 and bring me his hammer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151785
+    m_Localized: "I gave him this hammer once\u2026 A pity about him. Take this rune, it deserves a better owner than he was."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151786
+    m_Localized: Defeat Vargas the Ashen (Ash Mist Canyon)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151787
+    m_Localized: Orc Slings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151788
+    m_Localized: Orc slingers can hit a bird in flight. When I walk between the camps, I go hunched over. Kill 12 Orc Slingers on the valley rim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151789
+    m_Localized: At last I can walk upright. Thanks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151790
+    m_Localized: Kill 12 Orc Slingers (Valley Rim)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151791
+    m_Localized: Berserkers of the Heights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151792
+    m_Localized: Bone Clan berserkers raided my cart and smashed every bottle. Kill 12 of them so they don't get away with it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151793
+    m_Localized: "That'll do. Here are some potions \u2013 the ones that survived."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151794
+    m_Localized: Kill 12 Bone Clan Berserkers (Bone Clan Heights)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151795
+    m_Localized: Berserkers of the Ravine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151796
+    m_Localized: Orc berserkers from the Totem Ravine attack the camps and feel no pain. Kill 12 of them before they get here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151797
+    m_Localized: The camp is safe. Take this rune, it would be no use to me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151798
+    m_Localized: Kill 12 Orc Berserkers (Totem Ravine)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151799
+    m_Localized: Raiders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151800
+    m_Localized: Orc raiders steal supplies from the camps and shoot from afar. Kill 12 of them in the Blood Tusk Camps.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151801
+    m_Localized: Supplies will reach us again. Thanks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151802
+    m_Localized: Kill 12 Orc Raiders (Blood Tusk Camps)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151803
+    m_Localized: Ravagers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151804
+    m_Localized: Orc ravagers from the Ash Plain burn everything they find, even the trees around the camps. Kill 12 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151805
+    m_Localized: The smoke over the plain is thinning. Here, this is what I found on one of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151806
+    m_Localized: Kill 12 Orc Ravagers (Ash Plain)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151807
+    m_Localized: Temple Priests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151808
+    m_Localized: Orc priests on the first floor of the temple heal the stone guardians and carve new runes into them. Kill 12 of them and the guardians will be more brittle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151809
+    m_Localized: Without the priests the runes crumble on their own. Good.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151810
+    m_Localized: Kill 12 Orc Temple Priests (Sealed Temple)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151811
+    m_Localized: Rune Wardens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151812
+    m_Localized: Rune wardens on the second floor of the temple guard the traps. Each carries a rune I'd like to study. Kill 10 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151813
+    m_Localized: "These runes are older than the temple\u2026 Take this one, one is enough for me."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151814
+    m_Localized: Kill 10 Rune Wardens (Sealed Temple)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151815
+    m_Localized: Flame for the Forge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151816
+    m_Localized: The flame priests in the temple carry a fire that never goes out. With it I could forge even obsidian. Kill 10 of them and bring me their heat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151817
+    m_Localized: "That heat is incredible. I owe you for this \u2013 here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151818
+    m_Localized: Kill 10 Flame Priests (Sealed Temple)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151819
+    m_Localized: Obsidian Skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151820
+    m_Localized: The obsidian colossi in the temple have skin harder than steel. Kill 8 of them and I'll work out how to process it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151821
+    m_Localized: "Obsidian can only be forged in the flame from the temple\u2026 but now I know how. Thanks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151822
+    m_Localized: Kill 8 Obsidian Colossi (Sealed Temple)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151823
+    m_Localized: in the Sealed Temple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151824
+    m_Localized: 'in the zone '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151825
+    m_Localized: 'Daily quest: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151826
+    m_Localized: "A note on the board: \u201CWhoever clears the surroundings gets a reward from the council. Valid until midnight.\u201D Kill 40 enemies "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151827
+    m_Localized: . A Fuanoh stone counts as 5.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151828
+    m_Localized: "A pouch with a reward is pinned to the board with a note: \u201CThank you. There'll be another request here tomorrow.\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151829
+    m_Localized: 'Kill 40 enemies '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151830
+    m_Localized: Notice Board (Reeka, Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151831
+    m_Localized: Notice Board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151832
+    m_Localized: Kharzul has fallen! A chest with a reward has appeared by the altar. Once everyone leaves the temple, he will awaken again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151833
+    m_Localized: "Notes from the villagers hang on the board. One is fresh \u2013 the village council promises a reward for it. There's a new one every day."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151834
+    m_Localized: 'done, go to: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151835
+    m_Localized: outside the dungeon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151836
+    m_Localized: outside the zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151837
+    m_Localized: 'Gathering: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151838
+    m_Localized: 'A zone = an area of the map with its own monsters (its name is shown by the minimap). Every monster you kill in it counts, a Fuanoh stone as '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151839
+    m_Localized: "Every monster in the dungeon counts \u2013 one run is enough. When everyone leaves the dungeon, it resets."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151840
+    m_Localized: Click a glowing item and gather it for a moment. Moving or getting hit interrupts gathering.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151841
+    m_Localized: Side quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151842
+    m_Localized: Daily quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151843
+    m_Localized: 'Choose a quest:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151844
+    m_Localized: "done \u2013 go to: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151845
+    m_Localized: 'Completed: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151846
+    m_Localized: 'Not accepted: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151847
+    m_Localized: Daily quest (notice board in Reeka and Soden)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151848
+    m_Localized: "Done for today \u2013 there'll be a new one tomorrow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151849
+    m_Localized: hand it in at the notice board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151850
+    m_Localized: A new quest is waiting on the notice board.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151851
+    m_Localized: Zones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151852
+    m_Localized: "Every map is divided into zones with their own monsters \u2013 the name of the zone you are standing in is shown above the minimap. A quest \u201Cin a zone\u201D counts every monster you kill there, a Fuanoh stone as "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151853
+    m_Localized: . Outside the zone the tracker shows (outside the zone).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151854
+    m_Localized: Gathering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151855
+    m_Localized: "Items for a quest glow in their zone. Click one, walk up to it and wait a moment \u2013 moving or a monster's attack interrupts gathering."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151856
+    m_Localized: A new quest appears on the notice boards in Reeka and Soden every day, matched to your level. From level 15 it rewards runes that add and change bonuses.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151857
+    m_Localized: "Some residents have requests of their own \u2013 you'll recognise them by the yellow ! above their heads. You can do side quests alongside the story, each one only once."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151858
+    m_Localized: Wild Thyme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151859
+    m_Localized: Supply Crate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151860
+    m_Localized: Key Shard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151861
+    m_Localized: Combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151862
+    m_Localized: Daily quests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151863
+    m_Localized: "Done today \u2013 new one in "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151864
+    m_Localized: 'You have finished today''s quest. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151865
+    m_Localized: "You have finished today's notice board quest. The village council thanks you \u2013 a new notice will be pinned here tomorrow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151866
+    m_Localized: Dungeons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151867
+    m_Localized: Total EXP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151868
+    m_Localized: EXP per hour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151869
+    m_Localized: Attributes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151870
+    m_Localized: Fuanoh stones / elites
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151871
+    m_Localized: Click the map = walk there, right button = stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151872
+    m_Localized: Critical hits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151873
+    m_Localized: Strongest hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151874
+    m_Localized: Highest upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151875
+    m_Localized: Nevreth / Mines / Temple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151876
+    m_Localized: 'New daily quest in: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151877
+    m_Localized: 'Daily quest reward: runes and experience based on your level.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151878
+    m_Localized: Bosses defeated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151879
+    m_Localized: Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151880
+    m_Localized: Story quests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151881
+    m_Localized: Deaths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151882
+    m_Localized: 'Duels: won / lost'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151883
+    m_Localized: Statistics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151884
+    m_Localized: Distance walked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151885
+    m_Localized: 'Upgrades: succeeded / failed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151886
+    m_Localized: Potions drunk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151887
+    m_Localized: Monsters killed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151888
+    m_Localized: Lunas earned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151889
+    m_Localized: "measuring\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3033159972151890
+    m_Localized: Time and progress
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

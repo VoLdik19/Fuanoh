@@ -698,7 +698,7 @@ namespace M2
                     holder.position = p;
                     holder.rotation = Quaternion.Euler(0, 200f, 0);
                     Rig rig = md.model == ModelKind.Ape ? (Rig)ApeRig.Build(holder, md.color, md.scale * 0.45f) : QuadrupedRig.Build(holder, md.model, md.color, md.scale);
-                    if (rig.transform.Find("body/Body") != null) fromModel++;
+                    if (rig.transform.Find("body/Body") != null || rig.transform.Find("move/body/Body") != null) fromModel++;
                     rig.move01 = 1f;
                     rigs.Add(rig);
                     n++;
