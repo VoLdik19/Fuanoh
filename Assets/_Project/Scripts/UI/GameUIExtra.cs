@@ -33,12 +33,29 @@ namespace M2
 
         void DrawBigMap()
         {
-            var map = WorldMap.At(player.transform.position);
-            if (map == null || map.minimapTex == null) { showBigMap = false; return; }
-            float size = Mathf.Min(H - 170f, 620f);
-            var frame = new Rect(W / 2 - size / 2 - 12, H / 2 - size / 2 - 52, size + 24, size + 120);
-            Window(ref frame, 14, map.index == Dungeon.MapIndex ? Loc.T("Podzemí Nevreth") : map.mapName, ref showBigMap);
+            var hereMap = WorldMap.At(player.transform.position);
+            if (bigMapView >= 0 && (bigMapView >= WorldMap.All.Count || WorldMap.All[bigMapView].minimapTex == null)) bigMapView = -1;
+            var map = bigMapView >= 0 ? WorldMap.All[bigMapView] : hereMap;
+            if (!realmView && (map == null || map.minimapTex == null)) realmView = true;
+            float size = Mathf.Min(H - 190f, 620f);
+            var frame = new Rect(W / 2 - size / 2 - 12, H / 2 - size / 2 - 62, size + 24, size + 146);
+            bool wasOpen = showBigMap;
+            Window(ref frame, 14, realmView ? Loc.T("Celá říše") : MapTitle(map.index), ref showBigMap);
+            if (!showBigMap && wasOpen) { realmView = false; bigMapView = -1; }
             var r = new Rect(frame.x + 12, frame.y + 32, size, size);
+            // v0.25.0: přepínač mapa lokace / celá říše
+            {
+                var b1 = new Rect(frame.x + 12, frame.yMax - 30, 150, 24);
+                if (GUI.Button(b1, realmView ? Loc.T("Mapa lokace") : Loc.T("Celá říše"), UIStyle.buttonSmall)) { realmView = !realmView; bigMapView = -1; Sfx.Play(SfxId.UiClick, 0.5f); }
+                if (!realmView && bigMapView >= 0 && GUI.Button(new Rect(b1.xMax + 8, b1.y, 170, 24), Loc.T("Zpět na mou lokaci"), UIStyle.buttonSmall)) { bigMapView = -1; Sfx.Play(SfxId.UiClick, 0.5f); }
+            }
+            if (realmView)
+            {
+                DrawRealm(r);
+                GUI.Label(new Rect(r.x, r.yMax + 8, r.width, 18), "<color=#c8b48a>" + Loc.T("Hnědé čáry = cesty pěšky, modré tečky = Teleportér. Klik na lokaci = její mapa.") + "</color>", UIStyle.labelSmall);
+                return;
+            }
+            bool own = map == hereMap;
             float mapSize = map.MapSize;
             UIStyle.Fill(r, new Color(0.1f, 0.08f, 0.06f));
             GUI.DrawTexture(r, MapOverlay.Get(map) ?? map.minimapTex);
@@ -120,10 +137,10 @@ namespace M2
                 DestMark(b0);
             }
             // hráč – šipka ve směru postavy
-            PlayerArrow(ToMap(player.transform.position), 20f, player.transform.eulerAngles.y);
+            if (own) PlayerArrow(ToMap(player.transform.position), 20f, player.transform.eulerAngles.y);
             // klik do mapy = jdi tam (hledání cesty po úsecích)
             var ev = Event.current;
-            if (ev.type == EventType.MouseDown && ev.button == 0 && r.Contains(ev.mousePosition))
+            if (own && ev.type == EventType.MouseDown && ev.button == 0 && r.Contains(ev.mousePosition))
             {
                 var wp = new Vector3(map.origin.x - mapSize / 2f + (ev.mousePosition.x - r.x) / k, 0f, map.origin.z - mapSize / 2f + (r.yMax - ev.mousePosition.y) / k);
                 wp = WorldMap.GroundAt(wp);
@@ -148,8 +165,8 @@ namespace M2
             Legend(new Color(0.5f, 0.9f, 1f), Loc.T("Portál"));
             if (map.bossLairs.Length > 0) LegendIcon(MapOverlay.LairIcon, Loc.T("Doupě bosse"));
             if (map.index == 0) LegendIcon(MapOverlay.SealIcon, Loc.T("Zlomená pečeť"));
-            GUI.Label(new Rect(r.x, ly + 18, r.width, 18), Keybinds.Name(Act.Map) + Loc.T(" = zavřít mapu"), UIStyle.labelSmall);
-            GUI.Label(new Rect(r.x, ly + 34, r.width, 18), "<color=#9be68c>" + Loc.T("Klik do mapy = jít tam, pravé tlačítko = zastavit") + "</color>", UIStyle.labelSmall);
+            GUI.Label(new Rect(r.x + 340, ly + 18, r.width - 340, 18), Keybinds.Name(Act.Map) + Loc.T(" = zavřít mapu"), UIStyle.labelSmall);
+            if (own) GUI.Label(new Rect(r.x, ly + 34, r.width, 18), "<color=#9be68c>" + Loc.T("Klik do mapy = jít tam, pravé tlačítko = zastavit") + "</color>", UIStyle.labelSmall);
         }
 
         /// <summary>Zelený kroužek cíle chůze (velká mapa i minimapa).</summary>
@@ -196,6 +213,26 @@ namespace M2
             showComparePrompt = false;
             if (helpOnStart) { showHelp = true; helpOnStart = false; }
             player.ch.Msg(yes ? Loc.T("Porovnání předmětů je zapnuté.") : Loc.T("Porovnání předmětů je vypnuté."), new Color(0.8f, 0.95f, 1f));
+        }
+
+        /// <summary>v0.25.0 (E5): Runa zaostření – výběr bonusu, který se přehodí.</summary>
+        void DrawFocusChooser()
+        {
+            var ch = player.ch; var it = ch.focusTarget;
+            if (it == null) return;
+            int n = it.bonuses.Count;
+            var r = new Rect(W / 2 - 190, H / 2 - 70 - n * 17, 380, 108 + n * 34);
+            UIStyle.DropShadow(r);
+            GUI.Box(r, GUIContent.none, UIStyle.panel);
+            Mark(r);
+            GUI.Label(new Rect(r.x, r.y + 8, r.width, 22), Loc.T("Runa zaostření"), UIStyle.title);
+            GUI.Label(new Rect(r.x + 18, r.y + 34, r.width - 36, 20), it.DisplayName + Loc.T(" – vyber bonus, který se přehodí:"), UIStyle.labelSmallCenter);
+            for (int k = 0; k < n; k++)
+            {
+                var br = new Rect(r.x + 30, r.y + 60 + k * 34, r.width - 60, 28);
+                if (GUI.Button(br, "<color=#88c8ff>" + DB.BonusText(it.bonuses[k]) + "</color>", UIStyle.button)) { ch.FocusReroll(k); return; }
+            }
+            if (GUI.Button(new Rect(r.center.x - 70, r.yMax - 40, 140, 28), Loc.T("Zrušit"), UIStyle.button)) { ch.focusScroll = null; ch.focusTarget = null; }
         }
     }
 }

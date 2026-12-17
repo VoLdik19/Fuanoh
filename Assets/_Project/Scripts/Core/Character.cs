@@ -499,6 +499,22 @@ namespace M2
             return null;
         }
 
+        /// <summary>v0.25.0 (E5): Runa zaostření čeká na výběr bonusu (okno v GameUI).</summary>
+        public InvEntry focusScroll; public ItemInstance focusTarget;
+
+        /// <summary>Runa zaostření: přehodí vybraný bonus.</summary>
+        public bool FocusReroll(int index)
+        {
+            var scroll = focusScroll; var target = focusTarget;
+            focusScroll = null; focusTarget = null;
+            if (scroll == null || target == null || !data.inventory.Contains(scroll) || scroll.item.id != "focus_rune") return false;
+            if (!target.RerollBonus(rng, index)) return false;
+            inv.RemoveEntry(scroll, 1);
+            Msg(Loc.T("Bonus předmětu ") + target.DisplayName + Loc.T(" se změnil: ") + DB.BonusText(target.bonuses[index]), new Color(1f, 0.85f, 0.35f));
+            Changed();
+            return true;
+        }
+
         /// <summary>Runa změny / Runa síly přetažený na vybavení.</summary>
         public bool ApplyScrollTo(InvEntry scroll, ItemInstance target)
         {
@@ -511,6 +527,21 @@ namespace M2
                 target.RollBonuses(rng, n);
                 inv.RemoveEntry(scroll, 1);
                 Msg(Loc.T("Bonusy předmětu ") + target.DisplayName + Loc.T(" byly změněny."), new Color(0.8f, 0.6f, 1f));
+                Changed();
+                return true;
+            }
+            if (sd.id == "focus_rune")
+            {
+                if (target.bonuses.Count == 0) { Msg(Loc.T("Předmět nemá žádný bonus – nejdřív použij Runu síly.")); return false; }
+                focusScroll = scroll; focusTarget = target;   // výběr bonusu v okně (GameUI)
+                return true;
+            }
+            if (sd.id == "ancient_rune")
+            {
+                if (target.bonuses.Count < ItemInstance.MaxBonuses) { Msg(Loc.T("Prastará runa přidá 6. bonus – předmět musí mít nejdřív 5 bonusů.")); return false; }
+                if (!target.AddRandomBonus(rng, ItemInstance.MaxBonusesAncient)) { Msg(Loc.T("Tento předmět už nemůže mít více bonusů.")); return false; }
+                inv.RemoveEntry(scroll, 1);
+                Msg(Loc.T("Prastará runa vzplála – předmět ") + target.DisplayName + Loc.T(" získal 6. bonus!"), new Color(1f, 0.45f, 0.85f));
                 Changed();
                 return true;
             }

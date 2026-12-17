@@ -201,6 +201,7 @@ namespace M2
         /// <summary>Nejbližší živé monstrum, které úkol chce (kill: id / Metin / boss; přines: monstrum, které předmět pouští). Přednost má tato mapa.</summary>
         static void MobTarget(ref NavTarget t, ref int tmap, QuestDef q, string mobId, Vector3 pp, WorldMap here)
         {
+            if (!SettingsUI.QuestNavMobs) return;   // v0.25.1: navigace k monstrům se dá vypnout (Nastavení → Přístupnost)
             Monster best = null; float bd = float.MaxValue; bool bestHere = false;
             foreach (var m in World.I.monsters.Values)
             {

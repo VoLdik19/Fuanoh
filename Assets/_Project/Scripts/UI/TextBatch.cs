@@ -22,11 +22,13 @@ namespace M2
         }
 
         /// <summary>Text se středem v guiPos ve stylu style (písmo, řez, velikost).</summary>
-        public static void Add(Vector2 guiPos, string text, Color c, GUIStyle style)
+        public static void Add(Vector2 guiPos, string text, Color c, GUIStyle style, float scale = 1f)
         {
             if (string.IsNullOrEmpty(text)) return;
             var f = style.font != null ? style.font : GUI.skin.font;
-            items.Add(new Item { pos = guiPos, text = text, c = c, size = style.fontSize > 0 ? style.fontSize : f.fontSize, font = f, fs = style.fontStyle });
+            int sz = style.fontSize > 0 ? style.fontSize : f.fontSize;
+            if (scale != 1f) sz = Mathf.Max(6, Mathf.RoundToInt(sz * scale));   // v0.25.1 (D3): velikost jmenovek
+            items.Add(new Item { pos = guiPos, text = text, c = c, size = sz, font = f, fs = style.fontStyle });
         }
 
         public static int LastCount { get; private set; }

@@ -451,6 +451,8 @@ namespace M2
         {
             if (a == null || dead || def.isMetin) return;
             if (target == null) state = MobState.Chase;
+            // v0.25.1 (D4): monstrum se rozběhlo na místního hráče mimo záběr kamery
+            if (target != a && a is LocalPlayer lpa && lpa.BehindCamera(transform.position)) SoundCues.Add(SoundCues.Kind.Behind, transform.position);
             target = a;
             if (alertGroup && group != null)
                 foreach (var m in group.members)
@@ -511,6 +513,33 @@ namespace M2
                 metinWaves++;
                 var id = def.metinSpawns[Random.Range(0, def.metinSpawns.Length)];
                 Summon(id, 4, attacker);
+            }
+            // v0.25.0 (H10): při 50 % HP kámen probudí strážce – silnější vlna (6 nejsilnějších monster z jeho nabídky)
+            if (!awakened && HP01 < 0.5f && def.metinSpawns != null && def.metinSpawns.Length > 0)
+            {
+                awakened = true;
+                string strongest = def.metinSpawns[0]; int best = -1;
+                foreach (var id in def.metinSpawns) { var md = DB.Mob(id); if (md != null && md.level > best) { best = md.level; strongest = id; } }
+                Summon(strongest, 6, attacker);
+                AwakenFx(transform.position);
+                Net.I?.HostSendAwaken(transform.position);
+            }
+        }
+
+        bool awakened;
+
+        /// <summary>v0.25.0 (H10): vlna strážců – fialový sloup, kruh a zpráva hráčům poblíž (volá se i na klientech).</summary>
+        public static void AwakenFx(Vector3 pos)
+        {
+            FX.Ring(pos, 7f, new Color(0.85f, 0.35f, 1f));
+            FX.Burst(pos + Vector3.up * 2.5f, new Color(0.85f, 0.4f, 1f), 40, 8f);
+            FX.Telegraph(pos, 6f, 0.6f);
+            var lp = World.I != null ? World.I.local : null;
+            if (lp != null && (lp.transform.position - pos).sqrMagnitude < 40f * 40f)
+            {
+                lp.ch.Msg(Loc.T("Kámen Fuanoh se probudil a povolal své strážce!"), new Color(0.9f, 0.55f, 1f));
+                GameUI.I?.QuestBanner(Loc.T("Kámen se probouzí!"), Loc.T("Strážci kamene přicházejí"));
+                Sfx.Play(SfxId.QuestAccept, 0.8f);
             }
         }
 

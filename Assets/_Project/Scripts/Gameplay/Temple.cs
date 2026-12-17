@@ -597,6 +597,7 @@ namespace M2
         public static void AddHazard(HazardKind kind, Vector3 pos, float r0, float r1, float start, float warn, float dur, float pct)
         {
             var h = new Hazard { kind = kind, pos = WorldMap.GroundAt(pos), r0 = r0, r1 = r1, start = start, warn = warn, dur = dur, pct = pct };
+            SoundCues.Add(kind == HazardKind.Slam ? SoundCues.Kind.Boss : SoundCues.Kind.Trap, h.pos);   // v0.25.1 (D4)
             h.vis = new GameObject("Hazard" + kind);
             h.vis.transform.position = h.pos + Vector3.up * 0.06f;
             Color edge = kind == HazardKind.Slam ? new Color(1f, 0.25f, 0.15f, 0.55f) : new Color(1f, 0.45f, 0.1f, 0.5f);
@@ -712,7 +713,7 @@ namespace M2
             if (Random.value < 0.15f) list.Add(new ItemInstance("master_book"));
             var table = new (string id, int count, int weight)[]
             {
-                ("precious_gem", 1, 30), ("reinforce_item", 1, 20), ("enchant_item", 1, 20), ("blessing_scroll", 2, 20), ("mat_black_ore", 5, 10),
+                ("precious_gem", 1, 30), ("reinforce_item", 1, 20), ("enchant_item", 1, 20), ("blessing_scroll", 2, 20), ("mat_black_ore", 5, 10), ("focus_rune", 1, 12), ("ancient_rune", 1, 3),
             };
             int total = 0; foreach (var t in table) total += t.weight;
             int pick = Random.Range(0, total);
@@ -802,6 +803,7 @@ namespace M2
                 bool lie = t >= Temple.RockWarn + Temple.RockFall && t < Temple.RockWarn + 1.2f;
                 rockMarks[i].SetActive(near && (warn || fall));
                 if (warn) { float k = 0.15f + 0.85f * t / Temple.RockWarn; rockMarks[i].transform.localScale = new Vector3(k, 1f, k); rockHit[i] = false; }
+                if (warn && (p - pp).sqrMagnitude < 14f * 14f) SoundCues.Add(SoundCues.Kind.Trap, p, "rock" + i);   // v0.25.1 (D4)
                 rocks[i].SetActive(near && (fall || lie));
                 if (fall) rocks[i].transform.position = p + Vector3.up * Mathf.Lerp(9f, 0.6f, (t - Temple.RockWarn) / Temple.RockFall);
                 if (lie)
@@ -832,6 +834,7 @@ namespace M2
                 bool burn = t >= Temple.FireWarn && t < Temple.FireWarn + Temple.FireBurn;
                 fireMarks[i].SetActive(near && (warn || burn));
                 fireFlames[i].SetActive(near && burn);
+                if (warn && (c - pp).sqrMagnitude < 14f * 14f) SoundCues.Add(SoundCues.Kind.Trap, c, "fire" + i);   // v0.25.1 (D4)
                 if (burn && near)
                 {
                     float fl = 0.85f + Mathf.PerlinNoise(Time.time * 8f, i) * 0.3f;

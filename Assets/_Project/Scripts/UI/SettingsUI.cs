@@ -20,6 +20,8 @@ namespace M2
         public static bool CompareAsked { get => PlayerPrefs.GetInt("compare_asked", 0) == 1; set => PlayerPrefs.SetInt("compare_asked", value ? 1 : 0); }
         public static bool CameraShake { get => PlayerPrefs.GetInt("camera_shake", 1) == 1; set => PlayerPrefs.SetInt("camera_shake", value ? 1 : 0); }
         /// <summary>v0.18.0 (U2): kamera se při běhu pomalu natáčí za postavu (výchozí vypnuto).</summary>
+        /// <summary>v0.25.1: navigace úkolu vede i k monstrům, která se mají zabít (vypnuto = jen k NPC a místům).</summary>
+        public static bool QuestNavMobs { get => PlayerPrefs.GetInt("quest_nav_mobs", 1) == 1; set => PlayerPrefs.SetInt("quest_nav_mobs", value ? 1 : 0); }
         public static bool QuestArrow { get => PlayerPrefs.GetInt("quest_arrow", 1) == 1; set => PlayerPrefs.SetInt("quest_arrow", value ? 1 : 0); }
         public static bool Tips { get => PlayerPrefs.GetInt("tips", 1) == 1; set => PlayerPrefs.SetInt("tips", value ? 1 : 0); }
         public static bool CameraFollow { get => PlayerPrefs.GetInt("camera_follow", 0) == 1; set => PlayerPrefs.SetInt("camera_follow", value ? 1 : 0); }
@@ -30,6 +32,15 @@ namespace M2
         static readonly string[] UiScaleNames = { "90 %", "100 %", "115 %", "130 %" };
         public static int UiScaleIndex { get => Mathf.Clamp(PlayerPrefs.GetInt("ui_scale", 1), 0, UiScales.Length - 1); set => PlayerPrefs.SetInt("ui_scale", value); }
         public static float UiScale => UiScales[UiScaleIndex];
+        // v0.25.1 (D3, D4): přístupnost
+        public static readonly float[] TextScales = { 0.75f, 1f, 1.25f, 1.5f, 1.75f };
+        public static int NameTagScaleIndex { get => Mathf.Clamp(PlayerPrefs.GetInt("nametag_scale", 1), 0, TextScales.Length - 1); set => PlayerPrefs.SetInt("nametag_scale", value); }
+        public static int NumberScaleIndex { get => Mathf.Clamp(PlayerPrefs.GetInt("number_scale", 1), 0, TextScales.Length - 1); set => PlayerPrefs.SetInt("number_scale", value); }
+        public static float NameTagScale => TextScales[NameTagScaleIndex];
+        public static float NumberScale => TextScales[NumberScaleIndex];
+        /// <summary>Jmenovky monster: false = jako dosud (zraněná, bossové, kameny, Alt), true = jen u monstra pod myší a u označeného cíle.</summary>
+        public static bool MobNamesTargetOnly { get => PlayerPrefs.GetInt("mob_names_target", 0) == 1; set => PlayerPrefs.SetInt("mob_names_target", value ? 1 : 0); }
+        public static bool SoundCuesOn { get => PlayerPrefs.GetInt("sound_cues", 0) == 1; set => PlayerPrefs.SetInt("sound_cues", value ? 1 : 0); }
         public static bool ColorBlind { get => PlayerPrefs.GetInt("color_blind", 0) == 1; set => PlayerPrefs.SetInt("color_blind", value ? 1 : 0); }
         /// <summary>Měřítko GUI podle výšky okna a volby velikosti rozhraní.</summary>
         public static float GuiScale => Mathf.Clamp(Screen.height / 860f * UiScale, 0.7f, 3f);
@@ -151,15 +162,15 @@ namespace M2
         public static void Draw(Rect r)
         {
             float x = r.x + 16, w = r.width - 32, y = r.y;
-            float tw = (w - 12) / 3f;
-            string[] tabs = { Loc.T("Zvuk a hra"), Loc.T("Grafika"), Loc.T("Ovládání") };
-            for (int i = 0; i < 3; i++)
+            float tw = (w - 18) / 4f;
+            string[] tabs = { Loc.T("Zvuk a hra"), Loc.T("Grafika"), Loc.T("Ovládání"), Loc.T("Přístupnost") };
+            for (int i = 0; i < 4; i++)
             {
                 var tr = new Rect(x + i * (tw + 6), y, tw, 26);
                 if (GUI.Button(tr, tabs[i], tab == i ? UIStyle.tabOn : UIStyle.tab)) { tab = i; Keybinds.CancelCapture(); }
             }
             y += 36;
-            if (tab == 0) DrawGeneral(ref y, x, w); else if (tab == 1) DrawGraphics(ref y, x, w); else DrawControls(ref y, x, w);
+            if (tab == 0) DrawGeneral(ref y, x, w); else if (tab == 1) DrawGraphics(ref y, x, w); else if (tab == 2) DrawControls(ref y, x, w); else DrawAccess(ref y, x, w);
             contentH = y - r.y + 46f;
         }
 
@@ -226,17 +237,41 @@ namespace M2
             y += 8;
             UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Hra")); y += 26;
             if (Toggle(ref y, x, w, Loc.T("Porovnání předmětů"), CompareItems)) CompareItems = !CompareItems;
-            if (Toggle(ref y, x, w, Loc.T("Otřesy kamery"), CameraShake)) CameraShake = !CameraShake;
             if (Toggle(ref y, x, w, Loc.T("Kamera se natáčí za postavou"), CameraFollow)) CameraFollow = !CameraFollow;
-            if (Toggle(ref y, x, w, Loc.T("Šipka k cíli úkolu"), QuestArrow)) QuestArrow = !QuestArrow;
             if (Toggle(ref y, x, w, Loc.T("Tipy v pravou chvíli"), Tips)) Tips = !Tips;
             if (Toggle(ref y, x, w, Loc.T("Další cíl sám"), AutoTarget)) AutoTarget = !AutoTarget;
             GUI.Label(new Rect(x, y - 4, w, 30), "<color=#999>" + Loc.T("Když padne cíl označený levým klikem, zaútočíš na nejbližší monstrum, které tě napadá.") + "</color>", UIStyle.labelSmall);
             y += 30;
-            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Přístupnost")); y += 26;
+        }
+
+        /// <summary>v0.25.1: záložka Přístupnost – velikosti textů, jmenovky, barvy, otřesy kamery a ukazatele zvuků.</summary>
+        static void DrawAccess(ref float y, float x, float w)
+        {
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Texty")); y += 26;
             if (Arrows(ref y, x, w, Loc.T("Velikost UI a písma"), UiScaleNames[UiScaleIndex], out int sd) && sd != 0)
                 UiScaleIndex = (UiScaleIndex + sd + UiScales.Length) % UiScales.Length;
+            if (Arrows(ref y, x, w, Loc.T("Velikost jmenovek"), Mathf.RoundToInt(NameTagScale * 100) + " %", out int nd) && nd != 0)
+                NameTagScaleIndex = Mathf.Clamp(NameTagScaleIndex + nd, 0, TextScales.Length - 1);
+            if (Arrows(ref y, x, w, Loc.T("Velikost čísel zranění"), Mathf.RoundToInt(NumberScale * 100) + " %", out int dd) && dd != 0)
+                NumberScaleIndex = Mathf.Clamp(NumberScaleIndex + dd, 0, TextScales.Length - 1);
+            GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("Jmenovky a čísla nad hlavami nezávisle na velikosti UI.") + "</color>", UIStyle.labelSmall);
+            y += 16;
+            if (Arrows(ref y, x, w, Loc.T("Jmenovky monster"), MobNamesTargetOnly ? Loc.T("jen u cíle") : Loc.T("zobrazit"), out _)) MobNamesTargetOnly = !MobNamesTargetOnly;
+            GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("„Jen u cíle“: jméno jen pod myší a u označeného monstra, ostatní mají jen lištu HP.") + "</color>", UIStyle.labelSmall);
+            y += 22;
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Obraz")); y += 26;
             if (Toggle(ref y, x, w, Loc.T("Barvy pro barvoslepé"), ColorBlind)) ColorBlind = !ColorBlind;
+            if (Toggle(ref y, x, w, Loc.T("Otřesy kamery"), CameraShake)) CameraShake = !CameraShake;
+            y += 8;
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Navigace úkolů")); y += 26;
+            if (Toggle(ref y, x, w, Loc.T("Šipka k cíli úkolu"), QuestArrow)) QuestArrow = !QuestArrow;
+            if (Toggle(ref y, x, w, Loc.T("Navigace k monstrům"), QuestNavMobs)) QuestNavMobs = !QuestNavMobs;
+            GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("Vypnuto: šipka a značky vedou jen k NPC a místům, monstra si najdeš sám.") + "</color>", UIStyle.labelSmall);
+            y += 22;
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Zvuky viditelně")); y += 26;
+            if (Toggle(ref y, x, w, Loc.T("Ukazatele zvuků"), SoundCuesOn)) SoundCuesOn = !SoundCuesOn;
+            GUI.Label(new Rect(x, y - 4, w, 32), "<color=#999>" + Loc.T("Na okraji obrazovky ukáže, odkud jde nebezpečí: boss se nadechuje k úderu, past, monstrum za zády.") + "</color>", UIStyle.labelSmall);
+            y += 30;
         }
 
         static void DrawGraphics(ref float y, float x, float w)

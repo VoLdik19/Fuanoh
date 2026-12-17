@@ -512,6 +512,9 @@ namespace M2
             AddItem(new ItemDef { id = "town_scroll", name = Loc.T("Svitek návratu"), type = ItemType.Scroll, price = 100, maxStack = 50, color = new Color(0.6f, 0.85f, 1f), icon = IconShape.Scroll, desc = Loc.T("Teleportuje tě zpět do vesnice.") });
             AddItem(new ItemDef { id = "enchant_item", name = Loc.T("Runa změny"), type = ItemType.Scroll, price = 20000, maxStack = 50, color = new Color(0.7f, 0.4f, 1f), icon = IconShape.Rune, desc = Loc.T("Přetáhni na vybavení: přehodí jeho bonusy.") });
             AddItem(new ItemDef { id = "reinforce_item", name = Loc.T("Runa síly"), type = ItemType.Scroll, price = 30000, maxStack = 50, color = new Color(0.3f, 1f, 0.6f), icon = IconShape.Rune, desc = Loc.T("Přetáhni na vybavení: přidá jeden bonus (max 5).") });
+            // v0.25.0 (E5): přesné úpravy bonusů – jen z dungeonů
+            AddItem(new ItemDef { id = "focus_rune", name = Loc.T("Runa zaostření"), type = ItemType.Scroll, price = 60000, maxStack = 50, color = new Color(1f, 0.85f, 0.3f), icon = IconShape.Rune, desc = Loc.T("Přetáhni na vybavení a vyber jeden bonus – přehodí se jen ten, ostatní zůstanou. Padá v dungeonech.") });
+            AddItem(new ItemDef { id = "ancient_rune", name = Loc.T("Prastará runa"), type = ItemType.Scroll, price = 250000, maxStack = 50, color = new Color(1f, 0.35f, 0.8f), icon = IconShape.Rune, desc = Loc.T("Přetáhni na vybavení s 5 bonusy: přidá vzácný 6. bonus. Velmi vzácně padá v dungeonech.") });
             AddItem(new ItemDef { id = "skill_book", name = Loc.T("Kniha dovedností"), type = ItemType.Book, price = 5000, maxStack = 50, color = new Color(0.8f, 0.3f, 0.2f), icon = IconShape.Book, desc = Loc.T("Použij a vyber dovednost na úrovni 10 až S9: zvýší ji o 1 (10 → S1 … S9 → S10).") });
             AddItem(new ItemDef { id = "horse_medal", name = Loc.T("Stříbrná medaile"), type = ItemType.Etc, price = 0, maxStack = 1, color = new Color(0.82f, 0.84f, 0.9f), icon = IconShape.Coin, desc = Loc.T("Pravým tlačítkem nebo Ctrl+G vyvoláš koně a nasedneš. Dokud jedeš, medaile je u koně.") });
             // v0.24.0: řemesla v Přístavu Kaleth – rybaření a hornictví (cena = 5× výkupní cena)
@@ -817,6 +820,8 @@ namespace M2
             return b.ToString();
         }
 
+        public static string BonusText(ItemBonus b) => BonusName(b.type) + " +" + b.value + (BonusIsPercent(b.type) ? " %" : "");
+
         public static bool BonusIsPercent(BonusType b)
         {
             switch (b)
@@ -829,7 +834,8 @@ namespace M2
         }
 
         // Pool náhodných bonusů pro daný typ vybavení: (typ, min, max)
-        public static List<Vector3Int> BonusPool(ItemType t)
+        /// <summary>rare = předmět s 6 bonusy (Prastará runa, v0.25.0): navíc vzácné druhy, aby bylo vždy z čeho vybrat (brnění má běžně jen 5 druhů).</summary>
+        public static List<Vector3Int> BonusPool(ItemType t, bool rare = false)
         {
             var l = new List<Vector3Int>();
             void A(BonusType b, int mn, int mx) => l.Add(new Vector3Int((int)b, mn, mx));
@@ -843,6 +849,11 @@ namespace M2
                 default:
                     A(BonusType.MaxHP, 50, 600); A(BonusType.MaxSP, 30, 200); A(BonusType.STR, 1, 6); A(BonusType.VIT, 1, 6); A(BonusType.DEX, 1, 6);
                     A(BonusType.MoveSpeed, 2, 10); A(BonusType.AttackSpeed, 1, 5); A(BonusType.CritChance, 1, 6); A(BonusType.ExpBonus, 2, 10); A(BonusType.YangDrop, 2, 10); break;
+            }
+            if (rare)
+            {
+                if (t == ItemType.Armor) { A(BonusType.MoveSpeed, 2, 6); A(BonusType.ExpBonus, 2, 8); A(BonusType.YangDrop, 2, 8); }
+                else if (t == ItemType.Weapon) { A(BonusType.ExpBonus, 2, 6); A(BonusType.YangDrop, 2, 6); }
             }
             return l;
         }

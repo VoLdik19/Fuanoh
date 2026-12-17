@@ -32,6 +32,7 @@ namespace M2
     [Serializable] public class TempleStateMsg { public float clock, l0, l1, door; }
     /// <summary>v0.19.0: výprava do Dolů Černé rudy – stav, uplynulý čas (nebo čas dokončení), kolik zbývá do další fáze, stupeň truhly.</summary>
     [Serializable] public class DungeonResetMsg { public int map; }   // v0.20.0 (Q5)
+    [Serializable] public class AwakenMsg { public float x, y, z; }   // v0.25.0 (H10): kámen Fuanoh probudil strážce
     [Serializable] public class MineStateMsg { public int state; public float elapsed, left; public int tier; }
     /// <summary>Útok bosse chrámu (zóna na zemi): k = druh (-1 = jen hláška t), střed, poloměry, začátek (hodiny hostitele), varování, trvání, podíl max. HP.</summary>
     [Serializable] public class HazardMsg { public int k; public float x, z, r0, r1, s, w, d, p; public string t; }
@@ -1218,6 +1219,9 @@ namespace M2
                 case "mine":
                     Mine.ApplyState(JsonUtility.FromJson<MineStateMsg>(json));
                     break;
+                case "awake":
+                    { var a = JsonUtility.FromJson<AwakenMsg>(json); Monster.AwakenFx(new Vector3(a.x, a.y, a.z)); }
+                    break;
                 case "dreset":
                     World.ApplyDungeonReset(JsonUtility.FromJson<DungeonResetMsg>(json).map);
                     break;
@@ -1271,6 +1275,7 @@ namespace M2
         // ---------- Zapečetěný chrám ----------
         public void HostSendTemple(TempleStateMsg m) { if (role == NetRole.Host) Broadcast("tstate", m); }
         public void HostSendMine(MineStateMsg m) { if (role == NetRole.Host) Broadcast("mine", m); }
+        public void HostSendAwaken(Vector3 p) { if (role == NetRole.Host) Broadcast("awake", new AwakenMsg { x = p.x, y = p.y, z = p.z }); }
         public void HostSendDungeonReset(int map) { if (role == NetRole.Host) Broadcast("dreset", new DungeonResetMsg { map = map }); }
         public void HostSendHazard(HazardMsg m) { if (role == NetRole.Host) Broadcast("thz", m); }
         public void ClientSendLever(int i) { if (role == NetRole.Client) Send(server, "tlever", new IdMsg { id = i }); }

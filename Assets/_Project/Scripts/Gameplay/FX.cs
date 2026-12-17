@@ -129,6 +129,7 @@ namespace M2
         public static void Telegraph(Vector3 pos, float radius, float warn)
         {
             if (!Application.isPlaying) return;
+            SoundCues.Add(SoundCues.Kind.Boss, pos);   // v0.25.1 (D4)
             var g = new GameObject("telegraph");
             g.transform.position = WorldMap.GroundAt(pos) + Vector3.up * 0.07f;
             Res.MeshObj("edge", Temple.Annulus(Mathf.Max(0f, radius - 0.3f), radius), g.transform, Vector3.zero, Vector3.one, Res.Transparent(new Color(1f, 0.22f, 0.12f, 0.7f)));

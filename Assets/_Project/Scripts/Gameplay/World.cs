@@ -42,6 +42,7 @@ namespace M2
             I = this;
             Atmosphere.ClearFires();   // v0.21.0 (G1): jiskry pochodní se zaregistrují znovu při stavění map
             Atmosphere.Ensure(transform);
+            Wildlife.ClearChimneys(); Wildlife.Ensure(transform);   // v0.25.0 (X7)
             mobRoot = new GameObject("Monsters").transform;
             dropRoot = new GameObject("Drops").transform;
         }

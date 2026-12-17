@@ -293,7 +293,7 @@ namespace M2
             list.Add(new ItemInstance("mat_black_ore", tier == 0 ? 6 : tier == 1 ? 4 : 2));
             var table = new (string id, int count, int weight)[]
             {
-                ("skill_book", 1, 30), ("reinforce_item", 1, 15), ("enchant_item", 1, 15), ("blessing_scroll", 1, 18), ("precious_gem", 1, 12), ("green_potion_m", 2, 5), ("purple_potion_m", 2, 5),
+                ("skill_book", 1, 30), ("reinforce_item", 1, 15), ("enchant_item", 1, 15), ("blessing_scroll", 1, 18), ("precious_gem", 1, 12), ("green_potion_m", 2, 5), ("purple_potion_m", 2, 5), ("focus_rune", 1, 10), ("ancient_rune", 1, 2),
             };
             int rolls = tier == 0 ? 3 : tier == 1 ? 2 : 1;
             for (int r = 0; r < rolls; r++)

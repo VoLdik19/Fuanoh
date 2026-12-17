@@ -277,7 +277,7 @@ namespace M2
             list.Add(new ItemInstance("red_potion_l", 5));
             var table = new (string id, int count, int weight)[]
             {
-                ("skill_book", 1, 30), ("reinforce_item", 1, 15), ("enchant_item", 1, 15), ("blessing_scroll", 1, 15), ("mat_black_ore", 3, 15), ("precious_gem", 1, 10),
+                ("skill_book", 1, 30), ("reinforce_item", 1, 15), ("enchant_item", 1, 15), ("blessing_scroll", 1, 15), ("mat_black_ore", 3, 15), ("precious_gem", 1, 10), ("focus_rune", 1, 8), ("ancient_rune", 1, 1),
             };
             int rolls = Random.value < 0.35f ? 2 : 1;
             for (int r = 0; r < rolls; r++)

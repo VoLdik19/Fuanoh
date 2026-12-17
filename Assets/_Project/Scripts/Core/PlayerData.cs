@@ -54,19 +54,35 @@ namespace M2
         public void RollBonuses(System.Random rng, int count)
         {
             bonuses.Clear();
-            for (int i = 0; i < count; i++) AddRandomBonus(rng);
+            for (int i = 0; i < count; i++) AddRandomBonus(rng, Mathf.Max(MaxBonuses, count));
         }
 
-        public bool AddRandomBonus(System.Random rng)
+        /// <summary>Běžné maximum bonusů (Runa síly); 6. přidá jen Prastará runa (v0.25.0).</summary>
+        public const int MaxBonuses = 5, MaxBonusesAncient = 6;
+
+        public bool AddRandomBonus(System.Random rng, int max = MaxBonuses)
         {
             var d = Def;
-            if (d == null || !d.IsEquip || bonuses.Count >= 5) return false;
-            var pool = DB.BonusPool(d.type);
+            if (d == null || !d.IsEquip || bonuses.Count >= max) return false;
+            var pool = DB.BonusPool(d.type, max > MaxBonuses);
             pool.RemoveAll(p => bonuses.Exists(b => (int)b.type == p.x));
             if (pool.Count == 0) return false;
             var pick = pool[rng.Next(pool.Count)];
             int val = pick.y + rng.Next(pick.z - pick.y + 1);
             bonuses.Add(new ItemBonus((BonusType)pick.x, val));
+            return true;
+        }
+
+        /// <summary>v0.25.0 (E5): přehodí jeden bonus (jiný druh, než jaké už předmět má; může padnout i stejný druh s novou hodnotou).</summary>
+        public bool RerollBonus(System.Random rng, int index)
+        {
+            var d = Def;
+            if (d == null || index < 0 || index >= bonuses.Count) return false;
+            var pool = DB.BonusPool(d.type, bonuses.Count > MaxBonuses);
+            pool.RemoveAll(p => bonuses.Exists(b => (int)b.type == p.x && b != bonuses[index]));
+            if (pool.Count == 0) return false;
+            var pick = pool[rng.Next(pool.Count)];
+            bonuses[index] = new ItemBonus((BonusType)pick.x, pick.y + rng.Next(pick.z - pick.y + 1));
             return true;
         }
     }

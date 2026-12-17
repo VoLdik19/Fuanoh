@@ -521,6 +521,7 @@ namespace M2
             if (glowObj) Destroy(glowObj);
             var wd = DB.Item(weaponId);
             BasicTrailColor = wd != null ? Color.Lerp(wd.color, new Color(0.85f, 0.9f, 1f), 0.6f) : new Color(0.85f, 0.9f, 1f);   // v0.17.0 (G1)
+            weaponPlusCur = wd != null ? weaponPlus : 0;
             if (offhandObj) Destroy(offhandObj);
             if (wd != null && wd.weaponKind == 3)
             {
@@ -903,6 +904,7 @@ namespace M2
         /// <summary>Vzhled podle povolání: šaman má dlouhé vlasy, čelenku a dlouhé roucho.</summary>
         public void SetJob(int job, int gender = 0)
         {
+            auraJob = job;   // v0.25.0 (G2): barva záře zbraně +7 / +9
             // model z Blenderu má doplňky povolání v sobě
             if (UseModel(PlayerModelPath(job, gender))) return;
             if (jobObj) Destroy(jobObj);

@@ -535,7 +535,13 @@ namespace M2
             // v0.12.3: model z Blenderu (zdi 6 × 5 m, natáhne se na šířku a hloubku domu); střecha dostane barvu roof
             string mid = (Mathf.RoundToInt(pos.x * 7f + pos.z * 3f) & 1) == 0 ? "house_a" : "house_b";
             var hm = Props.Place(mid, parent, pos, rotY, new Vector3(w / 6f, 1f, d / 5f), roof);
-            if (hm != null) { Props.Box(hm, new Vector3(0, 1.8f, 0), new Vector3(6f, 2.8f, 5f)); return; }
+            if (hm != null)
+            {
+                Props.Box(hm, new Vector3(0, 1.8f, 0), new Vector3(6f, 2.8f, 5f));
+                // v0.25.0 (X7): kouř z komínu (komín na hřebeni, 0,6 m dozadu; výška podle modelu)
+                Wildlife.AddChimney(hm.transform.TransformPoint(new Vector3(0, mid == "house_a" ? 6.45f : 6.85f, -0.6f)), WorldMap.At(pos) != null ? WorldMap.At(pos).index : 0);
+                return;
+            }
             var h = new GameObject("House").transform;
             h.SetParent(parent, false);
             h.position = pos;

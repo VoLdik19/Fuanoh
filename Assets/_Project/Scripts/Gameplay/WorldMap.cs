@@ -776,6 +776,15 @@ namespace M2
             return res;
         }
 
+        Texture2D realmThumb;
+        /// <summary>v0.25.0: náhled mapy pro mapu celé říše (minimapa, nebo z výšek, když mapa ještě není postavená).</summary>
+        public Texture2D RealmThumb()
+        {
+            if (minimapTex != null) return minimapTex;
+            if (realmThumb == null) realmThumb = TexCache.Load("minimap" + index, 256, TextureFormat.RGB24, false) ?? BuildMinimap(96);
+            return realmThumb;
+        }
+
         Texture2D BuildMinimap(int tsize)
         {
             var tex = new Texture2D(tsize, tsize, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };

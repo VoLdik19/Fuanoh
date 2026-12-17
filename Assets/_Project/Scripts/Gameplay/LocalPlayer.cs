@@ -166,9 +166,19 @@ namespace M2
         }
 
         // ---------- Avatar ----------
+        /// <summary>v0.25.1 (D4): monstrum mimo záběr kamery (za zády nebo daleko do strany).</summary>
+        public bool BehindCamera(Vector3 p)
+        {
+            var c = cam != null ? cam.cam : null;
+            if (c == null) return false;
+            var v = c.WorldToViewportPoint(p + Vector3.up);
+            return v.z < 0f || v.x < 0.03f || v.x > 0.97f || v.y < 0.02f;
+        }
+
         public override void ReceiveMobAttack(Monster m, int attack)
         {
             if (IsDead || reviveGuard > 0f) return;
+            if (m != null && BehindCamera(m.transform.position)) SoundCues.Add(SoundCues.Kind.Behind, m.transform.position);   // v0.25.1 (D4)
             lastCombatTime = Time.time;
             CancelGather(true);
             int dmg = ch.TakeHit(attack);

@@ -331,7 +331,7 @@ namespace M2
             if (it.bonuses.Count > 0 && Event.current.type == EventType.Repaint)
             {
                 UIStyle.DrawBorder(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), BonusBlue);
-                for (int k = 0; k < it.bonuses.Count && k < 5; k++)
+                for (int k = 0; k < it.bonuses.Count && k < ItemInstance.MaxBonusesAncient; k++)
                 {
                     var pip = new Rect(r.xMax - 6 - k * 5, r.yMax - 6, 4, 4);
                     UIStyle.Fill(new Rect(pip.x - 1, pip.y - 1, 6, 6), new Color(0, 0, 0, 0.7f));
@@ -424,6 +424,7 @@ namespace M2
             TrackDrag();
 
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawWorldLabels(); if (ProfOn) Prof[0] += profSw.ElapsedTicks - t0; }
+            if (Event.current.type == EventType.Repaint && player.cam != null) SoundCues.Draw(player.cam.cam, W, H);   // v0.25.1 (D4)
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawTaskbar(); if (ProfOn) Prof[1] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawChat(); if (ProfOn) Prof[2] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawMinimap(); if (ProfOn) Prof[3] += profSw.ElapsedTicks - t0; }
@@ -456,6 +457,7 @@ namespace M2
             if (showQuestLog) DrawQuestLog();
             if (showBigMap) DrawBigMap();
             if (showComparePrompt) DrawComparePrompt();
+            DrawFocusChooser();   // v0.25.0 (E5)
             if (player.IsDead) DrawDeath();
             if (showEsc) DrawEsc();
             if (showSettings) DrawSettings();
@@ -524,13 +526,18 @@ namespace M2
                 float d2 = (mp.x - pp.x) * (mp.x - pp.x) + (mp.z - pp.z) * (mp.z - pp.z);
                 if (d2 > maxShow * maxShow && !ReferenceEquals(m, hov) && !ReferenceEquals(m, sel)) continue;   // rychlé vyřazení vzdálených
                 float d = Vector3.Distance(mp, pp);
-                bool show = m == player.hovered || m == player.selected || (m.HP01 < 1f && d < 25f) || (m.def.isBoss && d < 40f) || (m.def.isMetin && d < 35f) || (alt && d < AltRange);
+                bool isTarget = m == player.hovered || m == player.selected;
+                bool show = isTarget || (m.HP01 < 1f && d < 25f) || (m.def.isBoss && d < 40f) || (m.def.isMetin && d < 35f) || (alt && d < AltRange);
                 if (!show) continue;
                 float h = m.def.isMetin ? 5.2f : 1.9f * m.def.scale + 0.3f;
                 if (!WorldToGui(cam, m.transform.position + Vector3.up * h, out Vector2 sp)) continue;
-                Color nc = LevelColor(m.def.level);
-                string txt = "Lv." + m.def.level + " " + m.def.name;
-                Tag(new Rect(sp.x - 100, sp.y - 26, 200, 18), txt, UIStyle.nameTag, m.def.isBoss ? new Color(1f, 0.4f, 0.3f) : nc);
+                // v0.25.1 (D3): „jen u cíle“ – ostatní monstra bez jména (lišta HP zůstává)
+                if (isTarget || alt || !SettingsUI.MobNamesTargetOnly)
+                {
+                    Color nc = LevelColor(m.def.level);
+                    string txt = "Lv." + m.def.level + " " + m.def.name;
+                    Tag(new Rect(sp.x - 100, sp.y - 26 - TagLift, 200, 18), txt, UIStyle.nameTag, m.def.isBoss ? new Color(1f, 0.4f, 0.3f) : nc);
+                }
                 if (m.HP01 < 1f || m == player.selected)
                 {
                     var br = new Rect(sp.x - 30, sp.y - 8, 60, 6);
@@ -544,7 +551,7 @@ namespace M2
                 if (n == null) continue;
                 if (Vector3.Distance(n.transform.position, player.transform.position) > (alt ? AltRange + 15f : 30f)) continue;
                 if (!WorldToGui(cam, n.transform.position + Vector3.up * 2.3f, out Vector2 sp)) continue;
-                Tag(new Rect(sp.x - 100, sp.y - 18, 200, 18), n.npcName, UIStyle.nameTag, new Color(0.6f, 0.9f, 1f));
+                Tag(new Rect(sp.x - 100, sp.y - 18 - TagLift, 200, 18), n.npcName, UIStyle.nameTag, new Color(0.6f, 0.9f, 1f));
             }
             if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[11] += tn - wl; wl = tn; }
             DrawQuestMarkers(cam);
@@ -556,7 +563,7 @@ namespace M2
             {
                 if (po == null || Vector3.Distance(po.transform.position, player.transform.position) > 40f) continue;
                 if (!WorldToGui(cam, po.transform.position + Vector3.up * 5.4f, out Vector2 sp)) continue;
-                Tag(new Rect(sp.x - 120, sp.y - 18, 240, 18), po.label, UIStyle.nameTag, new Color(0.55f, 0.85f, 1f));
+                Tag(new Rect(sp.x - 120, sp.y - 18 - TagLift, 240, 18), po.label, UIStyle.nameTag, new Color(0.55f, 0.85f, 1f));
             }
             if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[13] += tn - wl; wl = tn; }
             // hráči
@@ -567,7 +574,7 @@ namespace M2
                 Color c = a == player ? new Color(0.85f, 1f, 0.6f) : a.playerId == Social.duelWith ? new Color(1f, 0.35f, 0.3f)
                     : Social.InPartyWith(a.playerId) ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 1f, 1f);
                 string tag = "Lv." + a.level + " " + a.playerName + (a != player && a.playerId == Social.duelWith ? "  [PvP]" : "");
-                Tag(new Rect(sp.x - 100, sp.y - 18, 200, 18), tag, UIStyle.nameTag, c);
+                Tag(new Rect(sp.x - 100, sp.y - 18 - TagLift, 200, 18), tag, UIStyle.nameTag, c);
                 if (a != player)
                     UIStyle.Bar(new Rect(sp.x - 25, sp.y, 50, 5), a.HP01, UIStyle.hpTex, null);
             }
@@ -592,7 +599,7 @@ namespace M2
                 if (!WorldToGui(cam, n.pos, out Vector2 sp)) continue;
                 var c = n.color; c.a = Mathf.Clamp01(1.3f - n.t);
                 // styl pro každou velikost zvlášť (sudé velikosti) – změna fontSize sdíleného stylu je drahá
-                int size = 2 * Mathf.RoundToInt(9 * n.scale * (n.t < 0.1f ? 1.4f : 1f));
+                int size = 2 * Mathf.RoundToInt(9 * n.scale * SettingsUI.NumberScale * (n.t < 0.1f ? 1.4f : 1f));   // v0.25.1 (D3)
                 if (!BatchNumbers)
                 {
                     if (!numberStyles.TryGetValue(size, out var st)) numberStyles[size] = st = new GUIStyle(UIStyle.number) { fontSize = size };
@@ -607,9 +614,14 @@ namespace M2
         /// <summary>v0.17.0 (O5): jmenovka – dávkou přes TextBatch (střed obdélníku), s -noopt postaru přes GUI.Label.</summary>
         static void Tag(Rect r, string text, GUIStyle style, Color c)
         {
-            if (BatchNumbers) TextBatch.Add(r.center, text, c, style);
+            // v0.25.1 (D3): jmenovky (styl nameTag) ve vlastní velikosti nezávisle na velikosti UI
+            float k = ReferenceEquals(style, UIStyle.nameTag) ? SettingsUI.NameTagScale : 1f;
+            if (BatchNumbers) TextBatch.Add(r.center, text, c, style, k);
             else UIStyle.Shadow(r, text, style, c);
         }
+
+        /// <summary>Větší jmenovka se zvedne, aby nepřekrývala lištu HP pod sebou.</summary>
+        static float TagLift => (SettingsUI.NameTagScale - 1f) * 9f;
 
         readonly System.Collections.Generic.Dictionary<int, GUIStyle> numberStyles = new System.Collections.Generic.Dictionary<int, GUIStyle>();
 
