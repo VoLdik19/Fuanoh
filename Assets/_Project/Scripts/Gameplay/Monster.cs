@@ -139,7 +139,7 @@ namespace M2
                     if (d.orc && !model) BuildOrc(h, d);
                     r = h; radius = 0.5f * d.scale; break;
                 case ModelKind.Ape: r = ApeRig.Build(t, d.color, d.scale, d.id == "boss_rock_ape" ? "Models/Animals/boss_rock_ape" : "Models/Animals/ape"); radius = 0.7f * d.scale; break;
-                case ModelKind.Golem: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/golem"); radius = 0.75f * d.scale; break;
+                case ModelKind.Golem: r = ApeRig.Build(t, d.color, d.scale, d.id == "boss_sand_colossus" ? "Models/Animals/boss_sand_colossus" : "Models/Animals/golem"); radius = 0.75f * d.scale; break;
                 case ModelKind.TempleBoss: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/temple_boss"); radius = 0.85f * d.scale; break;
                 case ModelKind.Metin: r = MetinRig.Build(t, d.color, 1f, d.id); radius = 1.3f; break;
                 default: r = QuadrupedRig.Build(t, d.model, d.color, d.scale, d.id == "boss_wolf_king" ? "Models/Animals/boss_wolf_king" : null); radius = 0.55f * d.scale + (d.model == ModelKind.Bear ? 0.3f : 0f); break;

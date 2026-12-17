@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace M2
 {
-    public enum NpcKind { Blacksmith, WeaponShop, ArmorShop, GeneralStore, Guard, Villager, Teleporter, SkillTeacher, OldWoman, Storekeeper, Stablemaster, DungeonGuard, NoticeBoard }
+    public enum NpcKind { Blacksmith, WeaponShop, ArmorShop, GeneralStore, Guard, Villager, Teleporter, SkillTeacher, OldWoman, Storekeeper, Stablemaster, DungeonGuard, NoticeBoard, Fisherman, Miner, ArenaMaster }
 
     public class Npc : MonoBehaviour
     {
@@ -239,16 +239,21 @@ namespace M2
                     case NpcKind.ArmorShop: return Loc.T("Bez dobré zbroje daleko nedojdeš. Podívej se, co mám.");
                     case NpcKind.GeneralStore: return Loc.T("Lektvary, svitky a šperky! Za rozumné ceny, samozřejmě.");
                     case NpcKind.Guard:
+                        if (WorldMap.At(transform.position).IsKaleth) return Loc.T("Vítej v Kalethu, poutníku. Ve městě se nebojuje – kdo chce měřit síly, ať jde do arény na severozápadě. A k Pohřebišti kolosů na severu choď jen se silnou družinou.");
                         if (WorldMap.At(transform.position).index == 1) return Loc.T("Vítej v Sodenu, bojovníku. Za hradbami řádí Rudé tesáky, bojovníci Popelavé mlhy a Kostěný klan. Jejich náčelník se skrývá v severovýchodních výšinách.");
                         return Loc.T("Zdravím, cizinče. Okolí vesnice je plné divé zvěře a kolem se objevují podivné kameny Fuanoh…");
                     case NpcKind.SkillTeacher: return Loc.T("Jsem Mistr dovedností. Každý bojovník si na levelu 5 musí zvolit svou cestu – jednu ze dvou škol svého povolání. Volba je trvalá, tak vybírej moudře.");
                     case NpcKind.OldWoman: return Loc.T("Ach, mladý bojovníku… Leccos jsem za ta léta viděla. Jestli lituješ cesty, kterou sis vybral, umím tě ji nechat zapomenout. Ale zadarmo to není.");
                     case NpcKind.Storekeeper: return Loc.T("Vítej u skladu! Co tu uložíš, to na tebe počká – a dostanou se k tomu i tvé ostatní postavy. Mám pro tebe pět přihrádek.");
                     case NpcKind.Teleporter:
+                        if (WorldMap.At(transform.position).IsKaleth) return Loc.T("Vítej v Přístavu Kaleth! Mohu tě přenést zpátky do vesnic nebo do Údolí Puertono. Kam si přeješ cestovat?");
                         if (WorldMap.At(transform.position).IsValley) return Loc.T("Vítej na okraji Údolí Puertono. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí.");
-                        return Loc.T("Mohu tě přenést do jiné vesnice říše nebo do Údolí Puertono (od levelu 30). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat?");
+                        return Loc.T("Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30) nebo do Přístavu Kaleth (od levelu 40). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat?");
                     case NpcKind.DungeonGuard: return DungeonGate.Description(gateDungeon);
                     case NpcKind.NoticeBoard: return Loc.T("Na nástěnce visí vzkazy od vesničanů. Jeden je čerstvý – rada vesnice za něj slibuje odměnu. Každý den visí nový.");
+                    case NpcKind.Fisherman: return Loc.T("Moře živí celý Kaleth. Kup si prut a návnadu, postav se na kraj mola nebo na pláž čelem k vodě a použij prut. Až se splávek potopí, hned zasekni a pak drž rybu v zeleném poli. Čím víc chytíš, tím lepší rybář budeš.");
+                    case NpcKind.Miner: return Loc.T("Tenhle lom je plný rudy – měď, stříbro, zlato a kdo umí, najde i Černou rudu. Kup si krumpáč a klikni na žílu. Vzácnější žíly ti povolí až zkušenost.");
+                    case NpcKind.ArenaMaster: return Loc.T("Vítej v aréně! Uvnitř stačí kliknout na jiného bojovníka a souboj začne hned, bez vyzývání. Kdo padne, neztrácí nic než čest. Mimo arénu se ve městě nebojuje.");
                     case NpcKind.Stablemaster: return Loc.T("Pěšky je to po říši daleko, viď? Mám tu koně pro ty, kdo se osvědčí.");
                 }
                 return Loc.T("Krásný den, že?");
@@ -699,6 +704,7 @@ namespace M2
 
         static void Stall(Transform parent, Vector3 pos, float rot, Color cloth)
         {
+            if (MarketStall(parent, WorldMap.I.Ground(pos), rot, cloth)) return;   // v0.24.0: model z Blenderu
             var s = new GameObject("Stall").transform;
             s.SetParent(parent, false);
             s.position = WorldMap.I.Ground(pos);
@@ -710,6 +716,19 @@ namespace M2
             c.transform.localRotation = Quaternion.Euler(8f, 0, 0);
             for (int i = 0; i < 5; i++)
                 Res.Prim(PrimitiveType.Cube, s, new Vector3(-1f + i * 0.5f, 1.12f, 0), new Vector3(0.3f, 0.25f, 0.3f), Color.HSVToRGB(i * 0.17f, 0.5f, 0.8f));
+        }
+
+        /// <summary>v0.24.0: stánek z Blenderu (fuanoh_kaleth.py) – dřevěný pult se zbožím a pruhovaná plachta v barvě obchodu. Předek (pult) míří po +Z.</summary>
+        internal static bool MarketStall(Transform parent, Vector3 pos, float yaw, Color cloth)
+        {
+            var go = Props.Place("market_stall", parent, pos, yaw, 1f, cloth);
+            if (go == null) return false;
+            var col = new GameObject("col");
+            col.transform.SetParent(parent, false);
+            col.transform.position = pos + Vector3.up * 0.55f;
+            col.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            col.AddComponent<BoxCollider>().size = new Vector3(4.2f, 1.1f, 1.6f);
+            return true;
         }
 
         static bool NearSeal(float x, float z, float r) => new Vector2(x - Quests.SealPos.x, z - Quests.SealPos.z).sqrMagnitude < r * r;

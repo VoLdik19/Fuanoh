@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace M2
 {
-    public enum QuestType { Kill, Collect, Goto, Talk, Gather }
+    public enum QuestType { Kill, Collect, Goto, Talk, Gather, Fish, Mine }
     /// <summary>v0.20.0: příběh (jeden za druhým), vedlejší (souběžně, každý jednou), denní (nástěnka).</summary>
     public enum QuestKind { Main, Side, Daily }
 
@@ -34,6 +34,8 @@ namespace M2
         public int oldIndex = -1;       // index ve staré řadě úkolů (převod starých savů)
         public int v2Index = -1;        // index v řadě verze 2 (po kapitolách, do v0.10.2)
         public int v3Index = -1;        // v0.20.0: index v řadě verze 3 (do v0.19.0)
+        public string after;           // v0.24.0: vedlejší úkol se nabídne až po odevzdání tohoto (řada úkolů)
+        public int skillExp;           // v0.24.0: EXP řemesla v odměně (Fish = rybaření, Mine = hornictví)
         public bool IsZone => target != null && target.StartsWith("zone:");
         public bool IsMapKill => target != null && target.StartsWith("map:");
     }
@@ -69,6 +71,10 @@ namespace M2
             => new QuestDef { id = id, kind = QuestKind.Side, chapter = -1, giver = giver, giverMap = map, turnIn = giver, turnInMap = map, title = title, text = text, doneText = done, goal = goal,
                               type = QuestType.Kill, target = target, count = count, minLevel = lvl, rewardExp = X(lvl, 0.45f), rewardYang = 2000 + lvl * lvl * 120, items = items };
         static QuestDef To(this QuestDef q, NpcKind k, int map) { q.turnIn = k; q.turnInMap = map; return q; }
+        /// <summary>v0.24.0: úkol řemesla v Kalethu. Fish: target "any" / id ryby; Mine: "any" / id rudy / "ravine" (Suchá rokle).</summary>
+        static QuestDef L(string id, string after, NpcKind giver, QuestType type, string title, string text, string done, string goal, string target, int count, float levels, int skillExp, params QuestReward[] items)
+            => new QuestDef { id = id, after = after, kind = QuestKind.Side, chapter = -1, giver = giver, giverMap = Kaleth.MapIndex, turnIn = giver, turnInMap = Kaleth.MapIndex, title = title, text = text, doneText = done, goal = goal,
+                              type = type, target = target, count = count, minLevel = Kaleth.MinLevel, rewardExp = X(Kaleth.MinLevel, levels), rewardYang = 100000, skillExp = skillExp, items = items };
 
         static QuestReward R(string id, int count = 1, int plus = 0) => new QuestReward(id, count, plus);
 
@@ -313,6 +319,31 @@ namespace M2
                 Loc.T("Obsidiánoví kolosové v chrámu mají kůži tvrdší než ocel. Zabij jich 8 a já zjistím, jak ji zpracovat."),
                 Loc.T("Obsidián se dá kovat jen v plameni z chrámu… ale už vím jak. Díky."),
                 Loc.T("Zabij 8 Obsidiánových kolosů (Zapečetěný chrám)"), "obsidian_golem", 8, 63, R("reinforce_item"), R("blessing_scroll", 2)),
+            // v0.24.0: řemesla v Přístavu Kaleth (řady po 3 úkolech, od Lv 40)
+            L("k_fish1", null, NpcKind.Fisherman, QuestType.Fish, Loc.T("Rybářský křest"),
+                Loc.T("Každý rybář začínal se sardinkami. Kup si u mě prut a návnadu, postav se na molo čelem k moři a chyť 10 ryb – jakýchkoli."),
+                Loc.T("Deset ryb a žádná neutekla? Ruku máš klidnou. Ukážu ti, jak číst vodu – hned poznáš, kde berou lepší ryby."),
+                Loc.T("Chyť 10 ryb (molo nebo pláž)"), "any", 10, 0.3f, 150, R("bait", 20)),
+            L("k_fish2", "k_fish1", NpcKind.Fisherman, QuestType.Fish, Loc.T("Okouni u mola"),
+                Loc.T("Okouni se drží u sloupů mol, kde je stín. Na háček jdou opatrně, tak zasekni až ve chvíli, kdy se splávek opravdu potopí. Chyť 3 okouny."),
+                Loc.T("Pěkní okouni! Ten největší si nechám na večeři. Teď už jsi skoro rybář – ještě jedna zkouška."),
+                Loc.T("Chyť 3 okouny mořské"), "fish_bass", 3, 0.4f, 500, R("bait", 30)),
+            L("k_fish3", "k_fish2", NpcKind.Fisherman, QuestType.Fish, Loc.T("Kluzký úhoř"),
+                Loc.T("Úhoři jsou silní a vykrucují se – kdo je udrží v zeleném poli, je opravdový rybář. Chyť 2 úhoře a jsi jedním z nás."),
+                Loc.T("Dva úhoři! Teď jsi rybář z Kalethu. Vezmi si tohle a ať ti to bere."),
+                Loc.T("Chyť 2 úhoře"), "fish_eel", 2, 0.6f, 600, R("bait", 50), R("blessing_scroll", 2)),
+            L("k_mine1", null, NpcKind.Miner, QuestType.Mine, Loc.T("První kopnutí"),
+                Loc.T("Krumpáč se drží oběma rukama a seká se do žíly, ne do skály. Kup si ho u mě a vytěž v dolech 10 rud – jakýchkoli."),
+                Loc.T("Deset rud a ruce ještě máš? Dobře. Ukážu ti, kde v lomu teče stříbro."),
+                Loc.T("Vytěž 10 rud (Doly Kalethu)"), "any", 10, 0.3f, 600),
+            L("k_mine2", "k_mine1", NpcKind.Miner, QuestType.Mine, Loc.T("Stříbrná žíla"),
+                Loc.T("Stříbro má světlejší žíly a je tvrdší než měď. S tvou úrovní už ho useknete. Vytěž 3 kusy stříbrné rudy."),
+                Loc.T("Krásné stříbro. Z toho by ti kovář Tarik ukul leccos. Teď tě pošlu dál – do Suché rokle."),
+                Loc.T("Vytěž 3 stříbrné rudy"), "ore_silver", 3, 0.4f, 300),
+            L("k_mine3", "k_mine2", NpcKind.Miner, QuestType.Mine, Loc.T("Suchá rokle"),
+                Loc.T("Západně od města se v dunách táhne Suchá rokle. Žíly tam leží v kamenných stěnách a čím hlouběji jdeš, tím jsou vzácnější. Vytěž tam 5 rud."),
+                Loc.T("Rokli jsi zvládl. Teď jsi horník z Kalethu – tady máš něco na památku."),
+                Loc.T("Vytěž 5 rud v Suché rokli"), "ravine", 5, 0.6f, 400, R("reinforce_item"), R("blessing_scroll", 2)),
         };
 
         public static QuestDef Current(PlayerData d) => d.questStage >= 0 && d.questStage < List.Length ? List[d.questStage] : null;
@@ -390,6 +421,9 @@ namespace M2
             return n;
         }
 
+        /// <summary>v0.24.0: předchozí úkol řady je odevzdaný (nebo žádný není).</summary>
+        public static bool AfterDone(PlayerData d, QuestDef q) { if (q.after == null) return true; var a = SideState(d, q.after); return a != null && a.state == 2; }
+
         public static bool Accepted(PlayerData d, QuestDef q)
         {
             if (q == null) return false;
@@ -419,6 +453,25 @@ namespace M2
                 case QuestKind.Side: SideState(d, q.id, true).progress = v; break;
                 default: d.dailyProgress = v; break;
             }
+        }
+
+        /// <summary>v0.24.0: úlovek nebo vytěžená ruda – postup přijatých úkolů řemesel. what = id ryby / rudy, ravine = žíla v Suché rokli.</summary>
+        public static void OnLifeSkill(Character ch, QuestType type, string what, int n, bool ravine)
+        {
+            var d = ch.data;
+            foreach (var q in Sides)
+            {
+                if (q.type != type || !Accepted(d, q)) continue;
+                bool ok = q.target == "any" || q.target == what || (q.target == "ravine" && ravine);
+                if (!ok) continue;
+                int before = RawProgress(d, q);
+                if (before >= q.count) continue;
+                int v = Mathf.Min(q.count, before + n);
+                SetProgress(d, q, v);
+                ch.Msg(q.title + ": " + v + " / " + q.count, new Color(0.55f, 1f, 0.55f));
+                if (v >= q.count) ch.Msg(Loc.T("Úkol „") + q.title + Loc.T("“ je hotový – vrať se za zadavatelem."), new Color(0.55f, 1f, 0.55f));
+            }
+            ch.Changed();
         }
 
         /// <summary>Přijaté úkoly: příběh, vedlejší, denní.</summary>
@@ -522,7 +575,7 @@ namespace M2
             if (!acc)
             {
                 if (!IsGiver(q, n)) return Mark.None;
-                if (q.kind == QuestKind.Side) { var s = SideState(d, q.id); if (s != null && s.state != 0) return Mark.None; return d.level >= q.minLevel ? Mark.Available : Mark.None; }
+                if (q.kind == QuestKind.Side) { var s = SideState(d, q.id); if (s != null && s.state != 0) return Mark.None; if (!AfterDone(d, q)) return Mark.None; return d.level >= q.minLevel ? Mark.Available : Mark.None; }
                 if (q.kind == QuestKind.Daily) return d.dailyState == 0 ? Mark.Available : Mark.None;
                 return d.level >= q.minLevel ? Mark.Available : Mark.Locked;
             }
@@ -614,6 +667,7 @@ namespace M2
                     if (def == null) continue;
                     sb.Append(", " + def.name + (r.plus > 0 ? " +" + r.plus : "") + (r.count > 1 ? " ×" + r.count : ""));
                 }
+            if (q.skillExp > 0) sb.Append(", " + q.skillExp + (q.type == QuestType.Fish ? Loc.T(" EXP rybaření") : Loc.T(" EXP hornictví")));
             if (q.unlocksNevreth) sb.Append(", " + Loc.T("vstup do Podzemí Nevreth"));
             if (q.heroTitle) sb.Append(", " + Loc.T("titul Hrdina Reeky"));
             if (q.unlocksTemple) sb.Append(", " + Loc.T("vstup do Zapečetěného chrámu"));

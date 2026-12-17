@@ -514,6 +514,22 @@ namespace M2
             AddItem(new ItemDef { id = "reinforce_item", name = Loc.T("Runa síly"), type = ItemType.Scroll, price = 30000, maxStack = 50, color = new Color(0.3f, 1f, 0.6f), icon = IconShape.Rune, desc = Loc.T("Přetáhni na vybavení: přidá jeden bonus (max 5).") });
             AddItem(new ItemDef { id = "skill_book", name = Loc.T("Kniha dovedností"), type = ItemType.Book, price = 5000, maxStack = 50, color = new Color(0.8f, 0.3f, 0.2f), icon = IconShape.Book, desc = Loc.T("Použij a vyber dovednost na úrovni 10 až S9: zvýší ji o 1 (10 → S1 … S9 → S10).") });
             AddItem(new ItemDef { id = "horse_medal", name = Loc.T("Stříbrná medaile"), type = ItemType.Etc, price = 0, maxStack = 1, color = new Color(0.82f, 0.84f, 0.9f), icon = IconShape.Coin, desc = Loc.T("Pravým tlačítkem nebo Ctrl+G vyvoláš koně a nasedneš. Dokud jedeš, medaile je u koně.") });
+            // v0.24.0: řemesla v Přístavu Kaleth – rybaření a hornictví (cena = 5× výkupní cena)
+            AddItem(new ItemDef { id = "fishing_rod", name = Loc.T("Rybářský prut"), type = ItemType.Etc, price = 20000, maxStack = 1, color = new Color(0.6f, 0.45f, 0.28f), icon = IconShape.Rune, desc = Loc.T("Pravým tlačítkem (nebo z rychlé lišty) nahodíš – postav se čelem k hluboké vodě. Každé nahození spotřebuje návnadu. Při záběru hned zasekni a pak drž rybu v zeleném poli (drž levé tlačítko nebo mezerník).") });
+            AddItem(new ItemDef { id = "bait", name = Loc.T("Návnada"), type = ItemType.Etc, price = 50, maxStack = 200, color = new Color(0.7f, 0.5f, 0.45f), icon = IconShape.Gall, desc = Loc.T("Červi pro rybaření. Jedno nahození = jedna návnada.") });
+            AddItem(new ItemDef { id = "pickaxe", name = Loc.T("Krumpáč"), type = ItemType.Etc, price = 20000, maxStack = 1, color = new Color(0.55f, 0.55f, 0.58f), icon = IconShape.Rune, desc = Loc.T("S krumpáčem v inventáři můžeš kliknutím těžit žíly v Dolech Kalethu.") });
+            void Catch(string id, string nm, int sell, Color c, IconShape ic, string d) =>
+                AddItem(new ItemDef { id = id, name = nm, type = ItemType.Etc, price = sell * 5, maxStack = 200, color = c, icon = ic, desc = d });
+            Catch("fish_sardine", Loc.T("Sardinka"), 300, new Color(0.7f, 0.78f, 0.85f), IconShape.Claw, Loc.T("Drobná rybka z mělčin. Prodáš ji kterémukoli obchodníkovi."));
+            Catch("fish_mackerel", Loc.T("Makrela"), 600, new Color(0.35f, 0.55f, 0.6f), IconShape.Claw, Loc.T("Pruhovaná mořská ryba. Žije jen v moři."));
+            Catch("fish_bass", Loc.T("Okoun mořský"), 1200, new Color(0.55f, 0.6f, 0.45f), IconShape.Claw, Loc.T("Statná ryba, chytí ji rybář s úrovní 3+."));
+            Catch("fish_eel", Loc.T("Úhoř"), 2000, new Color(0.35f, 0.32f, 0.25f), IconShape.Claw, Loc.T("Kluzký a silný – rybaření 6+."));
+            Catch("fish_tuna", Loc.T("Tuňák"), 4000, new Color(0.3f, 0.38f, 0.55f), IconShape.Claw, Loc.T("Velká mořská ryba z hluboké vody (konec mola) – rybaření 10+."));
+            Catch("fish_gold", Loc.T("Zlatá ryba"), 25000, new Color(1f, 0.78f, 0.25f), IconShape.Claw, Loc.T("Vzácnost, o které se v přístavu vypráví – rybaření 20+."));
+            Catch("pearl", Loc.T("Perla"), 50000, new Color(0.95f, 0.93f, 0.9f), IconShape.Gem, Loc.T("Občas uvízne na háčku spolu s mušlí – rybaření 15+, jen v moři."));
+            Catch("ore_copper", Loc.T("Měděná ruda"), 500, new Color(0.8f, 0.45f, 0.25f), IconShape.Ore, Loc.T("Vytěžená v Dolech Kalethu. Prodáš ji kterémukoli obchodníkovi."));
+            Catch("ore_silver", Loc.T("Stříbrná ruda"), 1500, new Color(0.78f, 0.8f, 0.85f), IconShape.Ore, Loc.T("Vytěžená v Dolech Kalethu (hornictví 5+)."));
+            Catch("ore_gold", Loc.T("Zlatá ruda"), 4000, new Color(0.95f, 0.75f, 0.25f), IconShape.Ore, Loc.T("Vytěžená v Dolech Kalethu (hornictví 15+)."));
             AddItem(new ItemDef { id = "master_book", name = Loc.T("Kniha mistrovství"), type = ItemType.Book, price = 120000, maxStack = 50, color = new Color(0.85f, 0.2f, 0.35f), icon = IconShape.Book, desc = Loc.T("Použij a vyber dovednost na úrovni G6 až P2: zvýší ji o 1 (G6 → P1 … P2 → P3).") });
             AddItem(new ItemDef { id = "precious_gem", name = Loc.T("Cenný drahokam"), type = ItemType.Book, price = 25000, maxStack = 50, color = new Color(0.3f, 0.85f, 1f), icon = IconShape.Gem, desc = Loc.T("Použij a vyber dovednost na úrovni S10 až G5: zvýší ji o 1 (S10 → G1 … G5 → G6).") });
         }
@@ -587,6 +603,8 @@ namespace M2
             Mob(new MobDef { id = "obsidian_golem", name = Loc.T("Obsidiánový kolos"), level = 66, hp = 52000, atkMin = 470, atkMax = 560, def = 165, exp = 27000, model = ModelKind.Golem, color = new Color(0.16f, 0.14f, 0.18f), scale = 1.55f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 3.2f, attackCooldown = 2.2f, moveSpeed = 3.5f, yangMin = 800, yangMax = 1600 });
             Mob(new MobDef { id = "temple_reaper", name = Loc.T("Chrámový žnec"), level = 68, hp = 44000, atkMin = 495, atkMax = 590, def = 160, exp = 30000, model = ModelKind.Soldier, color = new Color(0.12f, 0.08f, 0.1f), scale = 1.4f, aggressive = true, orc = true, horns = true, aggroRange = 12f, moveSpeed = 6.2f, attackCooldown = 1.2f, isAnimal = false, yangMin = 850, yangMax = 1700 });
             // 3. patro Svatyně – boss (Lv 75): fáze podle HP řídí Temple.BossUpdate, odolnost podle počtu hráčů v chrámu
+            // v0.24.0 (L2): světový boss Přístavu Kaleth – písečný kolos, na kterého je potřeba víc hráčů
+            Mob(new MobDef { id = "boss_sand_colossus", name = Loc.T("Sahrun, písečný kolos"), level = 60, hp = 900000, atkMin = 480, atkMax = 600, def = 150, exp = 2500000, model = ModelKind.Golem, color = new Color(0.78f, 0.64f, 0.42f), scale = 2.8f, aggressive = true, isBoss = true, isAnimal = false, attackRange = 4.6f, attackCooldown = 2.2f, aggroRange = 16f, moveSpeed = 3.6f, yangMin = 150000, yangMax = 250000 });
             Mob(new MobDef { id = "boss_temple", name = Loc.T("Kharzul, strážce pečeti"), level = 75, hp = 450000, atkMin = 600, atkMax = 740, def = 185, exp = 3000000, model = ModelKind.TempleBoss, color = new Color(0.2f, 0.16f, 0.2f), scale = 2.2f, aggressive = true, isBoss = true, isAnimal = false, attackRange = 4.2f, attackCooldown = 2.0f, aggroRange = 18f, moveSpeed = 4.2f, summonId = "stone_guardian", yangMin = 150000, yangMax = 250000 });
 
             // Bossové
@@ -667,6 +685,13 @@ namespace M2
                     // Kniha mistrovství (tier P): vzácná – bossové Morvak, Gorthak a boss chrámu, kameny Lv 55 a 65
                     if (m.id == "boss_nevreth" || m.id == "boss_orc_warlord") m.drops.Add(new DropEntry("master_book", 0.15f));
                     if (m.id == "boss_temple") m.drops.Add(new DropEntry("master_book", 0.5f));
+                    if (m.id == "boss_sand_colossus")
+                    {
+                        m.drops.Add(new DropEntry("master_book", 0.35f));
+                        m.drops.Add(new DropEntry("pearl", 0.6f, 1, 3));
+                        m.drops.Add(new DropEntry("ore_gold", 1f, 3, 8));
+                        m.drops.Add(new DropEntry("fish_gold", 0.25f));
+                    }
                     if (m.id == "metin_ash") m.drops.Add(new DropEntry("master_book", 0.04f));
                     if (m.id == "metin_temple") m.drops.Add(new DropEntry("master_book", 0.08f));
                     m.drops.Add(new DropEntry(RefineMatByLevel(m.level), 1f, 2, 5));

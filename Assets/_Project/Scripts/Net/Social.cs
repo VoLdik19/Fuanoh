@@ -100,6 +100,16 @@ namespace M2
 
         public static void InviteParty(Avatar a) { Send(new SocialMsg { k = "pinv", to = a.playerId, name = LocalName }); Info(Loc.T("Pozvánka do party odeslána: ") + a.playerName); }
         public static void LeaveParty() { Send(new SocialMsg { k = "pleave" }); }
+        /// <summary>v0.24.0: v aréně Kalethu stačí kliknout na hráče – host souboj spustí hned, bez potvrzení.</summary>
+        static float arenaClickAt;
+        public static bool arenaDuel;
+        public static void ArenaChallenge(Avatar a)
+        {
+            if (Time.time < arenaClickAt) return;
+            arenaClickAt = Time.time + 2f;
+            Send(new SocialMsg { k = "dinv", to = a.playerId, name = LocalName });
+        }
+
         public static void ChallengeDuel(Avatar a) { Send(new SocialMsg { k = "dinv", to = a.playerId, name = LocalName }); Info(Loc.T("Výzva na souboj odeslána: ") + a.playerName); }
 
         public static void Answer(bool yes)
@@ -204,6 +214,16 @@ namespace M2
                         if (m.to == m.from || World.I.FindAvatar(m.to) == null) return;
                         if (duelOf.ContainsKey(m.from)) { HostInfo(m.from, Loc.T("Už v souboji jsi.")); return; }
                         if (duelOf.ContainsKey(m.to)) { HostInfo(m.from, NameOf(m.to) + Loc.T(" právě bojuje v jiném souboji.")); return; }
+                        var fa = World.I.FindAvatar(m.from); var ta = World.I.FindAvatar(m.to);
+                        if (fa != null && ta != null && Kaleth.InArena(fa.Pos) && Kaleth.InArena(ta.Pos))
+                        {
+                            // aréna: souboj začíná hned
+                            duelOf[m.from] = m.to; duelOf[m.to] = m.from;
+                            var go = new SocialMsg { k = "duel", ids = new[] { m.from, m.to }, names = new[] { NameOf(m.from), NameOf(m.to) } };
+                            Deliver(m.from, go);
+                            Deliver(m.to, go);
+                            break;
+                        }
                         invites[Key("duel", m.from, m.to)] = Time.time + 30f;
                         Deliver(m.to, new SocialMsg { k = "dinv", from = m.from, to = m.to, name = NameOf(m.from) });
                         break;
@@ -326,6 +346,7 @@ namespace M2
                         duelWith = m.ids[i];
                         duelName = m.names != null && m.names.Length > i ? m.names[i] : "";
                         duelStartsAt = Time.time + 3f;
+                        arenaDuel = Kaleth.InArena(me.Pos);
                         GameUI.I?.AddChat(Loc.T("Souboj s hráčem ") + duelName + Loc.T(" začíná za 3 sekundy!"), new Color(1f, 0.55f, 0.35f));
                         Sfx.Play(SfxId.DuelStart);
                         break;
@@ -359,6 +380,7 @@ namespace M2
                 var o = w.FindAvatar(duelWith);
                 if (o == null) { duelWith = 0; return; }
                 Vector3 d = o.Pos - w.local.Pos; d.y = 0;
+                if (arenaDuel && DuelActive && !Kaleth.InArena(w.local.Pos)) { SendDuelQuit(); duelWith = 0; arenaDuel = false; GameUI.I?.AddChat(Loc.T("Opustil jsi arénu, souboj končí."), new Color(1f, 0.75f, 0.4f)); return; }
                 if (d.magnitude > DuelRange) { SendDuelQuit(); duelWith = 0; GameUI.I?.AddChat(Loc.T("Vzdálili jste se od sebe, souboj končí."), new Color(1f, 0.75f, 0.4f)); }
             }
         }

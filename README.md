@@ -4,7 +4,7 @@
 
 **A small action MMORPG in the spirit of the classic 2000s Korean online RPGs, made in Unity 6 as a school project.**
 
-![Version](https://img.shields.io/badge/version-0.23.2-c0392b)
+![Version](https://img.shields.io/badge/version-0.24.0-c0392b)
 ![Unity](https://img.shields.io/badge/Unity-6000.6.8f1-222c37?logo=unity)
 ![Render pipeline](https://img.shields.io/badge/render-URP-4a90d9)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555)
@@ -31,7 +31,8 @@ Everything you see in the game is made in code: the 3D models are Blender Python
 | | |
 |---|---|
 | 🧙 **4 classes, male and female** | Warrior, Shaman, Ninja and Cromer. Each has two skill paths chosen at level 5, with skill tiers 1–10, S1–S10, G1–G6 and P1–P3 |
-| 🗺️ **6 maps** | The villages Reeka and Soden, the Puertono orc valley, the Nevreth crypt, the Black Ore mines (a timed party dungeon) and the three‑floor Sealed Temple with traps and levers |
+| 🗺️ **7 maps** | The villages Reeka and Soden, the Puertono orc valley, the Nevreth crypt, the Black Ore mines (a timed party dungeon), the three‑floor Sealed Temple with traps and levers and the desert harbour city Kaleth (Lv 40+) |
+| 🎣 **Life skills** | Fishing (cast, strike, reel minigame) and mining with their own levels, a PvP arena and the sand colossus world boss in Kaleth |
 | 👹 **64 monsters, 7 bosses** | Animals with species‑specific attacks (bite, charge, pounce, rear‑up), faction soldiers, golems and apes, Fuanoh stones that summon waves |
 | 📜 **Story and quests** | 42 story quests in 6 chapters, 15 side quests and a daily board quest |
 | 🔨 **Gear and upgrades** | +0 to +9 at the blacksmith, set glow and sparkle, light pillars for rare loot, item lock and junk selling |

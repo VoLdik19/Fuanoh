@@ -151,6 +151,14 @@ namespace M2
             World.I?.EnsureMapAt(p);   // v0.17.0 (O2): cílová mapa se postaví při prvním vstupu
             cc.enabled = false;
             p.y = WorldMap.HeightAt(p.x, p.z) + 0.1f;
+            // v0.24.0: plošina těsně nad terénem (molo nad mořem) – postavit hráče na ni, ne pod ni
+            if (Kaleth.On(p))
+            {
+                Physics.SyncTransforms();
+                float top = Mathf.Max(p.y, Kaleth.WaterLevel) + 3.5f;   // nad mořem hledat molo od hladiny
+                foreach (var h in Physics.RaycastAll(new Vector3(p.x, top, p.z), Vector3.down, top - p.y + 0.1f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!h.collider.transform.IsChildOf(transform) && h.collider is BoxCollider && h.point.y > p.y && h.point.y < top - 0.1f) p.y = Mathf.Max(p.y, h.point.y + 0.1f);
+            }
             transform.position = p;
             transform.rotation = Quaternion.Euler(0, rotY, 0);
             cc.enabled = true;
@@ -348,6 +356,8 @@ namespace M2
         {
             if (IsDead) return;
             if (e.item.id == "horse_medal") { Mount(); return; }
+            if (e.item.id == "fishing_rod") { LifeSkills.StartFishing(this); return; }   // v0.24.0
+            if (e.item.id == "pickaxe") { ch.Msg(Loc.T("Krumpáčem těžíš kliknutím na žílu rudy v Dolech Kalethu.")); return; }
             if (ch.Use(e, out bool town))
             {
                 if (e.item.Def != null && e.item.Def.type == ItemType.Potion) Sfx.Play(SfxId.Potion, 0.8f);
@@ -981,7 +991,7 @@ namespace M2
         {
             foreach (var sq in Quests.Sides)
             {
-                if (d.level < sq.minLevel || sideAnnounced.Contains(sq.id)) continue;
+                if (d.level < sq.minLevel || sideAnnounced.Contains(sq.id) || !Quests.AfterDone(d, sq)) continue;
                 var st = Quests.SideState(d, sq.id);
                 sideAnnounced.Add(sq.id);
                 if (st != null && st.state != 0) continue;
@@ -1056,6 +1066,7 @@ namespace M2
             d.yang += q.rewardYang;
             d.stYangEarned += q.rewardYang;
             if (q.kind == QuestKind.Daily) d.stDailyDone++;
+            if (q.skillExp > 0) LifeSkills.AddExp(this, q.type == QuestType.Fish, q.skillExp);
             if (q.unlocksNevreth) d.nevrethUnlocked = true;
             if (q.heroTitle) d.heroTitle = true;
             if (q.unlocksTemple) d.templeUnlocked = true;
@@ -1273,6 +1284,8 @@ namespace M2
             if (m != null) FaceTo(m.transform.position, 1f);
         }
 
+        public void FaceTowards(Vector3 p) => FaceTo(p, 1f);
+
         void FaceTo(Vector3 p, float t)
         {
             Vector3 d = p - transform.position; d.y = 0;
@@ -1446,7 +1459,8 @@ namespace M2
             }
 
             // myš
-            if (!overUI && In.MouseDown(0)) HandleClick();
+            bool fishing = LifeSkills.mode == LifeSkills.Mode.Fishing;   // v0.24.0: při rybaření klik = zaseknout / zdolávat
+            if (!overUI && In.MouseDown(0) && !fishing) HandleClick();
             if (!In.Mouse(0)) holdingGroundClick = false;
             // pravé tlačítko (krátké kliknutí, ne otáčení kamerou) na jiného hráče = menu hráče
             if (!overUI && In.MouseDown(1)) { rightDownPos = In.MousePos; rightDownTime = Time.time; }
@@ -1491,6 +1505,7 @@ namespace M2
                     if (chestTarget is DungeonChest dc) dc.Open(this);
                     else if (chestTarget is TempleLever tl) tl.Pull(this);
                     else if (chestTarget is GatherNode gn) { gathering = gn; gatherT = 0f; gatherPos = transform.position; }
+                    else if (chestTarget is OreNode on) LifeSkills.StartMining(this, on);
                     chestTarget = null;
                 }
             }
@@ -1513,7 +1528,7 @@ namespace M2
                 else moveDest = null;
             }
 
-            bool spaceAttack = !typing && Keybinds.Held(Act.Attack);
+            bool spaceAttack = !typing && Keybinds.Held(Act.Attack) && LifeSkills.mode != LifeSkills.Mode.Fishing;
             if (spaceAttack && !Busy)
             {
                 moveDest = null;
@@ -1523,6 +1538,7 @@ namespace M2
             }
 
             if (gathering != null) UpdateGather(dt, move);
+            if (LifeSkills.Active) LifeSkills.Tick(this, dt, move.sqrMagnitude > 0f);
             if (attackT >= 0f) { UpdateAttack(dt); move = Vector3.zero; }
             if (skillT >= 0f) { UpdateSkill(dt); move = Vector3.zero; }
 
@@ -1574,6 +1590,14 @@ namespace M2
                     else if (Dungeon.Walkable(pos + hz * dt, r)) horizontal = hz;
                     else if (Dungeon.Walkable(pos, r)) horizontal = Vector3.zero;
                 }
+            }
+            // v0.24.0: v Kalethu se do moře vejde jen po kolena (KneeDepth); z mola a z hloubky ven se jde vždy
+            if (horizontal.sqrMagnitude > 0f && Kaleth.On(transform.position))
+            {
+                var km = WorldMap.At(transform.position);
+                Vector3 pos = transform.position, nx = pos + horizontal * dt * 4f;
+                float dNow = km.waterLevel - km.Height(pos.x, pos.z), dNext = km.waterLevel - km.Height(nx.x, nx.z);
+                if (dNext > Kaleth.KneeDepth && dNext > dNow && pos.y < km.waterLevel + 0.6f) horizontal = Vector3.zero;
             }
             cc.Move((horizontal + Vector3.up * vy) * dt);
             // pojistka proti propadnutí terénem
@@ -1638,9 +1662,12 @@ namespace M2
                 MonoBehaviour chest = h.collider.GetComponent<DungeonChest>();
                 if (chest == null) chest = h.collider.GetComponent<TempleLever>();
                 if (chest == null) chest = h.collider.GetComponent<GatherNode>();
+                if (chest == null) chest = h.collider.GetComponent<OreNode>();
                 if (chest != null) { chestTarget = chest; attackTarget = null; moveDest = null; talkTarget = null; pickTarget = null; pvpTarget = null; return; }
                 var rp = h.collider.GetComponentInParent<RemotePlayer>();
                 if (rp != null && rp.playerId == Social.duelWith && !rp.IsDead) { pvpTarget = rp; attackTarget = null; moveDest = null; talkTarget = null; pickTarget = null; return; }
+                if (rp != null && Social.duelWith == 0 && !rp.IsDead && !IsDead && Kaleth.InArena(transform.position) && Kaleth.InArena(rp.Pos))
+                { Social.ArenaChallenge(rp); FX.Ring(rp.Pos, 1.2f, new Color(1f, 0.4f, 0.3f)); return; }   // v0.24.0: aréna Kalethu
                 if (h.collider.isTrigger) continue;
                 if (rp != null) continue;
                 attackTarget = null; talkTarget = null; pickTarget = null;

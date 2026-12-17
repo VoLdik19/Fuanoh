@@ -22,7 +22,7 @@ namespace M2
             d.equipment[4] = new ItemInstance("rune_shoes", 1, 7);
             d.equipment[5] = new ItemInstance("gold_bracelet", 1, 5);
             log.AppendLine("Maps=" + WorldMap.All.Count + " temple=" + WorldMap.All[Temple.MapIndex].mapName + " areas=" + Temple.Areas.Length + " rocks=" + Temple.Rocks.Length + " fires=" + Temple.Fires.Length);
-            Check(WorldMap.All.Count == 6 && WorldMap.All[Temple.MapIndex].IsTemple && WorldMap.All[Temple.MapIndex].IsDungeon, "6 maps, temple is underground");
+            Check(WorldMap.All.Count == 7 && WorldMap.All[Temple.MapIndex].IsTemple && WorldMap.All[Temple.MapIndex].IsDungeon, "7 maps, temple is underground");
 
             // --- všechny důležité body leží v chodbách
             foreach (var (name, l) in new[] { ("entrance", Temple.EntranceLocal), ("exit", Temple.ExitLocal), ("f1down", Temple.F1DownLocal), ("f1arrive", Temple.F1ArriveLocal),

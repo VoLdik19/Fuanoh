@@ -125,6 +125,9 @@ namespace M2
         public int stNevreth, stMine, stTemple, stDuelWin, stDuelLost;
         public long stYangEarned, stExpTotal;
         public float stDistance;
+        // v0.24.0: řemesla (0 = úroveň 1 u starých savů) a statistiky úlovků
+        public int fishLvl, fishExp, mineLvl, mineExp;
+        public int stFish, stOre;
         public int questStage;
         public int questProgress;
         public bool questAccepted;

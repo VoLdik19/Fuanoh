@@ -63,6 +63,7 @@ namespace M2
             // v0.12: každá mapa má vlastní hudbu (vesnice / tábořiště a divočina); Zapečetěný chrám má zvlášť boss fight
             if (m.IsTemple) { Vector3 bl = Temple.W(Temple.BossLocal); Play(new Vector2(p.x - bl.x, p.z - bl.z).magnitude < 45f ? "temple_boss" : m.wildMusic); return; }
             if (WorldMap.NearAnyLair(p, 30f)) { Play("boss_battle"); return; }
+            if (m.IsKaleth && new Vector2(p.x - Kaleth.BossWorld.x, p.z - Kaleth.BossWorld.z).magnitude < Kaleth.BossBasin + 8f) { Play("kaleth_colossus"); return; }   // v0.24.0
             if (WorldMap.InVillage(p)) { Play(m.villageMusic); return; }
             Play(m.wildMusic);
         }

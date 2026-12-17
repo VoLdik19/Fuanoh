@@ -60,6 +60,8 @@ namespace M2
         public const int ValleyIndex = 3;
         public const int ValleyMinLevel = 30;
         public bool IsValley => index == ValleyIndex;
+        /// <summary>v0.24.0 (L2): Přístav Kaleth – město řemesel bez monster.</summary>
+        public bool IsKaleth => index == Kaleth.MapIndex;
         /// <summary>Výška nádvoří chrámu uprostřed údolí (chrám stojí na pahorku).</summary>
         public const float ValleyPlazaH = 6f;
 
@@ -68,6 +70,7 @@ namespace M2
             var m = At(p);
             if (m.IsDungeon) return false;
             if (m.IsValley && OrcValleyBuilder.TeleporterCampAt(p) >= 0) return true;   // tábořiště Teleportérů – bezpečno
+            if (m.IsKaleth) return Kaleth.SafeLocal(p - m.origin);
             if (DungeonGate.SafeAt(p)) return true;                                       // v0.19.0: vchody do dungeonů
             Vector3 l = p - m.origin;
             if (m.squareVillage) return Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z)) < m.villageRadius + 4f;
@@ -79,6 +82,7 @@ namespace M2
             var m = At(p);
             if (m.IsDungeon) return Dungeon.AreaName(p);
             if (m.IsValley) { int tc = OrcValleyBuilder.TeleporterCampAt(p); if (tc >= 0) return Loc.T(OrcValleyBuilder.TeleporterNames[tc]); }
+            if (m.IsKaleth) return Kaleth.AreaName(p - m.origin);
             int gd = DungeonGate.GateAt(p); if (gd >= 0) return gd == Mine.MapIndex ? Loc.T("Vstup do Dolů Černé rudy") : Loc.T("Krypta Nevrethu");
             if (InVillage(p)) return m.villageName;
             var z = m.ZoneAt(p);
@@ -116,6 +120,7 @@ namespace M2
             float Straight(float c) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(villageRadius + 2f, villageRadius + 40f, Mathf.Abs(c)));
             float best = 9999f;
             if (IsDungeon) return best;
+            if (IsKaleth) return Kaleth.PathDistance(x, z);
             if (index == ValleyIndex)
             {
                 // Údolí orků: 4 cesty z nádvoří chrámu ke krajům (mírně se vlní) a dvě okružní cesty na hranicích pásem
@@ -172,6 +177,7 @@ namespace M2
                 if (od <= 0f) return rough;
                 return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 2.6f, od)) * (Dungeon.RockHeight + Mathf.PerlinNoise(x * 0.15f, z * 0.15f) * 3f) + rough;
             }
+            if (IsKaleth) return Kaleth.Height(this, x, z);
             float r = Mathf.Sqrt(x * x + z * z);
             float n;
             float village;
@@ -350,6 +356,19 @@ namespace M2
                 zones = new Zone[0];
                 return;
             }
+            if (idx == Kaleth.MapIndex)
+            {
+                mapName = Loc.T("Přístav Kaleth"); villageName = Loc.T("Přístav Kaleth");
+                villageRadius = 60f; squareVillage = false;
+                townSpawn = origin + Kaleth.TeleporterLocal + new Vector3(0, 0, -4f);
+                portalPos = origin + new Vector3(0, 0, -9999f);   // portál tu není, jen Teleportér
+                waterLevel = Kaleth.WaterLevel;
+                fogColor = new Color(0.8f, 0.8f, 0.78f);   // světlejší než písek, ať duny v dálce nesplývají s oblohou
+                villageMusic = "kaleth_harbour"; wildMusic = "kaleth_dunes";
+                bossLairs = new[] { Kaleth.BossWorld };
+                zones = new Zone[0];
+                return;
+            }
             if (idx == ValleyIndex)
             {
                 size = 800f; res = 321;
@@ -486,7 +505,7 @@ namespace M2
             if (tex == null) { tex = BuildTexture(tsz); TexCache.Save("terrain" + idx, tex); }
             tex.wrapMode = TextureWrapMode.Clamp; tex.filterMode = FilterMode.Trilinear; tex.anisoLevel = 4;
             TexMs += tsw.ElapsedMilliseconds;
-            int kind = IsDungeon ? 2 : index == 0 ? 0 : 1;
+            int kind = IsDungeon ? 2 : index == 0 ? 0 : IsKaleth ? 3 : 1;
             var (detail, detailN) = DetailTextures(kind);
             go.AddComponent<MeshRenderer>().sharedMaterial = M2.Res.Terrain(tex, detail, detailN, size / (IsDungeon ? 5f : 6.4f));
             if (collider) go.AddComponent<MeshCollider>().sharedMesh = mesh;
@@ -537,6 +556,7 @@ namespace M2
                 c.a = 1f;
                 return c;
             }
+            if (IsKaleth) return Kaleth.GroundColor(this, lx, lz, h, noise, pathA);
             if (index == ValleyIndex)
             {
                 // vyprahlá olivová tráva na okraji, k chrámu spálená rudohnědá zem, skály šedé; nádvoří z tmavých kamenných desek
@@ -679,7 +699,19 @@ namespace M2
                     float n = TileNoise(u, v, 48, kind) * 0.45f + TileNoise(u, v, 128, kind + 5) * 0.35f + TileNoise(u, v, 256, kind + 9) * 0.2f;
                     hgt[y * S + x] = n;
                 }
-            if (kind == 2)
+            if (kind == 3)
+            {
+                // písek (Kaleth): jemná zrnitost a vlnky čeřené větrem (perioda 16 vln na dlaždici → bez švu)
+                for (int y = 0; y < S; y++)
+                    for (int x = 0; x < S; x++)
+                    {
+                        float u = x / (float)S, v = y / (float)S;
+                        float wob = (TileNoise(u, v, 16, 41) - 0.5f) * 0.9f;
+                        float rip = Mathf.Sin((v * 16f + wob + u * 2f) * Mathf.PI * 2f) * 0.5f + 0.5f;
+                        hgt[y * S + x] = hgt[y * S + x] * 0.45f + rip * rip * 0.3f + Hash(x, y, 13) * 0.12f;
+                    }
+            }
+            else if (kind == 2)
             {
                 // dlažba: 8 × 8 kamenů s mírně nepravidelnými spárami (index kamene se na okraji zacyklí → bez švu)
                 for (int y = 0; y < S; y++)

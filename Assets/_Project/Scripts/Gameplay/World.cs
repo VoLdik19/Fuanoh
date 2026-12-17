@@ -57,7 +57,7 @@ namespace M2
             StopBackgroundBuild();
             WorldMap.All.Clear();
             Instancer.Clear();
-            maps = new WorldMap[6];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám, Doly Černé rudy
+            maps = new WorldMap[7];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám, Doly Černé rudy, Přístav Kaleth
             mapBuilt = new bool[maps.Length];
             for (int i = 0; i < maps.Length; i++)
             {
@@ -125,6 +125,7 @@ namespace M2
                 case WorldMap.ValleyIndex: OrcValleyBuilder.Build(root, this, maps[WorldMap.ValleyIndex]); DungeonGate.BuildFor(WorldMap.ValleyIndex, root, this); break;
                 case 4: Temple.Build(root, this); break;
                 case Mine.MapIndex: Mine.Build(root, this); break;
+                case Kaleth.MapIndex: Kaleth.Build(root, this, maps[Kaleth.MapIndex]); break;
             }
             long content = sw.ElapsedMilliseconds - c0;
             GfxQuality.TagDecor(root);
@@ -167,7 +168,7 @@ namespace M2
             var here = WorldMap.At(p);
             int cur = here != null ? here.index : 0;
             // pořadí podle toho, kam se nejspíš půjde: Reeka ↔ Soden portálem, pak údolí, podzemí, chrám
-            int[] order = cur == 1 ? new[] { 0, 3, 2, 4 } : cur == WorldMap.ValleyIndex ? new[] { 4, 0, 1, 2 } : cur == 4 ? new[] { 3, 0, 1, 2 } : new[] { 1, 3, 2, 4, 0 };
+            int[] order = cur == 1 ? new[] { 0, 3, 2, 4 } : cur == WorldMap.ValleyIndex ? new[] { 4, 0, 1, 2 } : cur == 4 ? new[] { 3, 0, 1, 2 } : cur == Kaleth.MapIndex ? new[] { 0, 1, 3 } : new[] { 1, 3, 2, 4, 0 };
             foreach (int i in order) if (i >= 0 && i < maps.Length && !mapBuilt[i]) return i;
             for (int i = 0; i < maps.Length; i++) if (!mapBuilt[i]) return i;
             return -1;
@@ -482,6 +483,10 @@ namespace M2
                 groups.Add(g);
                 SpawnGroup(g);
             }
+            // v0.24.0 (L2): světový boss Kalethu – písečný kolos Sahrun, obnova po 15 minutách (bez doprovodu)
+            var kb = new MonsterGroup { isBoss = true, mobIds = new[] { Kaleth.BossId }, center = Kaleth.BossWorld, respawnDelay = 900f };
+            groups.Add(kb);
+            SpawnGroup(kb);
             var tm = new MonsterGroup { isMetin = true, mobIds = new[] { "metin_temple" }, center = Temple.W(Temple.MetinLocal), respawnDelay = 300f };
             groups.Add(tm);
             SpawnGroup(tm);

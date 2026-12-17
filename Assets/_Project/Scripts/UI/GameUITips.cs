@@ -61,7 +61,7 @@ namespace M2
             T("gather", gatherQ, Loc.T("Sběr"), Loc.T("Věci k úkolu v pásmu svítí. Klikni na ně, dojdi k nim a chvíli počkej – pohyb nebo útok monstra sběr přeruší."));
             T("board", d.level >= 3 && (WorldMap.At(player.transform.position)?.index ?? 9) <= 1 && WorldMap.InVillage(player.transform.position), Loc.T("Nástěnka"), Loc.T("Na nástěnce v Reece a v Sodenu visí každý den nový úkol podle tvého levelu. Od levelu 15 za něj dostaneš runy, které přidávají a mění bonusy."));
             bool sideAvail = false;
-            foreach (var sq in Quests.Sides) if (d.level >= sq.minLevel && Quests.SideState(d, sq.id) == null) { sideAvail = true; break; }
+            foreach (var sq in Quests.Sides) if (d.level >= sq.minLevel && Quests.AfterDone(d, sq) && Quests.SideState(d, sq.id) == null) { sideAvail = true; break; }
             T("side", sideAvail, Loc.T("Vedlejší úkoly"), Loc.T("Někteří obyvatelé mají vlastní prosby – poznáš je podle žlutého ! nad hlavou. Vedlejší úkoly můžeš plnit souběžně s příběhem, každý jen jednou."));
             bool bonus = false, potion = false;
             foreach (var e in d.inventory)

@@ -78,6 +78,7 @@ namespace M2
         }
 
         public void TestOpenInvOnly() { showInv = true; }
+        public void TestShowChar(bool on) { showChar = on; }
         public void TestOpen() { showInv = true; showChar = true; showSkills = true; showHelp = false; }
         public void TestInvTab(int t) { invTab = t; }
         public void TestStorage(Npc n, int tab) { if (n == null) { storeNpc = null; return; } OpenStorage(n); storeTab = tab; }
@@ -433,6 +434,7 @@ namespace M2
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawDuelBanner(); if (ProfOn) Prof[8] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawMountButton(); if (ProfOn) Prof[9] += profSw.ElapsedTicks - t0; }
             DrawStats();
+            DrawLifeSkills();   // v0.24.0
             if (showChar) DrawCharWindow();
             // použitá kniha / drahokam otevře okno dovedností; zavřením okna se výběr zruší
             if (player != null)
@@ -1077,7 +1079,7 @@ namespace M2
         // ---------- Okno postavy ----------
         void DrawCharWindow()
         {
-            charRect.height = charTab == 1 ? 500 : 392;
+            charRect.height = charTab == 1 ? 572 : 392;
             Window(ref charRect, 1, Loc.T("Postava"), ref showChar);
             var ch = player.ch; var d = ch.data; var s = ch.stats;
             float x = charRect.x + 12, y = charRect.y + 32, w = charRect.width - 24;
@@ -1158,6 +1160,13 @@ namespace M2
             Row(Loc.T("Vylepšení: povedla / nepovedla"), d.stRefineOk + " / " + d.stRefineFail);
             Row(Loc.T("Nejvyšší vylepšení"), d.stBestPlus > 0 ? "+" + d.stBestPlus : "–");
             Row(Loc.T("Vypité lektvary"), d.stPotions.ToString("N0"));
+            Gap();
+            // v0.24.0: řemesla (Přístav Kaleth)
+            Head(Loc.T("Řemesla"));
+            string Skill(int lvl, int exp) => lvl >= LifeSkills.MaxLevel ? lvl + " (max.)" : lvl + "  (" + exp + " / " + LifeSkills.Need(lvl) + ")";
+            Row(Loc.T("Rybaření"), Skill(LifeSkills.FishLvl(d), d.fishExp));
+            Row(Loc.T("Hornictví"), Skill(LifeSkills.MineLvl(d), d.mineExp));
+            Row(Loc.T("Ulovené ryby / ruda"), d.stFish + " / " + d.stOre);
         }
 
         // ---------- Dovednosti ----------
@@ -1775,7 +1784,7 @@ namespace M2
         {
             bool open = true;
             var n = dialogNpc;
-            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman || n.kind == NpcKind.Stablemaster ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : n.kind == NpcKind.DungeonGuard ? 330 : 240;
+            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman || n.kind == NpcKind.Stablemaster ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : n.kind == NpcKind.DungeonGuard ? 330 : n.kind == NpcKind.Fisherman || n.kind == NpcKind.Miner || n.kind == NpcKind.ArenaMaster ? 300 : 240;
             Window(ref dialogRect, 6, n.npcName, ref open);
             if (!open) { dialogNpc = null; return; }
             float x = dialogRect.x + 14, y = dialogRect.y + 34, w = dialogRect.width - 28;
@@ -1785,7 +1794,7 @@ namespace M2
             if (n.kind == NpcKind.OldWoman) { DrawOldWoman(x, y, w, by); return; }
             if (n.kind == NpcKind.Stablemaster) { DrawStablemaster(x, y, w, by); return; }
             if (n.kind == NpcKind.DungeonGuard) { DrawDungeonGuard(n, x, y, w, by); return; }
-            GUI.Label(new Rect(x, y, w, 90), n.Greeting, UIStyle.label);
+            GUI.Label(new Rect(x, y, w, by - y - 8), n.Greeting, UIStyle.label);
             if (n.kind == NpcKind.NoticeBoard)   // v0.21.0 (K10)
                 GUI.Label(new Rect(x, by - 30, w, 20), "<color=#aaccff>" + (player.ch.data.dailyState == 2 && player.ch.data.dailyDay == Quests.Today ? Loc.T("Dnešní úkol máš splněný. ") : "") + Loc.T("Nový denní úkol za: ") + "<b>" + Quests.DailyLeftText() + "</b></color>", UIStyle.label);
             // v0.20.0: tlačítka vedle sebe (dřív se „Obchod“ a „Úkoly“ u obchodníků překrývaly)
@@ -1806,13 +1815,15 @@ namespace M2
                 foreach (var m in WorldMap.All)
                 {
                     if (m == here || m.IsDungeon) continue;
-                    bool locked = m.IsValley && player.ch.data.level < WorldMap.ValleyMinLevel;
-                    string label = m.IsValley ? (locked ? Loc.T("Údolí Puertono (od Lv 30)") : Loc.T("Do: Údolí Puertono (Lv 30+)")) : Loc.T("Do: ") + m.villageName;
+                    bool locked = m.IsValley && player.ch.data.level < WorldMap.ValleyMinLevel || m.IsKaleth && player.ch.data.level < Kaleth.MinLevel;
+                    string label = m.IsValley ? (locked ? Loc.T("Údolí Puertono (od Lv 30)") : Loc.T("Do: Údolí Puertono (Lv 30+)"))
+                                 : m.IsKaleth ? (locked ? Loc.T("Přístav Kaleth (od Lv 40)") : Loc.T("Do: Přístav Kaleth (Lv 40+)")) : Loc.T("Do: ") + m.villageName;
                     if (GUI.Button(new Rect(x, ty, bw, 28), label, UIStyle.button))
                     {
-                        if (locked) { player.ch.Msg(Loc.T("Do Údolí Puertono tě pustím až od levelu 30. Orkové tam nikoho nešetří."), new Color(1f, 0.6f, 0.4f)); return; }
+                        if (locked) { player.ch.Msg(m.IsKaleth ? Loc.T("Do Přístavu Kaleth tě pustím až od levelu 40.") : Loc.T("Do Údolí Puertono tě pustím až od levelu 30. Orkové tam nikoho nešetří."), new Color(1f, 0.6f, 0.4f)); return; }
                         player.TeleportTo(m.townSpawn + new Vector3(Random.Range(-2f, 2f), 0, Random.Range(-2f, 2f)), 0f);
                         player.ch.Msg(Loc.T("Teleportován do: ") + (m.IsValley ? m.mapName : m.villageName), new Color(0.6f, 0.9f, 1f));
+                        if (m.IsKaleth) player.ch.Msg(Loc.T("Přístav Kaleth: u moře rybaření (rybář Omar u západního mola), na severovýchodě Doly Kalethu, na severozápadě aréna a na severu Pohřebiště kolosů se světovým bossem."), new Color(1f, 0.85f, 0.5f));
                         if (m.IsValley) player.ch.Msg(Loc.T("Jsi na okraji údolí, tady jsou orkové nejslabší. Nejsilnější jsou uprostřed u chrámu. Další Teleportéři stojí na severu, východě a západě."), new Color(1f, 0.85f, 0.5f));
                         Sfx.Play(SfxId.Teleport);
                         dialogNpc = null; return;

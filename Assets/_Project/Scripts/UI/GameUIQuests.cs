@@ -157,6 +157,8 @@ namespace M2
         {
             if (q.IsZone) return "<color=#bbbbbb><size=11>" + Loc.T("Pásmo = oblast mapy s vlastními monstry (název vidíš u minimapy). Počítá se každé monstrum, které v něm zabiješ, kámen Fuanoh za ") + Quests.MetinZoneValue + ".</size></color>";
             if (q.IsMapKill) return "<color=#bbbbbb><size=11>" + Loc.T("Počítá se každé monstrum v dungeonu – stačí jeden průchod. Když dungeon všichni opustí, obnoví se.") + "</size></color>";
+            if (q.type == QuestType.Fish) return "<color=#bbbbbb><size=11>" + Loc.T("Prut a návnadu prodává rybář Omar. Postav se čelem k vodě a použij prut z inventáře nebo z lišty.") + "</size></color>";
+            if (q.type == QuestType.Mine) return "<color=#bbbbbb><size=11>" + Loc.T("Krumpáč prodává horník Bahir. S krumpáčem v inventáři klikni na žílu rudy.") + "</size></color>";
             if (q.type == QuestType.Gather) return "<color=#bbbbbb><size=11>" + Loc.T("Klikni na svítící věc a chvíli ji sbírej. Pohyb nebo zásah sběr přeruší.") + "</size></color>";
             return null;
         }
@@ -284,7 +286,7 @@ namespace M2
                     float h = UIStyle.label.CalcHeight(new GUIContent(line), w);
                     GUI.Label(new Rect(x, y, w, h), line, UIStyle.label); y += h + 2;
                 }
-                else if (d.level >= sq.minLevel) sideOpen++;
+                else if (d.level >= sq.minLevel && Quests.AfterDone(d, sq)) sideOpen++;
             }
             GUI.Label(new Rect(x, y, w, 20), "<color=#aaaaaa>" + Loc.T("Splněno: ") + sideDone + " / " + Quests.Sides.Length + (sideOpen > 0 ? "   <color=#ffd94a>" + Loc.T("Nepřijaté: ") + sideOpen + "</color>" : "") + "</color>", UIStyle.label); y += 24;
             var dq = Quests.Daily(d);

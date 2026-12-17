@@ -98,6 +98,21 @@ namespace M2
             }
             else if (q.type == QuestType.Goto) PlaceTarget(ref t, ref tmap, q.target, q.goal);
             else if (q.type == QuestType.Gather) GatherTarget(ref t, ref tmap, q, pp);
+            else if (q.type == QuestType.Fish) NpcTarget(ref t, ref tmap, NpcKind.Fisherman, Kaleth.MapIndex);
+            else if (q.type == QuestType.Mine)
+            {
+                // nejbližší volná žíla, která se počítá (ruda / rokle) a kterou hráč zvládne
+                OreNode best = null; float bd = float.MaxValue; int lvl = LifeSkills.MineLvl(player.ch.data);
+                foreach (var v in Kaleth.Veins)
+                {
+                    if (v == null || !v.Available || v.kind.minLvl > lvl) continue;
+                    if (q.target == "ravine" ? v.index < 100 : (q.target != "any" && v.kind.ore != q.target)) continue;
+                    float dd = (v.transform.position - pp).sqrMagnitude;
+                    if (dd < bd) { bd = dd; best = v; }
+                }
+                if (best != null) { tmap = Kaleth.MapIndex; t = new NavTarget { valid = true, pos = best.transform.position, label = best.Label }; }
+                else NpcTarget(ref t, ref tmap, NpcKind.Miner, Kaleth.MapIndex);
+            }
             else if (q.IsMapKill)
             {
                 int dm = Quests.MapOf(q);

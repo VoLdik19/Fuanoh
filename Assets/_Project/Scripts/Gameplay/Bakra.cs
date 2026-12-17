@@ -193,6 +193,7 @@ namespace M2
 
         static void Canopy(Transform parent, Vector3 pos, Color cloth, float yaw = 0f)
         {
+            if (VillageBuilder.MarketStall(parent, pos, yaw, cloth)) return;   // v0.24.0: model z Blenderu
             var s = new GameObject("Canopy").transform;
             s.SetParent(parent, false);
             s.position = pos;
