@@ -294,6 +294,11 @@ namespace M2
                 Props.Place("net_rack", statics, G(x - 4f, z + 3f), -15f, 1f, Color.white);
                 Props.Place("barrel", statics, G(x + 1.6f, z + 1.4f), 0f, 1f, Color.white, 0.32f, 1f);
                 Props.Place("crate", statics, G(x - 1.5f, z + 1.6f), 20f, 1f, Color.white, 0.4f, 0.8f);
+                // v0.27.0 (E6): kuchařka vedle rybáře – kotel na ohni
+                var cook = Npc.Create(root, NpcKind.Cook, Loc.T("Kuchařka Leila"), G(x + 8f, z + 1f), 200f, new Color(0.7f, 0.45f, 0.3f), null, "npc_kaleth_merchant");
+                w.npcs.Add(cook);
+                Props.Place("barrel", statics, G(x + 10f, z + 2.4f), 0f, 1f, Color.white, 0.32f, 1f);
+                CookPot(statics, G(x + 8.6f, z - 1.4f));
             }
             var boats = new GameObject("Boats").transform;   // nepatří do statických (houpou se)
             boats.SetParent(root, false);
@@ -421,6 +426,29 @@ namespace M2
 
         /// <summary>Molo kolmo od pláže do moře: úseky po 4 m (velké molo dva pruhy vedle sebe), na konci plošina
         /// (u velkého mola 15 × 15 m s majákem). Prkna mají kolizi, aby se po nich dalo chodit.</summary>
+        /// <summary>v0.27.0 (E6): kotel kuchařky na trojnožce nad ohněm (oheň svítí).</summary>
+        static void CookPot(Transform statics, Vector3 p)
+        {
+            var go = new GameObject("CookPot"); go.transform.SetParent(statics, false); go.transform.position = p;
+            var t = go.transform;
+            for (int k = 0; k < 3; k++)
+            {
+                float a = k * 120f;
+                var leg = Res.Prim(PrimitiveType.Cylinder, t, Quaternion.Euler(0, a, 0) * new Vector3(0, 0.6f, 0.38f), new Vector3(0.05f, 0.62f, 0.05f), new Color(0.2f, 0.18f, 0.17f));
+                leg.transform.localRotation = Quaternion.Euler(0, a, 0) * Quaternion.Euler(-18f, 0, 0);
+            }
+            Res.Prim(PrimitiveType.Sphere, t, new Vector3(0, 0.62f, 0), new Vector3(0.7f, 0.5f, 0.7f), new Color(0.16f, 0.15f, 0.15f));
+            Res.Prim(PrimitiveType.Cylinder, t, new Vector3(0, 0.83f, 0), new Vector3(0.56f, 0.02f, 0.56f), new Color(0.55f, 0.4f, 0.2f));   // polévka
+            for (int k = 0; k < 6; k++)
+            {
+                var log = Res.Prim(PrimitiveType.Cylinder, t, Quaternion.Euler(0, k * 60f, 0) * new Vector3(0, 0.06f, 0.22f), new Vector3(0.08f, 0.25f, 0.08f), new Color(0.3f, 0.2f, 0.12f));
+                log.transform.localRotation = Quaternion.Euler(0, k * 60f, 0) * Quaternion.Euler(80f, 0, 0);
+            }
+            Res.Prim(PrimitiveType.Sphere, t, new Vector3(0, 0.15f, 0), new Vector3(0.3f, 0.25f, 0.3f), Res.Emissive(new Color(1f, 0.5f, 0.15f), 2.5f));
+            var lg = new GameObject("fire"); lg.transform.SetParent(t, false); lg.transform.localPosition = new Vector3(0, 0.5f, 0);
+            var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.range = 5f; l.intensity = 1.2f; l.color = new Color(1f, 0.55f, 0.2f);
+        }
+
         static void Pier(Transform statics, Transform root, WorldMap map, int pi)
         {
             float x = PierX[pi], len = PierLen[pi];

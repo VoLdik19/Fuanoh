@@ -132,6 +132,7 @@ namespace M2
             GfxQuality.TagDecor(root);
             GfxQuality.Apply();
             MapCulling.Collect(transform);
+            PathFind.Prepare(maps[i]);   // v0.27.0 (O6)
             MapsBuilt++;
             LazyTimes += "build" + i + tag + "=" + sw.ElapsedMilliseconds + " ms (terén " + terrain + ", obsah " + content + ")  ";
             if (content > MaxContentMs) MaxContentMs = content;
@@ -343,7 +344,7 @@ namespace M2
         public void HitMonster(Monster m, int dmg, bool crit, Avatar attacker, float knock)
         {
             if (m == null || m.dead) return;
-            FX.Number(m.transform.position + Vector3.up * (m.def.isMetin ? 4.5f : 1.8f * m.def.scale), dmg.ToString(), crit ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.95f, 0.8f), crit ? 1.4f : 1f);
+            FX.Number(m.transform.position + Vector3.up * (m.def.isMetin ? 4.5f : 1.8f * m.def.scale), FX.Num(dmg), crit ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.95f, 0.8f), crit ? 1.4f : 1f);
             // v0.18.0 (U1): zvuk podle cíle, hit-stop a otřes u kritu a posledního úderu série
             Sfx.PlayVaried(HitSound(m.def), 0.75f, 0.08f);
             if (crit) Sfx.Play(SfxId.Crit, 0.45f);

@@ -112,7 +112,21 @@ namespace M2
                 UIStyle.Shadow(new Rect(10, y + 16, 330, 16), done ? Loc.T("Hotovo – jdi za: ") + Quests.NpcLabel(NpcKind.Stablemaster, 0) : Loc.T("Zabij Kančí rypáky (Vlčí pláně)") + "  " + d.horseQuestProgress + " / " + LocalPlayer.HorseQuestCount, UIStyle.chatLabel, done ? QYellow : Color.white);
                 y += 34;
             }
-            else if (d.horseQuest == 0 && d.level >= LocalPlayer.HorseQuestLevel)
+            if (d.rideQuest == 1 && Quests.Tracked(d, LocalPlayer.RideKey))
+            {
+                bool done = d.rideQuestKills >= LocalPlayer.RideQuestKills && d.rideQuestMeters >= LocalPlayer.RideQuestMeters;
+                UIStyle.Shadow(new Rect(10, y, 330, 16), "<b>" + NavMark(d, LocalPlayer.RideKey) + Loc.T("Úkol: ") + Loc.T("Jezdecký výcvik") + "</b>", UIStyle.chatLabel, new Color(0.6f, 1f, 0.6f));
+                UIStyle.Shadow(new Rect(10, y + 16, 420, 16), done ? Loc.T("Hotovo – jdi za: ") + Quests.NpcLabel(NpcKind.Stablemaster, 0)
+                    : Loc.T("Rudé tesáky (Údolí Puertono)") + "  " + d.rideQuestKills + " / " + LocalPlayer.RideQuestKills + Loc.T(",  na koni ") + Mathf.FloorToInt(d.rideQuestMeters) + " / " + LocalPlayer.RideQuestMeters + " m", UIStyle.chatLabel, done ? QYellow : Color.white);
+                y += 34;
+            }
+            else if (d.rideQuest == 0 && d.horseQuest == 2 && d.level >= LocalPlayer.RideQuestLevel)
+            {
+                UIStyle.Shadow(new Rect(10, y, 330, 16), "<b>! " + Loc.T("Vedlejší úkol: ") + Loc.T("Jezdecký výcvik") + "</b>", UIStyle.chatLabel, QYellow);
+                UIStyle.Shadow(new Rect(10, y + 16, 330, 16), Loc.T("Jdi za: ") + Quests.NpcLabel(NpcKind.Stablemaster, 0) + Loc.T(" – odměna: útok ze sedla"), UIStyle.chatLabel, Color.white);
+                y += 34;
+            }
+            if (d.horseQuest == 0 && d.level >= LocalPlayer.HorseQuestLevel)
             {
                 // vedlejší úkol na koně – připomínka, dokud ho hráč nepřijme
                 UIStyle.Shadow(new Rect(10, y, 330, 16), "<b>! " + Loc.T("Vedlejší úkol: ") + Loc.T("Kanci na pastvině") + "</b>", UIStyle.chatLabel, QYellow);
@@ -292,6 +306,15 @@ namespace M2
                 : "<color=#aaaaaa>" + Loc.T("Kanci na pastvině – od levelu ") + LocalPlayer.HorseQuestLevel + "</color>";
             if (d.horseQuest == 1) QuestCtl(d, Quests.HorseKey, x + w - 62, y);
             GUI.Label(new Rect(x, y, cw, 36), horse, UIStyle.label); y += 30;
+            if (d.horseQuest == 2)
+            {
+                string ride = d.rideQuest == 2 ? "<color=#88dd88>" + Loc.T("Jezdecký výcvik – splněno (útok ze sedla)") + "</color>"
+                    : d.rideQuest == 1 ? Loc.T("Jezdecký výcvik") + ": " + d.rideQuestKills + " / " + LocalPlayer.RideQuestKills + ", " + Mathf.FloorToInt(d.rideQuestMeters) + " / " + LocalPlayer.RideQuestMeters + " m"
+                    : d.level >= LocalPlayer.RideQuestLevel ? "<color=#ffd94a>" + Loc.T("Jezdecký výcvik – nový úkol u Stájníka (Reeka)") + "</color>"
+                    : "<color=#aaaaaa>" + Loc.T("Jezdecký výcvik – od levelu ") + LocalPlayer.RideQuestLevel + "</color>";
+                if (d.rideQuest == 1) QuestCtl(d, LocalPlayer.RideKey, x + w - 62, y);
+                GUI.Label(new Rect(x, y, cw, 36), ride, UIStyle.label); y += 30;
+            }
             int sideDone = 0, sideOpen = 0;
             foreach (var sq in Quests.Sides)
             {

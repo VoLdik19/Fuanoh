@@ -1511,3 +1511,77 @@ Smaragd III ||| Emerald III
 Topaz I ||| Topaz I
 Topaz II ||| Topaz II
 Topaz III ||| Topaz III
+Přetáhni prvky myší na nové místo. ||| Drag the elements to a new place.
+Výchozí ||| Default
+Hotovo ||| Done
+Rozložení HUD ||| HUD layout
+Upravit rozložení ||| Edit layout
+Výchozí rozložení ||| Default layout
+Minimapu, úkoly, chat a lištu přetáhneš myší kamkoliv. ||| Drag the minimap, quests, chat and bar anywhere.
+Minimapa ||| Minimap
+Chat ||| Chat
+Lišta dovedností ||| Skill bar
+Mince ( ||| Coins (
+Dungeonové mince:  ||| Dungeon coins: 
+mincí ||| coins
+Získal jsi dungeonové mince:  ||| You received dungeon coins: 
+. Utratíš je u strážce dungeonu. ||| . Spend them at a dungeon guard.
+Nemáš dost dungeonových mincí. ||| You don't have enough dungeon coins.
+Nemáš místo v inventáři. ||| Your inventory is full.
+Dungeonová mince ||| Dungeon coin
+Za dokončený dungeon. Strážci dungeonů za mince prodávají runy, drahokamy a zbraně. ||| Earned for finishing a dungeon. Dungeon guards sell runes, gems and weapons for coins.
+Uvařit ||| Cook
+Uvařeno:  ||| Cooked: 
+EXP ||| EXP
+regenerace HP a SP ||| HP and SP regeneration
+menší přijaté zranění ||| less damage taken
+Jídlo od kuchařky z Kalethu. Pravým tlačítkem sníš:  ||| A meal from the Kaleth cook. Right-click to eat: 
+. Působí jen jedno jídlo najednou. ||| . Only one meal works at a time.
+Chybí ti suroviny nebo yang. ||| You are missing ingredients or yang.
+Kuchařka Leila ||| Cook Leila
+Ryba z moře, kus masa z lovu a trocha koření – a hned se líp bojuje! Přines mi suroviny a uvařím ti. Sníst ale zvládneš jen jedno jídlo najednou. ||| Fish from the sea, meat from the hunt and a pinch of spice – and you fight better right away! Bring me ingredients and I'll cook for you. You can only eat one meal at a time, though.
+ Předchozí jídlo přestalo působit. |||  The previous meal stopped working.
+ přestalo působit. |||  wore off.
+Sardinková polévka ||| Sardine soup
+Pečená makrela ||| Roast mackerel
+Okoun s kančím sádlem ||| Bass in boar lard
+Úhoří guláš ||| Eel stew
+Tuňákový steak ||| Tuna steak
+Zlatá hostina ||| Golden feast
+Hnědák z Reeky ||| Reeka Bay
+Stříbrný bělouš ||| Silver Grey
+Válečný oř ||| War Steed
+Pouštní plavák ||| Desert Palomino
+Horský fjord ||| Mountain Fjord
+Vyber si koně z výběhu – jména vidíš nad nimi. Poprvé si vybíráš zdarma, později ti ho vyměním za  ||| Pick a horse from the paddock – you can see their names above them. The first pick is free, later I'll swap it for 
+ Lun. |||  Lun.
+Kterého koně chceš místo svého? Výměna stojí  ||| Which horse do you want instead of yours? A swap costs 
+ (tvůj) |||  (yours)
+Tvůj kůň:  ||| Your horse: 
+Jiný kůň ( ||| Other horse (
+ (zaplaceno  |||  (paid 
+ Lun) |||  Lun)
+Teď si vyber koně z výběhu. ||| Now pick a horse from the paddock.
+Ve výběhu u Stájníka v Reece si můžeš vybrat vzhled svého koně. ||| You can pick your horse's look in the paddock by the Stablemaster in Reeka.
+Jezdecký výcvik ||| Riding Training
+Úkol „Jezdecký výcvik“:  ||| Quest “Riding Training”: 
+Úkol „Jezdecký výcvik“: ujeto  ||| Quest “Riding Training”: ridden 
+ – odměna: útok ze sedla |||  – reward: attacking from the saddle
+Nový vedlejší úkol „Jezdecký výcvik“ – jdi za:  ||| New side quest “Riding Training” – go to: 
+Rudé tesáky (Údolí Puertono) ||| Red Fangs (Puertono Valley)
+,  na koni  ||| ,  on horseback 
+Jezdecký výcvik – splněno (útok ze sedla) ||| Riding Training – done (attacking from the saddle)
+Jezdecký výcvik – nový úkol u Stájníka (Reeka) ||| Riding Training – new quest from the Stablemaster (Reeka)
+Jezdecký výcvik – od levelu  ||| Riding Training – from level 
+Jezdecký výcvik máš za sebou – ze sedla už útočíš jako zkušený jezdec. ||| You've finished your riding training – you now fight from the saddle like a seasoned rider.
+Až budeš mít level  ||| When you reach level 
+, naučím tě bojovat ze sedla. ||| , I'll teach you to fight from the saddle.
+Kůň se nesmí bát boje. Ujeď s ním  ||| A horse must not fear battle. Ride 
+ m a porazte spolu  |||  m with it and defeat 
+ Rudých tesáků v Údolí Puertono. Pak tě naučím útočit přímo ze sedla. |||  Red Fangs together in Puertono Valley. Then I'll teach you to attack straight from the saddle.
+Odměna: útok ze sedla (obyčejný útok), 150 000 EXP ||| Reward: attacking from the saddle (basic attack), 150,000 EXP
+Přijmout výcvik ||| Accept training
+Teď můžeš útočit i ze sedla (dovednosti dál jen pěšky). ||| You can now attack from the saddle too (skills still only on foot).
+Útok ze sedla ||| Attacking from the saddle
+Obyčejný útok už tě nesesadí z koně. ||| A basic attack no longer knocks you off your horse.
+. Na koni běžíš rychleji, při útoku sesedneš sám (po Jezdeckém výcviku od levelu 30 útočíš i ze sedla). ||| . You run faster on horseback and dismount when you attack (after Riding Training from level 30 you attack from the saddle too).

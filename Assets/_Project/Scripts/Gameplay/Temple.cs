@@ -897,8 +897,19 @@ namespace M2
     public class TempleLever : MonoBehaviour
     {
         public int index;
-        Transform handle; Light glow;
+        Transform handle, marker, ring; Light glow;
+        Material runeMat, ringMat, gemMat;
+        bool lastOn = true; float pulse;
 
+        static void Emit(Material m, Color c, float k)
+        {
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            m.SetColor("_EmissionColor", c * k);
+        }
+        static readonly Color Red = new Color(1f, 0.3f, 0.2f), Green = new Color(0.4f, 1f, 0.5f);
+
+        /// <summary>v0.27.0: páka, která na první pohled láká k použití – kamenný podstavec s žhnoucí runou, kovová
+        /// vidlice s osou, rukojeť s koženým úchopem, nad ní pulzující krystal a na zemi kruh. Po přepnutí zezelená a ztichne.</summary>
         public static TempleLever Create(Transform parent, Vector3 pos, int index)
         {
             pos = WorldMap.GroundAt(pos);
@@ -907,15 +918,50 @@ namespace M2
             go.transform.position = pos;
             var l = go.AddComponent<TempleLever>();
             l.index = index;
-            Res.Prim(PrimitiveType.Cube, go.transform, new Vector3(0, 0.5f, 0), new Vector3(1.2f, 1f, 1.2f), new Color(0.2f, 0.17f, 0.19f));
-            Res.Prim(PrimitiveType.Cube, go.transform, new Vector3(0, 1.02f, 0), new Vector3(1.3f, 0.06f, 1.3f), Res.Emissive(new Color(1f, 0.25f, 0.18f), 1.2f));
-            l.handle = Res.Pivot("handle", go.transform, new Vector3(0, 1.05f, 0));
-            Res.Prim(PrimitiveType.Cylinder, l.handle, new Vector3(0, 0.6f, 0), new Vector3(0.12f, 0.6f, 0.12f), new Color(0.45f, 0.4f, 0.38f));
-            Res.Prim(PrimitiveType.Sphere, l.handle, new Vector3(0, 1.2f, 0), Vector3.one * 0.3f, new Color(0.75f, 0.2f, 0.15f));
-            var lg = new GameObject("glow"); lg.transform.SetParent(go.transform, false); lg.transform.localPosition = new Vector3(0, 2f, 0);
-            l.glow = lg.AddComponent<Light>(); l.glow.type = LightType.Point; l.glow.range = 6f; l.glow.intensity = 0.8f; l.glow.color = new Color(1f, 0.3f, 0.2f);
+            Color stone = new Color(0.24f, 0.21f, 0.23f), stoneD = new Color(0.17f, 0.15f, 0.16f), iron = new Color(0.32f, 0.3f, 0.3f), brass = new Color(0.78f, 0.6f, 0.3f);
+            var t = go.transform;
+            // stupňovitý podstavec
+            Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.12f, 0), new Vector3(1.7f, 0.24f, 1.7f), stoneD);
+            Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.55f, 0), new Vector3(1.2f, 0.7f, 1.2f), stone);
+            Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.95f, 0), new Vector3(1.36f, 0.12f, 1.36f), stoneD);
+            // žhnoucí runa vpředu i vzadu (kosočtverec)
+            l.runeMat = new Material(Res.Emissive(Red, 1.6f));   // vlastní kopie – Res.Emissive je sdílený
+            foreach (float z in new[] { -0.61f, 0.61f })
+            {
+                var r = Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.56f, z), new Vector3(0.3f, 0.3f, 0.03f), l.runeMat);
+                r.transform.localRotation = Quaternion.Euler(0, 0, 45f);
+            }
+            // drážka v horní desce a kovová vidlice s osou
+            Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 1.015f, 0), new Vector3(0.22f, 0.02f, 1.0f), new Color(0.05f, 0.04f, 0.05f));
+            foreach (float x in new[] { -0.2f, 0.2f })
+                Res.Prim(PrimitiveType.Cube, t, new Vector3(x, 1.2f, 0), new Vector3(0.07f, 0.4f, 0.34f), iron);
+            var axle = Res.Prim(PrimitiveType.Cylinder, t, new Vector3(0, 1.25f, 0), new Vector3(0.12f, 0.24f, 0.12f), brass);
+            axle.transform.localRotation = Quaternion.Euler(0, 0, 90f);
+            // rukojeť: kovová tyč, kožený úchop, mosazná hlavice
+            l.handle = Res.Pivot("handle", t, new Vector3(0, 1.25f, 0));
+            Res.Prim(PrimitiveType.Cylinder, l.handle, new Vector3(0, 0.55f, 0), new Vector3(0.11f, 0.55f, 0.11f), iron);
+            Res.Prim(PrimitiveType.Cylinder, l.handle, new Vector3(0, 1.0f, 0), new Vector3(0.16f, 0.2f, 0.16f), new Color(0.35f, 0.2f, 0.1f));
+            Res.Prim(PrimitiveType.Sphere, l.handle, new Vector3(0, 1.26f, 0), Vector3.one * 0.26f, Res.Lit(brass, 0.6f));
+            // kruh na zemi a vznášející se krystal nad pákou – ukazují, že se s pákou dá něco dělat
+            l.ringMat = new Material(Res.Emissive(Red, 1.2f));
+            l.ring = Res.Pivot("ring", t, new Vector3(0, 0.03f, 0));
+            for (int k = 0; k < 12; k++)
+            {
+                float a = k * Mathf.PI * 2f / 12f;
+                var seg = Res.Prim(PrimitiveType.Cube, l.ring, new Vector3(Mathf.Cos(a) * 1.25f, 0, Mathf.Sin(a) * 1.25f), new Vector3(0.12f, 0.03f, 0.5f), l.ringMat);
+                seg.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+            }
+            l.gemMat = new Material(Res.Emissive(Red, 2.2f));
+            l.marker = Res.Pivot("marker", t, new Vector3(0, 3.1f, 0));
+            var gem = Res.Prim(PrimitiveType.Cube, l.marker, Vector3.zero, new Vector3(0.24f, 0.24f, 0.24f), l.gemMat);
+            gem.transform.localRotation = Quaternion.Euler(45f, 0, 45f);
+            var tip = Res.Prim(PrimitiveType.Cube, l.marker, new Vector3(0, -0.32f, 0), new Vector3(0.12f, 0.12f, 0.12f), l.gemMat);
+            tip.transform.localRotation = Quaternion.Euler(45f, 0, 45f);
+            var lg = new GameObject("glow"); lg.transform.SetParent(t, false); lg.transform.localPosition = new Vector3(0, 2f, 0);
+            l.glow = lg.AddComponent<Light>(); l.glow.type = LightType.Point; l.glow.range = 6f; l.glow.intensity = 0.8f; l.glow.color = Red;
+            l.handle.localRotation = Quaternion.Euler(-40f, 0, 0);
             var col = go.AddComponent<BoxCollider>();
-            col.isTrigger = true; col.size = new Vector3(1.6f, 2.6f, 1.6f); col.center = new Vector3(0, 1.3f, 0);
+            col.isTrigger = true; col.size = new Vector3(1.8f, 3.4f, 1.8f); col.center = new Vector3(0, 1.7f, 0);
             go.layer = 2;
             return l;
         }
@@ -923,8 +969,23 @@ namespace M2
         public void SetOn(bool on)
         {
             handle.localRotation = Quaternion.Slerp(handle.localRotation, Quaternion.Euler(on ? 50f : -40f, 0, 0), Time.deltaTime * 8f);
-            glow.color = on ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.3f, 0.2f);
-            glow.intensity = on ? 2.5f : 0.8f;
+            pulse += Time.deltaTime;
+            float p = on ? 1f : 0.55f + 0.45f * Mathf.Sin(pulse * 4f);
+            Color c = on ? Green : Red;
+            glow.color = c;
+            glow.intensity = on ? 2.5f : 0.6f + 0.6f * p;
+            if (on != lastOn || !on)
+            {
+                Emit(runeMat, c, 1.6f * p);
+                Emit(ringMat, c, on ? 0.8f : 1.4f * p);
+                Emit(gemMat, c, 2.2f * p);
+            }
+            lastOn = on;
+            // krystal se vznáší a točí, dokud páka čeká; po přepnutí klesne a zmenší se
+            marker.localPosition = new Vector3(0, (on ? 2.7f : 3.1f) + Mathf.Sin(pulse * 2f) * (on ? 0.03f : 0.15f), 0);
+            marker.localRotation = Quaternion.Euler(0, pulse * (on ? 20f : 90f), 0);
+            marker.localScale = Vector3.one * Mathf.MoveTowards(marker.localScale.x, on ? 0.6f : 1f, Time.deltaTime * 2f);
+            ring.localScale = Vector3.one * (on ? 1f : 1f + 0.06f * Mathf.Sin(pulse * 4f));
         }
 
         public void Pull(LocalPlayer p)

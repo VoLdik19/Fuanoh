@@ -135,6 +135,28 @@ namespace M2
         }
 
         /// <summary>Stájník: úkol „Kanci na pastvině“ (od Lv 10), odměnou Stříbrná medaile.</summary>
+        /// <summary>v0.27.0: cena výměny koně u Stájníka (první výběr po úkolu je zdarma).</summary>
+        public const int HorseLookPrice = 10000;
+        bool horseChange;
+
+        public void TestPickHorse(int look) => PickHorse(look);
+        public bool TestHorseChange { set => horseChange = value; }
+
+        void PickHorse(int look)
+        {
+            var ch = player.ch; var d = ch.data;
+            bool free = !d.horsePicked;
+            if (!free)
+            {
+                if (d.yang < HorseLookPrice) { ch.Msg(Loc.T("Nemáš dost Lun.")); return; }
+                d.yang -= HorseLookPrice;
+                Sfx.Play(SfxId.Coin);
+            }
+            player.SetHorseLook(look);
+            horseChange = false;
+            ch.Msg(Loc.T("Tvůj kůň: ") + Loc.T(HumanoidRig.HorseLookNames[look]) + (free ? "" : Loc.T(" (zaplaceno ") + HorseLookPrice.ToString("N0") + Loc.T(" Lun)")), new Color(0.85f, 0.95f, 1f));
+        }
+
         void DrawStablemaster(float x, float y, float w, float by)
         {
             var ch = player.ch; var d = ch.data;
@@ -142,10 +164,62 @@ namespace M2
             string title = "<b><color=#f2cc73>" + Loc.T("Kanci na pastvině") + "</color></b>";
             GUI.Label(new Rect(x, y, w, 20), title, UIStyle.label);
             string body;
+            if (d.horseQuest == 2 && (!d.horsePicked || horseChange))
+            {
+                // v0.27.0: výběr koně z výběhu (poprvé zdarma, potom za HorseLookPrice)
+                GUI.Label(new Rect(x, y + 22, w, 60), !d.horsePicked
+                    ? Loc.T("Vyber si koně z výběhu – jména vidíš nad nimi. Poprvé si vybíráš zdarma, později ti ho vyměním za ") + HorseLookPrice.ToString("N0") + Loc.T(" Lun.")
+                    : Loc.T("Kterého koně chceš místo svého? Výměna stojí ") + HorseLookPrice.ToString("N0") + Loc.T(" Lun."), UIStyle.label);
+                for (int i = 0; i < HumanoidRig.HorseLooks; i++)
+                {
+                    var r = new Rect(x + (i % 2) * (w / 2 + 2), y + 84 + (i / 2) * 32, w / 2 - 4, 28);
+                    bool cur = d.horsePicked && d.horseLook == i;
+                    GUI.enabled = !cur;
+                    if (GUI.Button(r, Loc.T(HumanoidRig.HorseLookNames[i]) + (cur ? Loc.T(" (tvůj)") : ""), UIStyle.button)) PickHorse(i);
+                    GUI.enabled = true;
+                }
+                if (d.horsePicked && GUI.Button(new Rect(x, by, 110, 28), Loc.T("Zpět"), UIStyle.button)) horseChange = false;
+                if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) { dialogNpc = null; horseChange = false; }
+                return;
+            }
             if (d.horseQuest == 2)
             {
                 bool hasMedal = player.Mounted || ch.FindItem("horse_medal") != null;
-                body = Loc.T("Jak se ti jezdí? Medaili v inventáři použij pravým tlačítkem nebo stiskni Ctrl+G a kůň přiběhne.");
+                body = Loc.T("Jak se ti jezdí? Medaili v inventáři použij pravým tlačítkem nebo stiskni Ctrl+G a kůň přiběhne.")
+                     + "\n" + Loc.T("Tvůj kůň: ") + "<color=#f2cc73>" + Loc.T(HumanoidRig.HorseLookNames[Mathf.Clamp(d.horseLook, 0, HumanoidRig.HorseLooks - 1)]) + "</color>";
+                if (GUI.Button(new Rect(hasMedal ? x : x + 176, by, 190, 28), Loc.T("Jiný kůň (") + HorseLookPrice.ToString("N0") + ")", UIStyle.button)) horseChange = true;
+                // v0.27.0 (H8): Jezdecký výcvik – od Lv 30 odemkne obyčejný útok ze sedla
+                int rk = LocalPlayer.RideQuestKills, rm = LocalPlayer.RideQuestMeters;
+                if (d.rideQuest == 2) body += "\n\n<color=#88dd88>" + Loc.T("Jezdecký výcvik máš za sebou – ze sedla už útočíš jako zkušený jezdec.") + "</color>";
+                else if (d.level < LocalPlayer.RideQuestLevel) body += "\n\n<color=#aaaaaa>" + Loc.T("Až budeš mít level ") + LocalPlayer.RideQuestLevel + Loc.T(", naučím tě bojovat ze sedla.") + "</color>";
+                else
+                {
+                    body += "\n\n<b><color=#f2cc73>" + Loc.T("Jezdecký výcvik") + "</color></b>\n" + Loc.T("Kůň se nesmí bát boje. Ujeď s ním ") + rm.ToString("N0") + Loc.T(" m a porazte spolu ") + rk + Loc.T(" Rudých tesáků v Údolí Puertono. Pak tě naučím útočit přímo ze sedla.")
+                          + "\n<color=#aaccff>" + Loc.T("Odměna: útok ze sedla (obyčejný útok), 150 000 EXP") + "</color>";
+                    var br = new Rect(x, by - 34, 170, 28);
+                    if (d.rideQuest == 0)
+                    {
+                        if (GUI.Button(br, Loc.T("Přijmout výcvik"), UIStyle.button))
+                        {
+                            d.rideQuest = 1; d.rideQuestKills = 0; d.rideQuestMeters = 0f;
+                            ch.Msg(Loc.T("Přijat úkol: ") + Loc.T("Jezdecký výcvik"), new Color(0.6f, 1f, 0.6f));
+                        }
+                    }
+                    else if (player.RideQuestDone)
+                    {
+                        if (GUI.Button(br, Loc.T("Odevzdat úkol"), UIStyle.button))
+                        {
+                            d.rideQuest = 2; d.mountedCombat = true;
+                            ch.Msg(Loc.T("Úkol „") + Loc.T("Jezdecký výcvik") + Loc.T("“ splněn!"), new Color(0.6f, 1f, 0.6f));
+                            ch.Msg(Loc.T("Teď můžeš útočit i ze sedla (dovednosti dál jen pěšky)."), new Color(0.85f, 0.95f, 1f));
+                            GameUI.I?.QuestBanner(Loc.T("Útok ze sedla"), Loc.T("Obyčejný útok už tě nesesadí z koně."));
+                            ch.AddExp(150000);
+                            Sfx.Play(SfxId.QuestNew);
+                            ch.Changed();
+                        }
+                    }
+                    else GUI.Label(new Rect(x, by - 30, w, 20), Loc.T("Postup: ") + d.rideQuestKills + " / " + rk + ", " + Mathf.FloorToInt(d.rideQuestMeters) + " / " + rm + " m", UIStyle.label);
+                }
                 if (!hasMedal)
                 {
                     body += "\n\n" + Loc.T("Ty jsi medaili ztratil? Za 50 000 Lun ti dám novou.");
@@ -181,13 +255,14 @@ namespace M2
                         d.horseQuest = 2;
                         ch.Msg(Loc.T("Úkol „") + Loc.T("Kanci na pastvině") + Loc.T("“ splněn!"), new Color(0.6f, 1f, 0.6f));
                         ch.Msg(Loc.T("Získal jsi: ") + it.DisplayName + Loc.T(" – pravým tlačítkem nebo Ctrl+G nasedneš na koně."), new Color(0.85f, 0.95f, 1f));
+                        ch.Msg(Loc.T("Teď si vyber koně z výběhu."), new Color(0.95f, 0.85f, 0.5f));
                         ch.AddExp(20000);
                         ch.Changed();
                     }
                 }
                 else GUI.Label(new Rect(x, by - 22, w, 20), Loc.T("Postup: ") + d.horseQuestProgress + " / " + need, UIStyle.label);
             }
-            GUI.Label(new Rect(x, y + 22, w, 140), body, UIStyle.label);
+            GUI.Label(new Rect(x, y + 22, w, by - y - 60), body, UIStyle.label);
             if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) dialogNpc = null;
         }
     }

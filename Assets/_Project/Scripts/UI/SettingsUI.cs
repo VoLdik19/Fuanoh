@@ -247,7 +247,20 @@ namespace M2
             if (Toggle(ref y, x, w, Loc.T("Další cíl sám"), AutoTarget)) AutoTarget = !AutoTarget;
             GUI.Label(new Rect(x, y - 4, w, 30), "<color=#999>" + Loc.T("Když padne cíl označený levým klikem, zaútočíš na nejbližší monstrum, které tě napadá.") + "</color>", UIStyle.labelSmall);
             y += 30;
+            // v0.27.0 (K9): vlastní rozložení HUD
+            UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Rozložení HUD")); y += 26;
+            float bw = (w - 8) / 2f;
+            if (GUI.Button(new Rect(x, y, bw, 26), Loc.T("Upravit rozložení"), UIStyle.button)) HudEditRequest = true;
+            GUI.enabled = !GameUI.HudIsDefault;
+            if (GUI.Button(new Rect(x + bw + 8, y, bw, 26), Loc.T("Výchozí rozložení"), UIStyle.button)) GameUI.HudReset();
+            GUI.enabled = true;
+            y += 32;
+            GUI.Label(new Rect(x, y - 4, w, 18), "<color=#999>" + Loc.T("Minimapu, úkoly, chat a lištu přetáhneš myší kamkoliv.") + "</color>", UIStyle.labelSmall);
+            y += 18;
         }
+
+        /// <summary>v0.27.0 (K9): tlačítko „Upravit rozložení“ – GameUI zavře nastavení a zapne režim úprav.</summary>
+        public static bool HudEditRequest;
 
         /// <summary>v0.25.1: záložka Přístupnost – velikosti textů, jmenovky, barvy, otřesy kamery a ukazatele zvuků.</summary>
         static void DrawAccess(ref float y, float x, float w)

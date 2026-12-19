@@ -60,6 +60,21 @@ namespace M2
             Changed();
         }
 
+        /// <summary>v0.27.0 (E6): právě působící jídlo, nebo null.</summary>
+        public Cooking.Meal Food => data.foodTime > 0 ? Cooking.Get(data.food) : null;
+
+        /// <summary>Sní jídlo: nahradí předchozí (působí jen jedno), bonusy hned.</summary>
+        bool Eat(InvEntry e, Cooking.Meal m)
+        {
+            var old = Food;
+            data.food = m.id; data.foodTime = m.minutes * 60f;
+            inv.RemoveEntry(e, 1);
+            Msg(Loc.T(m.name) + ": " + Cooking.Effects(m) + (old != null && old != m ? Loc.T(" Předchozí jídlo přestalo působit.") : ""), new Color(0.7f, 1f, 0.7f));
+            Recompute();
+            Changed();
+            return true;
+        }
+
         int BuffSum(BuffStat st) { int v = 0; foreach (var b in buffs) if (b.stat == st) v += b.value; return v; }
 
         public event Action<string, Color> OnMessage;
@@ -149,6 +164,8 @@ namespace M2
             s.vsAnimals = G(BonusType.StrongVsAnimals);
             s.vsMetin = G(BonusType.StrongVsMetin);
             s.expBonus = G(BonusType.ExpBonus);
+            var meal = Food;   // v0.27.0 (E6)
+            if (meal != null) { s.expBonus += meal.exp; s.hpRegen += meal.regen / 10; }
             s.yangBonus = G(BonusType.YangDrop);
             stats = s;
             hp = Mathf.Min(hp, s.maxHP);
@@ -169,6 +186,7 @@ namespace M2
             if (agilityTime > 0) { agilityTime -= dt; if (agilityTime <= 0) { changed = true; Msg(Loc.T("Elixír Hbitosti vyprchal.")); } }
             if (mobilityTime > 0) { mobilityTime -= dt; if (mobilityTime <= 0) { changed = true; Msg(Loc.T("Elixír Pohyblivosti vyprchal.")); } }
             if (armorTime > 0) { armorTime -= dt; if (armorTime <= 0) { changed = true; Msg(Loc.T("Runový krunýř vyprchal.")); } }
+            if (data.foodTime > 0) { data.foodTime -= dt; if (data.foodTime <= 0) { var m = Cooking.Get(data.food); data.food = ""; data.foodTime = 0; changed = true; if (m != null) Msg(Loc.T(m.name) + Loc.T(" přestalo působit.")); } }
             for (int i = buffs.Count - 1; i >= 0; i--)
             {
                 buffs[i].time -= dt;
@@ -179,7 +197,8 @@ namespace M2
             {
                 float regenMul = inCombat ? 0.15f : 1f;
                 hp = Mathf.Min(stats.maxHP, hp + stats.maxHP * (0.01f + stats.hpRegen * 0.001f) * dt * regenMul);
-                sp = Mathf.Min(stats.maxSP, sp + stats.maxSP * 0.008f * dt * regenMul);
+                var fm = Food;
+                sp = Mathf.Min(stats.maxSP, sp + stats.maxSP * 0.008f * dt * regenMul * (fm != null ? 1f + fm.regen / 100f : 1f));
             }
         }
 
@@ -454,6 +473,8 @@ namespace M2
         {
             townScroll = false;
             var d = e.item.Def;
+            var meal = Cooking.Get(d.id);
+            if (meal != null) return Eat(e, meal);
             switch (d.type)
             {
                 case ItemType.Potion:
@@ -661,9 +682,19 @@ namespace M2
             return dmg;
         }
 
+        /// <summary>v0.27.0: zranění, které by útok způsobil (bez náhody nad rámec ComputeDamage a bez odečtu HP) – pro testy.</summary>
+        public int TakeHitPreview(int mobAttack)
+        {
+            float reduce = (fearTime > 0 ? fearPct : 0) + BuffSum(BuffStat.DamageReduce) + (Food?.resist ?? 0);
+            var st = UnityEngine.Random.state; UnityEngine.Random.InitState(7);
+            int dmg = ComputeDamage(mobAttack, stats.def, false, Mathf.Max(0.4f, 1f - reduce / 100f));
+            UnityEngine.Random.state = st;
+            return dmg;
+        }
+
         public int TakeHit(int mobAttack)
         {
-            float reduce = (fearTime > 0 ? fearPct : 0) + BuffSum(BuffStat.DamageReduce);
+            float reduce = (fearTime > 0 ? fearPct : 0) + BuffSum(BuffStat.DamageReduce) + (Food?.resist ?? 0);
             int dmg = ComputeDamage(mobAttack, stats.def, false, Mathf.Max(0.4f, 1f - reduce / 100f));
             hp -= dmg;
             if (hp < 0) hp = 0;

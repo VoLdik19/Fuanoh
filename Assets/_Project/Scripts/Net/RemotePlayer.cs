@@ -64,7 +64,9 @@ namespace M2
                 for (int i = 0; i < 2 && 6 + i < parts.Length; i++)
                     if (parts[6 + i] != "-" && parts[6 + i].Length >= 2) worn[i] = parts[6 + i].Substring(0, parts[6 + i].Length - 1);
                 rig.SetEquipment(ids[0], plus[0], ids[1], plus[1], ids[2], ids[3], worn[0], worn[1]);
-                rig.SetMounted(parts.Length > 8 && parts[8] == "h1");
+                int hl = 0;
+                if (parts.Length > 9 && parts[9].StartsWith("v")) int.TryParse(parts[9].Substring(1), out hl);
+                rig.SetMounted(parts.Length > 8 && parts[8] == "h1", hl);
             }
         }
 

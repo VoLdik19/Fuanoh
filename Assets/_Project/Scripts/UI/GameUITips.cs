@@ -72,7 +72,7 @@ namespace M2
             T("bonus", bonus, Loc.T("Předmět s bonusy"), Loc.T("Bonusy předmětu uvidíš po najetí myší. Ctrl + pravé tlačítko předmět zamkne, aby ses ho omylem nezbavil."));
             T("potion", potion, Loc.T("Lektvary"), Loc.T("Přetáhni lektvar z inventáře na spodní lištu a pij ho klávesou ") + K(Act.Slot1) + "–" + K(Act.Slot4) + ".");
             T("invfull", ch.inv.FindFree(1) < 0, Loc.T("Plný inventář"), Loc.T("Nepotřebnou výbavu prodáš u obchodníka tlačítkem Prodat odpad. Ostatní si můžeš uložit u Skladníka."));
-            T("horse", d.horseQuest == 2, Loc.T("Kůň"), Loc.T("Na koně nasedneš a sesedneš klávesou ") + K(Act.Mount) + Loc.T(". Na koni běžíš rychleji, při útoku sesedneš sám."));
+            T("horse", d.horseQuest == 2, Loc.T("Kůň"), Loc.T("Na koně nasedneš a sesedneš klávesou ") + K(Act.Mount) + Loc.T(". Na koni běžíš rychleji, při útoku sesedneš sám (po Jezdeckém výcviku od levelu 30 útočíš i ze sedla)."));
             if (!TipSeen("loot") && World.I != null)
             {
                 Vector3 pp = player.transform.position;

@@ -90,7 +90,7 @@ namespace M2
             p.cc.slopeLimit = 50f; p.cc.stepOffset = 0.45f;
             p.rig = HumanoidRig.Build(go.transform, new Color(0.45f, 0.35f, 0.3f), new Color(0.25f, 0.2f, 0.18f));
             p.rig.SetJob(data.job, data.gender);
-            p.rig.SetMounted(data.mounted);
+            p.rig.SetMounted(data.mounted, data.horseLook);
             p.RefreshLook();
             Vector3 start = data.hasPosition ? new Vector3(data.x, data.y, data.z) : World.TownSpawn;
             {
@@ -127,21 +127,21 @@ namespace M2
         public void RefreshLook()
         {
             var e = ch.data.equipment;
-            string key = LookKey(e, ch.data.job, ch.data.gender, ch.data.mounted);
+            string key = LookKey(e, ch.data.job, ch.data.gender, ch.data.mounted, ch.data.horseLook);
             if (key == lookKey) return;
             lookKey = key;
             rig.SetEquipment(e[0]?.id, e[0]?.plus ?? 0, e[1]?.id, e[1]?.plus ?? 0, e[2]?.id, e[3]?.id, e[4]?.id, e[5]?.id);
             Net.I?.SendPlayerState(this, true);
         }
 
-        public static string LookKey(ItemInstance[] e, int job, int gender = 0, bool mounted = false)
+        public static string LookKey(ItemInstance[] e, int job, int gender = 0, bool mounted = false, int horseLook = 0)
         {
             string s = "";
             for (int i = 0; i < 4; i++) s += (e[i] != null ? e[i].id + e[i].plus : "-") + "|";
             s += "j" + job + "|g" + gender;
             // boty a náramek až za povoláním a pohlavím (starší klienti je jen přeskočí)
             for (int i = 4; i < 6; i++) s += "|" + (e[i] != null ? e[i].id + e[i].plus : "-");
-            return s + (mounted ? "|h1" : "|h0");
+            return s + (mounted ? "|h1" : "|h0") + "|v" + horseLook;   // v0.27.0: vzhled koně až na konci (starší klienti ho přeskočí)
         }
 
         public void TeleportTo(Vector3 p, float rotY)
@@ -187,7 +187,7 @@ namespace M2
             float frac = dmg / (float)Mathf.Max(1, ch.stats.maxHP);
             CameraRig.Shake(Mathf.Clamp(0.05f + frac * 0.6f, 0.05f, 0.22f));
             PostFX.Hurt(0.35f + frac * 2f);
-            FX.Number(transform.position + Vector3.up * 2.1f, dmg.ToString(), new Color(1f, 0.35f, 0.3f), 0.9f);
+            FX.Number(transform.position + Vector3.up * 2.1f, FX.Num(dmg), new Color(1f, 0.35f, 0.3f), 0.9f);
             // šaman – Odraz vrací část zranění
             if (ch.reflectTime > 0f && m != null && !m.dead && !m.def.isMetin)
             {
@@ -210,7 +210,7 @@ namespace M2
             Sfx.Play(SfxId.PlayerHurt, 0.6f);
             CameraRig.Shake(0.12f);
             PostFX.Hurt(0.5f + pctMaxHp * 2f);
-            FX.Number(transform.position + Vector3.up * 2.1f, dmg.ToString(), new Color(1f, 0.5f, 0.2f), 1f);
+            FX.Number(transform.position + Vector3.up * 2.1f, FX.Num(dmg), new Color(1f, 0.5f, 0.2f), 1f);
             if (ch.hp <= 0) { ch.Msg(what + Loc.T(" – padl jsi."), new Color(1f, 0.4f, 0.4f)); Die(); }
             Net.I?.SendPlayerState(this, true);
         }
@@ -279,6 +279,12 @@ namespace M2
                 d.horseQuestProgress++;
                 ch.Msg(Loc.T("Úkol „Kanci na pastvině“: ") + d.horseQuestProgress + "/" + HorseQuestCount, new Color(0.6f, 1f, 0.6f));
                 if (d.horseQuestProgress >= HorseQuestCount) ch.Msg(Loc.T("Úkol splněn! Vrať se ke Stájníkovi."), new Color(0.6f, 1f, 0.6f));
+            }
+            if (d.rideQuest == 1 && RideQuestMob(m.id) && d.rideQuestKills < RideQuestKills)
+            {
+                d.rideQuestKills++;
+                ch.Msg(Loc.T("Úkol „Jezdecký výcvik“: ") + d.rideQuestKills + "/" + RideQuestKills, new Color(0.6f, 1f, 0.6f));
+                if (RideQuestDone) ch.Msg(Loc.T("Úkol splněn! Vrať se ke Stájníkovi."), new Color(0.6f, 1f, 0.6f));
             }
             // v0.20.0: všechny přijaté úkoly (příběh, vedlejší, denní); „v pásmu“ a „v dungeonu“ podle místa, kde monstrum padlo
             Vector3 pos = at ?? transform.position;
@@ -789,7 +795,7 @@ namespace M2
             Sfx.Play(SfxId.PlayerHurt, 0.6f);
             CameraRig.Shake(crit ? 0.16f : 0.08f);
             PostFX.Hurt(crit ? 0.7f : 0.4f);
-            FX.Number(transform.position + Vector3.up * 2.1f, dmg.ToString(), crit ? new Color(1f, 0.25f, 0.2f) : new Color(1f, 0.45f, 0.35f), crit ? 1.2f : 0.9f);
+            FX.Number(transform.position + Vector3.up * 2.1f, FX.Num(dmg), crit ? new Color(1f, 0.25f, 0.2f) : new Color(1f, 0.45f, 0.35f), crit ? 1.2f : 0.9f);
             if (ch.hp <= 1f)
             {
                 ch.hp = Mathf.Max(1f, ch.stats.maxHP * 0.05f);
@@ -953,7 +959,7 @@ namespace M2
         }
 
         /// <summary>Každých 0,5 s: dojití na místo, sesbírané předměty a upozornění na nový úkol.</summary>
-        bool horseAnnounced;
+        bool horseAnnounced, rideAnnounced;
         void QuestTick(float dt)
         {
             questTickT -= dt;
@@ -961,6 +967,33 @@ namespace M2
             questTickT = 0.5f;
             var d = ch.data;
             Gather.Tick(this);
+            // v0.27.0 (H8): ujeté metry na koni (teleport = skok > 30 m se nepočítá)
+            if (d.rideQuest == 1 && Mounted && d.rideQuestMeters < RideQuestMeters)
+            {
+                Vector3 p = transform.position; p.y = 0;
+                if (rideHas)
+                {
+                    float dm = Vector3.Distance(p, rideLast);
+                    if (dm < 30f)
+                    {
+                        bool was = RideQuestDone;
+                        int before = (int)(d.rideQuestMeters / 500f);
+                        d.rideQuestMeters = Mathf.Min(RideQuestMeters, d.rideQuestMeters + dm);
+                        if ((int)(d.rideQuestMeters / 500f) > before) ch.Msg(Loc.T("Úkol „Jezdecký výcvik“: ujeto ") + Mathf.FloorToInt(d.rideQuestMeters) + " / " + RideQuestMeters + " m", new Color(0.6f, 1f, 0.6f));
+                        if (!was && RideQuestDone) ch.Msg(Loc.T("Úkol splněn! Vrať se ke Stájníkovi."), new Color(0.6f, 1f, 0.6f));
+                    }
+                }
+                rideLast = p; rideHas = true;
+            }
+            else rideHas = false;
+            if (d.rideQuest == 0 && d.horseQuest == 2 && d.level >= RideQuestLevel && !rideAnnounced)
+            {
+                rideAnnounced = true;
+                string who = Quests.NpcLabel(NpcKind.Stablemaster, 0);
+                GameUI.I?.QuestBanner(Loc.T("Vedlejší úkol: ") + Loc.T("Jezdecký výcvik"), Loc.T("Jdi za: ") + who + Loc.T(" – odměna: útok ze sedla"));
+                ch.Msg(Loc.T("Nový vedlejší úkol „Jezdecký výcvik“ – jdi za: ") + who + Loc.T(" – odměna: útok ze sedla"), new Color(1f, 0.85f, 0.4f));
+                Sfx.Play(SfxId.QuestNew);
+            }
             // vedlejší úkol Stájníka: oznámit jednou, jakmile na něj hráč má level
             if (d.horseQuest == 0 && d.level >= HorseQuestLevel && !horseAnnounced)
             {
@@ -1105,6 +1138,13 @@ namespace M2
         // ---------- kůň ----------
         public const string HorseQuestTarget = "wild_boar";
         public const int HorseQuestCount = 15, HorseQuestLevel = 10;
+        // v0.27.0 (H8): Jezdecký výcvik – na koni ujet RideQuestMeters a porazit RideQuestKills Rudých tesáků (Údolí Puertono)
+        public const int RideQuestLevel = 30, RideQuestKills = 20, RideQuestMeters = 2000;
+        public const string RideQuestTarget = "savage_infantry";
+        public static bool RideQuestMob(string id) => id == "savage_infantry" || id == "savage_archer";
+        public const string RideKey = "ride";
+        public bool RideQuestDone => ch.data.rideQuestKills >= RideQuestKills && ch.data.rideQuestMeters >= RideQuestMeters;
+        Vector3 rideLast; bool rideHas;
         public bool Mounted => ch != null && ch.data.mounted;
         float footMsgAt;
 
@@ -1116,11 +1156,12 @@ namespace M2
             if (e == null) { ch.Msg(Loc.T("Nemáš Stříbrnou medaili. Získáš ji u Stájníka v Reece (od levelu 10).")); return; }
             ch.data.inventory.Remove(e);
             ch.data.mounted = true;
-            rig.SetMounted(true);
+            rig.SetMounted(true, ch.data.horseLook);
             attackTarget = null; pvpTarget = null;
             FX.Burst(transform.position + Vector3.up, new Color(0.9f, 0.9f, 1f), 12, 3f);
             Sfx.Play(SfxId.HorseNeigh, 0.6f);
             ch.Msg(Loc.T("Nasedl jsi na koně. Ctrl+G = sesednout."), new Color(0.8f, 0.95f, 1f));
+            if (!ch.data.horsePicked) ch.Msg(Loc.T("Ve výběhu u Stájníka v Reece si můžeš vybrat vzhled svého koně."), new Color(0.95f, 0.85f, 0.5f));
             ch.Changed();
             RefreshLook();
         }
@@ -1142,6 +1183,16 @@ namespace M2
             ch.Changed();
             RefreshLook();
             return true;
+        }
+
+        /// <summary>v0.27.0: nový vzhled koně (výběr ve výběhu / změna u Stájníka). Za jízdy se kůň hned postaví znovu.</summary>
+        public void SetHorseLook(int look)
+        {
+            ch.data.horseLook = Mathf.Clamp(look, 0, HumanoidRig.HorseLooks - 1);
+            ch.data.horsePicked = true;
+            if (Mounted) { rig.SetMounted(true, ch.data.horseLook); Sfx.Play(SfxId.HorseNeigh, 0.6f); }
+            ch.Changed();
+            RefreshLook();
         }
 
         public void ToggleMount() { if (Mounted) Dismount(); else Mount(); }
@@ -1305,7 +1356,8 @@ namespace M2
 
         void StartAttack()
         {
-            if (!EnsureOnFoot()) return;
+            // v0.27.0 (H8): po Jezdeckém výcviku obyčejný útok i ze sedla (dovednosti dál jen pěšky)
+            if (!(Mounted && ch.data.mountedCombat) && !EnsureOnFoot()) return;
             BreakStealth();
             float speed = ch.stats.attackSpeed / 100f;
             if (RangedAttack)

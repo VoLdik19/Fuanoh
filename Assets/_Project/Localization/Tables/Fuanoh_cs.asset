@@ -6168,6 +6168,286 @@ MonoBehaviour:
     m_Localized: "\u0160ipka lep\u0161\xED v\xFDbavy"
     m_Metadata:
       m_Items: []
+  - m_Id: 3916511897968640
+    m_Localized: "P\u0159et\xE1hni prvky my\u0161\xED na nov\xE9 m\xEDsto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494592
+    m_Localized: "V\xFDchoz\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494593
+    m_Localized: Hotovo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494594
+    m_Localized: "Rozlo\u017Een\xED HUD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494595
+    m_Localized: "Upravit rozlo\u017Een\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494596
+    m_Localized: "V\xFDchoz\xED rozlo\u017Een\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494597
+    m_Localized: "Minimapu, \xFAkoly, chat a li\u0161tu p\u0159et\xE1hne\u0161 my\u0161\xED kamkoliv."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494598
+    m_Localized: Minimapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494599
+    m_Localized: "Li\u0161ta dovednost\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494600
+    m_Localized: Mince (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494601
+    m_Localized: "Dungeonov\xE9 mince: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494602
+    m_Localized: "minc\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494603
+    m_Localized: "Z\xEDskal jsi dungeonov\xE9 mince: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494604
+    m_Localized: ". Utrat\xED\u0161 je u str\xE1\u017Ece dungeonu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494605
+    m_Localized: "Nem\xE1\u0161 dost dungeonov\xFDch minc\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494606
+    m_Localized: "Nem\xE1\u0161 m\xEDsto v invent\xE1\u0159i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494607
+    m_Localized: "Dungeonov\xE1 mince"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494608
+    m_Localized: "Za dokon\u010Den\xFD dungeon. Str\xE1\u017Eci dungeon\u016F za mince prod\xE1vaj\xED runy, drahokamy a zbran\u011B."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494609
+    m_Localized: "Uva\u0159it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494610
+    m_Localized: "Uva\u0159eno: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494611
+    m_Localized: regenerace HP a SP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494612
+    m_Localized: "men\u0161\xED p\u0159ijat\xE9 zran\u011Bn\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494613
+    m_Localized: "J\xEDdlo od kucha\u0159ky z Kalethu. Prav\xFDm tla\u010D\xEDtkem sn\xED\u0161: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494614
+    m_Localized: ". P\u016Fsob\xED jen jedno j\xEDdlo najednou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494615
+    m_Localized: "Chyb\xED ti suroviny nebo yang."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494616
+    m_Localized: "Kucha\u0159ka Leila"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494617
+    m_Localized: "Ryba z mo\u0159e, kus masa z lovu a trocha ko\u0159en\xED \u2013 a hned se l\xEDp bojuje! P\u0159ines mi suroviny a uva\u0159\xEDm ti. Sn\xEDst ale zvl\xE1dne\u0161 jen jedno j\xEDdlo najednou."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494618
+    m_Localized: " P\u0159edchoz\xED j\xEDdlo p\u0159estalo p\u016Fsobit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494619
+    m_Localized: " p\u0159estalo p\u016Fsobit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494620
+    m_Localized: "Sardinkov\xE1 pol\xE9vka"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494621
+    m_Localized: "Pe\u010Den\xE1 makrela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494622
+    m_Localized: "Okoun s kan\u010D\xEDm s\xE1dlem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494623
+    m_Localized: "\xDAho\u0159\xED gul\xE1\u0161"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494624
+    m_Localized: "Tu\u0148\xE1kov\xFD steak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494625
+    m_Localized: "Zlat\xE1 hostina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626689196032
+    m_Localized: "Hn\u011Bd\xE1k z Reeky"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110592
+    m_Localized: "St\u0159\xEDbrn\xFD b\u011Blou\u0161"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110593
+    m_Localized: "V\xE1le\u010Dn\xFD o\u0159"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110594
+    m_Localized: "Pou\u0161tn\xED plav\xE1k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110595
+    m_Localized: "Horsk\xFD fjord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110596
+    m_Localized: "Vyber si kon\u011B z v\xFDb\u011Bhu \u2013 jm\xE9na vid\xED\u0161 nad nimi. Poprv\xE9 si vyb\xEDr\xE1\u0161 zdarma, pozd\u011Bji ti ho vym\u011Bn\xEDm za "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110597
+    m_Localized: "Kter\xE9ho kon\u011B chce\u0161 m\xEDsto sv\xE9ho? V\xFDm\u011Bna stoj\xED "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110598
+    m_Localized: " (tv\u016Fj)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110599
+    m_Localized: "Tv\u016Fj k\u016F\u0148: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110600
+    m_Localized: "Jin\xFD k\u016F\u0148 ("
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110601
+    m_Localized: ' (zaplaceno '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110602
+    m_Localized: "Te\u010F si vyber kon\u011B z v\xFDb\u011Bhu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110603
+    m_Localized: "Ve v\xFDb\u011Bhu u St\xE1jn\xEDka v Reece si m\u016F\u017Ee\u0161 vybrat vzhled sv\xE9ho kon\u011B."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054281048064
+    m_Localized: "Jezdeck\xFD v\xFDcvik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156928
+    m_Localized: "\xDAkol \u201EJezdeck\xFD v\xFDcvik\u201C: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156929
+    m_Localized: "\xDAkol \u201EJezdeck\xFD v\xFDcvik\u201C: ujeto "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156930
+    m_Localized: " \u2013 odm\u011Bna: \xFAtok ze sedla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156931
+    m_Localized: "Nov\xFD vedlej\u0161\xED \xFAkol \u201EJezdeck\xFD v\xFDcvik\u201C \u2013 jdi za: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156932
+    m_Localized: "Rud\xE9 tes\xE1ky (\xDAdol\xED Puertono)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156933
+    m_Localized: ',  na koni '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156934
+    m_Localized: "Jezdeck\xFD v\xFDcvik \u2013 spln\u011Bno (\xFAtok ze sedla)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156935
+    m_Localized: "Jezdeck\xFD v\xFDcvik \u2013 nov\xFD \xFAkol u St\xE1jn\xEDka (Reeka)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156936
+    m_Localized: "Jezdeck\xFD v\xFDcvik \u2013 od levelu "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156937
+    m_Localized: "Jezdeck\xFD v\xFDcvik m\xE1\u0161 za sebou \u2013 ze sedla u\u017E \xFAto\u010D\xED\u0161 jako zku\u0161en\xFD jezdec."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156938
+    m_Localized: "A\u017E bude\u0161 m\xEDt level "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156939
+    m_Localized: ", nau\u010D\xEDm t\u011B bojovat ze sedla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351232
+    m_Localized: "K\u016F\u0148 se nesm\xED b\xE1t boje. Uje\u010F s n\xEDm "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351233
+    m_Localized: ' m a porazte spolu '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351234
+    m_Localized: " Rud\xFDch tes\xE1k\u016F v \xDAdol\xED Puertono. Pak t\u011B nau\u010D\xEDm \xFAto\u010Dit p\u0159\xEDmo ze sedla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351235
+    m_Localized: "Odm\u011Bna: \xFAtok ze sedla (oby\u010Dejn\xFD \xFAtok), 150 000 EXP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351236
+    m_Localized: "P\u0159ijmout v\xFDcvik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351237
+    m_Localized: "Te\u010F m\u016F\u017Ee\u0161 \xFAto\u010Dit i ze sedla (dovednosti d\xE1l jen p\u011B\u0161ky)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351238
+    m_Localized: "\xDAtok ze sedla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351239
+    m_Localized: "Oby\u010Dejn\xFD \xFAtok u\u017E t\u011B nesesad\xED z kon\u011B."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351240
+    m_Localized: ". Na koni b\u011B\u017E\xED\u0161 rychleji, p\u0159i \xFAtoku sesedne\u0161 s\xE1m (po Jezdeck\xE9m v\xFDcviku od levelu 30 \xFAto\u010D\xED\u0161 i ze sedla)."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

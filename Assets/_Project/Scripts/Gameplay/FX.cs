@@ -20,7 +20,61 @@ namespace M2
 
         class Particle { public Transform t; public Vector3 v; public float life, max; public Material mat; public Color c; public bool grow; public float size; public bool flat; }
         readonly List<Particle> parts = new List<Particle>();
-        readonly Stack<GameObject> pool = new Stack<GameObject>();
+        // v0.27.0 (O2): pooling – efekty se nevytvářejí a nemažou při každém zásahu, ale vrací se do zásobníku podle druhu
+        const int SlashKind = 100, MaxPool = 160, MaxMatPool = 48;
+        readonly Dictionary<int, Stack<GameObject>> pools = new Dictionary<int, Stack<GameObject>>();
+        readonly Dictionary<GameObject, int> kinds = new Dictionary<GameObject, int>();
+        readonly Dictionary<int, Mesh> primMesh = new Dictionary<int, Mesh>();
+        readonly Stack<Material> matPool = new Stack<Material>();
+        public static int Created, Reused;   // pro test výkonu
+
+        GameObject Pop(int kind)
+        {
+            if (!pools.TryGetValue(kind, out var st)) return null;
+            while (st.Count > 0)
+            {
+                var g = st.Pop();
+                if (g == null) { continue; }
+                g.SetActive(true);
+                Reused++;
+                return g;
+            }
+            return null;
+        }
+
+        void Release(Transform t)
+        {
+            var g = t.gameObject;
+            if (kinds.TryGetValue(g, out int kind))
+            {
+                if (!pools.TryGetValue(kind, out var st)) pools[kind] = st = new Stack<GameObject>();
+                if (st.Count < MaxPool) { g.SetActive(false); st.Push(g); return; }
+                kinds.Remove(g);
+            }
+            Destroy(g);
+        }
+
+        /// <summary>Průhledný materiál efektu (z poolu, barvu nastaví volající).</summary>
+        Material TMat(Color c)
+        {
+            while (matPool.Count > 0) { var m = matPool.Pop(); if (m != null) { Res.SetColor(m, c); return m; } }
+            return Res.Transparent(c);
+        }
+
+        void ReleaseMat(Material m)
+        {
+            if (matPool.Count < MaxMatPool) matPool.Push(m); else Destroy(m);
+        }
+
+        // v0.27.0 (O2): texty čísel zranění z cache (dmg.ToString() při každém zásahu alokoval)
+        static readonly Dictionary<int, string> numText = new Dictionary<int, string>();
+        public static string Num(int v)
+        {
+            if (numText.TryGetValue(v, out var s)) return s;
+            s = v.ToString();
+            if (numText.Count < 8192) numText[v] = s;
+            return s;
+        }
 
         static FX I
         {
@@ -40,9 +94,20 @@ namespace M2
 
         GameObject Get(PrimitiveType type)
         {
-            var g = GameObject.CreatePrimitive(type);
+            int k = (int)type;
+            var g = Pop(k);
+            if (g != null)
+            {
+                g.GetComponent<MeshFilter>().sharedMesh = primMesh[k];   // Ripple mění síť quadu
+                g.transform.rotation = Quaternion.identity;
+                return g;
+            }
+            g = GameObject.CreatePrimitive(type);
             Destroy(g.GetComponent<Collider>());
             g.transform.SetParent(transform, false);
+            if (!primMesh.ContainsKey(k)) primMesh[k] = g.GetComponent<MeshFilter>().sharedMesh;
+            kinds[g] = k;
+            Created++;
             return g;
         }
 
@@ -118,7 +183,7 @@ namespace M2
             var fx = I;
             var g = fx.Get(PrimitiveType.Cylinder);
             c.a = 0.5f;
-            var mat = Res.Transparent(c);
+            var mat = fx.TMat(c);
             g.GetComponent<MeshRenderer>().sharedMaterial = mat;
             g.transform.position = pos + Vector3.up * 0.1f;
             g.transform.localScale = new Vector3(0.5f, 0.02f, 0.5f);
@@ -142,15 +207,22 @@ namespace M2
         {
             if (!Application.isPlaying) return;
             var fx = I;
-            var g = new GameObject("slash");
-            g.transform.SetParent(fx.transform, false);
+            var g = fx.Pop(SlashKind);
+            if (g == null)
+            {
+                g = new GameObject("slash");
+                g.transform.SetParent(fx.transform, false);
+                g.AddComponent<MeshFilter>().sharedMesh = ArcMesh(radius);
+                g.AddComponent<MeshRenderer>();
+                fx.kinds[g] = SlashKind;
+                Created++;
+            }
             g.transform.position = owner.position + Vector3.up * 1.1f;
             g.transform.rotation = owner.rotation * Quaternion.Euler(0, angle, 0);
-            var mf = g.AddComponent<MeshFilter>();
-            mf.sharedMesh = ArcMesh(radius);
+            g.transform.localScale = Vector3.one;
             c.a = 0.55f;
-            var mat = Res.Transparent(c);
-            g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            var mat = fx.TMat(c);
+            g.GetComponent<MeshRenderer>().sharedMaterial = mat;
             fx.parts.Add(new Particle { t = g.transform, v = Vector3.zero, life = 0, max = 0.22f, mat = mat, c = c, size = 1f });
         }
 
@@ -207,7 +279,7 @@ namespace M2
             var g = fx.Get(PrimitiveType.Quad);
             g.GetComponent<MeshFilter>().sharedMesh = RingMesh();   // kruh na hladině = tenké mezikruží, ne plný kotouč
             var c = new Color(0.85f, 0.93f, 1f, 0.55f);
-            var mat = Res.Transparent(c);
+            var mat = fx.TMat(c);
             g.GetComponent<MeshRenderer>().sharedMaterial = mat;
             g.transform.position = surface + Vector3.up * 0.015f;
             g.transform.localScale = new Vector3(0.3f, 0.005f, 0.3f);
@@ -251,8 +323,8 @@ namespace M2
                 float k = p.life / p.max;
                 if (k >= 1f || p.t == null)
                 {
-                    if (p.t != null) Destroy(p.t.gameObject);
-                    if (p.mat != null) Destroy(p.mat);
+                    if (p.t != null) Release(p.t);
+                    if (p.mat != null) ReleaseMat(p.mat);
                     parts.RemoveAt(i);
                     continue;
                 }

@@ -162,6 +162,13 @@ namespace M2
         /// <summary>v0.18.0 (U5): tipy, které už postava viděla (starý save = null → doplní se v GameUI.UpdateTips).</summary>
         public List<string> tips;
         public bool mounted;
+        /// <summary>v0.27.0: vzhled koně (0–4, HumanoidRig.HorseLookNames); horsePicked = hráč si už ve výběhu vybral (starý save → vybere si zdarma).</summary>
+        public int horseLook;
+        public bool horsePicked;
+        /// <summary>v0.27.0 (H8): úkol „Jezdecký výcvik“ u Stájníka od Lv 30 (0/1/2), postup (zabití, ujeté metry) a odemčený útok ze sedla.</summary>
+        public int rideQuest, rideQuestKills;
+        public float rideQuestMeters;
+        public bool mountedCombat;
         public List<string> friends = new List<string>();   // v0.14.0: jména přátel (M6)
         // v0.20.0 (Q7): vedlejší úkoly (stav 1 = přijatý, 2 = odevzdaný) a (Q8) denní úkol z nástěnky (den, stav 0/1/2, postup, pásmo a level z doby přijetí)
         public List<SideQuestState> sideQuests = new List<SideQuestState>();
@@ -170,6 +177,9 @@ namespace M2
         /// <summary>v0.26.0 (K1): úkoly skryté ze sledování vlevo nahoře ("main", "daily", "horse" nebo id vedlejšího) a úkol, ke kterému vede šipka ("" = automaticky).</summary>
         public List<string> untracked = new List<string>();
         public string navQuest = "";
+        /// <summary>v0.27.0 (E6): snědené jídlo (id z Cooking.Meals) a kolik sekund ještě působí.</summary>
+        public string food = "";
+        public float foodTime;
 
         public static PlayerData CreateNew(string name, int job = 0, int gender = 0)
         {

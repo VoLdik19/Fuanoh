@@ -6232,6 +6232,286 @@ MonoBehaviour:
     m_Localized: Better gear arrow
     m_Metadata:
       m_Items: []
+  - m_Id: 3916511897968640
+    m_Localized: Drag the elements to a new place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494592
+    m_Localized: Default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494593
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494594
+    m_Localized: HUD layout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494595
+    m_Localized: Edit layout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494596
+    m_Localized: Default layout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494597
+    m_Localized: Drag the minimap, quests, chat and bar anywhere.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494598
+    m_Localized: Minimap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494599
+    m_Localized: Skill bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494600
+    m_Localized: Coins (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494601
+    m_Localized: 'Dungeon coins: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494602
+    m_Localized: coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494603
+    m_Localized: 'You received dungeon coins: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494604
+    m_Localized: . Spend them at a dungeon guard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494605
+    m_Localized: You don't have enough dungeon coins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494606
+    m_Localized: Your inventory is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494607
+    m_Localized: Dungeon coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494608
+    m_Localized: Earned for finishing a dungeon. Dungeon guards sell runes, gems and weapons for coins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494609
+    m_Localized: Cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494610
+    m_Localized: 'Cooked: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494611
+    m_Localized: HP and SP regeneration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494612
+    m_Localized: less damage taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494613
+    m_Localized: 'A meal from the Kaleth cook. Right-click to eat: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494614
+    m_Localized: . Only one meal works at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494615
+    m_Localized: You are missing ingredients or yang.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494616
+    m_Localized: Cook Leila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494617
+    m_Localized: "Fish from the sea, meat from the hunt and a pinch of spice \u2013 and you fight better right away! Bring me ingredients and I'll cook for you. You can only eat one meal at a time, though."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494618
+    m_Localized: ' The previous meal stopped working.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494619
+    m_Localized: ' wore off.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494620
+    m_Localized: Sardine soup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494621
+    m_Localized: Roast mackerel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494622
+    m_Localized: Bass in boar lard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494623
+    m_Localized: Eel stew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494624
+    m_Localized: Tuna steak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3916511952494625
+    m_Localized: Golden feast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626689196032
+    m_Localized: Reeka Bay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110592
+    m_Localized: Silver Grey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110593
+    m_Localized: War Steed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110594
+    m_Localized: Desert Palomino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110595
+    m_Localized: Mountain Fjord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110596
+    m_Localized: "Pick a horse from the paddock \u2013 you can see their names above them. The first pick is free, later I'll swap it for "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110597
+    m_Localized: 'Which horse do you want instead of yours? A swap costs '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110598
+    m_Localized: ' (yours)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110599
+    m_Localized: 'Your horse: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110600
+    m_Localized: Other horse (
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110601
+    m_Localized: ' (paid '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110602
+    m_Localized: Now pick a horse from the paddock.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3962626752110603
+    m_Localized: You can pick your horse's look in the paddock by the Stablemaster in Reeka.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054281048064
+    m_Localized: Riding Training
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156928
+    m_Localized: "Quest \u201CRiding Training\u201D: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156929
+    m_Localized: "Quest \u201CRiding Training\u201D: ridden "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156930
+    m_Localized: " \u2013 reward: attacking from the saddle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156931
+    m_Localized: "New side quest \u201CRiding Training\u201D \u2013 go to: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156932
+    m_Localized: Red Fangs (Puertono Valley)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156933
+    m_Localized: ',  on horseback '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156934
+    m_Localized: "Riding Training \u2013 done (attacking from the saddle)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156935
+    m_Localized: "Riding Training \u2013 new quest from the Stablemaster (Reeka)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156936
+    m_Localized: "Riding Training \u2013 from level "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156937
+    m_Localized: "You've finished your riding training \u2013 you now fight from the saddle like a seasoned rider."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156938
+    m_Localized: 'When you reach level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054348156939
+    m_Localized: ', I''ll teach you to fight from the saddle.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351232
+    m_Localized: 'A horse must not fear battle. Ride '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351233
+    m_Localized: ' m with it and defeat '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351234
+    m_Localized: ' Red Fangs together in Puertono Valley. Then I''ll teach you to attack straight from the saddle.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351235
+    m_Localized: 'Reward: attacking from the saddle (basic attack), 150,000 EXP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351236
+    m_Localized: Accept training
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351237
+    m_Localized: You can now attack from the saddle too (skills still only on foot).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351238
+    m_Localized: Attacking from the saddle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351239
+    m_Localized: A basic attack no longer knocks you off your horse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965054352351240
+    m_Localized: . You run faster on horseback and dismount when you attack (after Riding Training from level 30 you attack from the saddle too).
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

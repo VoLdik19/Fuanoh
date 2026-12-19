@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace M2
 {
-    public enum NpcKind { Blacksmith, WeaponShop, ArmorShop, GeneralStore, Guard, Villager, Teleporter, SkillTeacher, OldWoman, Storekeeper, Stablemaster, DungeonGuard, NoticeBoard, Fisherman, Miner, ArenaMaster }
+    public enum NpcKind { Blacksmith, WeaponShop, ArmorShop, GeneralStore, Guard, Villager, Teleporter, SkillTeacher, OldWoman, Storekeeper, Stablemaster, DungeonGuard, NoticeBoard, Fisherman, Miner, ArenaMaster, Cook }
 
     public class Npc : MonoBehaviour
     {
@@ -254,6 +254,7 @@ namespace M2
                     case NpcKind.Fisherman: return Loc.T("Moře živí celý Kaleth. Kup si prut a návnadu, postav se na kraj mola nebo na pláž čelem k vodě a použij prut. Až se splávek potopí, hned zasekni a pak drž rybu v zeleném poli. Čím víc chytíš, tím lepší rybář budeš.");
                     case NpcKind.Miner: return Loc.T("Tenhle lom je plný rudy – měď, stříbro, zlato a kdo umí, najde i Černou rudu. Kup si krumpáč a klikni na žílu. Vzácnější žíly ti povolí až zkušenost.");
                     case NpcKind.ArenaMaster: return Loc.T("Vítej v aréně! Uvnitř stačí kliknout na jiného bojovníka a souboj začne hned, bez vyzývání. Kdo padne, neztrácí nic než čest. Mimo arénu se ve městě nebojuje.");
+                    case NpcKind.Cook: return Loc.T("Ryba z moře, kus masa z lovu a trocha koření – a hned se líp bojuje! Přines mi suroviny a uvařím ti. Sníst ale zvládneš jen jedno jídlo najednou.");
                     case NpcKind.Stablemaster: return Loc.T("Pěšky je to po říši daleko, viď? Mám tu koně pro ty, kdo se osvědčí.");
                 }
                 return Loc.T("Krásný den, že?");
@@ -505,13 +506,23 @@ namespace M2
                 Props.Place("hay_bale", statics, hay + new Vector3(0.2f, 0.55f, 0f), 80f, 1.05f, Color.white);
             }
             else Res.Prim(PrimitiveType.Cylinder, statics, hay + Vector3.up * 0.5f, new Vector3(1.3f, 0.5f, 1.3f), new Color(0.8f, 0.68f, 0.35f), true);
-            // kůň v ohradě (jen na ozdobu)
-            var h = new GameObject("PaddockHorse").transform;
-            h.SetParent(root, false);
-            h.position = map.Ground(new Vector3(-29.5f, 0, 9f));
-            h.rotation = Quaternion.Euler(0, 115f, 0);
-            QuadrupedRig.Build(h, ModelKind.Horse, HumanoidRig.HorseColor, HumanoidRig.HorseScale);
+            // v0.27.0: ve výběhu stojí všech 5 koní – po úkolu si hráč u Stájníka jednoho vybere (jména nad nimi kreslí GameUI)
+            for (int i = 0; i < HumanoidRig.HorseLooks; i++)
+            {
+                var (hx, hz, yaw) = PaddockSpots[i];
+                var h = new GameObject("PaddockHorse" + i).transform;
+                h.SetParent(root, false);
+                h.position = map.Ground(new Vector3(hx, 0, hz));
+                h.rotation = Quaternion.Euler(0, yaw, 0);
+                QuadrupedRig.Build(h, ModelKind.Horse, HumanoidRig.HorseColor, 1f, HumanoidRig.HorseModel(i));
+                PaddockHorses.RemoveAll(t => t.t == null);
+                PaddockHorses.Add((h, i));
+            }
         }
+
+        /// <summary>v0.27.0: místa koní ve výběhu (x, z, natočení) – tři řady, aby se nepřekrývali, seník a žlab volné.</summary>
+        static readonly (float, float, float)[] PaddockSpots = { (-32.0f, 11.0f, 95f), (-27.5f, 11.2f, 85f), (-29.4f, 8.9f, 100f), (-29.8f, 6.6f, 80f), (-26.3f, 7.4f, 276f) };
+        public static readonly System.Collections.Generic.List<(Transform t, int look)> PaddockHorses = new System.Collections.Generic.List<(Transform t, int look)>();
 
         /// <summary>v0.21.0 (G2): výheň – model z Blenderu (zděné ohniště, digestoř, komín, měch); žhnoucí uhlíky stejné jako dřív.
         /// Bez modelu původní kvádr. yaw = kam míří předek (ke kováři).</summary>

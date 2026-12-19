@@ -352,7 +352,7 @@ namespace M2
             return id != null && Mobs.TryGetValue(id, out d) ? d : null;
         }
 
-        static ItemDef AddItem(ItemDef d) { Items[d.id] = d; return d; }
+        public static ItemDef AddItem(ItemDef d) { Items[d.id] = d; return d; }
 
         static ItemDef Weapon(string id, string name, int lvl, int min, int max, int price, Color c)
         {
@@ -518,6 +518,7 @@ namespace M2
             AddItem(new ItemDef { id = "focus_rune", name = Loc.T("Runa zaostření"), type = ItemType.Scroll, price = 60000, maxStack = 50, color = new Color(1f, 0.85f, 0.3f), icon = IconShape.Rune, desc = Loc.T("Přetáhni na vybavení a vyber jeden bonus – přehodí se jen ten, ostatní zůstanou. Padá v dungeonech.") });
             AddItem(new ItemDef { id = "ancient_rune", name = Loc.T("Prastará runa"), type = ItemType.Scroll, price = 250000, maxStack = 50, color = new Color(1f, 0.35f, 0.8f), icon = IconShape.Rune, desc = Loc.T("Přetáhni na vybavení s 5 bonusy: přidá vzácný 6. bonus. Velmi vzácně padá v dungeonech.") });
             AddItem(new ItemDef { id = "skill_book", name = Loc.T("Kniha dovedností"), type = ItemType.Book, price = 5000, maxStack = 50, color = new Color(0.8f, 0.3f, 0.2f), icon = IconShape.Book, desc = Loc.T("Použij a vyber dovednost na úrovni 10 až S9: zvýší ji o 1 (10 → S1 … S9 → S10).") });
+            AddItem(new ItemDef { id = "dungeon_coin", name = Loc.T("Dungeonová mince"), type = ItemType.Etc, price = 0, maxStack = 999, color = new Color(0.85f, 0.55f, 0.25f), icon = IconShape.Coin, desc = Loc.T("Za dokončený dungeon. Strážci dungeonů za mince prodávají runy, drahokamy a zbraně.") });   // v0.27.0 (E5)
             AddItem(new ItemDef { id = "horse_medal", name = Loc.T("Stříbrná medaile"), type = ItemType.Etc, price = 0, maxStack = 1, color = new Color(0.82f, 0.84f, 0.9f), icon = IconShape.Coin, desc = Loc.T("Pravým tlačítkem nebo Ctrl+G vyvoláš koně a nasedneš. Dokud jedeš, medaile je u koně.") });
             // v0.24.0: řemesla v Přístavu Kaleth – rybaření a hornictví (cena = 5× výkupní cena)
             AddItem(new ItemDef { id = "fishing_rod", name = Loc.T("Rybářský prut"), type = ItemType.Etc, price = 20000, maxStack = 1, color = new Color(0.6f, 0.45f, 0.28f), icon = IconShape.Rune, desc = Loc.T("Pravým tlačítkem (nebo z rychlé lišty) nahodíš – postav se čelem k hluboké vodě. Každé nahození spotřebuje návnadu. Při záběru hned zasekni a pak drž rybu v zeleném poli (drž levé tlačítko nebo mezerník).") });
@@ -531,6 +532,7 @@ namespace M2
             Catch("fish_eel", Loc.T("Úhoř"), 2000, new Color(0.35f, 0.32f, 0.25f), IconShape.Claw, Loc.T("Kluzký a silný – rybaření 6+."));
             Catch("fish_tuna", Loc.T("Tuňák"), 4000, new Color(0.3f, 0.38f, 0.55f), IconShape.Claw, Loc.T("Velká mořská ryba z hluboké vody (konec mola) – rybaření 10+."));
             Catch("fish_gold", Loc.T("Zlatá ryba"), 25000, new Color(1f, 0.78f, 0.25f), IconShape.Claw, Loc.T("Vzácnost, o které se v přístavu vypráví – rybaření 20+."));
+            Cooking.AddItems();   // v0.27.0 (E6): jídla od kuchařky
             Catch("pearl", Loc.T("Perla"), 50000, new Color(0.95f, 0.93f, 0.9f), IconShape.Gem, Loc.T("Občas uvízne na háčku spolu s mušlí – rybaření 15+, jen v moři."));
             Catch("ore_copper", Loc.T("Měděná ruda"), 500, new Color(0.8f, 0.45f, 0.25f), IconShape.Ore, Loc.T("Vytěžená v Dolech Kalethu. Prodáš ji kterémukoli obchodníkovi."));
             Catch("ore_silver", Loc.T("Stříbrná ruda"), 1500, new Color(0.78f, 0.8f, 0.85f), IconShape.Ore, Loc.T("Vytěžená v Dolech Kalethu (hornictví 5+)."));

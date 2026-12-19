@@ -7,13 +7,13 @@ AudioImporter:
     serializedVersion: 2
     loadType: 1
     sampleRateSetting: 0
-    sampleRateOverride: 44100
+    sampleRateOverride: 22050
     compressionFormat: 1
-    quality: 0.4
+    quality: 0.3
     conversionMode: 0
     preloadAudioData: 1
   platformSettingOverrides: {}
-  forceToMono: 0
+  forceToMono: 1
   normalize: 1
   loadInBackground: 1
   ambisonic: 0

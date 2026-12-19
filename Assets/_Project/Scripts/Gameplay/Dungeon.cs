@@ -382,6 +382,7 @@ namespace M2
             long chestExp = (long)(DB.ExpToNext(Mathf.Min(lv, 36)) * (lv <= 36 ? 0.18f : 0.04f));
             p.ch.AddExp(chestExp);
             p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
+            CoinShop.Give(p, CoinShop.NevrethCoins);   // v0.27.0 (E5)
             FX.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.8f, 0.3f), 24, 5f);
             Sfx.Play(SfxId.ChestOpen);
         }
@@ -398,6 +399,7 @@ namespace M2
             long chestExp = Mine.ChestExp(p.ch.data.level, tier);
             p.ch.AddExp(chestExp);
             p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
+            CoinShop.Give(p, CoinShop.MineCoins(tier));
             FX.Burst(transform.position + Vector3.up * 1.2f, Mine.TierColor(tier), 24, 5f);
             Sfx.Play(SfxId.ChestOpen);
         }
@@ -414,6 +416,7 @@ namespace M2
             long chestExp = (long)(DB.ExpToNext(lv) * (lv <= 75 ? 0.12f : 0.03f));
             p.ch.AddExp(chestExp);
             p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
+            CoinShop.Give(p, CoinShop.TempleCoins);
             FX.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.4f, 0.3f), 28, 5f);
             Sfx.Play(SfxId.ChestOpen);
         }

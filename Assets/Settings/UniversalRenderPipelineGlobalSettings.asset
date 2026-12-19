@@ -19,7 +19,7 @@ MonoBehaviour:
     m_StripRuntimeDebugShaders: 1
   m_URPShaderStrippingSetting:
     m_Version: 0
-    m_StripUnusedPostProcessingVariantsAndResources: 0
+    m_StripUnusedPostProcessingVariantsAndResources: 1
     m_StripUnusedVariants: 1
     m_StripScreenCoordOverrideVariants: 1
     m_Strip2DUnusedVariants: 0
@@ -85,7 +85,6 @@ MonoBehaviour:
       - rid: 5747374308340793347
       - rid: 5747374308340793348
       - rid: 6588237625532874753
-      - rid: 6588237625532874755
       - rid: 6588237625532874756
       - rid: 6588237625532874757
       - rid: 6588237625532874759
@@ -336,7 +335,7 @@ MonoBehaviour:
       type: {class: URPShaderStrippingSetting, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
         m_Version: 0
-        m_StripUnusedPostProcessingVariantsAndResources: 0
+        m_StripUnusedPostProcessingVariantsAndResources: 1
         m_StripUnusedVariants: 1
         m_StripScreenCoordOverrideVariants: 1
         m_Strip2DUnusedVariants: 0

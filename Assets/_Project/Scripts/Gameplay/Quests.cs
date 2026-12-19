@@ -622,6 +622,9 @@ namespace M2
             {
                 if (d.horseQuest == 0) return d.level >= LocalPlayer.HorseQuestLevel ? Mark.Available : Mark.Locked;
                 if (d.horseQuest == 1) return d.horseQuestProgress >= LocalPlayer.HorseQuestCount ? Mark.Ready : Mark.InProgress;
+                // v0.27.0 (H8): Jezdecký výcvik
+                if (d.rideQuest == 0) return d.level >= LocalPlayer.RideQuestLevel ? Mark.Available : Mark.Locked;
+                if (d.rideQuest == 1) return d.rideQuestKills >= LocalPlayer.RideQuestKills && d.rideQuestMeters >= LocalPlayer.RideQuestMeters ? Mark.Ready : Mark.InProgress;
                 return Mark.None;
             }
             Mark best = MainMarkFor(n, ch);

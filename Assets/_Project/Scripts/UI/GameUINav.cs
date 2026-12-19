@@ -44,6 +44,7 @@ namespace M2
             else if (pick.Length > 0 && pick != Quests.HorseKey)
                 foreach (var aq in Quests.Active(d)) if (Quests.Key(aq) == pick) { QuestTarget(ref t, ref tmap, aq, pp, here); break; }
             if (!t.valid && pick == Quests.HorseKey && d.horseQuest == 1) HorseTarget(ref t, ref tmap, pp, here);
+            if (!t.valid && pick == LocalPlayer.RideKey && d.rideQuest == 1) RideTarget(ref t, ref tmap, pp, here);
             if (!t.valid && q != null && Quests.Tracked(d, "main") && (!d.questAccepted ? d.level >= q.minLevel : true)) QuestTarget(ref t, ref tmap, q, pp, here);
             // v0.20.0: když příběh nemá kam vést (čeká na level), vede přijatý vedlejší nebo denní úkol
             if (!t.valid)
@@ -54,6 +55,7 @@ namespace M2
                     if (t.valid) break;
                 }
             if (!t.valid && d.horseQuest == 1 && Quests.Tracked(d, Quests.HorseKey)) HorseTarget(ref t, ref tmap, pp, here);
+            if (!t.valid && d.rideQuest == 1 && Quests.Tracked(d, LocalPlayer.RideKey)) RideTarget(ref t, ref tmap, pp, here);
             if (!t.valid || here == null) return t;
             if (tmap >= 0 && tmap != here.index)
             {
@@ -92,6 +94,13 @@ namespace M2
         {
             if (player.ch.data.horseQuestProgress >= LocalPlayer.HorseQuestCount) NpcTarget(ref t, ref tmap, NpcKind.Stablemaster, 0);
             else MobTarget(ref t, ref tmap, null, LocalPlayer.HorseQuestTarget, pp, here);
+        }
+
+        void RideTarget(ref NavTarget t, ref int tmap, Vector3 pp, WorldMap here)
+        {
+            var d = player.ch.data;
+            if (d.rideQuestKills >= LocalPlayer.RideQuestKills && d.rideQuestMeters >= LocalPlayer.RideQuestMeters) NpcTarget(ref t, ref tmap, NpcKind.Stablemaster, 0);
+            else if (d.rideQuestKills < LocalPlayer.RideQuestKills) MobTarget(ref t, ref tmap, null, LocalPlayer.RideQuestTarget, pp, here);
         }
 
         void QuestTarget(ref NavTarget t, ref int tmap, QuestDef q, Vector3 pp, WorldMap here)

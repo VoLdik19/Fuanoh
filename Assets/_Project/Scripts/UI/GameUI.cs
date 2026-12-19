@@ -91,7 +91,7 @@ namespace M2
         public void OpenNpc(Npc n)
         {
             if (n != null) WindowSound();
-            dialogNpc = n;
+            dialogNpc = n; coinShopOpen = false; horseChange = false;
             changeConfirm = 0;
             shopNpc = null; showSmith = false;
             showQuest = false; questSel = null;
@@ -122,7 +122,8 @@ namespace M2
                 if (Keybinds.Down(Act.Friends)) { showFriends = !showFriends; WindowSound(); }
                 if (In.KeyDown(KeyCode.Escape) && Time.unscaledTime - chatClosedAt > 0.25f)
                 {
-                    if (drag != DragKind.None) drag = DragKind.None;
+                    if (HudEdit) HudEdit = false;   // v0.27.0 (K9)
+                    else if (drag != DragKind.None) drag = DragKind.None;
                     else if (Trade.Active) Trade.Cancel();
                     else if (dialogNpc != null || shopNpc != null || showSmith || storeNpc != null) { dialogNpc = null; shopNpc = null; showSmith = false; storeNpc = null; }
                     else if (showSettings) { showSettings = false; SettingsUI.ResetPending(); }
@@ -456,7 +457,8 @@ namespace M2
             if (drag != DragKind.Hotbar || e.button != 0) return;
             bool drop = (e.type == EventType.MouseDown && !DuplicateOfPickup(e)) || (e.type == EventType.MouseUp && DraggedAway(e));
             if (!drop) return;
-            foreach (var hr in hotbarRects) if (hr.Contains(e.mousePosition)) return;   // na jiný slot = prohození (řeší lišta)
+            var hbo = HudOffset(HudBar);   // v0.27.0: lišta může být posunutá
+            foreach (var hr in hotbarRects) if (new Rect(hr.position + hbo, hr.size).Contains(e.mousePosition)) return;   // na jiný slot = prohození (řeší lišta)
             if (dragHotbar >= 0 && dragHotbar < player.ch.data.hotbar.Length) player.ch.data.hotbar[dragHotbar] = null;
             drag = DragKind.None;
             e.Use();
@@ -488,9 +490,9 @@ namespace M2
 
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawWorldLabels(); if (ProfOn) Prof[0] += profSw.ElapsedTicks - t0; }
             if (Event.current.type == EventType.Repaint && player.cam != null) SoundCues.Draw(player.cam.cam, W, H);   // v0.25.1 (D4)
-            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawTaskbar(); if (ProfOn) Prof[1] += profSw.ElapsedTicks - t0; }
-            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawChat(); if (ProfOn) Prof[2] += profSw.ElapsedTicks - t0; }
-            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawMinimap(); if (ProfOn) Prof[3] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; HudBegin(HudBar); DrawTaskbar(); HudEnd(); if (ProfOn) Prof[1] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; HudBegin(HudChat); DrawChat(); HudEnd(); if (ProfOn) Prof[2] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; HudBegin(HudMinimap); DrawMinimap(); HudEnd(); if (ProfOn) Prof[3] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawTarget(); if (ProfOn) Prof[4] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawBuffs(); if (ProfOn) Prof[5] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawPartyPanel(); if (ProfOn) Prof[6] += profSw.ElapsedTicks - t0; }
@@ -499,7 +501,7 @@ namespace M2
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawMountButton(); if (ProfOn) Prof[9] += profSw.ElapsedTicks - t0; }
             DrawStats();
             DrawLifeSkills();   // v0.24.0
-            if (showChar) DrawCharWindow();
+            if (showChar) { charBody ??= DrawCharWindow; Cached(charCache, 1, charRect, CharKey(), charBody); }   // v0.27.0 (O4)
             // použitá kniha / drahokam otevře okno dovedností; zavřením okna se výběr zruší
             if (player != null)
             {
@@ -509,9 +511,9 @@ namespace M2
             }
             if (showSkills) DrawSkillWindow();
             FakePos();
-            if (showInv) DrawInventory();
+            if (showInv) { invBody ??= DrawInventory; Cached(invCache, 3, InvVisual, InvKey(), invBody); }
             DrawTrade();
-            if (storeNpc != null) DrawStorage();
+            if (storeNpc != null) { storeBody ??= DrawStorage; Cached(storeCache, 7, storeRect, StoreKey(), storeBody); }
             if (shopNpc != null) DrawShop();
             FakePos();
             if (showSmith) DrawSmith();
@@ -542,6 +544,7 @@ namespace M2
                 GUI.DrawTexture(new Rect(gp.x - 16 / UIStyle.Scale, gp.y - 16 / UIStyle.Scale, 32 / UIStyle.Scale, 32 / UIStyle.Scale), GameCursor.Tex(GameCursor.Kind.Rotate));
             }
             if (testTipItem != null) { tipItem = testTipItem; tipPrice = 0; tipBuy = false; }
+            DrawHudEditor();   // v0.27.0 (K9)
             DrawTooltip();
             DrawFade();
             ClickSoundEnd();
@@ -615,6 +618,14 @@ namespace M2
                 if (Vector3.Distance(n.transform.position, player.transform.position) > (alt ? AltRange + 15f : 30f)) continue;
                 if (!WorldToGui(cam, n.transform.position + Vector3.up * 2.3f, out Vector2 sp)) continue;
                 Tag(new Rect(sp.x - 100, sp.y - 18 - TagLift, 200, 18), n.npcName, UIStyle.nameTag, new Color(0.6f, 0.9f, 1f));
+            }
+            // v0.27.0: jména koní ve výběhu (vybraný vzhled zlatě)
+            foreach (var (ht, look) in VillageBuilder.PaddockHorses)
+            {
+                if (ht == null || (ht.position - pp).sqrMagnitude > 22f * 22f) continue;
+                if (!WorldToGui(cam, ht.position + Vector3.up * 2.4f, out Vector2 sp)) continue;
+                bool mine = player.ch.data.horsePicked && player.ch.data.horseLook == look;
+                Tag(new Rect(sp.x - 100, sp.y - 18 - TagLift, 200, 18), Loc.T(HumanoidRig.HorseLookNames[look]), UIStyle.nameTag, mine ? UIStyle.goldC : new Color(0.85f, 0.8f, 0.7f));
             }
             if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[11] += tn - wl; wl = tn; }
             DrawQuestMarkers(cam);
@@ -766,7 +777,9 @@ namespace M2
                 var prev = RenderTexture.active;
                 RenderTexture.active = barRT;
                 GL.Clear(true, true, new Color(0, 0, 0, 0));
+                var gm = GUI.matrix; GUI.matrix = hudSaved;   // v0.27.0 (K9): do textury bez posunu lišty (posune se až při kreslení textury)
                 BarStatic(bar, ex, qx, rx, by);
+                GUI.matrix = gm;
                 RenderTexture.active = prev;
                 barKey = key;
             }
@@ -1131,6 +1144,7 @@ namespace M2
             if (ch.fearTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.Fear, ch.fearTime, A("Menší přijaté zranění") + " " + ch.fearPct + " %"); x += 36; }
             if (ch.armorTime > 0) { BuffIcon(new Rect(x, y, 32, 32), SkillId.EnchantedArmor, ch.armorTime, A("Obrana") + " +" + ch.armorBonus); x += 36; }
             if (ch.agilityTime > 0) { ItemBuffIcon(new Rect(x, y, 32, 32), "green_potion_s", ch.agilityTime, A("Rychlost útoku") + " +" + ch.agilityPct + " %"); x += 36; }
+            { var fm = ch.Food; if (fm != null) { ItemBuffIcon(new Rect(x, y, 32, 32), fm.id, ch.data.foodTime, Cooking.Effects(fm, false)); x += 36; } }   // v0.27.0 (E6)
             if (ch.mobilityTime > 0) { ItemBuffIcon(new Rect(x, y, 32, 32), "purple_potion_s", ch.mobilityTime, A("Rychlost pohybu") + " +" + ch.mobilityPct + " %"); x += 36; }
             foreach (var bf in ch.buffs)
             {
@@ -1140,7 +1154,7 @@ namespace M2
                     : A("Menší přijaté zranění") + " " + bf.value + " %";
                 BuffIcon(new Rect(x, y, 32, 32), bf.skill, bf.time, eff); x += 36;
             }
-            DrawQuestTracker();
+            HudBegin(HudQuests); DrawQuestTracker(); HudEnd();
         }
 
         /// <summary>Ikona aktivního efektu; po najetí myší popisek: název, co dává a kolik sekund zbývá.</summary>
@@ -1870,7 +1884,8 @@ namespace M2
         {
             bool open = true;
             var n = dialogNpc;
-            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman || n.kind == NpcKind.Stablemaster ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : n.kind == NpcKind.DungeonGuard ? 330 : n.kind == NpcKind.Fisherman || n.kind == NpcKind.Miner || n.kind == NpcKind.ArenaMaster ? 300 : 240;
+            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.Stablemaster ? (player.ch.data.horseQuest == 2 && player.ch.data.level >= LocalPlayer.RideQuestLevel ? 430 : 300) : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : n.kind == NpcKind.DungeonGuard ? 330 : n.kind == NpcKind.Fisherman || n.kind == NpcKind.Miner || n.kind == NpcKind.ArenaMaster ? 300 : n.kind == NpcKind.Cook ? 480 : 240;
+            dialogRect.width = n.kind == NpcKind.Cook ? 560 : n.kind == NpcKind.Stablemaster ? 460 : 400;   // v0.27.0: recepty potřebují širší okno
             Window(ref dialogRect, 6, n.npcName, ref open);
             if (!open) { dialogNpc = null; return; }
             float x = dialogRect.x + 14, y = dialogRect.y + 34, w = dialogRect.width - 28;
@@ -1880,6 +1895,7 @@ namespace M2
             if (n.kind == NpcKind.OldWoman) { DrawOldWoman(x, y, w, by); return; }
             if (n.kind == NpcKind.Stablemaster) { DrawStablemaster(x, y, w, by); return; }
             if (n.kind == NpcKind.DungeonGuard) { DrawDungeonGuard(n, x, y, w, by); return; }
+            if (n.kind == NpcKind.Cook) { DrawCook(n, x, y, w, by); return; }   // v0.27.0 (E6)
             GUI.Label(new Rect(x, y, w, by - y - 8), n.Greeting, UIStyle.label);
             if (n.kind == NpcKind.NoticeBoard)   // v0.21.0 (K10)
                 GUI.Label(new Rect(x, by - 30, w, 20), "<color=#aaccff>" + (player.ch.data.dailyState == 2 && player.ch.data.dailyDay == Quests.Today ? Loc.T("Dnešní úkol máš splněný. ") : "") + Loc.T("Nový denní úkol za: ") + "<b>" + Quests.DailyLeftText() + "</b></color>", UIStyle.label);
@@ -1949,6 +1965,7 @@ namespace M2
         /// <summary>v0.19.0: strážce vchodu do dungeonu – popis, level a otázka, zda vstoupit.</summary>
         void DrawDungeonGuard(Npc n, float x, float y, float w, float by)
         {
+            if (coinShopOpen) { DrawCoinShop(x, y, w, by); return; }
             int d = n.gateDungeon;
             string txt = DungeonGate.Description(d);
             if (d == Mine.MapIndex && Mine.State == Mine.RunState.Running) txt += Loc.T("\n\nV dolech právě probíhá výprava – můžeš se k ní připojit.");
@@ -1960,7 +1977,85 @@ namespace M2
                 else player.ch.Msg(why, new Color(1f, 0.6f, 0.4f));
                 return;
             }
+            if (GUI.Button(new Rect(x + 156, by, 130, 28), Loc.T("Mince (") + player.ch.inv.Count(CoinShop.CoinId) + ")", UIStyle.button)) { coinShopOpen = true; return; }   // v0.27.0 (E5)
             if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Ne, sbohem"), UIStyle.button)) dialogNpc = null;
+        }
+
+        // v0.27.0 (E5): obchod za dungeonové mince u strážce dungeonu
+        bool coinShopOpen;
+        Vector2 coinScroll;
+        void DrawCoinShop(float x, float y, float w, float by)
+        {
+            int have = player.ch.inv.Count(CoinShop.CoinId);
+            UIStyle.Shadow(new Rect(x, y, w, 20), "<b>" + Loc.T("Dungeonové mince: ") + have + "</b>", UIStyle.label, UIStyle.goldC);
+            var offers = CoinShop.Offers(player.ch.data);
+            var view = new Rect(x, y + 26, w, by - y - 34);
+            var content = new Rect(0, 0, w - 18, offers.Count * 30);
+            coinScroll = GUI.BeginScrollView(view, coinScroll, content);
+            for (int i = 0; i < offers.Count; i++)
+            {
+                var o = offers[i];
+                var it = new ItemInstance(o.id, o.count, o.plus);
+                var def = it.Def;
+                if (def == null) continue;
+                var row = new Rect(0, i * 30, content.width, 28);
+                DrawItem(new Rect(row.x, row.y, 26, 26), it);
+                if (new Rect(row.x, row.y, 26, 26).Contains(Event.current.mousePosition) && Event.current.type == EventType.Repaint) { tipItem = it; tipPrice = 0; tipBuy = false; }
+                GUI.Label(new Rect(row.x + 32, row.y + 3, row.width - 150, 22), def.name + (o.plus > 0 ? " +" + o.plus : "") + (o.count > 1 ? " ×" + o.count : ""), UIStyle.label);
+                GUI.enabled = have >= o.cost;
+                if (GUI.Button(new Rect(row.xMax - 110, row.y, 110, 26), o.cost + " " + Loc.T("mincí"), UIStyle.buttonSmall))
+                {
+                    string err = CoinShop.Buy(player, o);
+                    if (err != null) player.ch.Msg(err, new Color(1f, 0.6f, 0.4f));
+                    else player.ch.Msg(Loc.T("Koupeno: ") + def.name, UIStyle.goldC);
+                }
+                GUI.enabled = true;
+            }
+            GUI.EndScrollView();
+            if (GUI.Button(new Rect(x, by, 110, 28), Loc.T("Zpět"), UIStyle.button)) coinShopOpen = false;
+            if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) { dialogNpc = null; coinShopOpen = false; }
+        }
+        public void TestCoinShop(bool on) { coinShopOpen = on; }
+
+        // v0.27.0 (E6): kuchařka – seznam receptů, suroviny (zeleně = máš), tlačítko Uvařit
+        Vector2 cookScroll;
+        void DrawCook(Npc n, float x, float y, float w, float by)
+        {
+            var ch = player.ch;
+            float th = UIStyle.label.CalcHeight(new GUIContent(n.Greeting), w);
+            GUI.Label(new Rect(x, y, w, th), n.Greeting, UIStyle.label);
+            y += th + 6;
+            var view = new Rect(x, y, w, by - y - 8);
+            var content = new Rect(0, 0, w - 18, Cooking.Meals.Length * 62);
+            cookScroll = GUI.BeginScrollView(view, cookScroll, content);
+            for (int i = 0; i < Cooking.Meals.Length; i++)
+            {
+                var m = Cooking.Meals[i];
+                var it = new ItemInstance(m.id, 1);
+                float ry = i * 62;
+                var ir = new Rect(0, ry + 8, 30, 30);
+                DrawItem(ir, it);
+                if (ir.Contains(Event.current.mousePosition) && Event.current.type == EventType.Repaint) { tipItem = it; tipPrice = 0; tipBuy = false; }
+                GUI.Label(new Rect(36, ry, content.width - 108, 20), "<b>" + Loc.T(m.name) + "</b>", UIStyle.label);
+                GUI.Label(new Rect(36, ry + 19, content.width - 108, 20), "<size=11><color=#9fd89f>" + Cooking.Effects(m) + "</color></size>", UIStyle.label);
+                var sb = new System.Text.StringBuilder();
+                foreach (var (id, c) in m.need)
+                {
+                    int have = ch.inv.Count(id);
+                    sb.Append(have >= c ? "<color=#8fd88f>" : "<color=#ff8866>").Append(DB.Item(id)?.name ?? id).Append(" ").Append(have).Append("/").Append(c).Append("</color>, ");
+                }
+                sb.Append(ch.data.yang >= m.yang ? "<color=#f2cc73>" : "<color=#ff8866>").Append(m.yang.ToString("N0")).Append(" Yang</color>");
+                GUI.Label(new Rect(36, ry + 37, content.width - 108, 20), "<size=11>" + sb + "</size>", UIStyle.label);
+                GUI.enabled = Cooking.CanCook(ch, m);
+                if (GUI.Button(new Rect(content.width - 104, ry + 14, 100, 28), Loc.T("Uvařit"), UIStyle.button))
+                {
+                    string err = Cooking.Cook(player, m);
+                    player.ch.Msg(err ?? Loc.T("Uvařeno: ") + Loc.T(m.name), err != null ? new Color(1f, 0.6f, 0.4f) : UIStyle.goldC);
+                }
+                GUI.enabled = true;
+            }
+            GUI.EndScrollView();
+            if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Sbohem"), UIStyle.button)) dialogNpc = null;
         }
 
         /// <summary>Mistr dovedností: na levelu 5 si hráč vybere jednu ze dvou skupin dovedností svého povolání.</summary>
@@ -2091,6 +2186,7 @@ namespace M2
             Window(ref settingsRect, 12, Loc.T("Nastavení"), ref open);
             settingsRect.height = SettingsUI.ContentHeight;
             SettingsUI.Draw(new Rect(settingsRect.x, settingsRect.y + 34, settingsRect.width, settingsRect.height - 40));
+            if (SettingsUI.HudEditRequest) { SettingsUI.HudEditRequest = false; HudEdit = true; open = false; showEsc = false; }   // v0.27.0 (K9)
             if (!open) { showSettings = false; SettingsUI.ResetPending(); }
         }
 

@@ -172,6 +172,9 @@ namespace M2.EditorTools
             string file = target == BuildTarget.StandaloneWindows64 ? "Fuanoh.exe" : target == BuildTarget.StandaloneLinux64 ? "Fuanoh.x86_64" : "Fuanoh.app";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "cz.skolniprojekt.fuanoh");
             PlayerSettings.bundleVersion = GameVersion.Number;
+            PostFXFeatureProfile();
+            // v0.27.0 (O3): ořezání nepoužitého kódu .NET (Medium); link.xml chrání hru, URP, lokalizaci a Addressables
+            PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium);
             if (target == BuildTarget.StandaloneOSX)
                 UnityEditor.OSXStandalone.UserBuildSettings.architecture = UnityEditor.Build.OSArchitecture.x64ARM64; // Intel i Apple Silicon
             var opts = new BuildPlayerOptions
@@ -202,6 +205,29 @@ namespace M2.EditorTools
             ok &= Build(BuildTarget.StandaloneOSX);
             ok &= Build(BuildTarget.StandaloneWindows64); // naposled, ať editor zůstane na Windows
             Finish(ok);
+        }
+
+        /// <summary>v0.27.0 (O3): URP odstraní nepoužité post-processing varianty a zdroje (hlavně šumové textury zrnitosti filmu)
+        /// podle profilů v Assets. Hra si profil skládá až za běhu (PostFX.Ensure), proto tento asset popisuje, co skutečně
+        /// používá – bez něj by URP vyhodil i Bloom a Tonemapping.</summary>
+        static void PostFXFeatureProfile()
+        {
+            const string path = "Assets/Settings/M2PostFXFeatures.asset";
+            var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (p != null && p.components.Count == 4 && !p.components.Exists(c => c == null)) return;   // hotový asset se nepřepisuje
+            if (p != null) AssetDatabase.DeleteAsset(path);
+            p = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(p, path);
+            var bloom = p.Add<UnityEngine.Rendering.Universal.Bloom>(true);
+            bloom.intensity.Override(0.8f); bloom.highQualityFiltering.Override(false);
+            var tone = p.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
+            tone.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.Neutral);
+            p.Add<UnityEngine.Rendering.Universal.Vignette>(true).intensity.Override(0.3f);
+            p.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true).contrast.Override(9f);
+            // komponenty musí být uložené v assetu (jinak je Unity po přepnutí platformy zahodí a URP je při ořezávání nevidí)
+            foreach (var c in p.components) { c.name = c.GetType().Name; c.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy; AssetDatabase.AddObjectToAsset(c, p); }
+            EditorUtility.SetDirty(p);
+            AssetDatabase.SaveAssets();
         }
 
         public static void BuildBatch() => Finish(Build(BuildTarget.StandaloneWindows64));

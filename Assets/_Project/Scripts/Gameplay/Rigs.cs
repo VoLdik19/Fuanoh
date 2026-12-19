@@ -1078,14 +1078,25 @@ namespace M2
         public QuadrupedRig horse;
         public static float SaddleLift = 1.0f, HorseScale = 1.15f, RiderLegPitch = -35f, RiderLegSpread = 40f;
         public static readonly Color HorseColor = new Color(0.52f, 0.32f, 0.17f);
+        /// <summary>v0.27.0: 5 vzhledů koně (Tools/blender/mobs/horses.py) – každý má vlastní srst, sedlo a postroj.</summary>
+        public const int HorseLooks = 5;
+        public static readonly string[] HorseLookNames = { "Hnědák z Reeky", "Stříbrný bělouš", "Válečný oř", "Pouštní plavák", "Horský fjord" };
+        public static string HorseModel(int look) => "Models/Animals/horse_" + (char)('a' + Mathf.Clamp(look, 0, HorseLooks - 1));
+        public int horseLook = -1;
+        bool horseBraced;
 
-        /// <summary>Jezdec na koni: kůň (Models/Animals/horse) se postaví pod postavu, postava se zvedne do sedla.</summary>
-        public void SetMounted(bool on)
+        /// <summary>Jezdec na koni: kůň (Models/Animals/horse_x) se postaví pod postavu, postava se zvedne do sedla.
+        /// Jiný vzhled za jízdy = kůň se postaví znovu.</summary>
+        public void SetMounted(bool on, int look = 0)
         {
+            look = Mathf.Clamp(look, 0, HorseLooks - 1);
+            if (on && horse != null && look != horseLook) { Destroy(horse.gameObject); horse = null; }
             if (on == (horse != null)) return;
             if (on)
             {
-                horse = QuadrupedRig.Build(transform.parent, ModelKind.Horse, HorseColor, HorseScale);
+                horseLook = look;
+                horse = QuadrupedRig.Build(transform.parent, ModelKind.Horse, HorseColor, HorseScale, HorseModel(look));
+                horse.Rear();
                 horse.name = "Horse";
                 transform.localPosition = new Vector3(0, SaddleLift, 0);
             }
@@ -1105,7 +1116,11 @@ namespace M2
             if (dead) return;
             // jezdec se houpe s hřbetem koně (ve cvalu se předkloní a zhoupne do kroku)
             body.localPosition = new Vector3(0, 0.95f + horse.saddleBob * HorseScale, 0);
-            body.localRotation = Quaternion.Euler(6f * move01 + horse.saddlePitch * 0.7f, 0, 0);
+            // v0.27.0: náklon s koněm do zatáček; při úderu ze sedla se trup natočí doprava, ať čepel jde mimo koňskou hlavu
+            float atkW = attackT >= 0f ? Mathf.Sin(Mathf.Clamp01(attackT) * Mathf.PI) : 0f;
+            if (attackT >= 0f && !horseBraced) { horse.Brace(); horseBraced = true; }   // i u vzdálených hráčů
+            else if (attackT < 0f) horseBraced = false;
+            body.localRotation = Quaternion.Euler(6f * move01 + horse.saddlePitch * 0.7f, 24f * atkW, -horse.turnRoll * 0.8f);
             legL.localRotation = Quaternion.Euler(RiderLegPitch, 0, -RiderLegSpread);
             legR.localRotation = Quaternion.Euler(RiderLegPitch, 0, RiderLegSpread);
             RobeFollow(RiderLegPitch, RiderLegPitch);
@@ -1433,7 +1448,7 @@ namespace M2
         // ---- kůň: krk, holeně, vlastní chůze/cval a klid (jezdec čte saddleBob/saddlePitch)
         public Transform neck;
         public Transform[] shins = new Transform[4];
-        bool isHorse;
+        internal bool isHorse;
         // v0.23.0: nová zvířata – posun těla (move), čelist, styl útoku podle druhu
         public Transform mover, jaw;
         bool isBeast;
@@ -1442,51 +1457,115 @@ namespace M2
         /// <summary>Zvednutí a náklon hřbetu koně (m, stupně) – jezdec se houpe s ním.</summary>
         public float saddleBob, saddlePitch;
 
+        // v0.27.0: plnohodnotné animace jezdeckého koně – krok (4 doby) plynule přechází do cvalu, náklon do zatáček,
+        // zabrzdění, vzepětí při nasednutí, reakce na úder jezdce a živý klid (dech, přešlapování, hrabání kopytem, ocas).
+        float turnLean, lastYaw = float.NaN, prevMove, brakeT = -1f, rearT = -1f, braceT = -1f, pawT = -1f, nextPaw = 7f, idleT;
+        /// <summary>Náklon do zatáčky (stupně, + = doprava) – jezdec se naklání s koněm.</summary>
+        public float turnRoll;
+        /// <summary>Vzepětí (nasednutí, nový kůň).</summary>
+        public void Rear() { rearT = 0f; }
+        /// <summary>Jezdec útočí ze sedla: kůň skloní hlavu a uhne s ní doleva, ať čepel nejde přes ni.</summary>
+        public void Brace() { braceT = 0f; }
+        /// <summary>0–1: jak moc kůň právě uhýbá hlavou před úderem jezdce.</summary>
+        public float BraceW => braceT < 0f ? 0f : Mathf.Sin(Mathf.Clamp01(braceT) * Mathf.PI) * (braceT < 0.25f ? Mathf.SmoothStep(0, 1, braceT / 0.25f) : 1f);
+
         void AnimateHorse(float dt)
         {
             if (bodyBaseY < 0f) bodyBaseY = body.localPosition.y;
+            if (dead) return;
             move = Mathf.MoveTowards(move, move01, dt * 2.5f);          // plynulý rozjezd i zastavení
             float t = Time.time + seed;
-            float freq = Mathf.Lerp(0.9f, 1.75f, move);                  // kroky za sekundu: krok → cval
+            // ---- zatáčky: rychlost otáčení kořene → náklon těla a krk do zatáčky
+            float yaw = transform.eulerAngles.y;
+            float yawRate = float.IsNaN(lastYaw) || dt <= 0f ? 0f : Mathf.DeltaAngle(lastYaw, yaw) / dt;
+            lastYaw = yaw;
+            turnLean = Mathf.Lerp(turnLean, Mathf.Clamp(yawRate * 0.045f, -9f, 9f) * Mathf.Clamp01(move * 1.5f), 1f - Mathf.Exp(-dt * 6f));
+            turnRoll = turnLean;
+            // ---- zabrzdění: rychlý pokles rychlosti z klusu/cvalu
+            if (prevMove - move01 > 0.45f && move > 0.4f) brakeT = 0f;
+            prevMove = move01;
+            float brake = 0f;
+            if (brakeT >= 0f) { brakeT += dt * 2f; brake = Mathf.Sin(Mathf.Clamp01(brakeT) * Mathf.PI); if (brakeT >= 1f) brakeT = -1f; }
+            // ---- krok → cval: frekvence a fáze nohou (pořadí: přední L, přední P, zadní L, zadní P)
+            float gal = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.8f, move));
+            float freq = Mathf.Lerp(0.85f, 1.85f, gal) * Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(move * 3f));
             if (move > 0.01f) gait += dt * freq * Mathf.PI * 2f;
-            // cval: zadní nohy o kousek před předními, každá dvojice lehce rozfázovaná
-            // pořadí: přední L, přední P, zadní L, zadní P – zadní noha vede o kousek před přední na stejné straně, levá a pravá strana v protifázi (v0.11: zadní o půl kroku posunuté)
-            float[] off = { 0.6f, 0.1f, 0.5f, 0.0f };
-            float amp = 34f * move;
+            float[] walkOff = { 0.25f, 0.75f, 0.0f, 0.5f };             // krok: čtyři doby (zadní L, přední L, zadní P, přední P)
+            float[] galOff = { 0.6f, 0.1f, 0.5f, 0.0f };              // cval
+            float amp = Mathf.Lerp(24f, 36f, gal) * move;
             for (int i = 0; i < 4; i++)
             {
-                float th = gait + off[i] * Mathf.PI * 2f;
+                float th = gait + Mathf.Lerp(walkOff[i], galOff[i], gal) * Mathf.PI * 2f;
                 float swing = Mathf.Sin(th) * amp;
                 float lift = Mathf.Max(0f, -Mathf.Cos(th)) * move;      // noha jde dopředu = zvednutá a pokrčená
                 bool front = i < 2;
-                legs[i].localRotation = Quaternion.Euler(swing + (front ? -lift * 12f : lift * 8f), 0, 0);
-                shins[i].localRotation = Quaternion.Euler(front ? lift * 75f : -lift * 60f, 0, 0);
+                float lx = swing + (front ? -lift * 12f : lift * 8f);
+                float sx = front ? lift * Mathf.Lerp(60f, 85f, gal) : -lift * Mathf.Lerp(45f, 65f, gal);
+                // zabrzdění: přední nohy se zapřou dopředu, zadní podsunou
+                lx += brake * (front ? -14f : 10f);
+                legs[i].localRotation = Quaternion.Euler(lx, 0, (i % 2 == 0 ? 1f : -1f) * turnLean * 0.25f);
+                shins[i].localRotation = Quaternion.Euler(sx + (front ? 0f : -brake * 12f), 0, 0);
             }
+            // ---- klid: odpočívající zadní noha, přešlápnutí a občas hrabání přední nohou
             if (move < 0.05f)
             {
-                // v klidu odpočívá jedna zadní noha (pokrčené hlezno) a občas přešlápne
+                idleT += dt;
                 float rest = Mathf.SmoothStep(0f, 1f, Mathf.PingPong(t * 0.07f, 1f));
                 shins[2].localRotation = Quaternion.Euler(-14f * rest, 0, 0);
                 legs[2].localRotation = Quaternion.Euler(-4f * rest, 0, 0);
+                if (pawT < 0f && idleT > 3f && t > nextPaw && rearT < 0f) { pawT = 0f; nextPaw = t + 9f + Random.value * 10f; }
+                if (pawT >= 0f)
+                {
+                    pawT += dt * 0.8f;
+                    float w = Mathf.Sin(Mathf.Clamp01(pawT) * Mathf.PI);
+                    float scrape = Mathf.Sin(pawT * Mathf.PI * 6f);
+                    legs[1].localRotation = Quaternion.Euler(-18f * w + scrape * 10f * w, 0, 0);
+                    shins[1].localRotation = Quaternion.Euler(70f * w - scrape * 15f * w, 0, 0);
+                    if (pawT >= 1f) pawT = -1f;
+                }
             }
-            // hřbet: houpání ve cvalu (jako houpací kůň), v klidu dech
+            else { idleT = 0f; pawT = -1f; }
+            // ---- hřbet: krok = mírné kývání, cval = houpání; v klidu dech
             float rock = Mathf.Cos(gait) * move;
-            saddleBob = (Mathf.Sin(gait * 2f) * 0.025f + rock * 0.03f) * move + Mathf.Sin(t * 1.7f) * 0.004f;
-            saddlePitch = rock * 5f - move * 2f;
+            float walkBob = Mathf.Abs(Mathf.Sin(gait * 2f)) * 0.018f * move * (1f - gal);
+            float breath = Mathf.Sin(t * 1.7f) * 0.006f;
+            saddleBob = (Mathf.Sin(gait * 2f) * 0.025f + rock * 0.035f) * move * gal + walkBob + breath;
+            saddlePitch = (rock * 6f - move * 2f) * gal + Mathf.Sin(gait * 2f) * 1.2f * move * (1f - gal) + brake * 5f;
+            // ---- vzepětí: tělo se zvedne na zadní, přední nohy se skrčí, krk nahoru
+            float rear = 0f;
+            if (rearT >= 0f) { rearT += dt * 0.9f; rear = Mathf.Sin(Mathf.Clamp01(rearT) * Mathf.PI); rear = rear * rear * (3f - 2f * rear); if (rearT >= 1f) rearT = -1f; }
+            if (rear > 0f)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    float kick = Mathf.Sin(t * 9f + i * 1.7f) * 8f;
+                    legs[i].localRotation = Quaternion.Euler(-55f * rear + kick * rear, 0, 0);
+                    shins[i].localRotation = Quaternion.Euler(95f * rear, 0, 0);
+                }
+                for (int i = 2; i < 4; i++) { legs[i].localRotation = Quaternion.Euler(28f * rear, 0, 0); shins[i].localRotation = Quaternion.Euler(-22f * rear, 0, 0); }
+                saddlePitch -= 24f * rear;
+                saddleBob += 0.32f * rear;
+            }
             body.localPosition = new Vector3(0, bodyBaseY + saddleBob, 0);
-            body.localRotation = Quaternion.Euler(saddlePitch, Mathf.Sin(gait) * 2f * move, 0);
-            // krk a hlava: ve cvalu kývá proti hřbetu, v klidu se rozhlíží a občas pohodí hlavou
-            if (tossT < 0f && move < 0.05f && t > nextToss) { tossT = 0f; nextToss = t + 6f + Random.value * 8f; }
+            body.localRotation = Quaternion.Euler(saddlePitch, Mathf.Sin(gait) * 2f * move * gal, -turnLean);
+            // ---- krk a hlava: krok = kývání 2× za krok, cval = proti hřbetu, v klidu rozhlížení a pohození hlavou
+            if (tossT < 0f && move < 0.05f && t > nextToss && rearT < 0f) { tossT = 0f; nextToss = t + 6f + Random.value * 8f; }
             float toss = 0f;
             if (tossT >= 0f) { tossT += dt * 1.6f; toss = Mathf.Sin(Mathf.Clamp01(tossT) * Mathf.PI * 2f) * 14f; if (tossT >= 1f) tossT = -1f; }
-            float look = Mathf.Sin(t * 0.31f) * 12f * (1f - move);
-            neck.localRotation = Quaternion.Euler(-rock * 9f + move * 8f + Mathf.Sin(t * 0.5f) * 3f * (1f - move) + toss, look, 0);
-            head.localRotation = Quaternion.Euler(rock * 6f - toss * 0.6f, look * 0.6f, Mathf.Sin(t * 0.23f) * 3f * (1f - move));
-            // ocas: ve cvalu vlaje za koněm, v klidu se pomalu houpe a občas plácne po mouše
+            float look = Mathf.Sin(t * 0.31f) * 12f * (1f - move) + turnLean * 2.2f;
+            float nod = Mathf.Sin(gait * 2f) * 7f * move * (1f - gal);
+            if (braceT >= 0f) { braceT += dt * 1.8f; if (braceT >= 1f) braceT = -1f; }
+            float bw = BraceW;
+            float paw = pawT >= 0f ? Mathf.Sin(Mathf.Clamp01(pawT) * Mathf.PI) : 0f;
+            neck.localRotation = Quaternion.Euler(-rock * 9f * gal + move * 8f + nod + Mathf.Sin(t * 0.5f) * 3f * (1f - move) + toss - rear * 28f + brake * -10f + bw * 16f + paw * 10f,
+                                                  look - bw * 22f, 0);
+            head.localRotation = Quaternion.Euler(rock * 6f * gal - nod * 0.5f - toss * 0.6f + rear * 12f + brake * 8f + bw * 10f, look * 0.6f - bw * 12f, Mathf.Sin(t * 0.23f) * 3f * (1f - move));
+            // ---- ocas: ve cvalu vlaje, v kroku se houpe, v klidu plácne po mouše; při vzepětí visí
             if (swatT < 0f && move < 0.05f && t > nextSwat) { swatT = 0f; nextSwat = t + 2.5f + Random.value * 5f; }
             float swat = 0f;
             if (swatT >= 0f) { swatT += dt * 2.2f; swat = Mathf.Sin(Mathf.Clamp01(swatT) * Mathf.PI * 3f) * 30f * (1f - swatT); if (swatT >= 1f) swatT = -1f; }
-            tail.localRotation = Quaternion.Euler(-35f * move + Mathf.Sin(t * 11f) * 6f * move, Mathf.Sin(t * 1.1f) * 8f * (1f - move) + swat + Mathf.Sin(t * 7f) * 10f * move, 0);
+            tail.localRotation = Quaternion.Euler(-38f * move * gal - 8f * move * (1f - gal) + Mathf.Sin(t * 11f) * 6f * move * gal + rear * 25f,
+                                                  Mathf.Sin(t * 1.1f) * 8f * (1f - move) + swat + Mathf.Sin(t * 7f) * 10f * move * gal + Mathf.Sin(gait) * 9f * move * (1f - gal) - turnLean * 2f, 0);
         }
 
         public static QuadrupedRig Build(Transform parent, ModelKind kind, Color c, float scale, string model = null)
@@ -1498,7 +1577,7 @@ namespace M2
             if (kind == ModelKind.Horse)
             {
                 // kůň má krk a dvoudílné nohy (Tools/blender/fuanoh_animals.py → horse)
-                var hp = PartsFromModel(root, "Models/Animals/horse", c, "Body", "Neck", "Head", "Tail", "Leg0", "Leg1", "Leg2", "Leg3", "Shin0", "Shin1", "Shin2", "Shin3");
+                var hp = PartsFromModel(root, model ?? "Models/Animals/horse", c, "Body", "Neck", "Head", "Tail", "Leg0", "Leg1", "Leg2", "Leg3", "Shin0", "Shin1", "Shin2", "Shin3");
                 if (hp != null)
                 {
                     rig.body = hp["Body"];

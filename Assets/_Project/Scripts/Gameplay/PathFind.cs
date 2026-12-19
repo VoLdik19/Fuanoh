@@ -63,6 +63,54 @@ namespace M2
             return true;
         }
 
+        // ---------------------------------------------------------------- v0.27.0 (O6): předpočítaná mřížka
+        /// <summary>
+        /// Při stavbě venkovní mapy se do bitové mřížky (0,7 m) poznačí, kde poblíž stojí nějaká pevná překážka (obrys kolizí
+        /// zvětšený o GridMargin). Políčko mimo poznačená místa je určitě volné a jeho výška je výška terénu – hledání cesty pak
+        /// nemusí pro většinu políček volat fyziku. Poznačená políčka se dál ověřují přesně (mosty, schody, více pater).
+        /// Podzemí, chrám a doly mají vlastní průchodnost, mřížku nepotřebují.
+        /// </summary>
+        public const float GridMargin = 1.3f;
+        public static bool UseGrid = true;
+        public static int GridHits, GridMisses;
+        class Grid { public float x0, z0; public int n; public System.Collections.BitArray maybe; }
+        static readonly Dictionary<int, Grid> grids = new Dictionary<int, Grid>();
+        public static bool HasGrid(int map) => grids.ContainsKey(map);
+
+        public static void Prepare(WorldMap map)
+        {
+            if (map == null || map.IsDungeon) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Physics.SyncTransforms();
+            var g = new Grid { x0 = map.origin.x - map.half, z0 = map.origin.z - map.half, n = Mathf.CeilToInt(map.MapSize / Cell) + 1 };
+            g.maybe = new System.Collections.BitArray(g.n * g.n);
+            var cols = Physics.OverlapBox(new Vector3(map.origin.x, 0f, map.origin.z), new Vector3(map.half, 500f, map.half), Quaternion.identity, Mask, QueryTriggerInteraction.Ignore);
+            int marked = 0;
+            foreach (var c in cols)
+            {
+                if (!Solid(c)) continue;
+                var b = c.bounds;
+                int ax = Mathf.Max(0, Mathf.FloorToInt((b.min.x - GridMargin - g.x0) / Cell)), bx = Mathf.Min(g.n - 1, Mathf.CeilToInt((b.max.x + GridMargin - g.x0) / Cell));
+                int az = Mathf.Max(0, Mathf.FloorToInt((b.min.z - GridMargin - g.z0) / Cell)), bz = Mathf.Min(g.n - 1, Mathf.CeilToInt((b.max.z + GridMargin - g.z0) / Cell));
+                if ((long)(bx - ax + 1) * (bz - az + 1) > (long)g.n * g.n / 4) continue;   // obří kolize (deska přes půl mapy) – ověří se živě přes Blocked jen tam, kde je opravdu
+                for (int z = az; z <= bz; z++)
+                    for (int x = ax; x <= bx; x++) { int k = z * g.n + x; if (!g.maybe[k]) { g.maybe[k] = true; marked++; } }
+            }
+            grids[map.index] = g;
+            LastPrepare = map.index + ": " + cols.Length + " kolizí, " + marked + " / " + (g.n * g.n) + " políček poblíž překážek, " + sw.ElapsedMilliseconds + " ms";
+        }
+        public static string LastPrepare = "";
+
+        /// <summary>true = políčko je podle mřížky určitě volné (mřížka pro tu mapu existuje a poblíž nic nestojí).</summary>
+        static bool SurelyFree(Grid g, Vector3 p)
+        {
+            int x = Mathf.RoundToInt((p.x - g.x0) / Cell), z = Mathf.RoundToInt((p.z - g.z0) / Cell);
+            if (x < 1 || z < 1 || x >= g.n - 1 || z >= g.n - 1) return false;
+            // sousední políčka taky (zaokrouhlení mezi mřížkou hledání a touto mřížkou)
+            int k = z * g.n + x;
+            return !g.maybe[k] && !g.maybe[k + 1] && !g.maybe[k - 1] && !g.maybe[k + g.n] && !g.maybe[k - g.n];
+        }
+
         struct Node { public int px, pz; public float g, y; }
 
         /// <summary>Cesta z from do to (body na zemi). Null, když cesta není (nebo je moc dlouhá).</summary>
@@ -97,11 +145,16 @@ namespace M2
                 var walk = new Dictionary<long, bool>();
                 var gy = new Dictionary<long, float>();
                 float refY = from.y;
+                var fm = WorldMap.At(from);
+                grids.TryGetValue(fm != null ? fm.index : -1, out var grid);
+                if (!UseGrid || r > GridMargin - Cell) grid = null;
                 bool Free(int x, int z)
                 {
                     long k = Key(x, z);
                     if (walk.TryGetValue(k, out bool f)) return f;
                     var w = W(x, z); w.y = refY;
+                    if (grid != null && SurelyFree(grid, w)) { GridHits++; gy[k] = WorldMap.HeightAt(w.x, w.z); walk[k] = true; return true; }
+                    if (grid != null) GridMisses++;
                     f = !Blocked(w, r, out float yy) || (x == 0 && z == 0);
                     gy[k] = yy; walk[k] = f; return f;
                 }

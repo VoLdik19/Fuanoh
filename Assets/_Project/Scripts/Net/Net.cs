@@ -16,7 +16,7 @@ namespace M2
     [Serializable] public class WelcomeMsg { public int yourId; public string serverName; public string token; public bool resumed; }
     [Serializable] public class PosMsg { public float x, y, z; }
     [Serializable] public class PlayerStateMsg { public int id; public string name; public int level; public float x, y, z, rot; public int hp, maxHp; public bool dead; public string look; public bool hidden; public int buffs; }
-    [Serializable] public class PlayersMsg { public PlayerStateMsg[] list; }
+    [Serializable] public class PlayersMsg { public PlayerStateMsg[] list; public int[] ids; }   // v0.27.0 (O5): ids = všichni hráči (list může být jen část)
     [Serializable] public class MobNet { public int id; public string def; public float x, y, z, r; public int hp; public int anim; public bool dead; }
     [Serializable] public class MobsMsg { public MobNet[] list; public bool full; }   // full = úplný stav (jinak jen změněná monstra)
     [Serializable] public class HitMsg { public int mob; public int dmg; public float knock; }
@@ -830,7 +830,7 @@ namespace M2
                             int cap = c.guard.DamageCap(lastLook.TryGetValue(c.playerId, out var lk) ? lk : null);
                             if (h.dmg > cap && Cheat(c, "poškození " + h.dmg + " nad strop " + cap)) break;
                             int dmg = Mathf.Clamp(h.dmg, 0, cap);
-                            FX.Number(mob.transform.position + Vector3.up * 1.8f, dmg.ToString(), new Color(0.8f, 0.8f, 0.8f), 0.8f);
+                            FX.Number(mob.transform.position + Vector3.up * 1.8f, FX.Num(dmg), new Color(0.8f, 0.8f, 0.8f), 0.8f);
                             mob.ApplyDamage(dmg, c.avatar, Mathf.Clamp(h.knock, 0, 3f));
                         }
                         break;
@@ -917,7 +917,7 @@ namespace M2
                     var a = c.avatar;
                     players.Add(new PlayerStateMsg { id = a.playerId, name = a.playerName, level = a.level, x = a.transform.position.x, y = a.transform.position.y, z = a.transform.position.z, rot = a.transform.eulerAngles.y, hp = a.hp, maxHp = a.maxHp, dead = a.dead, hidden = a.Hidden, look = lastLook.TryGetValue(a.playerId, out var lk) ? lk : null });
                 }
-            Broadcast("players", new PlayersMsg { list = players.ToArray() });
+            SendPlayersByDistance(players);
             // monstra: každých 0,1 s jen ta, která se pohnula / změnila HP, stav nebo animaci; jednou za sekundu úplný stav
             // (v0.9.0: s Údolím orků je ve hře ~600 monster, většina stojí – úplný stav 10× za sekundu byl zbytečně velký)
             fullSnapT -= 0.1f;
@@ -945,6 +945,40 @@ namespace M2
                 foreach (var id in gone) mobSent.Remove(id);
             }
             if (full || mobs.Count > 0) SendMobsByInterest(mobs, full);
+        }
+
+        /// <summary>
+        /// v0.27.0 (O5): stav hráčů podle vzdálenosti – blízcí (do 60 m) každý snímek sítě (0,1 s), do 150 m každý 3., dál každý 10.
+        /// Seznam všech id jde vždy celý, takže klient nikoho nesmaže jen proto, že tentokrát nepřišel. Klient bez postavy dostane všechny.
+        /// </summary>
+        public const float NearPlayers = 60f, MidPlayers = 150f;
+        public int LastPlayersSent, LastPlayersTotal;
+        int playerTick;
+        public static int PlayerEvery(float dist) => dist < NearPlayers ? 1 : dist < MidPlayers ? 3 : 10;
+        void SendPlayersByDistance(List<PlayerStateMsg> players)
+        {
+            playerTick++;
+            var ids = new int[players.Count];
+            for (int i = 0; i < players.Count; i++) ids[i] = players[i].id;
+            LastPlayersSent = 0; LastPlayersTotal = 0;
+            var sub = new List<PlayerStateMsg>(players.Count);
+            foreach (var c in conns)
+            {
+                if (c.closed || c.playerId == 0) continue;
+                sub.Clear();
+                bool all = c.avatar == null;
+                Vector3 me = all ? Vector3.zero : c.avatar.transform.position;
+                foreach (var s in players)
+                {
+                    if (s.id == c.playerId) continue;
+                    LastPlayersTotal++;
+                    int every = all ? 1 : PlayerEvery(Vector3.Distance(me, new Vector3(s.x, s.y, s.z)));
+                    if (every > 1 && (playerTick + s.id) % every != 0) continue;
+                    sub.Add(s);
+                }
+                LastPlayersSent += sub.Count;
+                Send(c, "players", new PlayersMsg { list = sub.ToArray(), ids = ids });
+            }
         }
 
         /// <summary>
@@ -998,7 +1032,7 @@ namespace M2
                 id = p.playerId, name = p.playerName, level = p.ch.data.level,
                 x = t.position.x, y = t.position.y, z = t.position.z, rot = t.eulerAngles.y,
                 hp = Mathf.RoundToInt(p.ch.hp), maxHp = p.ch.stats.maxHP, dead = p.IsDead,
-                look = LocalPlayer.LookKey(p.ch.data.equipment, p.ch.data.job, p.ch.data.gender, p.ch.data.mounted),
+                look = LocalPlayer.LookKey(p.ch.data.equipment, p.ch.data.job, p.ch.data.gender, p.ch.data.mounted, p.ch.data.horseLook),
                 hidden = p.Hidden,
                 buffs = p.BuffFxMask()   // v0.16.0: aury buffů vidí i ostatní
             };
@@ -1123,6 +1157,7 @@ namespace M2
                             if (!remotes.TryGetValue(s.id, out var r) || r == null) { r = RemotePlayer.Create(s.id, s.name); remotes[s.id] = r; }
                             r.Apply(s);
                         }
+                        if (m.ids != null && m.ids.Length > 0) { seen.Clear(); foreach (int id in m.ids) seen.Add(id); }   // v0.27.0 (O5)
                         foreach (var id in new List<int>(remotes.Keys))
                             if (!seen.Contains(id)) { if (remotes[id] != null) Destroy(remotes[id].gameObject); remotes.Remove(id); }
                         break;
