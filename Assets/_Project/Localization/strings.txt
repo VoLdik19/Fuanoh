@@ -1485,3 +1485,29 @@ Zabito monster ||| Monsters killed
 Získané luny ||| Lunas earned
 měří se… ||| measuring…
 Čas a postup ||| Time and progress
+Místní síť (LAN) ||| Local network (LAN)
+Založit server ||| Host server
+Připojit se ||| Join
+Šipka lepší výbavy ||| Better gear arrow
+Zaškrtnuté úkoly se ukazují na obrazovce, ▶ = šipka vede k tomuto úkolu. ||| Checked quests are shown on screen, ▶ = the arrow leads to this quest.
+Přetáhni na zbraň nebo zbroj s volným otvorem. Tři stejné drahokamy sloučíš pravým tlačítkem na vyšší stupeň. ||| Drag onto a weapon or armour with a free socket. Right-click to merge three identical gems into a higher grade.
+Nejvyšší stupeň drahokamu. Přetáhni na zbraň nebo zbroj s volným otvorem. ||| Highest gem grade. Drag onto a weapon or armour with a free socket.
+Drahokam jde vsadit jen do zbraně nebo zbroje. ||| Gems can only be set into weapons or armour.
+Všechny otvory předmětu jsou plné. ||| All sockets of this item are full.
+ vsazen do předmětu  |||  set into 
+Drahokam má nejvyšší stupeň. Přetáhni ho na zbraň nebo zbroj. ||| This gem is already the highest grade. Drag it onto a weapon or armour.
+Na sloučení potřebuješ 3 stejné drahokamy. Vsadíš ho přetažením na zbraň nebo zbroj. ||| You need 3 identical gems to merge. Drag it onto a weapon or armour to set it.
+Sloučeno: 3×  ||| Merged: 3× 
+prázdný otvor ||| empty socket
+Rubín I ||| Ruby I
+Rubín II ||| Ruby II
+Rubín III ||| Ruby III
+Safír I ||| Sapphire I
+Safír II ||| Sapphire II
+Safír III ||| Sapphire III
+Smaragd I ||| Emerald I
+Smaragd II ||| Emerald II
+Smaragd III ||| Emerald III
+Topaz I ||| Topaz I
+Topaz II ||| Topaz II
+Topaz III ||| Topaz III

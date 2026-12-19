@@ -6072,6 +6072,102 @@ MonoBehaviour:
     m_Localized: "\u010Cas a postup"
     m_Metadata:
       m_Items: []
+  - m_Id: 3890975805005824
+    m_Localized: "M\xEDstn\xED s\xED\u0165 (LAN)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531776
+    m_Localized: "Zalo\u017Eit server"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531777
+    m_Localized: "P\u0159ipojit se"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531778
+    m_Localized: "\u0160ipka u lep\u0161\xEDch p\u0159edm\u011Bt\u016F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531779
+    m_Localized: "Za\u0161krtnut\xE9 \xFAkoly se ukazuj\xED na obrazovce, \u25B6 = \u0161ipka vede k tomuto \xFAkolu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531780
+    m_Localized: "P\u0159et\xE1hni na zbra\u0148 nebo zbroj s voln\xFDm otvorem. T\u0159i stejn\xE9 drahokamy slou\u010D\xED\u0161 prav\xFDm tla\u010D\xEDtkem na vy\u0161\u0161\xED stupe\u0148."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531781
+    m_Localized: "Nejvy\u0161\u0161\xED stupe\u0148 drahokamu. P\u0159et\xE1hni na zbra\u0148 nebo zbroj s voln\xFDm otvorem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531782
+    m_Localized: "Drahokam jde vsadit jen do zbran\u011B nebo zbroje."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531783
+    m_Localized: "V\u0161echny otvory p\u0159edm\u011Btu jsou pln\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531784
+    m_Localized: " vsazen do p\u0159edm\u011Btu "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531785
+    m_Localized: "Drahokam m\xE1 nejvy\u0161\u0161\xED stupe\u0148. P\u0159et\xE1hni ho na zbra\u0148 nebo zbroj."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531786
+    m_Localized: "Na slou\u010Den\xED pot\u0159ebuje\u0161 3 stejn\xE9 drahokamy. Vsad\xED\u0161 ho p\u0159eta\u017Een\xEDm na zbra\u0148 nebo zbroj."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531787
+    m_Localized: "Slou\u010Deno: 3\xD7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531788
+    m_Localized: "pr\xE1zdn\xFD otvor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531789
+    m_Localized: "Rub\xEDn I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531790
+    m_Localized: "Rub\xEDn II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531791
+    m_Localized: "Rub\xEDn III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531792
+    m_Localized: "Saf\xEDr I"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531793
+    m_Localized: "Saf\xEDr II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531794
+    m_Localized: "Saf\xEDr III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531795
+    m_Localized: Smaragd I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531796
+    m_Localized: Smaragd II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531797
+    m_Localized: Smaragd III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3892746329776128
+    m_Localized: "\u0160ipka lep\u0161\xED v\xFDbavy"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

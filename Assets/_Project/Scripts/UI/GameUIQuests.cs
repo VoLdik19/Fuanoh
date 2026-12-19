@@ -73,7 +73,7 @@ namespace M2
             var ch = player.ch; var d = ch.data;
             float y = 66f;   // pod ikonami efektů (32 px + čas pod nimi)
             var q = Quests.Current(d);
-            if (q != null)
+            if (q != null && Quests.Tracked(d, "main"))
             {
                 if (!d.questAccepted)
                 {
@@ -88,7 +88,7 @@ namespace M2
                 else
                 {
                     bool done = Quests.Done(q, ch) || (q.type == QuestType.Talk);
-                    UIStyle.Shadow(new Rect(10, y, 330, 16), "<b>" + Loc.T("Úkol: ") + q.title + "</b>", UIStyle.chatLabel, new Color(0.6f, 1f, 0.6f));
+                    UIStyle.Shadow(new Rect(10, y, 330, 16), "<b>" + NavMark(d, "main") + Loc.T("Úkol: ") + q.title + "</b>", UIStyle.chatLabel, new Color(0.6f, 1f, 0.6f));
                     string line = done ? (q.type == QuestType.Talk ? q.goal : Loc.T("Hotovo – jdi za: ") + Quests.NpcLabel(q.turnIn, q.turnInMap))
                                        : q.goal + (q.count > 1 ? "  " + Quests.Progress(q, ch) + " / " + q.count : "") + OutsideZone(q);
                     UIStyle.Shadow(new Rect(10, y + 16, 330, 16), line, UIStyle.chatLabel, done ? QYellow : Color.white);
@@ -98,17 +98,17 @@ namespace M2
             // v0.20.0: vedlejší a denní úkoly (jeden řádek na úkol)
             foreach (var aq in Quests.Active(d))
             {
-                if (aq.kind == QuestKind.Main) continue;
+                if (aq.kind == QuestKind.Main || !Quests.Tracked(d, Quests.Key(aq))) continue;
                 bool done = Quests.Done(aq, ch);
-                string line = done ? "<b>" + aq.title + "</b> – " + Loc.T("hotovo, jdi za: ") + Quests.NpcLabel(aq.turnIn, aq.turnInMap)
-                                   : "<b>" + aq.title + "</b>  " + Quests.Progress(aq, ch) + " / " + aq.count + OutsideZone(aq);
+                string line = done ? "<b>" + NavMark(d, Quests.Key(aq)) + aq.title + "</b> – " + Loc.T("hotovo, jdi za: ") + Quests.NpcLabel(aq.turnIn, aq.turnInMap)
+                                   : "<b>" + NavMark(d, Quests.Key(aq)) + aq.title + "</b>  " + Quests.Progress(aq, ch) + " / " + aq.count + OutsideZone(aq);
                 UIStyle.Shadow(new Rect(10, y, 420, 16), line, UIStyle.chatLabel, done ? QYellow : new Color(0.75f, 0.9f, 1f));
                 y += 17;
             }
-            if (d.horseQuest == 1)
+            if (d.horseQuest == 1 && Quests.Tracked(d, Quests.HorseKey))
             {
                 bool done = d.horseQuestProgress >= LocalPlayer.HorseQuestCount;
-                UIStyle.Shadow(new Rect(10, y, 330, 16), "<b>" + Loc.T("Úkol: ") + Loc.T("Kanci na pastvině") + "</b>", UIStyle.chatLabel, new Color(0.6f, 1f, 0.6f));
+                UIStyle.Shadow(new Rect(10, y, 330, 16), "<b>" + NavMark(d, Quests.HorseKey) + Loc.T("Úkol: ") + Loc.T("Kanci na pastvině") + "</b>", UIStyle.chatLabel, new Color(0.6f, 1f, 0.6f));
                 UIStyle.Shadow(new Rect(10, y + 16, 330, 16), done ? Loc.T("Hotovo – jdi za: ") + Quests.NpcLabel(NpcKind.Stablemaster, 0) : Loc.T("Zabij Kančí rypáky (Vlčí pláně)") + "  " + d.horseQuestProgress + " / " + LocalPlayer.HorseQuestCount, UIStyle.chatLabel, done ? QYellow : Color.white);
                 y += 34;
             }
@@ -127,6 +127,19 @@ namespace M2
             trackerBottom = y;
             DrawGatherBar();
         }
+
+        /// <summary>v0.26.0 (K1): zaškrtávátko sledování a tlačítko šipky u úkolu v knize úkolů.</summary>
+        void QuestCtl(PlayerData d, string key, float x, float y)
+        {
+            bool tr = Quests.Tracked(d, key);
+            bool nt = UIStyle.CheckBox(new Rect(x, y, 22, 20), tr, "");
+            if (nt != tr) Quests.SetTracked(d, key, nt);
+            bool on = d.navQuest == key;
+            if (GUI.Button(new Rect(x + 26, y, 36, 20), "▶", on ? UIStyle.tabOn : UIStyle.buttonSmall)) { Quests.ToggleNav(d, key); navNext = 0f; }
+        }
+
+        /// <summary>v0.26.0 (K1): šipka před úkolem, ke kterému hráč nastavil navigaci.</summary>
+        static string NavMark(PlayerData d, string key) => d.navQuest == key ? "▶ " : "";
 
         /// <summary>„(mimo pásmo)“ u úkolu v pásmu / dungeonu, když tam hráč zrovna není.</summary>
         string OutsideZone(QuestDef q)
@@ -251,6 +264,9 @@ namespace M2
             var ch = player.ch; var d = ch.data;
             float x = questLogRect.x + 14, y = questLogRect.y + 34, w = questLogRect.width - 28;
             var q = Quests.Current(d);
+            // v0.26.0 (K1): u každého úkolu zaškrtnutí = ukazovat vlevo nahoře, ▶ = šipka vede sem
+            GUI.Label(new Rect(x, y, w, 18), "<color=#999>" + Loc.T("Zaškrtnuté úkoly se ukazují na obrazovce, ▶ = šipka vede k tomuto úkolu.") + "</color>", UIStyle.labelSmall); y += 22;
+            float cw = w - 68;   // místo pro ovládání vpravo
             GUI.Label(new Rect(x, y, w, 20), "<b><color=#f2cc73>" + Loc.T("Příběh") + "</color></b>", UIStyle.label); y += 22;
             if (q == null)
             {
@@ -265,15 +281,17 @@ namespace M2
                 else state = Loc.T("Postup: ") + Quests.Progress(q, ch) + " / " + q.count;
                 string body = "<color=#999999>" + Quests.Chapters[q.chapter] + "</color>\n<b>" + q.title + "</b>\n" + Loc.T("Cíl: ") + q.goal + "\n" + state +
                               "\n<color=#aaccff>" + Loc.T("Odměna: ") + Quests.RewardText(q, d.job) + "</color>";
-                float h = UIStyle.label.CalcHeight(new GUIContent(body), w);
-                GUI.Label(new Rect(x, y, w, h), body, UIStyle.label); y += h + 8;
+                float h = UIStyle.label.CalcHeight(new GUIContent(body), cw);
+                QuestCtl(d, "main", x + w - 62, y);
+                GUI.Label(new Rect(x, y, cw, h), body, UIStyle.label); y += h + 8;
             }
             GUI.Label(new Rect(x, y, w, 20), "<b><color=#f2cc73>" + Loc.T("Vedlejší úkoly") + "</color></b>", UIStyle.label); y += 22;
             string horse = d.horseQuest == 2 ? "<color=#88dd88>" + Loc.T("Kanci na pastvině – splněno") + "</color>"
                 : d.horseQuest == 1 ? Loc.T("Kanci na pastvině") + ": " + d.horseQuestProgress + " / " + LocalPlayer.HorseQuestCount + (d.horseQuestProgress >= LocalPlayer.HorseQuestCount ? " – <color=#ffd94a>" + Loc.T("jdi za: ") + Quests.NpcLabel(NpcKind.Stablemaster, 0) + "</color>" : "")
                 : d.level >= LocalPlayer.HorseQuestLevel ? "<color=#ffd94a>" + Loc.T("Kanci na pastvině – nový úkol u Stájníka (Reeka)") + "</color>"
                 : "<color=#aaaaaa>" + Loc.T("Kanci na pastvině – od levelu ") + LocalPlayer.HorseQuestLevel + "</color>";
-            GUI.Label(new Rect(x, y, w, 36), horse, UIStyle.label); y += 30;
+            if (d.horseQuest == 1) QuestCtl(d, Quests.HorseKey, x + w - 62, y);
+            GUI.Label(new Rect(x, y, cw, 36), horse, UIStyle.label); y += 30;
             int sideDone = 0, sideOpen = 0;
             foreach (var sq in Quests.Sides)
             {
@@ -283,8 +301,9 @@ namespace M2
                 {
                     bool dn = Quests.Done(sq, ch);
                     string line = sq.title + ": " + (dn ? "<color=#ffd94a>" + Loc.T("hotovo – jdi za: ") + Quests.NpcLabel(sq.turnIn, sq.turnInMap) + "</color>" : sq.goal + "  " + Quests.Progress(sq, ch) + " / " + sq.count);
-                    float h = UIStyle.label.CalcHeight(new GUIContent(line), w);
-                    GUI.Label(new Rect(x, y, w, h), line, UIStyle.label); y += h + 2;
+                    float h = Mathf.Max(22f, UIStyle.label.CalcHeight(new GUIContent(line), cw));
+                    QuestCtl(d, sq.id, x + w - 62, y);
+                    GUI.Label(new Rect(x, y, cw, h), line, UIStyle.label); y += h + 2;
                 }
                 else if (d.level >= sq.minLevel && Quests.AfterDone(d, sq)) sideOpen++;
             }
@@ -294,7 +313,8 @@ namespace M2
             string daily = d.dailyState == 2 ? "<color=#88dd88>" + Loc.T("Dnes splněno – nový za ") + Quests.DailyLeftText() + ".</color>"
                 : d.dailyState == 1 ? dq.goal + ": " + Quests.Progress(dq, ch) + " / " + dq.count + (Quests.Done(dq, ch) ? " – <color=#ffd94a>" + Loc.T("odevzdej na nástěnce") + "</color>" : "")
                 : "<color=#ffd94a>" + Loc.T("Na nástěnce čeká nový úkol.") + "</color>";
-            GUI.Label(new Rect(x, y, w, 36), daily, UIStyle.label); y += 28;
+            if (d.dailyState == 1) QuestCtl(d, "daily", x + w - 62, y);
+            GUI.Label(new Rect(x, y, cw, 36), daily, UIStyle.label); y += 28;
             GUI.Label(new Rect(x, y, w, 20), "<b><color=#f2cc73>" + Loc.T("Kapitoly") + "</color></b>", UIStyle.label); y += 22;
             for (int c = 0; c < Quests.Chapters.Length; c++)
             {

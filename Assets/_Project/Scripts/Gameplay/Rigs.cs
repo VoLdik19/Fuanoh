@@ -975,6 +975,16 @@ namespace M2
         }
         public override void PlayAttack(int kind, float duration) { Snapshot(); base.PlayAttack(kind, duration); }
 
+        /// <summary>v0.26.0 (G3): při smrti postava pustí zbraň (meč z ruky, luk z úchytu) – vrátí ji odpojenou od těla.</summary>
+        public Transform DetachWeapon()
+        {
+            Transform w = weaponObj != null ? weaponObj.transform : bowMount != null && bowMount.childCount > 0 ? bowMount.GetChild(0) : null;
+            if (w == null) return null;
+            w.SetParent(null, true);
+            weaponObj = null;
+            return w;
+        }
+
         /// <summary>Úchyt luku: dítě kořene postavy (svisle, +Z = směr pohledu), každý snímek se přesune do levé ruky.</summary>
         public Transform BowMount
         {

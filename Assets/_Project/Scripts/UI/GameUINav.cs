@@ -38,20 +38,22 @@ namespace M2
             var t = new NavTarget();
             int tmap = -1;
             var q = Quests.Current(d);
-            if (q != null && (!d.questAccepted ? d.level >= q.minLevel : true)) QuestTarget(ref t, ref tmap, q, pp, here);
+            // v0.26.0 (K1): úkol vybraný v knize úkolů má přednost
+            string pick = d.navQuest ?? "";
+            if (pick == "main" && q != null && (!d.questAccepted ? d.level >= q.minLevel : true)) QuestTarget(ref t, ref tmap, q, pp, here);
+            else if (pick.Length > 0 && pick != Quests.HorseKey)
+                foreach (var aq in Quests.Active(d)) if (Quests.Key(aq) == pick) { QuestTarget(ref t, ref tmap, aq, pp, here); break; }
+            if (!t.valid && pick == Quests.HorseKey && d.horseQuest == 1) HorseTarget(ref t, ref tmap, pp, here);
+            if (!t.valid && q != null && Quests.Tracked(d, "main") && (!d.questAccepted ? d.level >= q.minLevel : true)) QuestTarget(ref t, ref tmap, q, pp, here);
             // v0.20.0: když příběh nemá kam vést (čeká na level), vede přijatý vedlejší nebo denní úkol
             if (!t.valid)
                 foreach (var aq in Quests.Active(d))
                 {
-                    if (aq.kind == QuestKind.Main) continue;
+                    if (aq.kind == QuestKind.Main || !Quests.Tracked(d, Quests.Key(aq))) continue;
                     QuestTarget(ref t, ref tmap, aq, pp, here);
                     if (t.valid) break;
                 }
-            if (!t.valid && d.horseQuest == 1)
-            {
-                if (d.horseQuestProgress >= LocalPlayer.HorseQuestCount) NpcTarget(ref t, ref tmap, NpcKind.Stablemaster, 0);
-                else MobTarget(ref t, ref tmap, null, LocalPlayer.HorseQuestTarget, pp, here);
-            }
+            if (!t.valid && d.horseQuest == 1 && Quests.Tracked(d, Quests.HorseKey)) HorseTarget(ref t, ref tmap, pp, here);
             if (!t.valid || here == null) return t;
             if (tmap >= 0 && tmap != here.index)
             {
@@ -84,6 +86,12 @@ namespace M2
                 return new NavTarget();
             }
             return t;
+        }
+
+        void HorseTarget(ref NavTarget t, ref int tmap, Vector3 pp, WorldMap here)
+        {
+            if (player.ch.data.horseQuestProgress >= LocalPlayer.HorseQuestCount) NpcTarget(ref t, ref tmap, NpcKind.Stablemaster, 0);
+            else MobTarget(ref t, ref tmap, null, LocalPlayer.HorseQuestTarget, pp, here);
         }
 
         void QuestTarget(ref NavTarget t, ref int tmap, QuestDef q, Vector3 pp, WorldMap here)

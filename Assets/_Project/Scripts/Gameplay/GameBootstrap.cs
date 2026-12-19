@@ -187,6 +187,7 @@ namespace M2
             RenderSettings.fogEndDistance = 260f;
             var sky = Resources.Load<Material>("Materials/Skybox");
             if (sky != null) RenderSettings.skybox = sky;
+            gameObject.AddComponent<Sky>();   // v0.26.0 (G1): obloha podle mapy
         }
 
         // ---------- Náhled postavy ve výběru ----------

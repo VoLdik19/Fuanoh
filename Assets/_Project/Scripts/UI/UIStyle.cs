@@ -320,5 +320,19 @@ namespace M2
         {
             var old = GUI.color; GUI.color = c; GUI.DrawTexture(r, white); GUI.color = old;
         }
+
+        /// <summary>Zaškrtávací políčko s viditelným rámečkem (výchozí GUI.Toggle bez skinu skoro není vidět).</summary>
+        public static bool CheckBox(Rect r, bool v, string text)
+        {
+            var box = new Rect(r.x, r.y + (r.height - 16) / 2, 16, 16);
+            bool hover = r.Contains(Event.current.mousePosition);
+            UIStyle.Fill(box, hover ? new Color(0.95f, 0.8f, 0.45f) : new Color(0.75f, 0.6f, 0.32f));
+            UIStyle.Fill(new Rect(box.x + 2, box.y + 2, 12, 12), new Color(0.08f, 0.06f, 0.04f));
+            if (v) UIStyle.Fill(new Rect(box.x + 4, box.y + 4, 8, 8), new Color(0.45f, 0.95f, 0.45f));
+            GUI.Label(new Rect(r.x + 22, r.y, r.width - 22, r.height), (v ? "<color=#99ff99>" : "<color=#dddddd>") + text + "</color>", UIStyle.label);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && r.Contains(Event.current.mousePosition)) { Event.current.Use(); Sfx.Play(SfxId.Click, 0.5f); return !v; }
+            return v;
+        }
+
     }
 }

@@ -475,6 +475,23 @@ namespace M2
         }
 
         /// <summary>Přijaté úkoly: příběh, vedlejší, denní.</summary>
+        // ---------- v0.26.0 (K1): sledované úkoly a cíl šipky ----------
+        public const string HorseKey = "horse";
+        public static string Key(QuestDef q) => q == null ? "" : q.kind == QuestKind.Main ? "main" : q.kind == QuestKind.Daily ? "daily" : q.id;
+        public static bool Tracked(PlayerData d, string key) => d.untracked == null || !d.untracked.Contains(key);
+        public static void SetTracked(PlayerData d, string key, bool on)
+        {
+            if (d.untracked == null) d.untracked = new System.Collections.Generic.List<string>();
+            d.untracked.Remove(key);
+            if (!on) { d.untracked.Add(key); if (d.navQuest == key) d.navQuest = ""; }
+        }
+        /// <summary>Šipka vede k tomuto úkolu (znovu kliknutím zpět na automatiku); úkol se zároveň začne sledovat.</summary>
+        public static void ToggleNav(PlayerData d, string key)
+        {
+            d.navQuest = d.navQuest == key ? "" : key;
+            if (d.navQuest == key) SetTracked(d, key, true);
+        }
+
         public static System.Collections.Generic.List<QuestDef> Active(PlayerData d)
         {
             var l = new System.Collections.Generic.List<QuestDef>();

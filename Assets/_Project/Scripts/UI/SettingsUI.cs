@@ -18,6 +18,8 @@ namespace M2
         public static bool CompareItems { get => PlayerPrefs.GetInt("compare_items", 0) == 1; set => PlayerPrefs.SetInt("compare_items", value ? 1 : 0); }
         /// <summary>Hráč už dostal otázku na porovnání předmětů (při první postavě).</summary>
         public static bool CompareAsked { get => PlayerPrefs.GetInt("compare_asked", 0) == 1; set => PlayerPrefs.SetInt("compare_asked", value ? 1 : 0); }
+        /// <summary>v0.26.0 (K2): zelená šipka na ikoně předmětu, který je lepší než nasazený (výchozí zapnuto).</summary>
+        public static bool BetterArrow { get => PlayerPrefs.GetInt("better_arrow", 1) == 1; set => PlayerPrefs.SetInt("better_arrow", value ? 1 : 0); }
         public static bool CameraShake { get => PlayerPrefs.GetInt("camera_shake", 1) == 1; set => PlayerPrefs.SetInt("camera_shake", value ? 1 : 0); }
         /// <summary>v0.18.0 (U2): kamera se při běhu pomalu natáčí za postavu (výchozí vypnuto).</summary>
         /// <summary>v0.25.1: navigace úkolu vede i k monstrům, která se mají zabít (vypnuto = jen k NPC a místům).</summary>
@@ -236,7 +238,10 @@ namespace M2
             if (!Mathf.Approximately(am, Ambience.volume)) Ambience.SetVolume(am);
             y += 8;
             UIStyle.SectionHeader(new Rect(x, y, w, 20), Loc.T("Hra")); y += 26;
+            // v0.26.0: jazyk se přepíná jen tady (přepne se hned)
+            if (Arrows(ref y, x, w, Loc.T("Jazyk / Language"), Loc.English ? "English" : "Čeština", out _)) Loc.SetLanguage(!Loc.English);
             if (Toggle(ref y, x, w, Loc.T("Porovnání předmětů"), CompareItems)) CompareItems = !CompareItems;
+            if (Toggle(ref y, x, w, Loc.T("Šipka lepší výbavy"), BetterArrow)) BetterArrow = !BetterArrow;
             if (Toggle(ref y, x, w, Loc.T("Kamera se natáčí za postavou"), CameraFollow)) CameraFollow = !CameraFollow;
             if (Toggle(ref y, x, w, Loc.T("Tipy v pravou chvíli"), Tips)) Tips = !Tips;
             if (Toggle(ref y, x, w, Loc.T("Další cíl sám"), AutoTarget)) AutoTarget = !AutoTarget;

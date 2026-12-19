@@ -49,6 +49,7 @@ namespace M2
         public float radius = 0.6f;
         readonly Dictionary<int, int> damageBy = new Dictionary<int, int>();
 
+        DeathFX deathFx;
         float attackCd, wanderAt, deadTime, hitDelay = -1f, slamCd = 6f;
         Vector3 wanderTarget;
         Vector3 knock;
@@ -207,7 +208,7 @@ namespace M2
             {
                 deadTime += Time.deltaTime;
                 rig.dead = true;
-                if (deadTime > 2.5f) transform.position += Vector3.down * Time.deltaTime * 0.8f;
+                if (deadTime > 2.5f && deathFx == null) transform.position += Vector3.down * Time.deltaTime * 0.8f;
                 if (deadTime > 5f && w.authority) w.RemoveMonster(this);
                 return;
             }
@@ -590,6 +591,7 @@ namespace M2
             if (col) col.enabled = false;
             if (block) block.enabled = false;
             if (def.isMetin) FX.Burst(transform.position + Vector3.up * 2f, new Color(0.3f, 0.3f, 0.35f), 30, 6f);
+            else if (deathFx == null) { deathFx = gameObject.AddComponent<DeathFX>(); deathFx.Init(this); }   // v0.26.0 (G3)
             if (def.id == Dungeon.BossId) Dungeon.OnBossDied();
             if (def.id == Temple.BossId) Temple.OnBossDied();
             if (def.id == Mine.BossId) Mine.OnBossDied();

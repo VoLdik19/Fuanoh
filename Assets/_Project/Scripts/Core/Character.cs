@@ -98,6 +98,7 @@ namespace M2
                 if (d.def > 0) armorDef += e.DefValue;
                 if (d.baseBonus != BonusType.None) Add(d.baseBonus, e.BaseBonusValue);
                 foreach (var b in e.bonuses) Add(b.type, b.value);
+                if (e.gems != null) foreach (var g in e.gems) { var gd = DB.Item(g); if (gd != null) Add(gd.baseBonus, gd.baseBonusValue); }
             }
             int G(BonusType t) => bon.TryGetValue(t, out int v) ? v : 0;
 
@@ -475,6 +476,8 @@ namespace M2
                     inv.RemoveEntry(e, 1);
                     OnChanged?.Invoke();
                     return true;
+                case ItemType.Gem:
+                    return MergeGem(e);
                 case ItemType.Book:
                     // kniha (tier S) i Cenný drahokam (tier G): hráč si v okně vybere dovednost, předmět se spotřebuje až pak (TrainSkill)
                     if (data.level < 5 || data.skillGroup == 0) { Msg(Loc.T("Nejdřív si u Mistra dovedností vyber cestu dovedností.")); return false; }
@@ -524,6 +527,7 @@ namespace M2
             var sd = scroll.item.Def;
             var td = target.Def;
             if (td == null || !td.IsEquip) return false;
+            if (sd.type == ItemType.Gem) return InsertGem(scroll, target);
             if (sd.id == "enchant_item")
             {
                 int n = Mathf.Max(1, target.bonuses.Count);
@@ -557,6 +561,37 @@ namespace M2
                 return true;
             }
             return false;
+        }
+
+        // ---------- v0.26.0 (E4): drahokamy ----------
+        public bool InsertGem(InvEntry gem, ItemInstance target)
+        {
+            var td = target.Def;
+            if (td.Sockets == 0) { Msg(Loc.T("Drahokam jde vsadit jen do zbraně nebo zbroje.")); return false; }
+            if (target.gems == null) target.gems = new List<string>();
+            if (target.gems.Count >= td.Sockets) { Msg(Loc.T("Všechny otvory předmětu jsou plné.")); return false; }
+            target.gems.Add(gem.item.id);
+            string gn = gem.item.Def.name;
+            inv.RemoveEntry(gem, 1);
+            Msg(gn + Loc.T(" vsazen do předmětu ") + target.DisplayName + ".", new Color(0.55f, 0.9f, 1f));
+            Changed();
+            return true;
+        }
+
+        /// <summary>Tři stejné drahokamy → jeden o stupeň vyšší.</summary>
+        public bool MergeGem(InvEntry e)
+        {
+            string id = e.item.id;
+            int t = DB.GemTier(id);
+            if (t <= 0) return false;
+            if (t >= DB.GemTiers) { Msg(Loc.T("Drahokam má nejvyšší stupeň. Přetáhni ho na zbraň nebo zbroj.")); return false; }
+            if (inv.Count(id) < 3) { Msg(Loc.T("Na sloučení potřebuješ 3 stejné drahokamy. Vsadíš ho přetažením na zbraň nebo zbroj.")); return false; }
+            string up = id.Substring(0, id.Length - 1) + (t + 1);
+            inv.Remove(id, 3);
+            if (!inv.Add(new ItemInstance(up))) { inv.Add(new ItemInstance(id, 3)); Msg(Loc.T("Inventář je plný.")); return false; }
+            Msg(Loc.T("Sloučeno: 3× ") + DB.Item(id).name + " → " + DB.Item(up).name, new Color(0.55f, 0.9f, 1f));
+            Changed();
+            return true;
         }
 
         // ---------- Kovář ----------

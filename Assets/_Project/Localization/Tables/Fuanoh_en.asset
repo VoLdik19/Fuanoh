@@ -6136,6 +6136,102 @@ MonoBehaviour:
     m_Localized: Time and progress
     m_Metadata:
       m_Items: []
+  - m_Id: 3890975805005824
+    m_Localized: Local network (LAN)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531776
+    m_Localized: Host server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531777
+    m_Localized: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531778
+    m_Localized: Arrow on better items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531779
+    m_Localized: "Checked quests are shown on screen, \u25B6 = the arrow leads to this quest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531780
+    m_Localized: Drag onto a weapon or armour with a free socket. Right-click to merge three identical gems into a higher grade.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531781
+    m_Localized: Highest gem grade. Drag onto a weapon or armour with a free socket.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531782
+    m_Localized: Gems can only be set into weapons or armour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531783
+    m_Localized: All sockets of this item are full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531784
+    m_Localized: ' set into '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531785
+    m_Localized: This gem is already the highest grade. Drag it onto a weapon or armour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531786
+    m_Localized: You need 3 identical gems to merge. Drag it onto a weapon or armour to set it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531787
+    m_Localized: "Merged: 3\xD7 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531788
+    m_Localized: empty socket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531789
+    m_Localized: Ruby I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531790
+    m_Localized: Ruby II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531791
+    m_Localized: Ruby III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531792
+    m_Localized: Sapphire I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531793
+    m_Localized: Sapphire II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531794
+    m_Localized: Sapphire III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531795
+    m_Localized: Emerald I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531796
+    m_Localized: Emerald II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3890975859531797
+    m_Localized: Emerald III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3892746329776128
+    m_Localized: Better gear arrow
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

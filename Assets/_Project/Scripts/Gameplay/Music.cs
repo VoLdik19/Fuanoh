@@ -51,7 +51,7 @@ namespace M2
             // podzemí: tma, blízká mlha, světlo hlavně z pochodní
             bool under = m != null && m.IsDungeon;
             float k = Mathf.Clamp01(dt * 2f);
-            if (RenderSettings.sun != null) RenderSettings.sun.intensity = Mathf.Lerp(RenderSettings.sun.intensity, under ? 0.4f : 1.25f, k);
+            if (Sky.I == null && RenderSettings.sun != null) RenderSettings.sun.intensity = Mathf.Lerp(RenderSettings.sun.intensity, under ? 0.4f : 1.25f, k);   // v0.26.0: slunce řídí Sky (G1)
             RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, under ? new Color(0.34f, 0.33f, 0.42f) : new Color(0.62f, 0.7f, 0.82f), k);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, under ? new Color(0.28f, 0.26f, 0.32f) : new Color(0.5f, 0.52f, 0.48f), k);
             RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, under ? 18f : 70f, k);

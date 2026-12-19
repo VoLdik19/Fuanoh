@@ -82,6 +82,8 @@ namespace M2
         public void TestOpen() { showInv = true; showChar = true; showSkills = true; showHelp = false; }
         public void TestInvTab(int t) { invTab = t; }
         public void TestStorage(Npc n, int tab) { if (n == null) { storeNpc = null; return; } OpenStorage(n); storeTab = tab; }
+        public void TestQuestLog(bool on) { showQuestLog = on; }
+        public void TestEsc(bool on) { showEsc = on; }
         public void TestClose() { showInv = false; showChar = false; showSkills = false; showHelp = false; }
 
         static void WindowSound() => Sfx.Play(SfxId.WindowOpen, 0.5f);
@@ -321,9 +323,10 @@ namespace M2
             return r;
         }
 
-        void DrawItem(Rect r, ItemInstance it)
+        void DrawItem(Rect r, ItemInstance it, bool arrow = false)
         {
             if (it == null || it.Def == null) return;
+            if (arrow && Event.current.type == EventType.Repaint && SettingsUI.BetterArrow && IsBetter(it)) betterArrows.Add(r);
             var tex = Icons.Item(it.Def);
             GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), tex, ScaleMode.ScaleToFit);
             if (it.count > 1) UIStyle.Shadow(new Rect(r.x, r.yMax - 15, r.width - 2, 14), it.count.ToString(), UIStyle.labelRight, Color.white);
@@ -338,6 +341,66 @@ namespace M2
                     UIStyle.Fill(pip, BonusBlue);
                 }
             }
+        }
+
+        // ---------- v0.26.0 (K2): zelená šipka u předmětu lepšího než nasazený ----------
+        readonly System.Collections.Generic.List<Rect> betterArrows = new System.Collections.Generic.List<Rect>();
+        readonly System.Collections.Generic.Dictionary<string, ItemInstance> shopSample = new System.Collections.Generic.Dictionary<string, ItemInstance>();
+
+        /// <summary>Hrubá síla předmětu: útok zbraně / obrana + základní bonus + polovina náhodných bonusů.</summary>
+        static float ItemScore(ItemInstance x)
+        {
+            var d = x?.Def;
+            if (d == null) return 0f;
+            float s = d.type == ItemType.Weapon ? (x.AtkMin + x.AtkMax) / 2f : d.def > 0 ? x.DefValue : 0f;
+            if (d.baseBonus != BonusType.None) s += x.BaseBonusValue;
+            foreach (var b in x.bonuses) s += b.value * 0.5f;
+            return s;
+        }
+
+        /// <summary>Předmět, který postava může nosit hned teď a je silnější než to, co má v daném slotu.</summary>
+        public bool IsBetter(ItemInstance it)
+        {
+            var d = it.Def;
+            if (d == null || !d.IsEquip || player == null || player.ch == null) return false;
+            var pd = player.ch.data;
+            if (d.level > pd.level || !d.AllowsJob(pd.job)) return false;
+            int slot = (int)d.Slot;
+            if (slot < 0 || slot >= pd.equipment.Length) return false;
+            var cur = pd.equipment[slot];
+            if (cur == it) return false;
+            return ItemScore(it) > ItemScore(cur) + 0.01f;
+        }
+
+        ItemInstance ShopSample(ItemDef d)
+        {
+            if (!shopSample.TryGetValue(d.id, out var it)) shopSample[d.id] = it = new ItemInstance(d.id);
+            return it;
+        }
+
+        /// <summary>Šipky se kreslí až nad ikonami (po celé mřížce), aby je nepřekryl vyšší předmět.</summary>
+        void FlushBetterArrows()
+        {
+            foreach (var r in betterArrows)
+            {
+                float x = r.xMax - 11, y = r.y + 2;
+                var g = new Color(0.35f, 1f, 0.35f);
+                UIStyle.Fill(new Rect(x - 1, y - 1, 11, 12), new Color(0f, 0f, 0f, 0.55f));
+                UIStyle.Fill(new Rect(x + 4, y, 1, 1), g);
+                UIStyle.Fill(new Rect(x + 3, y + 1, 3, 1), g);
+                UIStyle.Fill(new Rect(x + 2, y + 2, 5, 1), g);
+                UIStyle.Fill(new Rect(x + 1, y + 3, 7, 1), g);
+                UIStyle.Fill(new Rect(x, y + 4, 9, 1), g);
+                UIStyle.Fill(new Rect(x + 3, y + 5, 3, 5), g);
+            }
+            betterArrows.Clear();
+        }
+        public int TestBetterCount(bool shop)
+        {
+            int n = 0;
+            if (shop && shopNpc != null) { foreach (var id in shopNpc.shopItems) { var d = DB.Item(id); if (d != null && IsBetter(ShopSample(d))) n++; } }
+            else foreach (var e in player.ch.data.inventory) if (IsBetter(e.item)) n++;
+            return n;
         }
 
         /// <summary>Barva rámečku předmětů s bonusy (stejná jako barva bonusů v popisku).</summary>
@@ -1348,7 +1411,7 @@ namespace M2
                     if (drag == DragKind.Inv && dragEntry != null)
                     {
                         var dd = dragEntry.item.Def;
-                        if (dd.type == ItemType.Scroll && it != null) { ch.ApplyScrollTo(dragEntry, it); drag = DragKind.None; }
+                        if ((dd.type == ItemType.Scroll || dd.type == ItemType.Gem) && it != null) { ch.ApplyScrollTo(dragEntry, it); drag = DragKind.None; }
                         else if (dd.IsEquip && (int)dd.Slot == i) { ch.Equip(dragEntry); drag = DragKind.None; }
                         else ch.Msg(Loc.T("Sem tento předmět nepatří."));
                     }
@@ -1372,11 +1435,12 @@ namespace M2
                 if (Inventory.PageOf(e.slot) != invTab) continue;
                 int col = Inventory.ColOf(e.slot), row = Inventory.RowOf(e.slot);
                 var r = new Rect(gx + col * 32, gy + row * 32, 32, 32 * e.item.Def.height);
-                DrawItem(r, e.item);
+                DrawItem(r, e.item, true);
                 if (e.item.locked && Event.current.type == EventType.Repaint) DrawLock(new Rect(r.xMax - 11, r.y + 2, 9, 11));
                 if (Trade.Offered(e) && Event.current.type == EventType.Repaint) { UIStyle.Fill(r, new Color(0f, 0f, 0f, 0.55f)); UIStyle.DrawBorder(r, new Color(0.45f, 1f, 0.45f, 0.8f)); }
                 if (r.Contains(Event.current.mousePosition)) Tip(e.item, shopNpc != null ? e.item.Def.SellPrice * e.item.count : 0, false);
             }
+            FlushBetterArrows();
             // kliky do mřížky
             var gridR = new Rect(gx, gy, 32 * Inventory.Cols, 32 * Inventory.Rows);
             int cl = Click(gridR);
@@ -1398,7 +1462,7 @@ namespace M2
                     else
                     if (drag == DragKind.Inv && dragEntry != null)
                     {
-                        if (at != null && at != dragEntry && dragEntry.item.Def.type == ItemType.Scroll && at.item.Def.IsEquip)
+                        if (at != null && at != dragEntry && (dragEntry.item.Def.type == ItemType.Scroll || dragEntry.item.Def.type == ItemType.Gem) && at.item.Def.IsEquip)
                         { ch.ApplyScrollTo(dragEntry, at.item); drag = DragKind.None; }
                         else if (at != null && at != dragEntry && smithTarget(at)) { }
                         else if (ch.inv.Move(dragEntry, at != null && at != dragEntry && at.item.id == dragEntry.item.id ? at.slot : cell)) drag = DragKind.None;
@@ -1531,7 +1595,7 @@ namespace M2
         public static bool IsJunk(ItemInstance it, PlayerData pd)
         {
             var d = it?.Def;
-            if (d == null || !d.IsEquip || it.locked || it.plus > 0 || it.bonuses.Count > 0) return false;
+            if (d == null || !d.IsEquip || it.locked || it.plus > 0 || it.bonuses.Count > 0 || (it.gems != null && it.gems.Count > 0)) return false;
             return !d.AllowsJob(pd.job) || !DB.SlotUsable(pd.job, d.Slot) || d.level + 15 <= pd.level;
         }
 
@@ -1655,7 +1719,11 @@ namespace M2
                 if (d == null || layout[i].page != shopPage) continue;
                 int cell = layout[i].cell;
                 var r = new Rect(gx + cell % ShopCols * 32, gy + cell / ShopCols * 32, 32, 32 * Mathf.Clamp(d.height, 1, ShopRows));
-                if (Event.current.type == EventType.Repaint) GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), Icons.Item(d), ScaleMode.ScaleToFit);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), Icons.Item(d), ScaleMode.ScaleToFit);
+                    if (SettingsUI.BetterArrow && d.IsEquip && IsBetter(ShopSample(d))) betterArrows.Add(r);
+                }
                 if (r.Contains(Event.current.mousePosition) && shopDrag == null) Tip(new ItemInstance(d.id), d.price, true);
                 var e = Event.current;
                 if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition) && drag == DragKind.None && qtyItem == null)
@@ -1663,6 +1731,7 @@ namespace M2
                     shopDrag = d; shopDragFrom = e.mousePosition; e.Use();
                 }
             }
+            FlushBetterArrows();
             if (pages > 1)
             {
                 float py = gy + ShopRows * 32 + 4;
@@ -1721,18 +1790,7 @@ namespace M2
             ch.Changed();
         }
 
-        /// <summary>Zaškrtávací políčko s viditelným rámečkem (výchozí GUI.Toggle bez skinu skoro není vidět).</summary>
-        bool CheckBox(Rect r, bool v, string text)
-        {
-            var box = new Rect(r.x, r.y + (r.height - 16) / 2, 16, 16);
-            bool hover = r.Contains(Event.current.mousePosition);
-            UIStyle.Fill(box, hover ? new Color(0.95f, 0.8f, 0.45f) : new Color(0.75f, 0.6f, 0.32f));
-            UIStyle.Fill(new Rect(box.x + 2, box.y + 2, 12, 12), new Color(0.08f, 0.06f, 0.04f));
-            if (v) UIStyle.Fill(new Rect(box.x + 4, box.y + 4, 8, 8), new Color(0.45f, 0.95f, 0.45f));
-            GUI.Label(new Rect(r.x + 22, r.y, r.width - 22, r.height), (v ? "<color=#99ff99>" : "<color=#dddddd>") + text + "</color>", UIStyle.label);
-            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && r.Contains(Event.current.mousePosition)) { Event.current.Use(); Sfx.Play(SfxId.Click, 0.5f); return !v; }
-            return v;
-        }
+        bool CheckBox(Rect r, bool v, string text) => UIStyle.CheckBox(r, v, text);
 
         // ---------- Kovář ----------
         void DrawSmith()
@@ -2001,7 +2059,7 @@ namespace M2
 
         void DrawEsc()
         {
-            var r = new Rect(W / 2 - 120, H / 2 - 168, 240, 328);
+            var r = new Rect(W / 2 - 120, H / 2 - 150, 240, 292);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             Mark(r);
@@ -2015,10 +2073,6 @@ namespace M2
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Výběr postavy"), UIStyle.button)) { showEsc = false; OnLogout?.Invoke(); return; }
             y += 36;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Návrat do menu"), UIStyle.button)) { showEsc = false; OnMainMenu?.Invoke(); return; }
-            y += 36;
-            // jazyk: přepne se hned
-            if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Jazyk") + ": " + (Loc.English ? "English" : "Čeština"), UIStyle.button))
-                Loc.SetLanguage(!Loc.English);
             y += 36;
             if (GUI.Button(new Rect(r.x + 30, y, 180, 30), Loc.T("Ukončit hru"), UIStyle.button)) { OnQuit?.Invoke(); }
         }
@@ -2162,6 +2216,13 @@ namespace M2
             if (d.def > 0) sb.Append(Loc.T("Obrana ") + it.DefValue + "\n");
             if (d.baseBonus != BonusType.None) sb.Append(DB.BonusName(d.baseBonus) + " +" + it.BaseBonusValue + "\n");
             foreach (var b in it.bonuses) sb.Append("<color=#88c8ff>" + DB.BonusName(b.type) + " +" + b.value + (DB.BonusIsPercent(b.type) ? " %" : "") + "</color>\n");
+            if (d.Sockets > 0)   // v0.26.0 (E4): otvory na drahokamy
+                for (int k = 0; k < d.Sockets; k++)
+                {
+                    var gd = it.gems != null && k < it.gems.Count ? DB.Item(it.gems[k]) : null;
+                    sb.Append(gd != null ? "<color=#" + ColorUtility.ToHtmlStringRGB(gd.color) + ">• " + gd.name + ": " + DB.BonusName(gd.baseBonus) + " +" + gd.baseBonusValue + (DB.BonusIsPercent(gd.baseBonus) ? " %" : "") + "</color>\n"
+                                         : "<color=#777777>• " + Loc.T("prázdný otvor") + "</color>\n");
+                }
             if (!string.IsNullOrEmpty(d.desc)) sb.Append("<color=#cccccc>" + d.desc + "</color>\n");
             if (d.IsEquip)
             {

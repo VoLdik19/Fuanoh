@@ -98,49 +98,50 @@ namespace M2
             UIStyle.Shadow(new Rect(0, y + 48, W, 20), Loc.T("školní projekt • Unity"), UIStyle.labelCenter, new Color(0.85f, 0.8f, 0.7f));
         }
 
+        // v0.26.0: popisky vlevo ve sloupci, všechna pole začínají na stejném místě, sekce oddělené čarou
+        const float LabelW = 64f;
+        string Field(float x, float y, float w, string label, string v, int max)
+        {
+            GUI.Label(new Rect(x, y + 2, LabelW, 22), label, UIStyle.label);
+            return GUI.TextField(new Rect(x + LabelW, y, w - LabelW, 24), v, max, UIStyle.textField);
+        }
+        static void Section(float x, float y, float w, string t)
+        {
+            UIStyle.Fill(new Rect(x, y, w, 1), new Color(0.55f, 0.42f, 0.22f, 0.8f));
+            GUI.Label(new Rect(x, y + 6, w, 20), t, UIStyle.title);
+        }
+
         void Login()
         {
-            Title(H * 0.14f);
-            var r = new Rect(W / 2 - 170, Mathf.Min(H * 0.31f, H - 500), 340, 488);
+            Title(H * 0.12f);
+            const float PH = 476f;
+            var r = new Rect(W / 2 - 180, Mathf.Clamp(H * 0.27f, 10f, H - PH - 34f), 360, PH);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
-            float x = r.x + 20, y = r.y + 18, w = r.width - 40;
-            GUI.Label(new Rect(x, y, w, 20), Loc.T("Vyber režim hry"), UIStyle.title); y += 34;
-            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Hrát sám (singleplayer)"), UIStyle.button)) { mode = GameMode.Single; relay = false; Show(Screen2.CharSelect); }
-            y += 42;
-            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Založit lokální server a hrát"), UIStyle.button)) { mode = GameMode.Host; relay = false; Show(Screen2.CharSelect); }
+            float x = r.x + 22, y = r.y + 16, w = r.width - 44, hw = w / 2 - 4;
+            GUI.Label(new Rect(x, y, w, 22), Loc.T("Vyber režim hry"), UIStyle.title); y += 32;
+            if (GUI.Button(new Rect(x, y, w, 36), Loc.T("Hrát sám (singleplayer)"), UIStyle.button)) { mode = GameMode.Single; relay = false; Show(Screen2.CharSelect); }
+            y += 50;
+            // místní síť
+            Section(x, y, w, Loc.T("Místní síť (LAN)")); y += 34;
+            ip = Field(x, y, w, "IP:", ip, 40); y += 30;
+            portStr = Field(x, y, w, Loc.T("Port:"), portStr, 5); y += 32;
+            if (GUI.Button(new Rect(x, y, hw, 32), Loc.T("Založit server"), UIStyle.button)) { mode = GameMode.Host; relay = false; Show(Screen2.CharSelect); }
+            if (GUI.Button(new Rect(x + hw + 8, y, hw, 32), Loc.T("Připojit se"), UIStyle.button)) { mode = GameMode.Client; relay = false; PlayerPrefs.SetString("last_ip", ip); Show(Screen2.CharSelect); }
             y += 46;
-            GUI.Label(new Rect(x, y, 60, 22), "IP:", UIStyle.label);
-            ip = GUI.TextField(new Rect(x + 40, y, 150, 22), ip, 40, UIStyle.textField);
-            GUI.Label(new Rect(x + 200, y, 40, 22), Loc.T("Port:"), UIStyle.label);
-            portStr = GUI.TextField(new Rect(x + 240, y, w - 240, 22), portStr, 5, UIStyle.textField);
-            y += 28;
-            if (GUI.Button(new Rect(x, y, w, 34), Loc.T("Připojit se k serveru"), UIStyle.button)) { mode = GameMode.Client; relay = false; PlayerPrefs.SetString("last_ip", ip); Show(Screen2.CharSelect); }
-            y += 44;
             // přes internet: relay server + kód místnosti (bez veřejné IP a přesměrování portů)
-            GUI.Label(new Rect(x, y, w, 20), Loc.T("Přes internet (kód místnosti)"), UIStyle.title); y += 26;
-            GUI.Label(new Rect(x, y, 60, 22), Loc.T("Relay:"), UIStyle.label);
-            relayUrl = GUI.TextField(new Rect(x + 60, y, w - 60, 22), relayUrl, 120, UIStyle.textField);
-            y += 28;
-            float hw = w / 2 - 4;
-            if (GUI.Button(new Rect(x, y, hw, 30), Loc.T("Hostovat"), UIStyle.button)) { mode = GameMode.Host; relay = true; PlayerPrefs.SetString("relay_url", relayUrl); PlayerPrefs.SetInt("room_public", publicRoom ? 1 : 0); Show(Screen2.CharSelect); }
-            publicRoom = GUI.Toggle(new Rect(x + hw + 8, y + 5, w - hw - 8, 22), publicRoom, " " + Loc.T("Veřejná hra"), UIStyle.label);
-            y += 34;
-            GUI.Label(new Rect(x, y + 4, 40, 22), Loc.T("Kód:"), UIStyle.label);
-            roomCode = GUI.TextField(new Rect(x + 40, y + 4, hw - 40, 22), roomCode, 6, UIStyle.textField).ToUpperInvariant();
-            if (GUI.Button(new Rect(x + hw + 8, y, w - hw - 8, 30), Loc.T("Připojit se kódem"), UIStyle.button)) JoinCode(roomCode);
-            y += 34;
-            if (GUI.Button(new Rect(x, y, w, 30), (showPublic ? "▶ " : "") + Loc.T("Veřejné hry"), UIStyle.button)) { showPublic = !showPublic; if (showPublic) RefreshPublic(); }
+            Section(x, y, w, Loc.T("Přes internet (kód místnosti)")); y += 34;
+            relayUrl = Field(x, y, w, Loc.T("Relay:"), relayUrl, 120); y += 30;
+            roomCode = Field(x, y, w, Loc.T("Kód:"), roomCode, 6).ToUpperInvariant(); y += 32;
+            if (GUI.Button(new Rect(x, y, hw, 32), Loc.T("Hostovat"), UIStyle.button)) { mode = GameMode.Host; relay = true; PlayerPrefs.SetString("relay_url", relayUrl); PlayerPrefs.SetInt("room_public", publicRoom ? 1 : 0); Show(Screen2.CharSelect); }
+            if (GUI.Button(new Rect(x + hw + 8, y, hw, 32), Loc.T("Připojit se kódem"), UIStyle.button)) JoinCode(roomCode);
+            y += 36;
+            publicRoom = UIStyle.CheckBox(new Rect(x + 2, y + 2, hw, 22), publicRoom, Loc.T("Veřejná hra"));
+            if (GUI.Button(new Rect(x + hw + 8, y, hw, 26), (showPublic ? "▶ " : "") + Loc.T("Veřejné hry"), UIStyle.buttonSmall)) { showPublic = !showPublic; if (showPublic) RefreshPublic(); }
             y += 40;
-            if (GUI.Button(new Rect(x + w / 2 - 60, y, 120, 28), Loc.T("Ukončit"), UIStyle.button)) OnQuit?.Invoke();
-            // volba jazyka (přepne se hned)
-            GUI.Label(new Rect(16, H - 74, 200, 20), "Jazyk / Language", UIStyle.label);
-            bool savedEn = Loc.English;
-            var csR = new Rect(16, H - 52, 96, 26); var enR = new Rect(118, H - 52, 96, 26);
-            if (GUI.Button(csR, "Čeština", UIStyle.button) && savedEn) Loc.SetLanguage(false);
-            if (GUI.Button(enR, "English", UIStyle.button) && !savedEn) Loc.SetLanguage(true);
-            UIStyle.DrawBorder(savedEn ? enR : csR, UIStyle.goldC);
-            if (!string.IsNullOrEmpty(error)) UIStyle.Shadow(new Rect(0, r.yMax + 10, W, 20), error, UIStyle.labelCenter, new Color(1f, 0.5f, 0.4f));
+            UIStyle.Fill(new Rect(x, y, w, 1), new Color(0.55f, 0.42f, 0.22f, 0.8f)); y += 12;
+            if (GUI.Button(new Rect(x + w / 2 - 70, y, 140, 30), Loc.T("Ukončit"), UIStyle.button)) OnQuit?.Invoke();
+            if (!string.IsNullOrEmpty(error)) UIStyle.Shadow(new Rect(0, r.yMax + 8, W, 20), error, UIStyle.labelCenter, new Color(1f, 0.5f, 0.4f));
             if (showPublic) PublicRooms(new Rect(r.xMax + 12, r.y, Mathf.Min(380, W - r.xMax - 24), r.height));
             UIStyle.Shadow(new Rect(0, H - 24, W, 20), Loc.T("Fuanoh – školní projekt. Hudba, grafika i zvuky jsou vlastní (procedurálně generované)."), UIStyle.labelCenter, new Color(0.7f, 0.7f, 0.7f, 0.8f));
         }

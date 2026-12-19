@@ -20,6 +20,8 @@ namespace M2
         public int count = 1;
         public int plus;
         public List<ItemBonus> bonuses = new List<ItemBonus>();
+        /// <summary>v0.26.0 (E4): vsazené drahokamy (id, max. Def.Sockets).</summary>
+        public List<string> gems = new List<string>();
         /// <summary>v0.18.0 (U6): zamčený předmět nejde prodat, zahodit ani nabídnout k obchodu (Ctrl + PTM v inventáři).</summary>
         public bool locked;
 
@@ -32,6 +34,7 @@ namespace M2
         {
             var c = new ItemInstance(id, count, plus) { locked = locked };
             foreach (var b in bonuses) c.bonuses.Add(new ItemBonus(b.type, b.value));
+            if (gems != null) c.gems.AddRange(gems);
             return c;
         }
 
@@ -164,6 +167,9 @@ namespace M2
         public List<SideQuestState> sideQuests = new List<SideQuestState>();
         public int dailyDay = -1, dailyState, dailyProgress, dailyLevel;
         public string dailyTarget;
+        /// <summary>v0.26.0 (K1): úkoly skryté ze sledování vlevo nahoře ("main", "daily", "horse" nebo id vedlejšího) a úkol, ke kterému vede šipka ("" = automaticky).</summary>
+        public List<string> untracked = new List<string>();
+        public string navQuest = "";
 
         public static PlayerData CreateNew(string name, int job = 0, int gender = 0)
         {

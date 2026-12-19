@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace M2
 {
-    public enum ItemType { Weapon, Armor, Helmet, Shield, Shoes, Bracelet, Necklace, Earrings, Potion, Material, Scroll, Book, Etc }
+    public enum ItemType { Weapon, Armor, Helmet, Shield, Shoes, Bracelet, Necklace, Earrings, Potion, Material, Scroll, Book, Etc, Gem }
 
     public enum EquipSlot { Weapon = 0, Armor, Helmet, Shield, Shoes, Bracelet, Necklace, Earrings, Count }
 
@@ -62,6 +62,8 @@ namespace M2
         public int AttackSpeed => atkSpeed > 0 ? atkSpeed : KindAttackSpeed(weaponKind);
 
         public bool IsEquip => type <= ItemType.Earrings;
+        /// <summary>v0.26.0 (E4): otvory na drahokamy – zbraně a zbroj (helma, štít, boty) 1 / 2 / 3 podle levelu.</summary>
+        public int Sockets => type <= ItemType.Shoes ? (level < 20 ? 1 : level < 40 ? 2 : 3) : 0;
         public bool Stackable => maxStack > 1;
         public int SellPrice => Mathf.Max(1, price / 5);
 
@@ -534,8 +536,32 @@ namespace M2
             Catch("ore_silver", Loc.T("Stříbrná ruda"), 1500, new Color(0.78f, 0.8f, 0.85f), IconShape.Ore, Loc.T("Vytěžená v Dolech Kalethu (hornictví 5+)."));
             Catch("ore_gold", Loc.T("Zlatá ruda"), 4000, new Color(0.95f, 0.75f, 0.25f), IconShape.Ore, Loc.T("Vytěžená v Dolech Kalethu (hornictví 15+)."));
             AddItem(new ItemDef { id = "master_book", name = Loc.T("Kniha mistrovství"), type = ItemType.Book, price = 120000, maxStack = 50, color = new Color(0.85f, 0.2f, 0.35f), icon = IconShape.Book, desc = Loc.T("Použij a vyber dovednost na úrovni G6 až P2: zvýší ji o 1 (G6 → P1 … P2 → P3).") });
+            // v0.26.0 (E4): drahokamy do otvorů ve výbavě, 3 stupně (3 stejné = vyšší stupeň)
+            string[] gemDesc = { "", Loc.T("Přetáhni na zbraň nebo zbroj s volným otvorem. Tři stejné drahokamy sloučíš pravým tlačítkem na vyšší stupeň."), Loc.T("Nejvyšší stupeň drahokamu. Přetáhni na zbraň nebo zbroj s volným otvorem.") };
+            for (int g = 0; g < GemKinds.Length; g++)
+                for (int t = 1; t <= GemTiers; t++)
+                {
+                    var k = GemKinds[g];
+                    AddItem(new ItemDef { id = GemId(k.key, t), name = Loc.T(k.name + " " + new string('I', t)), type = ItemType.Gem, price = GemPrice[t - 1], maxStack = 50,
+                        color = Color.Lerp(k.color, Color.white, (t - 1) * 0.15f), icon = IconShape.Gem, baseBonus = k.bonus, baseBonusValue = k.values[t - 1], desc = gemDesc[t < GemTiers ? 1 : 2] });
+                }
             AddItem(new ItemDef { id = "precious_gem", name = Loc.T("Cenný drahokam"), type = ItemType.Book, price = 25000, maxStack = 50, color = new Color(0.3f, 0.85f, 1f), icon = IconShape.Gem, desc = Loc.T("Použij a vyber dovednost na úrovni S10 až G5: zvýší ji o 1 (S10 → G1 … G5 → G6).") });
         }
+
+        // ---------- v0.26.0 (E4): drahokamy ----------
+        public struct GemKind { public string key, name; public BonusType bonus; public int[] values; public Color color; }
+        public const int GemTiers = 3;
+        static readonly int[] GemPrice = { 15000, 60000, 240000 };
+        public static readonly GemKind[] GemKinds =
+        {
+            new GemKind { key = "ruby", name = "Rubín", bonus = BonusType.AttackValue, values = new[] { 12, 30, 60 }, color = new Color(0.9f, 0.15f, 0.2f) },
+            new GemKind { key = "sapphire", name = "Safír", bonus = BonusType.Defense, values = new[] { 10, 25, 50 }, color = new Color(0.2f, 0.4f, 0.95f) },
+            new GemKind { key = "emerald", name = "Smaragd", bonus = BonusType.MaxHP, values = new[] { 200, 500, 1100 }, color = new Color(0.15f, 0.8f, 0.35f) },
+            new GemKind { key = "topaz", name = "Topaz", bonus = BonusType.CritChance, values = new[] { 1, 3, 6 }, color = new Color(1f, 0.75f, 0.15f) },
+        };
+        public static string GemId(string key, int tier) => "gem_" + key + "_" + tier;
+        /// <summary>Stupeň drahokamu z id (gem_ruby_2 → 2), 0 = není drahokam.</summary>
+        public static int GemTier(string id) => id != null && id.StartsWith("gem_") && int.TryParse(id.Substring(id.Length - 1), out int t) ? t : 0;
 
         static MobDef Mob(MobDef m) { Mobs[m.id] = m; return m; }
 
@@ -685,6 +711,12 @@ namespace M2
                 {
                     m.drops.Add(new DropEntry("skill_book", m.isBoss ? 1f : 0.6f));
                     if (m.isMetin) m.drops.Add(new DropEntry("precious_gem", 0.3f));
+                    // v0.26.0 (E4): drahokamy z kamenů Fuanoh a bossů (od Lv 40 i 2. stupeň)
+                    foreach (var gk in GemKinds)
+                    {
+                        m.drops.Add(new DropEntry(GemId(gk.key, 1), m.isBoss ? 0.15f : 0.06f));
+                        if (m.isBoss || m.level >= 40) m.drops.Add(new DropEntry(GemId(gk.key, 2), m.isBoss ? 0.05f : 0.015f));
+                    }
                     // Kniha mistrovství (tier P): vzácná – bossové Morvak, Gorthak a boss chrámu, kameny Lv 55 a 65
                     if (m.id == "boss_nevreth" || m.id == "boss_orc_warlord") m.drops.Add(new DropEntry("master_book", 0.15f));
                     if (m.id == "boss_temple") m.drops.Add(new DropEntry("master_book", 0.5f));
