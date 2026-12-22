@@ -6512,6 +6512,26 @@ MonoBehaviour:
     m_Localized: . You run faster on horseback and dismount when you attack (after Riding Training from level 30 you attack from the saddle too).
     m_Metadata:
       m_Items: []
+  - m_Id: 4056667502141440
+    m_Localized: Follow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638912
+    m_Localized: Stop following
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638913
+    m_Localized: 'You are following '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638914
+    m_Localized: . Move to stop.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638915
+    m_Localized: 'You stopped following '
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -15,6 +15,7 @@ namespace M2
         public bool relay;
         public string relayUrl = Net.DefaultRelay, roomCode = "";
         string newName = "";
+        bool focusName;
         int newJob, newGender;
         int selected = -1;
         readonly PlayerData[] slots = new PlayerData[SaveSystem.Slots];
@@ -103,7 +104,7 @@ namespace M2
         string Field(float x, float y, float w, string label, string v, int max)
         {
             GUI.Label(new Rect(x, y + 2, LabelW, 22), label, UIStyle.label);
-            return GUI.TextField(new Rect(x + LabelW, y, w - LabelW, 24), v, max, UIStyle.textField);
+            return UIStyle.TextField(new Rect(x + LabelW, y, w - LabelW, 24), v, max);
         }
         static void Section(float x, float y, float w, string t)
         {
@@ -285,7 +286,7 @@ namespace M2
             else if (selected >= 0)
             {
                 GUI.Label(new Rect(x, y, w, 22), Loc.T("Prázdný slot"), UIStyle.title); y += 40;
-                if (GUI.Button(new Rect(x, y, w, 36), Loc.T("Vytvořit postavu"), UIStyle.button)) { newName = ""; screen = Screen2.Create; OnPreviewNew?.Invoke(newJob, newGender); }
+                if (GUI.Button(new Rect(x, y, w, 36), Loc.T("Vytvořit postavu"), UIStyle.button)) { newName = ""; focusName = true; GUIUtility.keyboardControl = 0; screen = Screen2.Create; OnPreviewNew?.Invoke(newJob, newGender); }
             }
             else GUI.Label(new Rect(x, y + 40, w, 40), Loc.T("Vyber slot vlevo."), UIStyle.labelCenter);
             if (GUI.Button(new Rect(30, H - 60, 120, 30), Loc.T("Zpět"), UIStyle.button)) Show(Screen2.Login);
@@ -341,8 +342,10 @@ namespace M2
             GUI.Label(new Rect(x, y, w, 52), "<color=#ccc>" + jobInfo + "</color>", UIStyle.labelSmall); y += 56;
             GUI.Label(new Rect(x, y, w, 20), Loc.T("Jméno:"), UIStyle.label); y += 22;
             GUI.SetNextControlName("name");
-            newName = GUI.TextField(new Rect(x, y, w, 26), newName, 16, UIStyle.textField);
-            GUI.FocusControl("name");
+            newName = UIStyle.TextField(new Rect(x, y, w, 26), newName, 16);
+            // v0.27.1: fokus jen jednou při otevření – FocusControl v každém snímku při druhé postavě vybral celý text
+            // a každý další znak ho přepsal
+            if (focusName && Event.current.type == EventType.Repaint) { GUI.FocusControl("name"); focusName = false; }
             y += 40;
             bool ok = newName.Trim().Length >= 2;
             GUI.enabled = ok;

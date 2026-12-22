@@ -1585,3 +1585,8 @@ Teď můžeš útočit i ze sedla (dovednosti dál jen pěšky). ||| You can now
 Útok ze sedla ||| Attacking from the saddle
 Obyčejný útok už tě nesesadí z koně. ||| A basic attack no longer knocks you off your horse.
 . Na koni běžíš rychleji, při útoku sesedneš sám (po Jezdeckém výcviku od levelu 30 útočíš i ze sedla). ||| . You run faster on horseback and dismount when you attack (after Riding Training from level 30 you attack from the saddle too).
+Následovat ||| Follow
+Přestat následovat ||| Stop following
+Následuješ hráče  ||| You are following 
+. Pohybem to zrušíš. ||| . Move to stop.
+Už nenásleduješ hráče  ||| You stopped following 

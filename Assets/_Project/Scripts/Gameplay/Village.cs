@@ -164,7 +164,8 @@ namespace M2
                 baseYaw = transform.eulerAngles.y;
                 rig.npcIdle = true;
                 rig.npcSeed = (npcName.GetHashCode() & 1023) * 0.37f;
-                rig.npcLean = kind == NpcKind.OldWoman ? 14f : 0f;
+                // v0.27.1: šaty jsou součást trupu – při předklonu 14° se lem posunul o 21 cm dozadu a vpředu vylezly boty
+                rig.npcLean = kind == NpcKind.OldWoman ? 6f : 0f;
                 lookT = Random.Range(0.5f, 3f); gestT = Random.Range(4f, 9f);
             }
             var pl = World.I != null ? World.I.local : null;
@@ -180,6 +181,8 @@ namespace M2
                 if (hammerT >= 0f)
                 {
                     float before = hammerT; hammerT += dt;
+                    if (before < 0.49f && hammerT >= 0.49f && anvilTop.HasValue && dist < 40f)
+                        Sfx.Play(SfxId.Anvil, 0.5f, anvilTop.Value);   // v0.27.1: zvuk přesně při dopadu kladiva
                     if (before < 0.49f && hammerT >= 0.49f && anvilTop.HasValue && Atmosphere.I != null && dist < 40f)
                     {
                         Atmosphere.I.SparkBurst(anvilTop.Value, Random.Range(5, 10));

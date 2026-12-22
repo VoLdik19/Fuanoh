@@ -6,6 +6,6 @@ namespace M2
     /// </summary>
     public static class GameVersion
     {
-        public const string Number = "0.27.0";
+        public const string Number = "0.27.1";
     }
 }

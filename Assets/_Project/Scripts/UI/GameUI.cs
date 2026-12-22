@@ -934,7 +934,7 @@ namespace M2
                     return;
                 }
                 if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { ChatFocused = false; chatInput = ""; chatClosedAt = Time.unscaledTime; e.Use(); return; }
-                chatInput = GUI.TextField(r, chatInput, 120, UIStyle.textField);
+                chatInput = UIStyle.TextField(r, chatInput, 120);
                 GUI.FocusControl("chat");
             }
         }
@@ -1645,7 +1645,7 @@ namespace M2
             GUI.Label(new Rect(r.x + 10, r.y + 8, r.width - 20, 20), qtyItem.name, UIStyle.labelSmallCenter);
             int before = qtyN;
             if (GUI.Button(new Rect(r.x + 14, r.y + 34, 30, 24), "−", UIStyle.buttonSmall)) qtyN--;
-            string nt = GUI.TextField(new Rect(r.x + 50, r.y + 34, 80, 24), qtyText, 4);
+            string nt = UIStyle.TextField(new Rect(r.x + 50, r.y + 34, 80, 24), qtyText, 4, GUI.skin.textField);
             if (nt != qtyText) { qtyText = nt; if (int.TryParse(nt, out int typed)) qtyN = typed; }
             if (GUI.Button(new Rect(r.x + 136, r.y + 34, 30, 24), "+", UIStyle.buttonSmall)) qtyN++;
             if (GUI.Button(new Rect(r.x + 172, r.y + 34, 54, 24), Loc.T("Max"), UIStyle.buttonSmall)) qtyN = max;

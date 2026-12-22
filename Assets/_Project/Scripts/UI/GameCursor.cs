@@ -36,6 +36,7 @@ namespace M2
             if (p.hovered != null) Set(Kind.Attack);
             else if (p.hoveredNpc != null) Set(Kind.Talk);
             else if (p.hoveredItem != null) Set(Kind.Pick);
+            else if (p.hoveredPlayer != null) Set(Kind.Talk);
             else Set(Kind.Normal);
         }
 

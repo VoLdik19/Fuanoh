@@ -7,7 +7,7 @@ namespace M2
     {
         RemotePlayer menuTarget;
         Vector2 menuPos;
-        bool menuJustOpened;
+        float menuOpenedAt;
 
         /// <summary>Pravé tlačítko na jiného hráče: menu s partou a soubojem.</summary>
         public void OpenPlayerMenu(RemotePlayer rp)
@@ -17,7 +17,7 @@ namespace M2
             var mp = In.MousePos;
             float sc = UIStyle.Scale;
             menuPos = new Vector2(mp.x / sc, (Screen.height - mp.y) / sc);
-            menuJustOpened = true;
+            menuOpenedAt = Time.unscaledTime;
         }
 
         public RemotePlayer TestMenuTarget => menuTarget;
@@ -29,36 +29,32 @@ namespace M2
             int id = menuTarget.playerId;
             bool sameParty = Social.InPartyWith(id);
             bool inDuel = Social.duelWith != 0;
-            int rows = 5;
+            int rows = 6;
             var r = new Rect(Mathf.Min(menuPos.x, W - 190), Mathf.Min(menuPos.y, H - 40 - rows * 30), 180, 30 + rows * 30);
             UIStyle.DropShadow(r);
             GUI.Box(r, GUIContent.none, UIStyle.panel);
             Mark(r);
             GUI.Label(new Rect(r.x, r.y + 4, r.width, 20), "Lv." + menuTarget.level + " " + menuTarget.playerName, UIStyle.title);
             float y = r.y + 28;
-            if (sameParty)
-            {
-                if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Opustit partu"), UIStyle.button)) { Social.LeaveParty(); menuTarget = null; return; }
-            }
-            else if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Pozvat do party"), UIStyle.button)) { Social.InviteParty(menuTarget); menuTarget = null; return; }
-            y += 30;
+            Rect B() { var b = new Rect(r.x + 10, y, r.width - 20, 26); y += 30; return b; }
+            // v0.27.1: tlačítka reagují na stisk (UIStyle.PressButton), menu se nikdy nemusí klikat dvakrát
+            if (sameParty) { if (UIStyle.PressButton(B(), Loc.T("Opustit partu"))) { Social.LeaveParty(); menuTarget = null; return; } }
+            else if (UIStyle.PressButton(B(), Loc.T("Pozvat do party"))) { Social.InviteParty(menuTarget); menuTarget = null; return; }
+            bool following = player.followTarget == menuTarget;
+            if (UIStyle.PressButton(B(), following ? Loc.T("Přestat následovat") : Loc.T("Následovat")))
+            { if (following) player.StopFollow(true); else player.Follow(menuTarget); menuTarget = null; return; }
             GUI.enabled = !inDuel;
-            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Vyzvat na souboj"), UIStyle.button)) { Social.ChallengeDuel(menuTarget); menuTarget = null; GUI.enabled = true; return; }
-            GUI.enabled = true;
-            y += 30;
+            if (UIStyle.PressButton(B(), Loc.T("Vyzvat na souboj"))) { Social.ChallengeDuel(menuTarget); menuTarget = null; GUI.enabled = true; return; }
             GUI.enabled = !inDuel && !Trade.Active;
-            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Obchodovat"), UIStyle.button)) { Trade.Invite(menuTarget); menuTarget = null; GUI.enabled = true; return; }
+            if (UIStyle.PressButton(B(), Loc.T("Obchodovat"))) { Trade.Invite(menuTarget); menuTarget = null; GUI.enabled = true; return; }
             GUI.enabled = true;
-            y += 30;
             bool fr = IsFriend(menuTarget.playerName);
-            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), fr ? Loc.T("Napsat zprávu") : Loc.T("Přidat do přátel"), UIStyle.button))
+            if (UIStyle.PressButton(B(), fr ? Loc.T("Napsat zprávu") : Loc.T("Přidat do přátel")))
             { if (fr) StartWhisper(menuTarget.playerName); else AddFriend(menuTarget.playerName); menuTarget = null; return; }
-            y += 30;
-            if (GUI.Button(new Rect(r.x + 10, y, r.width - 20, 26), Loc.T("Zavřít"), UIStyle.button)) { menuTarget = null; return; }
-            // klik mimo menu ho zavře
+            if (UIStyle.PressButton(B(), Loc.T("Zavřít"))) { menuTarget = null; return; }
+            // klik mimo menu ho zavře (ne hned ve chvíli otevření – událost stisku může do IMGUI dorazit o snímek později)
             var e = Event.current;
-            if (!menuJustOpened && e.type == EventType.MouseDown && !r.Contains(e.mousePosition)) menuTarget = null;
-            if (e.type == EventType.Repaint) menuJustOpened = false;
+            if (Time.unscaledTime - menuOpenedAt > 0.2f && e.type == EventType.MouseDown && !r.Contains(e.mousePosition)) menuTarget = null;
         }
 
         void DrawInvitePrompt()
@@ -72,8 +68,8 @@ namespace M2
             string txt = p.kind == "party" ? p.name + Loc.T(" tě zve do party.") : p.kind == "trade" ? p.name + Loc.T(" s tebou chce obchodovat.") : p.name + Loc.T(" tě vyzývá na souboj!");
             GUI.Label(new Rect(r.x + 12, r.y + 8, r.width - 24, 22), "<b>" + txt + "</b>", UIStyle.labelCenter);
             GUI.Label(new Rect(r.x + 12, r.y + 28, r.width - 24, 18), "<color=#aaaaaa>" + Mathf.CeilToInt(p.until - Time.time) + " s</color>", UIStyle.labelCenter);
-            if (GUI.Button(new Rect(r.x + 30, r.y + 52, 130, 28), Loc.T("Přijmout"), UIStyle.button)) Social.Answer(true);
-            else if (GUI.Button(new Rect(r.xMax - 160, r.y + 52, 130, 28), Loc.T("Odmítnout"), UIStyle.button)) Social.Answer(false);
+            if (UIStyle.PressButton(new Rect(r.x + 30, r.y + 52, 130, 28), Loc.T("Přijmout"))) Social.Answer(true);
+            else if (UIStyle.PressButton(new Rect(r.xMax - 160, r.y + 52, 130, 28), Loc.T("Odmítnout"))) Social.Answer(false);
         }
 
         void DrawPartyPanel()

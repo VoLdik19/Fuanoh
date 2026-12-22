@@ -34,7 +34,7 @@ namespace M2
         GroundItem pickTarget;
         public RemotePlayer pvpTarget;    // soupeř v souboji (kliknutím na něj)
         MonoBehaviour chestTarget;   // truhla po bossovi nebo páka v chrámu
-        Vector3 rightDownPos; float rightDownTime;
+        Vector3 rightDownPos; float rightDownTime; bool rightPressed, rightRotated; RemotePlayer rightTarget;
         Vector3? moveDest;
         bool holdingGroundClick;
 
@@ -82,6 +82,8 @@ namespace M2
             p.saveSlot = slot;
             Quests.Migrate(data);
             p.ch = new Character(data);
+            // v0.27.1: starší save – nasazený předmět, který povolání nesmí nosit (štít u ninji / šamana), jde zpět do inventáře
+            DropDisallowedGear(p.ch);
             p.playerName = data.name;
             p.level = data.level;
             p.cam = cam;
@@ -835,6 +837,15 @@ namespace M2
                 if (to.magnitude > 1.2f && (stuck || !PathFind.Clear(pos, goal, 0.35f)))
                 {
                     path = PathFind.Find(pos, goal, 0.4f);
+                    // v0.27.1: dlouhá objížďka (vchod do tábora za půlkruhem palisády) se do 5 000 políček nevejde –
+                    // druhý pokus s větším limitem, při neúspěchu ho 3 s neopakovat
+                    // (částečná cesta končí u plotu nejblíž k cíli – tam se postava dřív zasekla)
+                    if ((path == null || PathFind.LastPartial) && to.magnitude < 150f && Time.time > bigPathFailAt + 3f)
+                    {
+                        var p2 = PathFind.Find(pos, goal, 0.4f, 40000);
+                        if (p2 != null && (!PathFind.LastPartial || path == null)) path = p2;
+                        if (p2 == null || PathFind.LastPartial) bigPathFailAt = Time.time;
+                    }
                     TestPathPlans++;
                     if (path != null && path.Count > 0) pathI = 0; else path = null;
                 }
@@ -854,6 +865,7 @@ namespace M2
         }
 
         void ResetPath() { planned = false; path = null; stuckCount = 0; }
+        float bigPathFailAt = -10f;
         int stuckCount;
 
         // ---------- v0.21.0 (K2): chůze kliknutím na velkou mapu ----------
@@ -861,9 +873,39 @@ namespace M2
         /// <summary>Cíl z velké mapy, dokud k němu postava jde.</summary>
         public void StopWalk() { moveDest = null; mapDest = null; ResetPath(); }
         public Vector3? MapDest => mapDest.HasValue && moveDest.HasValue && moveDest.Value == mapDest.Value ? mapDest : null;
+        /// <summary>v0.27.1: sundá nasazené předměty, které povolání nesmí nosit (štít u ninji a šamana ze starých savů).</summary>
+        public static int DropDisallowedGear(Character ch)
+        {
+            int n = 0;
+            for (int i = 0; i < (int)EquipSlot.Count; i++)
+            {
+                var eq = ch.data.equipment[i];
+                if (eq != null && eq.Def != null && !eq.Def.AllowsJob(ch.data.job) && ch.Unequip((EquipSlot)i)) n++;
+            }
+            return n;
+        }
+
+        // ---------- v0.27.1: následování hráče (menu na pravém tlačítku) ----------
+        public RemotePlayer followTarget;
+        public void Follow(RemotePlayer rp)
+        {
+            if (rp == null || IsDead) return;
+            followTarget = rp;
+            moveDest = null; mapDest = null; attackTarget = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null;
+            ResetPath();
+            GameUI.I?.AddChat(Loc.T("Následuješ hráče ") + rp.playerName + Loc.T(". Pohybem to zrušíš."), new Color(0.7f, 0.9f, 1f));
+        }
+        public void StopFollow(bool tell)
+        {
+            if (followTarget == null) return;
+            if (tell) GameUI.I?.AddChat(Loc.T("Už nenásleduješ hráče ") + followTarget.playerName + ".", new Color(0.7f, 0.9f, 1f));
+            followTarget = null; ResetPath();
+        }
+
         public void WalkTo(Vector3 p)
         {
             if (IsDead) return;
+            StopFollow(false);
             attackTarget = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null;
             ResetPath();
             moveDest = p; mapDest = p;
@@ -1525,23 +1567,32 @@ namespace M2
             if (!overUI && In.MouseDown(0) && !fishing) HandleClick();
             if (!In.Mouse(0)) holdingGroundClick = false;
             // pravé tlačítko (krátké kliknutí, ne otáčení kamerou) na jiného hráče = menu hráče
-            if (!overUI && In.MouseDown(1)) { rightDownPos = In.MousePos; rightDownTime = Time.time; }
-            if (In.MouseUp(1) && !overUI && !CameraRig.Rotating && (In.MousePos - rightDownPos).magnitude < 6f && Time.time - rightDownTime < 0.5f)
+            // v0.27.1: menu se otevře hned při prvním kliknutí – rozhoduje, jestli se při držení otáčela kamera
+            // (dřív se porovnávala poloha kurzoru a CameraRig.Rotating, které se v tom snímku ještě nemusel vynulovat)
+            if (!overUI && In.MouseDown(1)) { rightDownPos = In.MousePos; rightDownTime = Time.unscaledTime; rightPressed = true; rightRotated = false; rightTarget = hoveredPlayer ?? RaycastRemote(); }
+            if (rightPressed && CameraRig.Rotating) rightRotated = true;
+            if (In.MouseUp(1) && rightPressed)
             {
-                var rp = RaycastRemote();
-                if (rp != null) GameUI.I?.OpenPlayerMenu(rp);
+                rightPressed = false;
+                if (!rightRotated && !overUI && Time.unscaledTime - rightDownTime < 0.6f)
+                {
+                    var rp = RaycastRemote() ?? rightTarget;
+                    if (rp != null) GameUI.I?.OpenPlayerMenu(rp);
+                }
             }
             if (holdingGroundClick && !overUI && RaycastGround(out Vector3 gp)) moveDest = gp;
-            if (overUI || CameraRig.Rotating) { hovered = null; hoveredNpc = null; hoveredItem = null; }
+            if (overUI || CameraRig.Rotating) { hovered = null; hoveredNpc = null; hoveredItem = null; hoveredPlayer = null; }
             else RaycastHover();
             if (testHover != null) hovered = testHover;
             if (testHoverNpc != null) hoveredNpc = testHoverNpc;
+            if (testHoverPlayer != null) hoveredPlayer = testHoverPlayer;
 
             Vector3 move = Vector3.zero;
             float speed = 5.2f * ch.stats.moveSpeed / 100f * (Mounted ? 1.7f : 1f);
             if (input.sqrMagnitude > 0f)
             {
                 moveDest = null; attackTarget = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null; ResetPath();
+                if (followTarget != null) StopFollow(true);
                 Quaternion yaw = Quaternion.Euler(0, cam.yaw, 0);
                 move = yaw * input.normalized;
             }
@@ -1583,6 +1634,13 @@ namespace M2
                 if (to.magnitude > 1.2f) move = Steer(pickTarget.transform.position);
                 else { TryPickup(pickTarget); pickTarget = null; }
             }
+            else if (followTarget != null && !moveDest.HasValue)
+            {
+                // v0.27.1: následování hráče – drží se 2,5 m za ním, cestu hledá stejně jako chůze kliknutím
+                if (followTarget == null || followTarget.IsDead || Flat(followTarget.Pos - transform.position).magnitude > 80f) StopFollow(true);
+                else if (Flat(followTarget.Pos - transform.position).magnitude > 2.5f) move = Steer(followTarget.Pos);
+                else FaceTo(followTarget.Pos, dt * 4f);
+            }
             else if (moveDest.HasValue)
             {
                 Vector3 to = Flat(moveDest.Value - transform.position);
@@ -1614,25 +1672,28 @@ namespace M2
         float playAcc;
         public Monster hovered;
         /// <summary>Testy: simulované najetí myší (obrysy).</summary>
-        public Monster testHover; public Npc testHoverNpc;
+        public Monster testHover; public Npc testHoverNpc; public RemotePlayer testHoverPlayer;
         public Npc hoveredNpc;
+        public RemotePlayer hoveredPlayer;   // v0.27.1: obrys a kurzor nad jiným hráčem (pravým tlačítkem menu)
         public GroundItem hoveredItem;
 
         /// <summary>Na co ukazuje myš (nejbližší zásah): monstrum / kámen Fuanoh, NPC nebo předmět na zemi.</summary>
         void RaycastHover()
         {
-            hovered = null; hoveredNpc = null; hoveredItem = null;
+            hovered = null; hoveredNpc = null; hoveredItem = null; hoveredPlayer = null;
             var hits = Physics.RaycastAll(MouseRay(), 200f, ~0, QueryTriggerInteraction.Collide);
             float bd = float.MaxValue;
             foreach (var h in hits)
             {
                 if (h.distance >= bd || h.collider.transform.IsChildOf(transform)) continue;
                 var m = h.collider.GetComponentInParent<Monster>();
-                if (m != null && !m.dead) { bd = h.distance; hovered = m; hoveredNpc = null; hoveredItem = null; continue; }
+                if (m != null && !m.dead) { bd = h.distance; hovered = m; hoveredNpc = null; hoveredItem = null; hoveredPlayer = null; continue; }
                 var n = h.collider.GetComponentInParent<Npc>();
-                if (n != null) { bd = h.distance; hoveredNpc = n; hovered = null; hoveredItem = null; continue; }
+                if (n != null) { bd = h.distance; hoveredNpc = n; hovered = null; hoveredItem = null; hoveredPlayer = null; continue; }
                 var g = h.collider.GetComponent<GroundItem>();
-                if (g != null) { bd = h.distance; hoveredItem = g; hovered = null; hoveredNpc = null; }
+                if (g != null) { bd = h.distance; hoveredItem = g; hovered = null; hoveredNpc = null; hoveredPlayer = null; continue; }
+                var rp = h.collider.GetComponentInParent<RemotePlayer>();
+                if (rp != null && !rp.IsDead) { bd = h.distance; hoveredPlayer = rp; hovered = null; hoveredNpc = null; hoveredItem = null; }
             }
         }
 
@@ -1710,6 +1771,7 @@ namespace M2
 
         void HandleClick()
         {
+            StopFollow(true);
             var hits = Physics.RaycastAll(MouseRay(), 300f, ~0, QueryTriggerInteraction.Collide);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             foreach (var h in hits)

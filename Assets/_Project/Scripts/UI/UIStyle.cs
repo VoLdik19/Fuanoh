@@ -316,6 +316,38 @@ namespace M2
             GUI.color = old;
         }
 
+        /// <summary>v0.27.1: textové pole s vlastním blikajícím kurzorem (vestavěný kurzor IMGUI ve vlastním stylu nebylo vidět).</summary>
+        public static string TextField(Rect r, string s, int max, GUIStyle st = null)
+        {
+            st = st ?? textField;
+            string res = GUI.TextField(r, s ?? "", max, st);
+            if (Event.current.type != EventType.Repaint) return res;
+            int id = GUIUtility.keyboardControl;
+            if (id == 0) return res;
+            var te = GUIUtility.GetStateObject(typeof(TextEditor), id) as TextEditor;
+            if (te == null || te.controlID != id || te.position != r) return res;
+            if (te.hasSelection && te.cursorIndex != te.selectIndex) return res;
+            if (te.cursorIndex != caretIdx || id != caretId) { caretIdx = te.cursorIndex; caretId = id; lastCaretMove = Time.unscaledTime; }
+            if (Mathf.Repeat(Time.unscaledTime - lastCaretMove, 1.06f) > 0.53f) return res;   // blikání, po pohybu hned viditelný
+            Vector2 p = st.GetCursorPixelPosition(r, new GUIContent(res), Mathf.Clamp(te.cursorIndex, 0, res.Length)) - te.scrollOffset;
+            float h = st.lineHeight > 0 ? st.lineHeight : st.fontSize + 3;
+            float x = Mathf.Clamp(p.x, r.x + 2, r.xMax - 3);
+            Fill(new Rect(x, p.y, 1.5f, h), goldC);
+            return res;
+        }
+        static int caretIdx = -1, caretId; static float lastCaretMove;
+
+        /// <summary>v0.27.1: tlačítko, které reaguje už na stisk myši. Klasické GUI.Button potřebuje stisk i puštění na stejném
+        /// ovládacím prvku – když mezitím zmizí jiné tlačítko (zavřené menu, okno z cache), klik se ztratí a musí se klikat dvakrát.</summary>
+        public static bool PressButton(Rect r, string text, GUIStyle st = null)
+        {
+            var e = Event.current;
+            bool hit = e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && r.Contains(e.mousePosition);
+            if (hit) { e.Use(); Sfx.Play(SfxId.UiClick, 0.45f); }
+            GUI.Button(r, text, st ?? button);
+            return hit;
+        }
+
         public static void Fill(Rect r, Color c)
         {
             var old = GUI.color; GUI.color = c; GUI.DrawTexture(r, white); GUI.color = old;

@@ -1,0 +1,126 @@
+# Sestavení hry Fuanoh pro Windows, Linux a macOS po pushnutí tagu (např. v0.27.1).
+# Každý build se uloží jako artefakt (zip) a u tagu se sám nahraje na itch.io přes butler.
+#
+# Potřebné secrets (Settings → Secrets and variables → Actions → Secrets):
+#   UNITY_LICENSE   – obsah souboru licence Unity (.ulf), viz https://game.ci/docs/github/activation
+#   UNITY_SERIAL    – jen místo UNITY_LICENSE, když má licence sériové číslo (Pro, případně Student)
+#   UNITY_EMAIL     – e-mail účtu Unity
+#   UNITY_PASSWORD  – heslo účtu Unity
+#   BUTLER_API_KEY  – API klíč z https://itch.io/user/settings/api-keys
+# Nepovinná proměnná (… → Variables):
+#   ITCH_PROJECT    – uživatel/hra na itch.io, výchozí je rejsek19/fuanoh
+name: Release build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:   # ruční spuštění = jen artefakty, bez nahrání na itch
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.channel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: StandaloneWindows64
+            method: M2.EditorTools.ProjectSetup.BuildBatch
+            out: Build
+            channel: windows
+            zip: Fuanoh_Windows.zip
+          - target: StandaloneLinux64
+            method: M2.EditorTools.ProjectSetup.BuildLinuxBatch
+            out: Build_Linux
+            channel: linux
+            zip: Fuanoh_Linux.zip
+          - target: StandaloneOSX
+            method: M2.EditorTools.ProjectSetup.BuildMacBatch
+            out: Build_Mac
+            channel: mac
+            zip: Fuanoh_macOS.zip
+    steps:
+      - name: Uvolnit místo na disku (image Unity má ~10 GB)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      # LFS ze zálohy – šetří měsíční limit stahování LFS na GitHubu
+      - name: Seznam LFS souborů
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - name: Cache LFS
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-
+      - name: Stáhnout LFS
+        run: git lfs pull
+
+      - name: Cache Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.target }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-${{ matrix.target }}-
+
+      - name: Verze ve hře odpovídá tagu
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v=$(grep -oP 'Number = "\K[^"]+' Assets/_Project/Scripts/Core/GameVersion.cs)
+          echo "GameVersion.Number = $v, tag = ${GITHUB_REF_NAME}"
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || echo "::warning::Tag ${GITHUB_REF_NAME} neodpovídá GameVersion.Number ($v)"
+
+      - name: Build Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.target }}
+          unityVersion: auto
+          buildMethod: ${{ matrix.method }}
+          customParameters: -m2out /github/workspace/out/Build
+          versioning: None
+
+      - name: Zabalit
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" out
+          cd out/${{ matrix.out }}
+          rm -rf *_BurstDebugInformation_DoNotShip *_BackUpThisFolder_ButDontShipItWithYourGame UnityCrashHandler64.exe
+          zip -qry "../${{ matrix.zip }}" .   # zip z Linuxu zachová právo ke spuštění (Linux, macOS)
+          ls -la ..
+
+      - name: Artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fuanoh-${{ matrix.channel }}-${{ github.ref_name }}
+          path: out/${{ matrix.zip }}
+          retention-days: 30
+
+      - name: Nahrát na itch.io
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_PROJECT: ${{ vars.ITCH_PROJECT || 'rejsek19/fuanoh' }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ] || [ -z "$ITCH_PROJECT" ]; then echo "::error::Chybí BUTLER_API_KEY nebo ITCH_PROJECT"; exit 1; fi
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          ./butler/butler push "out/${{ matrix.out }}" "$ITCH_PROJECT:${{ matrix.channel }}" --userversion "${GITHUB_REF_NAME#v}"

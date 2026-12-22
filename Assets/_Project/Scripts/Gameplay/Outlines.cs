@@ -22,6 +22,7 @@ namespace M2
         public static readonly Color Hover = new Color(1f, 1f, 1f);
         public static readonly Color Locked = new Color(1f, 0.18f, 0.12f);
         public static readonly Color Friendly = new Color(0.3f, 1f, 0.35f);
+        public static readonly Color Player = new Color(0.35f, 0.75f, 1f);
 
         void Build()
         {
@@ -128,6 +129,7 @@ namespace M2
                 if (locked != null) Mark(For(locked), Outline.Locked);
                 if (p.hovered != null && p.hovered != locked && !p.hovered.dead) Mark(For(p.hovered), Outline.Hover);
                 if (p.hoveredNpc != null) Mark(For(p.hoveredNpc), Outline.Friendly);
+                if (p.hoveredPlayer != null) Mark(For(p.hoveredPlayer), Outline.Player);   // v0.27.1
             }
             foreach (var o in active) if (o != null && !tmp.Contains(o)) o.Hide();
             active.Clear();

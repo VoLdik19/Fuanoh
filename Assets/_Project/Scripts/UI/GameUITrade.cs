@@ -74,7 +74,7 @@ namespace M2
             // pole ukazuje skutečnou nabídku (např. po oříznutí na stav lun), dokud do něj hráč zrovna nepíše
             if (GUI.GetNameOfFocusedControl() != "tradeYang") tradeYangStr = Trade.myYang.ToString();
             GUI.SetNextControlName("tradeYang");
-            string ns = GUI.TextField(new Rect(lx + 40, yy, Trade.Cols * cell - 40, 20), tradeYangStr, 10, UIStyle.textField);
+            string ns = UIStyle.TextField(new Rect(lx + 40, yy, Trade.Cols * cell - 40, 20), tradeYangStr, 10);
             if (ns != tradeYangStr)
             {
                 string digits = "";
@@ -93,9 +93,9 @@ namespace M2
             GUI.Label(new Rect(tradeRect.x, yy, tradeRect.width, 18), st, UIStyle.labelSmallCenter);
             yy += 22;
             GUI.enabled = !Trade.myOk;
-            if (GUI.Button(new Rect(tradeRect.x + 20, yy, 135, 28), Loc.T("Potvrdit"), UIStyle.button)) Trade.Confirm();
+            if (UIStyle.PressButton(new Rect(tradeRect.x + 20, yy, 135, 28), Loc.T("Potvrdit"))) Trade.Confirm();
             GUI.enabled = true;
-            if (GUI.Button(new Rect(tradeRect.xMax - 155, yy, 135, 28), Loc.T("Zrušit"), UIStyle.button)) Trade.Cancel();
+            if (UIStyle.PressButton(new Rect(tradeRect.xMax - 155, yy, 135, 28), Loc.T("Zrušit"))) Trade.Cancel();
         }
     }
 }

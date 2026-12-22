@@ -6448,6 +6448,26 @@ MonoBehaviour:
     m_Localized: ". Na koni b\u011B\u017E\xED\u0161 rychleji, p\u0159i \xFAtoku sesedne\u0161 s\xE1m (po Jezdeck\xE9m v\xFDcviku od levelu 30 \xFAto\u010D\xED\u0161 i ze sedla)."
     m_Metadata:
       m_Items: []
+  - m_Id: 4056667502141440
+    m_Localized: "N\xE1sledovat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638912
+    m_Localized: "P\u0159estat n\xE1sledovat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638913
+    m_Localized: "N\xE1sleduje\u0161 hr\xE1\u010De "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638914
+    m_Localized: ". Pohybem to zru\u0161\xED\u0161."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056667577638915
+    m_Localized: "U\u017E nen\xE1sleduje\u0161 hr\xE1\u010De "
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

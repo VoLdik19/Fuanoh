@@ -91,7 +91,7 @@ namespace M2
             float x = r.x + 14, y = r.y + 40, w = r.width - 28;
             // přidat jméno
             GUI.SetNextControlName("friendInput");
-            friendInput = GUI.TextField(new Rect(x, y, w - 96, 24), friendInput, 24, UIStyle.textField);
+            friendInput = UIStyle.TextField(new Rect(x, y, w - 96, 24), friendInput, 24);
             if (GUI.Button(new Rect(x + w - 90, y, 90, 24), Loc.T("Přidat"), UIStyle.buttonSmall) && friendInput.Trim().Length > 0) { AddFriend(friendInput); friendInput = ""; }
             y += 32;
             var view = new Rect(x, y, w, r.yMax - y - 34);

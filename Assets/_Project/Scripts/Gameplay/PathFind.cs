@@ -13,6 +13,8 @@ namespace M2
         public const float Cell = 0.7f;
         public static bool Enabled = true;
         public static int Searches, Failed;
+        /// <summary>v0.27.1: poslední Find nedošel k cíli v limitu a vrátil jen cestu k nejbližšímu bodu (často u plotu).</summary>
+        public static bool LastPartial;
         public static float LastMs;
 
         // vrstvy: vše kromě Ignore Raycast (monstra, hráči ostatních), Water a UI
@@ -54,11 +56,11 @@ namespace M2
                 for (float s = 0.5f; s < len; s += 0.5f) if (!Dungeon.Walkable(a + d * (s / len), r * 0.7f)) return false;
                 return true;
             }
-            d /= len;
-            // vodorovná kapsle ve výšce pasu nad vyšším z obou konců; terén mezi nimi kontroluje přímo výška
-            float y = Mathf.Max(a.y, b.y);
-            var p0 = new Vector3(a.x, y + 0.45f + r, a.z); var p1 = new Vector3(a.x, y + 1.7f, a.z);
-            var hits = Physics.CapsuleCastAll(p0, p1, r, d, len, Mask, QueryTriggerInteraction.Ignore);
+            // v0.27.1: kapsle ve výšce pasu jde po sklonu od a do b. Dřív byla vodorovná ve výšce vyššího konce – na svahu
+            // (tábor Gorthaka o 2,7 m výš) letěla nad palisádou, rovná čára vyšla volná a postava se zasekla o plot.
+            Vector3 d3 = b - a; float len3 = d3.magnitude;
+            var p0 = new Vector3(a.x, a.y + 0.45f + r, a.z); var p1 = new Vector3(a.x, a.y + 1.7f, a.z);
+            var hits = Physics.CapsuleCastAll(p0, p1, r, d3 / len3, len3, Mask, QueryTriggerInteraction.Ignore);
             foreach (var h in hits) if (Solid(h.collider)) return false;
             return true;
         }
@@ -116,6 +118,7 @@ namespace M2
         /// <summary>Cesta z from do to (body na zemi). Null, když cesta není (nebo je moc dlouhá).</summary>
         public static List<Vector3> Find(Vector3 from, Vector3 to, float r, int maxNodes = 5000)
         {
+            LastPartial = false;
             if (!Enabled) return null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             Searches++;
@@ -195,6 +198,7 @@ namespace M2
                             open.Add((g + H(x, z), nid));
                         }
                 }
+                LastPartial = goalId < 0;
                 if (goalId < 0)
                 {
                     // cíl nedosažen v limitu – dojít aspoň co nejblíž, když je to blíž než start

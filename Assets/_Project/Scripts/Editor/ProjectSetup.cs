@@ -166,6 +166,10 @@ namespace M2.EditorTools
             PlayerSettings.SplashScreen.showUnityLogo = false;
             string sub = target == BuildTarget.StandaloneWindows64 ? "Build" : target == BuildTarget.StandaloneLinux64 ? "Build_Linux" : "Build_Mac";
             string outDir = System.Environment.GetEnvironmentVariable("M2_OUT");
+            // v0.27.1: CI (GitHub Actions / game-ci) předává složku parametrem -m2out <cesta k Build>
+            var args = System.Environment.GetCommandLineArgs();
+            int ai = System.Array.IndexOf(args, "-m2out");
+            if (ai >= 0 && ai + 1 < args.Length) outDir = args[ai + 1];
             if (string.IsNullOrEmpty(outDir)) outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../" + sub));
             else if (target != BuildTarget.StandaloneWindows64) outDir = Path.Combine(Path.GetDirectoryName(outDir.TrimEnd('/', '\\')), sub);
             Directory.CreateDirectory(outDir);

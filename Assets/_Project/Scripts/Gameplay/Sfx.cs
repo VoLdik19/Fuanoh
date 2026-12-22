@@ -13,6 +13,7 @@ namespace M2
         ChestOpen, DuelStart, DuelWin, DuelLose, PartyJoin, Teleport, WindowOpen, Equip, Potion, PlayerDie,
         Splash,   // v0.16.0: šplouchnutí při chůzi vodou
         HitFlesh, HitMetal, HitStone, StepWood, UiClick, UiClose, Banner,   // v0.18.0 (U1, U8, U9)
+        Anvil,   // v0.27.1: kovář buší do kovadliny
     }
 
     /// <summary>Zvukové efekty generované kódem (šum, tóny) – žádné externí soubory.</summary>

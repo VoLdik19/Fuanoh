@@ -61,11 +61,28 @@ namespace M2
             checkT = 1f;
             if (m == null) return;
             // v0.12: každá mapa má vlastní hudbu (vesnice / tábořiště a divočina); Zapečetěný chrám má zvlášť boss fight
-            if (m.IsTemple) { Vector3 bl = Temple.W(Temple.BossLocal); Play(new Vector2(p.x - bl.x, p.z - bl.z).magnitude < 45f ? "temple_boss" : m.wildMusic); return; }
-            if (WorldMap.NearAnyLair(p, 30f)) { Play("boss_battle"); return; }
-            if (m.IsKaleth && new Vector2(p.x - Kaleth.BossWorld.x, p.z - Kaleth.BossWorld.z).magnitude < Kaleth.BossBasin + 8f) { Play("kaleth_colossus"); return; }   // v0.24.0
+            // v0.27.1: boss hudba až uvnitř arény (dřív už 30–45 m před ní, často za zdí nebo ještě na cestě)
+            if (m.IsTemple) { Vector3 bl = Temple.W(Temple.BossLocal); Play(new Vector2(p.x - bl.x, p.z - bl.z).magnitude < Temple.ArenaRadius ? "temple_boss" : m.wildMusic); return; }
+            if (m.IsDungeon) { if (InBossRoom(m, p)) { Play("boss_battle"); return; } }
+            else if (!m.IsKaleth) { foreach (var l in m.bossLairs) if (new Vector2(p.x - l.x, p.z - l.z).magnitude < LairArena) { Play("boss_battle"); return; } }
+            if (m.IsKaleth && new Vector2(p.x - Kaleth.BossWorld.x, p.z - Kaleth.BossWorld.z).magnitude < Kaleth.BossBasin - 4f) { Play("kaleth_colossus"); return; }   // v0.24.0
             if (WorldMap.InVillage(p)) { Play(m.villageMusic); return; }
             Play(m.wildMusic);
+        }
+
+        /// <summary>Poloměr doupěte bosse ve venkovní mapě (kruh menhirů a totemů má 13–14 m).</summary>
+        public const float LairArena = 15f;
+
+        /// <summary>Je hráč v síni bosse podzemí (Nevreth, doly)? Síň = oblast mapy, ve které stojí boss.</summary>
+        public static bool InBossRoom(WorldMap m, Vector3 p)
+        {
+            if (m == null || m.bossLairs.Length == 0) return false;
+            var areas = Dungeon.AreasOf(m.index);
+            Vector3 bl = m.bossLairs[0] - m.origin, lp = p - m.origin;
+            foreach (var a in areas)
+                if (bl.x >= a.x && bl.x <= a.z && bl.z >= a.y && bl.z <= a.w)
+                    return lp.x >= a.x && lp.x <= a.z && lp.z >= a.y && lp.z <= a.w;
+            return false;
         }
 
         public void SetVolume(float v) { volume = v; PlayerPrefs.SetFloat("music_volume", v); }
