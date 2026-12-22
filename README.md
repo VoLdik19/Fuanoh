@@ -4,14 +4,14 @@
 
 **A small action MMORPG in the spirit of the classic 2000s Korean online RPGs, made in Unity 6 as a school project.**
 
-![Version](https://img.shields.io/badge/version-0.25.1-c0392b)
+![Version](https://img.shields.io/badge/version-0.27.1-c0392b)
 ![Unity](https://img.shields.io/badge/Unity-6000.6.8f1-222c37?logo=unity)
 ![Render pipeline](https://img.shields.io/badge/render-URP-4a90d9)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555)
 ![Multiplayer](https://img.shields.io/badge/multiplayer-LAN%20%2B%20room%20code-2e8b57)
 ![Language](https://img.shields.io/badge/lang-čeština%20%7C%20English-e6a23c)
 
-![Fuanoh – Reeka, Soden, the Nevreth crypt and riding](docs/screens.jpg)
+![The four classes in front of the Reeka village gate](docs/hero.jpg)
 
 </div>
 
@@ -36,8 +36,8 @@ Everything you see in the game is made in code: the 3D models are Blender Python
 | 👹 **64 monsters, 7 bosses** | Animals with species‑specific attacks (bite, charge, pounce, rear‑up), faction soldiers, golems and apes, Fuanoh stones that summon waves |
 | 📜 **Story and quests** | 42 story quests in 6 chapters, 15 side quests and a daily board quest |
 | 🔨 **Gear and upgrades** | +0 to +9 at the blacksmith, set glow and sparkle, light pillars for rare loot, item lock and junk selling |
-| 🐎 **Horse** | Earned from the Stablemaster quest; 70 % faster travel, visible to other players |
-| 🌐 **Multiplayer** | LAN host or dedicated server, or internet play through a relay with a room code. Party with shared EXP, duels, player trading, friends and whispers |
+| 🐎 **Horse** | Earned from the Stablemaster quest; 70 % faster travel, five looks to choose from and basic attacks from the saddle after riding training |
+| 🌐 **Multiplayer** | LAN host or dedicated server, or internet play through a relay with a room code. Party with shared EXP, duels, player trading, friends, whispers and following another player |
 | 🎮 **Comfort** | Click‑to‑walk with pathfinding (also from the big map), quest navigation, gamepad, rebindable keys, accessibility options (UI and font size, colour‑blind safe colours) |
 | 🌍 **Two languages** | Czech and English, switchable at any time without a restart |
 
@@ -51,6 +51,15 @@ Everything you see in the game is made in code: the 3D models are Blender Python
 
 ![Monster animation sheet](docs/monsters.jpg)
 <sub>Monster test sheet: idle, walk, normal attack and heavy attack for every monster.</sub>
+
+</div>
+
+## 📸 Screenshots
+
+<div align="center">
+
+![Combat, the sand colossus, riding, Kaleth harbour, Gorthak, Kharzul, a Fuanoh stone and the Nevreth crypt](docs/screens.jpg)
+<sub>Combat near Reeka · the sand colossus · riding · Kaleth harbour · Gorthak · Kharzul · a Fuanoh stone · the Nevreth crypt</sub>
 
 </div>
 
