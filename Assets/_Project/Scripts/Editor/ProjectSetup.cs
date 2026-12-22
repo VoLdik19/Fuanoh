@@ -179,8 +179,7 @@ namespace M2.EditorTools
             PostFXFeatureProfile();
             // v0.27.0 (O3): ořezání nepoužitého kódu .NET (Medium); link.xml chrání hru, URP, lokalizaci a Addressables
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium);
-            if (target == BuildTarget.StandaloneOSX)
-                UnityEditor.OSXStandalone.UserBuildSettings.architecture = UnityEditor.Build.OSArchitecture.x64ARM64; // Intel i Apple Silicon
+            if (target == BuildTarget.StandaloneOSX && !SetMacUniversal()) return false;
             var opts = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
@@ -194,6 +193,24 @@ namespace M2.EditorTools
             var report = BuildPipeline.BuildPlayer(opts);
             Debug.Log("[M2] Build " + target + ": " + report.summary.result + " -> " + opts.locationPathName + " (" + report.summary.totalErrors + " chyb)");
             return report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
+        }
+
+        /// <summary>
+        /// macOS build pro Intel i Apple Silicon. Přes reflexi: UnityEditor.OSXStandalone existuje jen s nainstalovaným
+        /// modulem macOS a bez něj (Windows a Linux build na GitHubu) by se skript nepřeložil.
+        /// </summary>
+        static bool SetMacUniversal()
+        {
+            foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var prop = asm.GetType("UnityEditor.OSXStandalone.UserBuildSettings")?.GetProperty("architecture");
+                if (prop == null) continue;
+                prop.SetValue(null, UnityEditor.Build.OSArchitecture.x64ARM64);
+                Debug.Log("[M2] macOS architektura: " + prop.GetValue(null));
+                return true;
+            }
+            Debug.LogError("[M2] Chybí modul Unity pro build macOS");
+            return false;
         }
 
         static void Finish(bool ok) { if (Application.isBatchMode && !ok) EditorApplication.Exit(1); }
