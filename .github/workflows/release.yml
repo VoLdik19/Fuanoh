@@ -14,7 +14,12 @@ name: Release build
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:   # ruční spuštění = jen artefakty, bez nahrání na itch
+  workflow_dispatch:   # ruční spuštění = jen artefakty; na itch jen se zaškrtnutou volbou
+    inputs:
+      itch:
+        description: "Nahrát buildy i na itch.io"
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -54,13 +59,6 @@ jobs:
           haskell: true
           large-packages: false
 
-      # v0.27.1: Linux build jednou spadl s kódem 137 (došla paměť), při dalším běhu prošel
-      - name: Odkládací soubor 10 GB (paměť pro Unity)
-        run: |
-          sudo fallocate -l 10G /swap-unity && sudo chmod 600 /swap-unity
-          sudo mkswap /swap-unity && sudo swapon /swap-unity
-          free -h; df -h /
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -78,7 +76,9 @@ jobs:
       - name: Stáhnout LFS
         run: git lfs pull
 
+      # Linux bez cache: s obnovenou Library systém Unity hned po startu zabil (kód 137), bez ní build prošel
       - name: Cache Library
+        if: matrix.channel != 'linux'
         uses: actions/cache@v6
         with:
           path: Library
@@ -122,12 +122,13 @@ jobs:
           retention-days: 30
 
       - name: Nahrát na itch.io
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.itch
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
           ITCH_PROJECT: ${{ vars.ITCH_PROJECT || 'rejsek19/fuanoh' }}
         run: |
           if [ -z "$BUTLER_API_KEY" ] || [ -z "$ITCH_PROJECT" ]; then echo "::error::Chybí BUTLER_API_KEY nebo ITCH_PROJECT"; exit 1; fi
+          v=$(grep -oP 'Number = "\K[^"]+' Assets/_Project/Scripts/Core/GameVersion.cs)
           curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
           unzip -q butler.zip -d butler && chmod +x butler/butler
-          ./butler/butler push "out/${{ matrix.out }}" "$ITCH_PROJECT:${{ matrix.channel }}" --userversion "${GITHUB_REF_NAME#v}"
+          ./butler/butler push "out/${{ matrix.out }}" "$ITCH_PROJECT:${{ matrix.channel }}" --userversion "$v"
