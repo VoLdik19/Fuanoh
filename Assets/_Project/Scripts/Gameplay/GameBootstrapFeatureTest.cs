@@ -61,6 +61,14 @@ namespace M2
             yield return new WaitForSeconds(2.5f);
             var ch = player.ch;
             gameUI.OpenNpc(null);
+            int promoArg = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-promo");
+            if (promoArg >= 0)
+            {
+                yield return PromoShots(dir, System.Environment.GetCommandLineArgs()[promoArg + 1], log);
+                File.WriteAllText(Path.Combine(dir, "log.txt"), log.ToString());
+                Application.Quit();
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-looktest") >= 0)
             {
                 yield return LookTest(dir, log);

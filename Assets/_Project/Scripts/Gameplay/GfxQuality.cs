@@ -14,15 +14,17 @@ namespace M2
     public static class GfxQuality
     {
         public const int DecorSmall = 20, DecorMid = 21;
-        public static int Level { get => Mathf.Clamp(PlayerPrefs.GetInt("gfx_quality", 2), 0, 2); set { PlayerPrefs.SetInt("gfx_quality", Mathf.Clamp(value, 0, 2)); Apply(); } }
+        /// <summary>Propagační snímky: nejvyšší kvalita jen v paměti, uložené nastavení hráče se nečte ani nemění.</summary>
+        public static bool ForceMax;
+        public static int Level { get => ForceMax ? 2 : Mathf.Clamp(PlayerPrefs.GetInt("gfx_quality", 2), 0, 2); set { PlayerPrefs.SetInt("gfx_quality", Mathf.Clamp(value, 0, 2)); Apply(); } }
         /// <summary>Vyhlazování hran: 0 vypnuto, 1 FXAA, 2 SMAA (výchozí), 3 MSAA 4×.</summary>
-        public static int AA { get => Mathf.Clamp(PlayerPrefs.GetInt("gfx_aa", 2), 0, 3); set { PlayerPrefs.SetInt("gfx_aa", Mathf.Clamp(value, 0, 3)); Apply(); } }
+        public static int AA { get => ForceMax ? 2 : Mathf.Clamp(PlayerPrefs.GetInt("gfx_aa", 2), 0, 3); set { PlayerPrefs.SetInt("gfx_aa", Mathf.Clamp(value, 0, 3)); Apply(); } }
         public static string AAName(int a) => a == 0 ? Loc.T("vypnuto") : a == 1 ? "FXAA" : a == 2 ? "SMAA" : "MSAA 4×";
         /// <summary>Bloom: 0 vypnuto, 1 jemný (výchozí), 2 výrazný.</summary>
-        public static int Bloom { get => Mathf.Clamp(PlayerPrefs.GetInt("gfx_bloom", 1), 0, 2); set { PlayerPrefs.SetInt("gfx_bloom", Mathf.Clamp(value, 0, 2)); Apply(); } }
+        public static int Bloom { get => ForceMax ? 1 : Mathf.Clamp(PlayerPrefs.GetInt("gfx_bloom", 1), 0, 2); set { PlayerPrefs.SetInt("gfx_bloom", Mathf.Clamp(value, 0, 2)); Apply(); } }
         public static string BloomName(int b) => b == 0 ? Loc.T("vypnuto") : b == 1 ? Loc.T("jemný") : Loc.T("výrazný");
         /// <summary>Ambient occlusion (SSAO z PC_Renderer), výchozí zapnuto.</summary>
-        public static bool AO { get => PlayerPrefs.GetInt("gfx_ao", 1) == 1; set { PlayerPrefs.SetInt("gfx_ao", value ? 1 : 0); Apply(); } }
+        public static bool AO { get => ForceMax || PlayerPrefs.GetInt("gfx_ao", 1) == 1; set { PlayerPrefs.SetInt("gfx_ao", value ? 1 : 0); Apply(); } }
 
         static void SetAO(UniversalRenderPipelineAsset urp, bool on)
         {
@@ -67,7 +69,7 @@ namespace M2
         /// <summary>Ve hře (první spuštění): 8 s měří snímky; průměr nad 25 ms (pod 40 FPS) sníží kvalitu o stupeň a vypne AO. Jednorázově.</summary>
         public static string AutoTune(float dt)
         {
-            if (PlayerPrefs.GetInt("gfx_auto", 0) != 1) return null;
+            if (ForceMax || PlayerPrefs.GetInt("gfx_auto", 0) != 1) return null;
             autoT += dt;
             if (autoT < 3f) return null;          // načítání a první snímky nepočítat
             autoSum += dt; autoN++;

@@ -77,6 +77,7 @@ namespace M2
             if (chat.Count > 60) chat.RemoveAt(0);
         }
 
+        public void TestClearChat() { chat.Clear(); }
         public void TestOpenInvOnly() { showInv = true; }
         public void TestShowChar(bool on) { showChar = on; }
         public void TestOpen() { showInv = true; showChar = true; showSkills = true; showHelp = false; }
