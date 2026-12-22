@@ -14,12 +14,12 @@ name: Release build
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:   # ruční spuštění = jen artefakty; na itch jen se zaškrtnutou volbou
+  workflow_dispatch:   # ruční spuštění: artefakty a (když se volba neodškrtne) i nahrání na itch
     inputs:
       itch:
         description: "Nahrát buildy i na itch.io"
         type: boolean
-        default: false
+        default: true
 
 concurrency:
   group: release-${{ github.ref }}
@@ -76,15 +76,9 @@ jobs:
       - name: Stáhnout LFS
         run: git lfs pull
 
-      # Linux bez cache: s obnovenou Library systém Unity hned po startu zabil (kód 137), bez ní build prošel
-      - name: Cache Library
-        if: matrix.channel != 'linux'
-        uses: actions/cache@v6
-        with:
-          path: Library
-          key: Library-${{ matrix.target }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-${{ matrix.target }}-
-
+      # Složku Library schválně necachujeme: s obnovenou cache systém Unity hned po startu zabíjel (kód 137,
+      # Linux 2x, Windows a macOS), bez ní buildy prošly. Build trvá ~14 min místo ~5, hlášku
+      # "Library folder does not exist" je možné ignorovat.
       - name: Verze ve hře odpovídá tagu
         if: startsWith(github.ref, 'refs/tags/')
         run: |
