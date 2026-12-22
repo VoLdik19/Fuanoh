@@ -6532,6 +6532,364 @@ MonoBehaviour:
     m_Localized: 'You stopped following '
     m_Metadata:
       m_Items: []
+  - m_Id: 5069630035976192
+    m_Localized: Sword of Dawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056576
+    m_Localized: Blazing Sword of Dawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056577
+    m_Localized: Eternal Dawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056578
+    m_Localized: Sometimes strikes with a ray of dawn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056579
+    m_Localized: Bound to your character. Refining cannot destroy it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056580
+    m_Localized: Ashen Oath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056581
+    m_Localized: Smouldering Oath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056582
+    m_Localized: Oath of Ash and Blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056583
+    m_Localized: Sometimes flares up with violet fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056584
+    m_Localized: Midnight Thorn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056585
+    m_Localized: Thorn of the Dark Moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056586
+    m_Localized: Thorn of Endless Night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056587
+    m_Localized: Sometimes lands a cross slash.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056588
+    m_Localized: Whispering Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056589
+    m_Localized: Bow of the Old Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056590
+    m_Localized: Voice of the Old Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056591
+    m_Localized: Sometimes fires an arrow of light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056592
+    m_Localized: Storm Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056593
+    m_Localized: Fan of the Thundering Sky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056594
+    m_Localized: Eye of the Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056595
+    m_Localized: Sometimes calls down lightning.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056596
+    m_Localized: Photo mode (hide UI)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056597
+    m_Localized: Save screenshot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056598
+    m_Localized: 'Hard mode chest:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056599
+    m_Localized: Hard mode unlocks after you clear the dungeon for the first time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056600
+    m_Localized: 'Hard mode requires level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056601
+    m_Localized: 'Hard mode: the dead explode after a moment and Morvak is shielded by his guards. Better chest.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056602
+    m_Localized: 'Hard mode: 12-minute limit, the ceiling falls on you and Hrudar caves in his den. Better chest.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056603
+    m_Localized: 'Hard mode: faster traps, Kharzul lights two rings at once and the lava flows sooner. Better chest.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056604
+    m_Localized: The dungeon is currently running in hard mode. Join it, or wait until it is empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056605
+    m_Localized: The dungeon is currently running in normal mode. Join it, or wait until it is empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056606
+    m_Localized: Morvak is shielded by his guards. Kill them first!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056607
+    m_Localized: "Morvak: \u201CTo me, my guards!\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056608
+    m_Localized: "Hrudar: \u201CI will bury you all down here!\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056609
+    m_Localized: 'Quest accepted: Legendary weapon.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056610
+    m_Localized: 'Quest accepted: The legendary weapon grows.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056611
+    m_Localized: bosses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056612
+    m_Localized: Fuanoh stones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056613
+    m_Localized: hard dungeon chests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056614
+    m_Localized: "Legendary weapon \u2013 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056615
+    m_Localized: The weapon can be forged! Bring the materials to the Blacksmith.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056616
+    m_Localized: The quest is not finished yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056617
+    m_Localized: You do not have your legendary weapon with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056618
+    m_Localized: Equip your legendary weapon first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056619
+    m_Localized: You already have the weapon with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056620
+    m_Localized: 'The Blacksmith forged: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056621
+    m_Localized: The legendary weapon belongs to you alone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056622
+    m_Localized: Need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056623
+    m_Localized: Greed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056624
+    m_Localized: Pass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056625
+    m_Localized: 'Everyone passed, the item is on the ground: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056626
+    m_Localized: '{0} wins: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056627
+    m_Localized: 'You won: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056628
+    m_Localized: Your inventory is full, your prize is on the ground next to you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056629
+    m_Localized: The expedition has begun! Reach Hrudar within {0} minutes. The faster, the better the chest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056630
+    m_Localized: "You descended into the Black Ore Mines. Hrudar waits at the end of the tunnels \u2013 you have {0} minutes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056631
+    m_Localized: Soul explosion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056632
+    m_Localized: Hard dungeon chests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056633
+    m_Localized: On failure the weapon only loses 1 level.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056634
+    m_Localized: "It failed\u2026 The weapon lost 1 level."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056635
+    m_Localized: Legendary weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056636
+    m_Localized: Enter hard mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056637
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056638
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056639
+    m_Localized: Your class cannot use this item.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056640
+    m_Localized: I cannot forge a finer weapon than this. Carry it with honour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056641
+    m_Localized: For every fighter I can forge one weapon that grows with them. It is not much stronger than the best ones in the shop, but it has a power of its own and nobody else can wield it. First show me that you deserve it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056642
+    m_Localized: Your weapon can grow stronger. It keeps its refinement, bonuses and gems.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056643
+    m_Localized: Bosses (Lv {0}+)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056644
+    m_Localized: Fuanoh stones (Lv {0}+)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056645
+    m_Localized: Accept quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056646
+    m_Localized: Forge weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056647
+    m_Localized: Empower weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056648
+    m_Localized: 'Forge again: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056649
+    m_Localized: 'Daggers / bow: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056650
+    m_Localized: hard chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056651
+    m_Localized: "Legendary weapon \u2013 complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056652
+    m_Localized: "Legendary weapon \u2013 quest at the Blacksmith"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056653
+    m_Localized: "Legendary weapon \u2013 can grow at the Blacksmith"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056654
+    m_Localized: "Legendary weapon \u2013 from level "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056655
+    m_Localized: The file of character {0} was damaged or modified. The latest backup was loaded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056656
+    m_Localized: The file in slot {0} is damaged or modified and cannot be loaded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056657
+    m_Localized: 'Last deleted: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056658
+    m_Localized: Restore character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056659
+    m_Localized: Creating a new character does not remove this option, but the slot must be empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056660
+    m_Localized: 'Photo mode: {0} = take a picture, {1} or Esc = exit'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056661
+    m_Localized: 'Screenshot saved: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069630124056662
+    m_Localized: 'The screenshot could not be saved: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5069966360436736
+    m_Localized: '<b>Photos:</b> {0} = hide the whole UI, {1} = save a screenshot to the Snimky folder
+
+'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

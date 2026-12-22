@@ -104,6 +104,13 @@ namespace M2
                 Application.Quit();
                 yield break;
             }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v028test") >= 0)
+            {
+                yield return V028Test(dir, log);
+                File.WriteAllText(Path.Combine(dir, "log.txt"), log.ToString());
+                Application.Quit();
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v0271test") >= 0)
             {
                 yield return V0271Test(dir, log);

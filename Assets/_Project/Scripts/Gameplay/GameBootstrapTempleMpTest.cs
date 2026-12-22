@@ -44,7 +44,7 @@ namespace M2
             while (t < 30f && Temple.PlayersOnFloor(2) < 2) { t += Time.deltaTime; yield return null; }
             log.AppendLine(role + " both players on floor 2 after " + t.ToString("0.0") + "s window=" + Temple.LeverWindow);
             Check(Temple.PlayersOnFloor(2) >= 2 && Mathf.Approximately(Temple.LeverWindow, Temple.LeverWindowParty), role + " party lever window");
-            yield return Heal(3f);
+            yield return Heal(host ? 4f : 1.5f);   // klient musí páku sledovat dřív, než za ni hostitel zatáhne
 
             if (host)
             {

@@ -8,6 +8,7 @@ namespace M2
         public HumanoidRig rig;
         public int hp = 1, maxHp = 1;
         public bool dead, hidden;
+        public int job;   // v0.28.0: povolání (hlasování o kořisti)
         public override bool Hidden => hidden;
         Vector3 netPos; float netRot; bool hasPos;
         string lookKey;
@@ -55,7 +56,7 @@ namespace M2
                     ids[i] = parts[i].Substring(0, parts[i].Length - 1);
                     int.TryParse(parts[i].Substring(parts[i].Length - 1), out plus[i]);
                 }
-                int job = 0;
+                job = 0;
                 if (parts.Length > 4 && parts[4].StartsWith("j")) int.TryParse(parts[4].Substring(1), out job);
                 int gender = 0;
                 if (parts.Length > 5 && parts[5].StartsWith("g")) int.TryParse(parts[5].Substring(1), out gender);

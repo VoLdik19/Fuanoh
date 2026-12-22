@@ -259,6 +259,7 @@ namespace M2
             if (defId == Dungeon.BossId) Dungeon.OnBossSpawned();
             if (defId == Temple.BossId) Temple.OnBossSpawned();
             if (defId == Mine.BossId) Mine.OnBossSpawned();
+            if (d.isBoss) HardMode.OnBossSpawned(defId);
             if (d.elite) EliteRing(go.transform, d.scale);
             return m;
         }
@@ -370,6 +371,8 @@ namespace M2
             // odměna EXP: parta poblíž si ji dělí (s bonusem 20 % za každého dalšího člena)
             var share = Social.HostRewardTargets(killerId, m.transform.position);
             float part = share.Count > 1 ? (1f + 0.2f * (share.Count - 1)) / share.Count : 1f;
+            if (m.HardNow) part *= HardMode.Exp;
+            HardMode.OnMobKilled(m);
             foreach (int pid in share)
             {
                 if (local != null && pid == local.playerId) local.OnKillReward(m.def, part, m.transform.position);
@@ -380,7 +383,8 @@ namespace M2
             var items = DropSystem.Roll(m.def, lvl, yangBonus, out int yang);
             Vector3 c = m.transform.position;
             if (yang > 0) SpawnDrop(null, yang, Scatter(c), killerId);
-            foreach (var it in items) SpawnDrop(it, 0, Scatter(c), killerId);
+            // v0.28.0 (M3): o dražší kusy se v partě losuje (Chci / Na prodej / Nechci), zbytek padá na zem jako dřív
+            foreach (var it in items) if (!LootRoll.HostStart(it, share, c)) SpawnDrop(it, 0, Scatter(c), killerId);
             Net.I?.HostSendMobDeath(m.id);
             if (m.group != null && m.group.AllDead && !m.group.temporary)
                 m.group.respawnAt = Time.time + (m.group.respawnDelay > 0f ? m.group.respawnDelay : m.group.isBoss ? 300f : m.group.isMetin ? 90f : 25f);
@@ -555,9 +559,10 @@ namespace M2
                 int n = 0;
                 foreach (var a in avatars) if (a != null && WorldMap.At(a.Pos)?.index == mi) n++;
                 if (n > 0) { visited.Add(mi); emptySince.Remove(mi); continue; }
-                if (!visited.Contains(mi)) continue;
+                if (!visited.Contains(mi) || HardMode.Reserved(mi)) continue;
                 if (!emptySince.TryGetValue(mi, out float t0)) { emptySince[mi] = Time.time; continue; }
                 if (Time.time - t0 < DungeonResetDelay) continue;
+                HardMode.HostEmptied(mi);   // v0.28.0 (H1): zpátky na normální verzi
                 ResetDungeon(mi);
             }
         }
@@ -723,6 +728,8 @@ namespace M2
         {
             UpdateLod();
             Mine.LocalTick(local);
+            Temple.UpdateHazards(local != null && !local.IsDead ? local : null, Time.deltaTime);   // v0.28.0: zóny i mimo chrám (těžké dungeony)
+            if (authority) { HardMode.HostTick(this, Time.deltaTime); LootRoll.HostTick(); }
             if (authority && spawnsCreated) { mineT -= Time.deltaTime; if (mineT <= 0f) { mineT = 0.25f; Mine.HostTick(this); } }
             if (!authority || !spawnsCreated) return;
             spawnCheck -= Time.deltaTime;
@@ -748,6 +755,8 @@ namespace M2
             groups.Clear();
             spawnsCreated = false;
             Mine.ResetState();
+            HardMode.Reset(); LootRoll.Reset();
+            Temple.ClearHazards(false);
             nextMobId = 1; nextDropId = 1;
         }
 

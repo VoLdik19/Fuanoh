@@ -10,6 +10,7 @@ namespace M2
         Slot1, Slot2, Slot3, Slot4, SlotF1, SlotF2, SlotF3, SlotF4,
         Inventory, Character, Skills, Quests, Map, Help, PerfPanel, Names, Friends,
         CamLeft, CamRight, ZoomIn, ZoomOut, TiltUp, TiltDown,
+        Photo, Screenshot,
         Count
     }
 
@@ -38,6 +39,7 @@ namespace M2
             new Bind(KeyCode.I), new Bind(KeyCode.C), new Bind(KeyCode.V), new Bind(KeyCode.N), new Bind(KeyCode.M), new Bind(KeyCode.H),
             new Bind(KeyCode.F3, c: true), new Bind(KeyCode.LeftAlt), new Bind(KeyCode.O),
             new Bind(KeyCode.Q), new Bind(KeyCode.E), new Bind(KeyCode.R), new Bind(KeyCode.F), new Bind(KeyCode.T), new Bind(KeyCode.G),
+            new Bind(KeyCode.F10), new Bind(KeyCode.F12),   // v0.28.0 (K2)
         };
 
         static Bind[] binds;
@@ -262,6 +264,8 @@ namespace M2
                 case Act.ZoomOut: return Loc.T("Oddálit");
                 case Act.TiltUp: return Loc.T("Náklon nahoru");
                 case Act.TiltDown: return Loc.T("Náklon dolů");
+                case Act.Photo: return Loc.T("Režim fotek (skrýt UI)");
+                case Act.Screenshot: return Loc.T("Uložit snímek");
             }
             return a.ToString();
         }

@@ -38,6 +38,18 @@ namespace M2
             return c;
         }
 
+        /// <summary>v0.28.0: hodnoty, které hra sama nevytvoří (upravený starý save), srovná do povolených mezí.</summary>
+        public void Clamp()
+        {
+            plus = Def != null && Def.IsEquip ? Mathf.Clamp(plus, 0, DB.MaxPlus) : plus;
+            count = Mathf.Max(1, count);
+            if (bonuses == null) bonuses = new List<ItemBonus>();
+            if (bonuses.Count > MaxBonusesAncient) bonuses.RemoveRange(MaxBonusesAncient, bonuses.Count - MaxBonusesAncient);
+            if (gems == null) gems = new List<string>();
+            int s = Def != null ? Def.Sockets : 0;
+            if (gems.Count > s) gems.RemoveRange(s, gems.Count - s);
+        }
+
         public string DisplayName
         {
             get
@@ -142,6 +154,7 @@ namespace M2
         public int stDeaths, stBossKills, stEliteKills, stCrits, stBestHit;
         public int stRefineOk, stRefineFail, stBestPlus, stPotions, stDailyDone;
         public int stNevreth, stMine, stTemple, stDuelWin, stDuelLost;
+        public int stHard;   // v0.28.0 (H1): vybrané truhly z těžkých verzí
         public long stYangEarned, stExpTotal;
         public float stDistance;
         // v0.24.0: řemesla (0 = úroveň 1 u starých savů) a statistiky úlovků
@@ -179,6 +192,9 @@ namespace M2
         public string navQuest = "";
         /// <summary>v0.27.0 (E6): snědené jídlo (id z Cooking.Meals) a kolik sekund ještě působí.</summary>
         public string food = "";
+        /// <summary>v0.28.0 (H3): legendární zbraň – vykovaný stupeň (0–3), přijatý úkol na další stupeň a jeho postup.</summary>
+        public int legendTier, legendBoss, legendMetin, legendHard;
+        public bool legendActive;
         public float foodTime;
 
         public static PlayerData CreateNew(string name, int job = 0, int gender = 0)
@@ -236,6 +252,9 @@ namespace M2
             if (hotbar == null || hotbar.Length != 8) hotbar = new HotbarEntry[8];
             if (inventory == null) inventory = new List<InvEntry>();
             inventory.RemoveAll(e => e == null || e.item == null || e.item.Def == null);
+            level = Mathf.Clamp(level, 1, DB.MaxLevel);
+            foreach (var it in equipment) it?.Clamp();
+            foreach (var e in inventory) e.item.Clamp();
         }
     }
 }

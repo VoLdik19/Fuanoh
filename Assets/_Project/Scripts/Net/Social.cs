@@ -63,6 +63,7 @@ namespace M2
         {
             partyIds.Clear(); partyNames.Clear(); duelWith = 0; pending = null;
             Trade.Reset();
+            LootRoll.Reset();
             parties.Clear(); partyOf.Clear(); duelOf.Clear(); invites.Clear();
         }
 
@@ -171,6 +172,7 @@ namespace M2
 
         public static void HostHandle(SocialMsg m)
         {
+            if (m.k == "lans" || m.k == "lfull") { LootRoll.HostHandle(m); return; }   // v0.28.0 (M3)
             if (m.k != null && m.k[0] == 't' && Trade.HostHandle(m, Deliver)) return;
             switch (m.k)
             {
@@ -302,6 +304,7 @@ namespace M2
         public static void HostPlayerLeft(int pid)
         {
             HostLeaveParty(pid, true);
+            LootRoll.HostPlayerLeft(pid);
             Trade.HostPlayerLeft(pid, Deliver);
             if (duelOf.TryGetValue(pid, out int other)) { duelOf.Remove(pid); duelOf.Remove(other); Deliver(other, new SocialMsg { k = "dend", ids = new[] { 0, pid }, names = new[] { "", NameOf(pid) } }); }
             foreach (var k in new List<long>(invites.Keys)) if ((int)(k >> 32) == pid) invites.Remove(k);
@@ -313,6 +316,7 @@ namespace M2
             var w = World.I;
             var me = w != null ? w.local : null;
             if (m.k != null && m.k[0] == 't' && Trade.Receive(m)) return;
+            if (m.k == "lroll" || m.k == "lres") { LootRoll.Receive(m); return; }
             switch (m.k)
             {
                 case "info": Info(m.name); break;

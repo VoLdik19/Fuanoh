@@ -274,6 +274,7 @@ namespace M2
             if (m.id == Dungeon.BossId) ch.data.stNevreth++;
             if (m.id == Mine.BossId) ch.data.stMine++;
             if (m.id == Temple.BossId) ch.data.stTemple++;
+            Legend.OnKill(this, m);   // v0.28.0 (H3)
             // úkol
             var d = ch.data;
             if (d.horseQuest == 1 && m.id == HorseQuestTarget && d.horseQuestProgress < HorseQuestCount)
@@ -339,6 +340,7 @@ namespace M2
         public void DropItem(InvEntry e)
         {
             if (e == null || IsDead || !ch.data.inventory.Contains(e)) return;
+            if (Legend.Bound(e.item)) { ch.Msg(Loc.T("Legendární zbraň patří jen tobě."), new Color(1f, 0.75f, 0.4f)); return; }
             if (e.item.locked) { ch.Msg(Loc.T("Předmět je zamčený (Ctrl + PTM odemkne)."), new Color(1f, 0.75f, 0.4f)); return; }
             var it = e.item;
             ch.data.inventory.Remove(e);
@@ -1247,6 +1249,7 @@ namespace M2
             if (Time.time < stealthStrikeUntil) { mul *= 1.5f; stealthStrikeUntil = 0f; }
             int dmg = ch.DamageVs(m.def, mul, out bool crit);
             World.I.HitMonster(m, dmg, crit, this, knock);
+            Legend.OnHit(this, m, dmg);
             if (ch.bladeTime > 0f && ch.bladeSteal > 0) ch.hp = Mathf.Min(ch.stats.maxHP, ch.hp + dmg * ch.bladeSteal / 100f);
             selected = m;
             lastCombatTime = Time.time;
@@ -1817,6 +1820,7 @@ namespace M2
         public static void PlayRemoteFx(HumanoidRig r, Transform t, int fx)
         {
             Vector3 hand = r.weaponHolder != null ? r.weaponHolder.position : t.position + Vector3.up * 1.4f;
+            if (fx >= Legend.FxBase && fx < Legend.FxBase + 5) { Legend.Strike(fx - Legend.FxBase, t, t.position + t.forward * (fx == Legend.FxBase + 3 ? 8f : 1.8f)); return; }   // v0.28.0 (H3)
             if (fx >= 100) { if (fx > 117) return; r.PlayAttack(fx - 100, fx == 116 ? 0.65f : 0.5f); if (fx == 117) FX.Ring(t.position, 3f, new Color(0.6f, 0.9f, 1f)); return; }   // v0.14.0: série úderů
             if (fx >= 1 && fx <= 3) r.PlayAttack(fx - 1, 0.5f);
             else if (fx == 5) { r.PlayAttack(6, 0.7f); FX.Arrow(hand, t.position + t.forward * 12f + Vector3.up); }

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 namespace M2
@@ -53,101 +52,5 @@ namespace M2
             if (mob.isBoss) p += 1;
             return p;
         }
-    }
-
-    /// <summary>Ukládání postav do JSON (4 sloty jako výběr postavy v originále).</summary>
-    public static class SaveSystem
-    {
-        public const int Slots = 4;
-
-        public static string Dir
-        {
-            get
-            {
-                string d = Path.Combine(Application.persistentDataPath, "saves");
-                if (!Directory.Exists(d))
-                {
-                    Directory.CreateDirectory(d);
-                    // převod uložených postav ze starého názvu hry (před přejmenováním na Fuanoh)
-                    try
-                    {
-                        string old = Path.Combine(Path.GetDirectoryName(Application.persistentDataPath), "Metin2 Remake", "saves");
-                        if (Directory.Exists(old))
-                            foreach (var f in Directory.GetFiles(old, "*.json")) File.Copy(f, Path.Combine(d, Path.GetFileName(f)), false);
-                    }
-                    catch (System.Exception e) { Debug.LogWarning("Převod savů selhal: " + e.Message); }
-                }
-                return d;
-            }
-        }
-
-        static string PathFor(int slot) => Path.Combine(Dir, "slot" + slot + ".json");
-
-        public static PlayerData Load(int slot)
-        {
-            string p = PathFor(slot);
-            if (!File.Exists(p)) return null;
-            try
-            {
-                var d = JsonUtility.FromJson<PlayerData>(File.ReadAllText(p));
-                d?.Sanitize();
-                return d;
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogWarning("Nelze načíst save " + p + ": " + e.Message);
-                return null;
-            }
-        }
-
-        public static void Save(int slot, PlayerData d)
-        {
-            if (slot < 0 || d == null) return;
-            string p = PathFor(slot);
-            string tmp = p + ".tmp";
-            File.WriteAllText(tmp, JsonUtility.ToJson(d, true));
-            if (File.Exists(p)) File.Delete(p);
-            File.Move(tmp, p);
-        }
-
-        // ---------- Sklad (Skladník ve vesnici) – sdílený všemi postavami na účtu (v tomto počítači) ----------
-        static StorageData storage;
-        static string StoragePath => Path.Combine(Dir, "storage.json");
-
-        public static StorageData Storage
-        {
-            get
-            {
-                if (storage != null) return storage;
-                try { if (File.Exists(StoragePath)) storage = JsonUtility.FromJson<StorageData>(File.ReadAllText(StoragePath)); }
-                catch (System.Exception e) { Debug.LogWarning("Nelze načíst sklad: " + e.Message); }
-                if (storage == null) storage = new StorageData();
-                if (storage.items == null) storage.items = new System.Collections.Generic.List<InvEntry>();
-                storage.items.RemoveAll(e => e == null || e.item == null || e.item.Def == null);
-                return storage;
-            }
-        }
-
-        public static void SaveStorage()
-        {
-            if (storage == null) return;
-            string tmp = StoragePath + ".tmp";
-            File.WriteAllText(tmp, JsonUtility.ToJson(storage, true));
-            if (File.Exists(StoragePath)) File.Delete(StoragePath);
-            File.Move(tmp, StoragePath);
-        }
-
-        public static void Delete(int slot)
-        {
-            string p = PathFor(slot);
-            if (File.Exists(p)) File.Delete(p);
-        }
-    }
-
-    /// <summary>Obsah skladu (5 stránek 5×9). Ukládá se zvlášť do saves/storage.json, takže ho vidí všechny postavy.</summary>
-    [System.Serializable]
-    public class StorageData
-    {
-        public System.Collections.Generic.List<InvEntry> items = new System.Collections.Generic.List<InvEntry>();
     }
 }

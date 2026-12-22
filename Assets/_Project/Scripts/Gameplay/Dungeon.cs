@@ -305,6 +305,17 @@ namespace M2
 
         /// <summary>Truhla po Kharzulovi (Zapečetěný chrám) – jiná odměna a vlastní seznam, kdo byl u bosse.</summary>
         public bool temple;
+        /// <summary>v0.28.0 (H1): truhla z těžké verze.</summary>
+        public bool hard;
+        int Map => kind == Kind.Mine ? Mine.MapIndex : temple ? Temple.MapIndex : Dungeon.MapIndex;
+        void HardLoot(LocalPlayer p, System.Collections.Generic.List<ItemInstance> items, ref int yang)
+        {
+            if (!hard) return;
+            HardMode.AddLoot(items, Map, p.ch.data.job, ref yang);
+            p.ch.data.stHard++;
+            Legend.OnHardChest(p);
+            p.ch.Msg(Loc.T("Truhla z těžké verze:"), new Color(1f, 0.45f, 0.4f));
+        }
 
         public static void Spawn(Vector3 pos, int serial, bool temple = false) => Spawn(pos, serial, temple ? Kind.Temple : Kind.Nevreth);
 
@@ -319,6 +330,7 @@ namespace M2
             c.serial = serial;
             c.temple = temple;
             c.kind = kind;
+            c.hard = HardMode.On(c.Map);
             c.BuildVisual();
             var col = go.AddComponent<BoxCollider>();
             col.isTrigger = true; col.size = new Vector3(1.8f, 1.4f, 1.2f); col.center = new Vector3(0, 0.7f, 0);
@@ -339,7 +351,7 @@ namespace M2
         void BuildVisual()
         {
             var t = transform;
-            Color wood = new Color(0.35f, 0.2f, 0.1f), gold = new Color(0.9f, 0.7f, 0.25f);
+            Color wood = hard ? new Color(0.3f, 0.08f, 0.09f) : new Color(0.35f, 0.2f, 0.1f), gold = new Color(0.9f, 0.7f, 0.25f);
             if (kind == Kind.Mine) gold = Mine.TierColor(Mine.Tier) * 0.9f;   // kování truhly v barvě stupně (zlato / stříbro / bronz)
             Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.4f, 0), new Vector3(1.4f, 0.8f, 0.9f), wood);
             for (int s = -1; s <= 1; s += 2) Res.Prim(PrimitiveType.Cube, t, new Vector3(0.45f * s, 0.42f, 0), new Vector3(0.1f, 0.84f, 0.94f), gold);
@@ -374,6 +386,7 @@ namespace M2
             if (!Lootable) { p.ch.Msg(Dungeon.lootedSerial == serial ? Loc.T("Tuhle truhlu už jsi vybral.") : Loc.T("Truhla patří těm, kdo byli u Morvakova pádu."), new Color(1f, 0.7f, 0.4f)); return; }
             Dungeon.lootedSerial = serial;
             var items = Dungeon.RollLoot(p.ch.data.job, out int yang);
+            HardLoot(p, items, ref yang);
             p.ch.Msg(Loc.T("Otevřel jsi Morvakovu truhlu:"), new Color(1f, 0.85f, 0.4f));
             p.GiveItem(null, yang);
             foreach (var it in items) p.GiveItem(it, 0);
@@ -382,7 +395,7 @@ namespace M2
             long chestExp = (long)(DB.ExpToNext(Mathf.Min(lv, 36)) * (lv <= 36 ? 0.18f : 0.04f));
             p.ch.AddExp(chestExp);
             p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
-            CoinShop.Give(p, CoinShop.NevrethCoins);   // v0.27.0 (E5)
+            CoinShop.Give(p, hard ? HardMode.Coins(CoinShop.NevrethCoins) : CoinShop.NevrethCoins);   // v0.27.0 (E5)
             FX.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.8f, 0.3f), 24, 5f);
             Sfx.Play(SfxId.ChestOpen);
         }
@@ -393,13 +406,14 @@ namespace M2
             Mine.lootedSerial = serial;
             int tier = Mine.Tier;
             var items = Mine.RollLoot(p.ch.data.job, tier, out int yang);
+            HardLoot(p, items, ref yang);
             p.ch.Msg(Loc.T("Otevřel jsi truhlu z dolů (") + Mine.TierName(tier) + ", " + Mine.Clock(Mine.FinishTime) + "):", Mine.TierColor(tier));
             p.GiveItem(null, yang);
             foreach (var it in items) p.GiveItem(it, 0);
             long chestExp = Mine.ChestExp(p.ch.data.level, tier);
             p.ch.AddExp(chestExp);
             p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
-            CoinShop.Give(p, CoinShop.MineCoins(tier));
+            CoinShop.Give(p, hard ? HardMode.Coins(CoinShop.MineCoins(tier)) : CoinShop.MineCoins(tier));
             FX.Burst(transform.position + Vector3.up * 1.2f, Mine.TierColor(tier), 24, 5f);
             Sfx.Play(SfxId.ChestOpen);
         }
@@ -409,6 +423,7 @@ namespace M2
             if (!Lootable) { p.ch.Msg(Temple.lootedSerial == serial ? Loc.T("Tuhle truhlu už jsi vybral.") : Loc.T("Truhla patří těm, kdo byli u Kharzulova pádu."), new Color(1f, 0.7f, 0.4f)); return; }
             Temple.lootedSerial = serial;
             var items = Temple.RollLoot(p.ch.data.job, out int yang);
+            HardLoot(p, items, ref yang);
             p.ch.Msg(Loc.T("Otevřel jsi Kharzulovu truhlu:"), new Color(1f, 0.85f, 0.4f));
             p.GiveItem(null, yang);
             foreach (var it in items) p.GiveItem(it, 0);
@@ -416,7 +431,7 @@ namespace M2
             long chestExp = (long)(DB.ExpToNext(lv) * (lv <= 75 ? 0.12f : 0.03f));
             p.ch.AddExp(chestExp);
             p.ch.Msg(Loc.T("Získal jsi ") + chestExp.ToString("N0") + Loc.T(" EXP z truhly."), new Color(0.7f, 0.9f, 1f));
-            CoinShop.Give(p, CoinShop.TempleCoins);
+            CoinShop.Give(p, hard ? HardMode.Coins(CoinShop.TempleCoins) : CoinShop.TempleCoins);
             FX.Burst(transform.position + Vector3.up * 1.2f, new Color(1f, 0.4f, 0.3f), 28, 5f);
             Sfx.Play(SfxId.ChestOpen);
         }

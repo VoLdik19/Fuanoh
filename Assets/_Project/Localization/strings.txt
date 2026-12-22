@@ -1590,3 +1590,92 @@ Přestat následovat ||| Stop following
 Následuješ hráče  ||| You are following 
 . Pohybem to zrušíš. ||| . Move to stop.
 Už nenásleduješ hráče  ||| You stopped following 
+Meč úsvitu ||| Sword of Dawn
+Planoucí meč úsvitu ||| Blazing Sword of Dawn
+Věčný úsvit ||| Eternal Dawn
+Občas udeří paprskem úsvitu. ||| Sometimes strikes with a ray of dawn.
+Vázaná k postavě. Vylepšení ji nezničí. ||| Bound to your character. Refining cannot destroy it.
+Popelavá přísaha ||| Ashen Oath
+Žhnoucí přísaha ||| Smouldering Oath
+Přísaha popela a krve ||| Oath of Ash and Blood
+Občas vzplane fialovým žárem. ||| Sometimes flares up with violet fire.
+Půlnoční osten ||| Midnight Thorn
+Osten měsíční tmy ||| Thorn of the Dark Moon
+Osten věčné noci ||| Thorn of Endless Night
+Občas zasáhne křížovým řezem. ||| Sometimes lands a cross slash.
+Šeptající luk ||| Whispering Bow
+Luk starého lesa ||| Bow of the Old Forest
+Hlas starého lesa ||| Voice of the Old Forest
+Občas vystřelí světelný šíp. ||| Sometimes fires an arrow of light.
+Vějíř bouře ||| Storm Fan
+Vějíř hromového nebe ||| Fan of the Thundering Sky
+Oko bouře ||| Eye of the Storm
+Občas přivolá blesk. ||| Sometimes calls down lightning.
+Režim fotek (skrýt UI) ||| Photo mode (hide UI)
+Uložit snímek ||| Save screenshot
+Truhla z těžké verze: ||| Hard mode chest:
+Těžká verze se odemkne, až dungeon poprvé dokončíš. ||| Hard mode unlocks after you clear the dungeon for the first time.
+Těžká verze je od levelu  ||| Hard mode requires level 
+Těžká verze: mrtví po chvíli vybuchnou, Morvaka chrání strážci. Lepší truhla. ||| Hard mode: the dead explode after a moment and Morvak is shielded by his guards. Better chest.
+Těžká verze: limit 12 minut, na hlavu ti padá strop, Hrudar zavalí sluj. Lepší truhla. ||| Hard mode: 12-minute limit, the ceiling falls on you and Hrudar caves in his den. Better chest.
+Těžká verze: rychlejší pasti, Kharzul zapaluje dva kruhy naráz a láva teče dřív. Lepší truhla. ||| Hard mode: faster traps, Kharzul lights two rings at once and the lava flows sooner. Better chest.
+V dungeonu právě běží těžká verze. Přidej se k ní, nebo počkej, až se vyprázdní. ||| The dungeon is currently running in hard mode. Join it, or wait until it is empty.
+V dungeonu právě běží normální verze. Přidej se k ní, nebo počkej, až se vyprázdní. ||| The dungeon is currently running in normal mode. Join it, or wait until it is empty.
+Morvaka chrání jeho strážci. Nejdřív zabij je! ||| Morvak is shielded by his guards. Kill them first!
+Morvak: „Ke mně, moji strážci!“ ||| Morvak: “To me, my guards!”
+Hrudar: „Pohřbím vás tu všechny!“ ||| Hrudar: “I will bury you all down here!”
+Úkol přijat: Legendární zbraň. ||| Quest accepted: Legendary weapon.
+Úkol přijat: Legendární zbraň sílí. ||| Quest accepted: The legendary weapon grows.
+bossové ||| bosses
+kameny Fuanoh ||| Fuanoh stones
+truhly z těžkých dungeonů ||| hard dungeon chests
+Legendární zbraň –  ||| Legendary weapon – 
+Zbraň může být ukována! Přines kováři materiál. ||| The weapon can be forged! Bring the materials to the Blacksmith.
+Úkol ještě není splněný. ||| The quest is not finished yet.
+Nemáš u sebe svou legendární zbraň. ||| You do not have your legendary weapon with you.
+Nejdřív si legendární zbraň nasaď. ||| Equip your legendary weapon first.
+Zbraň máš u sebe. ||| You already have the weapon with you.
+Kovář ukoval:  ||| The Blacksmith forged: 
+Legendární zbraň patří jen tobě. ||| The legendary weapon belongs to you alone.
+Chci ||| Need
+Na prodej ||| Greed
+Nechci ||| Pass
+Nikdo to nechce, předmět leží na zemi:  ||| Everyone passed, the item is on the ground: 
+{0} vyhrává: {1} ||| {0} wins: {1}
+Vyhrál jsi:  ||| You won: 
+Inventář je plný, výhra leží na zemi u tebe. ||| Your inventory is full, your prize is on the ground next to you.
+Výprava začala! Doběhni k Hrudarovi do {0} minut. Čím rychleji, tím lepší truhla. ||| The expedition has begun! Reach Hrudar within {0} minutes. The faster, the better the chest.
+Sestoupil jsi do Dolů Černé rudy. Hrudar čeká na konci štol – máš {0} minut. ||| You descended into the Black Ore Mines. Hrudar waits at the end of the tunnels – you have {0} minutes.
+Výbuch duše ||| Soul explosion
+Truhly z těžkých dungeonů ||| Hard dungeon chests
+Při neúspěchu zbraň ztratí jen 1 stupeň. ||| On failure the weapon only loses 1 level.
+Nepovedlo se… Zbraň ztratila 1 stupeň. ||| It failed… The weapon lost 1 level.
+Legendární zbraň ||| Legendary weapon
+Vstoupit do těžké verze ||| Enter hard mode
+Normální ||| Normal
+Těžká ||| Hard
+Tvoje povolání tento předmět neunese. ||| Your class cannot use this item.
+Lepší zbraň už ukovat neumím. Nos ji se ctí. ||| I cannot forge a finer weapon than this. Carry it with honour.
+Pro každého bojovníka umím ukovat jednu zbraň, která s ním poroste. Není o moc silnější než ty nejlepší z obchodu, ale má vlastní moc a nikdo jiný ji neunese. Nejdřív mi ukaž, že si ji zasloužíš. ||| For every fighter I can forge one weapon that grows with them. It is not much stronger than the best ones in the shop, but it has a power of its own and nobody else can wield it. First show me that you deserve it.
+Tvoje zbraň může zesílit. Vylepšení, bonusy i drahokamy jí zůstanou. ||| Your weapon can grow stronger. It keeps its refinement, bonuses and gems.
+Bossové (Lv {0}+) ||| Bosses (Lv {0}+)
+Kameny Fuanoh (Lv {0}+) ||| Fuanoh stones (Lv {0}+)
+Přijmout úkol ||| Accept quest
+Ukovat zbraň ||| Forge weapon
+Zesílit zbraň ||| Empower weapon
+Ukovat znovu:  ||| Forge again: 
+Dýky / luk:  ||| Daggers / bow: 
+těžká truhla ||| hard chest
+Legendární zbraň – hotovo ||| Legendary weapon – complete
+Legendární zbraň – úkol u Kováře ||| Legendary weapon – quest at the Blacksmith
+Legendární zbraň – může zesílit u Kováře ||| Legendary weapon – can grow at the Blacksmith
+Legendární zbraň – od levelu  ||| Legendary weapon – from level 
+Soubor postavy {0} byl poškozený nebo upravený. Načetla se poslední záloha. ||| The file of character {0} was damaged or modified. The latest backup was loaded.
+Soubor ve slotu {0} je poškozený nebo upravený a nejde načíst. ||| The file in slot {0} is damaged or modified and cannot be loaded.
+Naposledy smazaná:  ||| Last deleted: 
+Obnovit postavu ||| Restore character
+Vytvořením nové postavy se možnost obnovení neztratí, slot ale musí být prázdný. ||| Creating a new character does not remove this option, but the slot must be empty.
+Režim fotek: {0} = vyfotit, {1} nebo Esc = konec ||| Photo mode: {0} = take a picture, {1} or Esc = exit
+Snímek uložen:  ||| Screenshot saved: 
+Snímek se nepodařilo uložit:  ||| The screenshot could not be saved: 
+<b>Fotky:</b> {0} = skrýt celé UI, {1} = uložit snímek do složky Snimky\n ||| <b>Photos:</b> {0} = hide the whole UI, {1} = save a screenshot to the Snimky folder\n

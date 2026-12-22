@@ -92,7 +92,7 @@ namespace M2
         public void OpenNpc(Npc n)
         {
             if (n != null) WindowSound();
-            dialogNpc = n; coinShopOpen = false; horseChange = false;
+            dialogNpc = n; coinShopOpen = false; legendOpen = false; horseChange = false;
             changeConfirm = 0;
             shopNpc = null; showSmith = false;
             showQuest = false; questSel = null;
@@ -108,7 +108,9 @@ namespace M2
             PostFX.Tick(Time.unscaledDeltaTime);
             if (player == null) { GameCursor.Set(GameCursor.Kind.Normal); return; }
             GameCursor.Tick(player);
-            Outlines.Tick(player);
+            Outlines.Tick(PhotoMode.Active ? null : player);
+            PhotoMode.Tick();
+            { var err = SaveSystem.TakeError(); if (err != null) AddChat(err, new Color(1f, 0.5f, 0.4f)); }   // v0.28.0: ukládání na pozadí selhalo
             FriendsTick();
             { var at = GfxQuality.AutoTune(Time.unscaledDeltaTime); if (at != null) AddChat(at, UIStyle.goldC); }
             if (!ChatFocused && !Keybinds.Capturing)
@@ -120,10 +122,13 @@ namespace M2
                 if (Keybinds.Down(Act.Quests)) { showQuestLog = !showQuestLog; WindowSound(); }
                 if (Keybinds.Down(Act.Map)) { showBigMap = !showBigMap; WindowSound(); }
                 if (Keybinds.Down(Act.PerfPanel)) ShowStats = !ShowStats;
+                if (Keybinds.Down(Act.Photo)) PhotoMode.Toggle();   // v0.28.0 (K2)
+                if (Keybinds.Down(Act.Screenshot)) PhotoMode.Shoot();
                 if (Keybinds.Down(Act.Friends)) { showFriends = !showFriends; WindowSound(); }
                 if (In.KeyDown(KeyCode.Escape) && Time.unscaledTime - chatClosedAt > 0.25f)
                 {
-                    if (HudEdit) HudEdit = false;   // v0.27.0 (K9)
+                    if (PhotoMode.Active) PhotoMode.Exit();
+                    else if (HudEdit) HudEdit = false;   // v0.27.0 (K9)
                     else if (drag != DragKind.None) drag = DragKind.None;
                     else if (Trade.Active) Trade.Cancel();
                     else if (dialogNpc != null || shopNpc != null || showSmith || storeNpc != null) { dialogNpc = null; shopNpc = null; showSmith = false; storeNpc = null; }
@@ -474,6 +479,13 @@ namespace M2
             fakeActive = fake != null; fakePosUI = fakePos;
             if (fake != null) { Event.current = fake; Event.current.mousePosition = fakePos; }
             W = Screen.width / scale; H = Screen.height / scale;
+            if (PhotoMode.Active)   // v0.28.0 (K2): celé UI pryč
+            {
+                if (player.IsDead) PhotoMode.Exit();   // tlačítka po smrti musí být vidět
+                overNext = false; MouseOverUI = false;
+                PhotoMode.DrawHint(W, H);
+                return;
+            }
             if (!Mathf.Approximately(scale, lastGuiScale) || Screen.width != lastScreenW || Screen.height != lastScreenH)
             { lastGuiScale = scale; lastScreenW = Screen.width; lastScreenH = Screen.height; positioned = false; winMoved.Clear(); winSeen.Clear(); }   // změna velikosti UI = okna znovu na výchozí místa
             if (!positioned)
@@ -531,6 +543,8 @@ namespace M2
             DrawFriends();
             DrawPlayerMenu();
             DrawInvitePrompt();
+            DrawLootRolls();   // v0.28.0 (M3)
+            DrawTempleAsk();
             UpdateTips();
             DrawTip();
             DrawMineTimer();
@@ -1185,7 +1199,7 @@ namespace M2
         // ---------- Okno postavy ----------
         void DrawCharWindow()
         {
-            charRect.height = charTab == 1 ? 572 : 392;
+            charRect.height = charTab == 1 ? 592 : 392;
             Window(ref charRect, 1, Loc.T("Postava"), ref showChar);
             var ch = player.ch; var d = ch.data; var s = ch.stats;
             float x = charRect.x + 12, y = charRect.y + 32, w = charRect.width - 24;
@@ -1260,6 +1274,7 @@ namespace M2
             Gap();
             Head(Loc.T("Dungeony"));
             Row(Loc.T("Nevreth / Doly / Chrám"), d.stNevreth + " / " + d.stMine + " / " + d.stTemple);
+            Row(Loc.T("Truhly z těžkých dungeonů"), d.stHard.ToString());
             Gap();
             Head(Loc.T("Předměty"));
             Row(Loc.T("Získané luny"), d.stYangEarned.ToString("N0"));
@@ -1503,7 +1518,8 @@ namespace M2
                     if (Trade.Active) { if (Trade.Offered(at)) Trade.RemoveAt(Trade.mine.IndexOf(at)); else Trade.AddEntry(at); }
                     else if (storeNpc != null)
                     {
-                        if (ch.inv.TransferAuto(storeInv, at)) { SaveSystem.SaveStorage(); ch.Changed(); }
+                        if (Legend.Bound(at.item)) ch.Msg(Loc.T("Legendární zbraň patří jen tobě."), new Color(1f, 0.75f, 0.4f));
+                        else if (ch.inv.TransferAuto(storeInv, at)) { SaveSystem.SaveStorage(); ch.Changed(); }
                         else ch.Msg(Loc.T("Sklad je plný."), new Color(1f, 0.5f, 0.4f));
                     }
                     else if (shopNpc != null) Sell(at);
@@ -1573,7 +1589,8 @@ namespace M2
                     if (drag == DragKind.Inv && dragEntry != null)
                     {
                         // z inventáře do skladu
-                        if (ch.inv.TransferTo(storeInv, dragEntry, at != null && at != dragEntry && at.item.id == dragEntry.item.id ? at.slot : cell))
+                        if (Legend.Bound(dragEntry.item)) ch.Msg(Loc.T("Legendární zbraň patří jen tobě."), new Color(1f, 0.75f, 0.4f));
+                        else if (ch.inv.TransferTo(storeInv, dragEntry, at != null && at != dragEntry && at.item.id == dragEntry.item.id ? at.slot : cell))
                         { drag = DragKind.None; SaveSystem.SaveStorage(); ch.Changed(); }
                         else ch.Msg(Loc.T("Sem se předmět nevejde."));
                     }
@@ -1610,7 +1627,7 @@ namespace M2
         public static bool IsJunk(ItemInstance it, PlayerData pd)
         {
             var d = it?.Def;
-            if (d == null || !d.IsEquip || it.locked || it.plus > 0 || it.bonuses.Count > 0 || (it.gems != null && it.gems.Count > 0)) return false;
+            if (d == null || !d.IsEquip || it.locked || Legend.Bound(it) || it.plus > 0 || it.bonuses.Count > 0 || (it.gems != null && it.gems.Count > 0)) return false;
             return !d.AllowsJob(pd.job) || !DB.SlotUsable(pd.job, d.Slot) || d.level + 15 <= pd.level;
         }
 
@@ -1660,6 +1677,7 @@ namespace M2
 
         void Sell(InvEntry e)
         {
+            if (Legend.Bound(e.item)) { player.ch.Msg(Loc.T("Legendární zbraň patří jen tobě."), new Color(1f, 0.75f, 0.4f)); return; }
             if (e.item.locked) { player.ch.Msg(Loc.T("Předmět je zamčený (Ctrl + PTM odemkne)."), new Color(1f, 0.75f, 0.4f)); return; }
             var d = e.item.Def;
             int price = d.SellPrice * e.item.count;
@@ -1857,6 +1875,7 @@ namespace M2
                     }
                     int bless = ch.inv.Count("blessing_scroll");
                     if (bless > 0) { smithUseBless = CheckBox(new Rect(x, y, w, 20), smithUseBless, Loc.T("Použít Svitek ochrany (") + bless + ")"); y += 24; }
+                    else if (Legend.Bound(smithItem)) { GUI.Label(new Rect(x, y, w, 18), "<color=#f2cc73>" + Loc.T("Při neúspěchu zbraň ztratí jen 1 stupeň.") + "</color>", UIStyle.labelSmall); y += 18; }
                     else { GUI.Label(new Rect(x, y, w, 18), Loc.T("<color=#ff9977>Při neúspěchu se předmět zničí!</color>"), UIStyle.labelSmall); y += 18; }
                     if (GUI.Button(new Rect(x + w / 2 - 50, y + 4, 100, 26), Loc.T("Vylepšit"), UIStyle.button))
                     {
@@ -1864,7 +1883,7 @@ namespace M2
                         switch (res)
                         {
                             case RefineResult.Success: smithResult = Loc.T("Vylepšení se podařilo! ") + smithItem.DisplayName; smithResultColor = new Color(0.5f, 1f, 0.5f); FX.Burst(player.transform.position + Vector3.up, UIStyle.goldC, 20, 3f); Sfx.Play(SfxId.Refine); break;
-                            case RefineResult.FailDowngraded: Sfx.Play(SfxId.RefineFail); smithResult = Loc.T("Nepovedlo se… Svitek ochránil předmět (−1)."); smithResultColor = new Color(1f, 0.8f, 0.4f); break;
+                            case RefineResult.FailDowngraded: Sfx.Play(SfxId.RefineFail); smithResult = Legend.Bound(smithItem) ? Loc.T("Nepovedlo se… Zbraň ztratila 1 stupeň.") : Loc.T("Nepovedlo se… Svitek ochránil předmět (−1)."); smithResultColor = new Color(1f, 0.8f, 0.4f); break;
                             case RefineResult.FailDestroyed: Sfx.Play(SfxId.RefineFail); smithResult = Loc.T("Nepovedlo se! Předmět se rozpadl."); smithResultColor = new Color(1f, 0.4f, 0.3f); smithItem = null; break;
                             case RefineResult.NotEnoughYang: smithResult = Loc.T("Nemáš dost lun."); smithResultColor = new Color(1f, 0.5f, 0.4f); break;
                             case RefineResult.NotEnoughMaterial: smithResult = Loc.T("Chybí materiál."); smithResultColor = new Color(1f, 0.5f, 0.4f); break;
@@ -1885,7 +1904,7 @@ namespace M2
         {
             bool open = true;
             var n = dialogNpc;
-            dialogRect.height = showQuest ? 340 : n.kind == NpcKind.Stablemaster ? (player.ch.data.horseQuest == 2 && player.ch.data.level >= LocalPlayer.RideQuestLevel ? 430 : 300) : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : n.kind == NpcKind.DungeonGuard ? 330 : n.kind == NpcKind.Fisherman || n.kind == NpcKind.Miner || n.kind == NpcKind.ArenaMaster ? 300 : n.kind == NpcKind.Cook ? 480 : 240;
+            dialogRect.height = showQuest ? 340 : legendOpen ? 420 : n.kind == NpcKind.Stablemaster ? (player.ch.data.horseQuest == 2 && player.ch.data.level >= LocalPlayer.RideQuestLevel ? 430 : 300) : n.kind == NpcKind.SkillTeacher || n.kind == NpcKind.OldWoman ? 300 : n.kind == NpcKind.Teleporter ? teleDialogH : n.kind == NpcKind.DungeonGuard ? 390 : n.kind == NpcKind.Fisherman || n.kind == NpcKind.Miner || n.kind == NpcKind.ArenaMaster ? 300 : n.kind == NpcKind.Cook ? 480 : 240;
             dialogRect.width = n.kind == NpcKind.Cook ? 560 : n.kind == NpcKind.Stablemaster ? 460 : 400;   // v0.27.0: recepty potřebují širší okno
             Window(ref dialogRect, 6, n.npcName, ref open);
             if (!open) { dialogNpc = null; return; }
@@ -1896,6 +1915,7 @@ namespace M2
             if (n.kind == NpcKind.OldWoman) { DrawOldWoman(x, y, w, by); return; }
             if (n.kind == NpcKind.Stablemaster) { DrawStablemaster(x, y, w, by); return; }
             if (n.kind == NpcKind.DungeonGuard) { DrawDungeonGuard(n, x, y, w, by); return; }
+            if (legendOpen) { DrawLegend(x, y, w, by); return; }   // v0.28.0 (H3)
             if (n.kind == NpcKind.Cook) { DrawCook(n, x, y, w, by); return; }   // v0.27.0 (E6)
             GUI.Label(new Rect(x, y, w, by - y - 8), n.Greeting, UIStyle.label);
             if (n.kind == NpcKind.NoticeBoard)   // v0.21.0 (K10)
@@ -1903,6 +1923,7 @@ namespace M2
             // v0.20.0: tlačítka vedle sebe (dřív se „Obchod“ a „Úkoly“ u obchodníků překrývaly)
             float bx = x;
             if (n.shopItems != null) { if (GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Obchod"), UIStyle.button)) { shopNpc = n; dialogNpc = null; showInv = true; return; } bx += 116; }
+            if (n.kind == NpcKind.Blacksmith && GUI.Button(new Rect(x, by - 34, 166, 28), Loc.T("Legendární zbraň"), UIStyle.button)) { legendOpen = true; return; }
             if (n.kind == NpcKind.Blacksmith) { if (GUI.Button(new Rect(bx, by, 130, 28), Loc.T("Vylepšit předmět"), UIStyle.button)) { OpenSmith(n); return; } bx += 136; }
             bool questNpc = n.kind == NpcKind.Guard || Quests.MarkFor(n, player.ch) != Quests.Mark.None;
             if (questNpc) { if (GUI.Button(new Rect(bx, by, 110, 28), Loc.T("Úkoly"), UIStyle.button)) { questSel = null; showQuest = true; return; } bx += 116; }
@@ -1970,15 +1991,28 @@ namespace M2
             int d = n.gateDungeon;
             string txt = DungeonGate.Description(d);
             if (d == Mine.MapIndex && Mine.State == Mine.RunState.Running) txt += Loc.T("\n\nV dolech právě probíhá výprava – můžeš se k ní připojit.");
-            GUI.Label(new Rect(x, y, w, by - y - 34), txt, UIStyle.label);
-            UIStyle.Shadow(new Rect(x, by - 30, w, 22), "<b>" + DungeonGate.Question(d) + "</b>", UIStyle.label, UIStyle.goldC);
+            GUI.Label(new Rect(x, y, w, by - y - 100), txt, UIStyle.label);
+            // v0.28.0 (H1): těžká verze
+            bool hardOk = HardMode.Unlocked(player, d, out string hardWhy);
+            if (HardMode.On(d)) hardWhy = null;
+            GUI.Label(new Rect(x, by - 98, w, 36), "<color=" + (hardOk ? "#ff9977" : "#999999") + ">" + (hardOk ? HardMode.Describe(d) : hardWhy ?? HardMode.Describe(d)) + "</color>", UIStyle.labelSmall);
+            bool gen = GUI.enabled; GUI.enabled = gen && hardOk;
+            bool goHard = GUI.Button(new Rect(x, by - 60, 220, 26), Loc.T("Vstoupit do těžké verze"), UIStyle.button);
+            GUI.enabled = gen;
+            if (goHard)
+            {
+                if (DungeonGate.TryEnter(player, d, out string whyH, true)) dialogNpc = null;
+                else player.ch.Msg(whyH, new Color(1f, 0.6f, 0.4f));
+                return;
+            }
+            UIStyle.Shadow(new Rect(x, by - 28, w, 22), "<b>" + DungeonGate.Question(d) + "</b>", UIStyle.label, UIStyle.goldC);
             if (GUI.Button(new Rect(x, by, 150, 28), Loc.T("Ano, vstoupit"), UIStyle.button))
             {
                 if (DungeonGate.TryEnter(player, d, out string why)) dialogNpc = null;
                 else player.ch.Msg(why, new Color(1f, 0.6f, 0.4f));
                 return;
             }
-            if (GUI.Button(new Rect(x + 156, by, 130, 28), Loc.T("Mince (") + player.ch.inv.Count(CoinShop.CoinId) + ")", UIStyle.button)) { coinShopOpen = true; return; }   // v0.27.0 (E5)
+            if (GUI.Button(new Rect(x + 156, by, 100, 28), Loc.T("Mince (") + player.ch.inv.Count(CoinShop.CoinId) + ")", UIStyle.button)) { coinShopOpen = true; return; }   // v0.27.0 (E5)
             if (GUI.Button(new Rect(dialogRect.xMax - 124, by, 110, 28), Loc.T("Ne, sbohem"), UIStyle.button)) dialogNpc = null;
         }
 
@@ -2195,7 +2229,7 @@ namespace M2
 
         void DrawHelp()
         {
-            var r = new Rect(W / 2 - 250, 50, 500, 510);
+            var r = new Rect(W / 2 - 250, 50, 500, 528);
             Window(ref r, 7, Loc.T("Ovládání"), ref showHelp);
             string t =
                 string.Format(Loc.T("<b>Pohyb:</b> {0} (podle kamery) nebo klik / držení levého tlačítka myši\n"), K(Act.MoveUp) + "/" + K(Act.MoveLeft) + "/" + K(Act.MoveDown) + "/" + K(Act.MoveRight)) +
@@ -2206,6 +2240,7 @@ namespace M2
                 string.Format(Loc.T("<b>Okna:</b> {0} = inventář, {1} = postava, {2} = dovednosti, {3} = úkoly, {4} = mapa, {5} = tato nápověda, {6} = panel výkonu, Esc = menu\n"), K(Act.Inventory), K(Act.Character), K(Act.Skills), K(Act.Quests), K(Act.Map), K(Act.Help), K(Act.PerfPanel)) +
                 string.Format(Loc.T("<b>{0}</b> (držet) = jména všech postav a monster v okolí\n"), K(Act.Names)) +
                 string.Format(Loc.T("<b>Kůň:</b> {0} nebo PTM na Stříbrnou medaili. <b>Parta a souboj:</b> PTM na hráče\n"), K(Act.Mount)) +
+                string.Format(Loc.T("<b>Fotky:</b> {0} = skrýt celé UI, {1} = uložit snímek do složky Snimky\n"), K(Act.Photo), K(Act.Screenshot)) +
                 Loc.T("<b>Klávesy</b> si můžeš změnit v Menu → Nastavení → Ovládání.\n") +
                 Loc.T("<b>Inventář:</b> LTM = vzít/položit předmět (nebo přetáhnout), PTM = použít / nasadit / prodat\n") +
                 Loc.T("<b>Chat:</b> Enter (příkazy /help, /pos, /save, /online)\n") +

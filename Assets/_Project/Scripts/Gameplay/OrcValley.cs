@@ -663,7 +663,13 @@ namespace M2
             stand += 0.25f;
             if (stand < 0.5f) return;
             stand = -3f;
-            if (Temple.CanEnter(w.local, out string why)) Temple.Enter(w.local);
+            if (Temple.CanEnter(w.local, out string why))
+            {
+                // v0.28.0 (H1): kdo má odemčenou těžkou verzi, vybere si obtížnost
+                var me = w.local;
+                if (HardMode.Unlocked(me, Temple.MapIndex, out _) && GameUI.I != null) GameUI.I.AskTemple(transform.position);
+                else HardMode.Request(me, Temple.MapIndex, false, () => Temple.Enter(me));
+            }
             else w.local.ch.Msg(why, new Color(1f, 0.55f, 0.4f));
         }
     }

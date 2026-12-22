@@ -105,6 +105,7 @@ namespace M2
                 UIStyle.Shadow(new Rect(10, y, 420, 16), line, UIStyle.chatLabel, done ? QYellow : new Color(0.75f, 0.9f, 1f));
                 y += 17;
             }
+            LegendTracker(d, ref y);   // v0.28.0 (H3)
             if (d.horseQuest == 1 && Quests.Tracked(d, Quests.HorseKey))
             {
                 bool done = d.horseQuestProgress >= LocalPlayer.HorseQuestCount;
@@ -315,6 +316,7 @@ namespace M2
                 if (d.rideQuest == 1) QuestCtl(d, LocalPlayer.RideKey, x + w - 62, y);
                 GUI.Label(new Rect(x, y, cw, 36), ride, UIStyle.label); y += 30;
             }
+            if (d.level >= 35) LegendLog(d, x, w, cw, ref y);
             int sideDone = 0, sideOpen = 0;
             foreach (var sq in Quests.Sides)
             {

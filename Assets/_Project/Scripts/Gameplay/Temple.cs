@@ -188,7 +188,7 @@ namespace M2
         }
 
         /// <summary>Fáze pasti 0..period (posunutá o phase).</summary>
-        public static float TrapT(float period, float phase) => Mathf.Repeat(Clock + phase, period);
+        public static float TrapT(float period, float phase) => Mathf.Repeat(Clock + phase, HardMode.On(MapIndex) ? period * 0.75f : period);   // v0.28.0 (H1): v těžké verzi běží pasti rychleji
 
         // ------------------------------------------------------------------ hodiny a stav (host je autorita)
         static float clockOffset;
@@ -493,6 +493,7 @@ namespace M2
                 return;
             }
             float hp = m.HP01;
+            bool hard = m.HardNow;   // v0.28.0 (H1)
             int phase = hp > 0.66f ? 1 : hp > 0.33f ? 2 : 3;
             if (phase != bossPhase)
             {
@@ -519,10 +520,11 @@ namespace M2
                     var c = m.transform.position;
                     float r0 = Random.value < 0.5f ? 3f : 8f;
                     SpawnHazard(HazardKind.Fire, c, r0, r0 + 4.5f, 1.3f, 3f, 0.08f);
+                    if (hard) SpawnHazard(HazardKind.Fire, c, r0 + 8f, r0 + 12f, 1.3f, 3f, 0.08f);   // bezpečný je jen pruh mezi kruhy
                 }
                 if (phase == 2 && summonT <= 0f) { summonT = 16f; Summon(m, 2); }
             }
-            if (phase == 3 && crackT <= 0f && cracks < 7)
+            if (phase >= (hard ? 2 : 3) && crackT <= 0f && cracks < (hard ? 11 : 7))
             {
                 // ničí arénu: kusy podlahy se propadnou a zůstane žhavá láva až do konce boje
                 crackT = 8f;
@@ -545,12 +547,28 @@ namespace M2
             if (w != null && w.local != null && FloorAt(w.local.Pos) == 3) w.local.ch.Msg(text, new Color(1f, 0.4f, 0.35f));
         }
 
+        /// <summary>v0.28.0: hláška všem hráčům na mapě (volá hostitel).</summary>
+        public static void Shout(int map, string text)
+        {
+            ShowOn(map, text);
+            Net.I?.HostSendHazard(new HazardMsg { k = -3, x = map, t = text });
+        }
+
+        static void ShowOn(int map, string text)
+        {
+            var w = World.I;
+            if (w != null && w.local != null && WorldMap.At(w.local.Pos)?.index == map) w.local.ch.Msg(text, new Color(1f, 0.5f, 0.4f));
+        }
+
         /// <summary>Klient: zóna nebo hláška bosse od hostu.</summary>
         public static void ReceiveHazard(HazardMsg m)
         {
             if (m.k == -2) { ClearHazards(true); return; }
+            if (m.k == -3) { ShowOn(Mathf.RoundToInt(m.x), m.t); return; }
             if (m.k < 0) { ShowShout(m.t); return; }
-            AddHazard((HazardKind)m.k, new Vector3(m.x, 0, m.z), m.r0, m.r1, m.s, m.w, m.d, m.p);
+            // hodiny hostitele zná klient jen z chrámu; mimo něj začíná zóna ve chvíli, kdy zpráva dorazí
+            float start = Mathf.Abs(m.s - Clock) < 2f ? m.s : Clock;
+            AddHazard((HazardKind)m.k, new Vector3(m.x, 0, m.z), m.r0, m.r1, start, m.w, m.d, m.p);
         }
 
         static void Summon(Monster m, int count)
@@ -570,7 +588,9 @@ namespace M2
         }
 
         // ------------------------------------------------------------------ nebezpečné zóny (útoky bosse)
-        public enum HazardKind { Slam = 0, Fire = 1, Lava = 2 }
+        public enum HazardKind { Slam = 0, Fire = 1, Lava = 2, Soul = 3, Rock = 4 }
+        /// <summary>Jednorázový úder na konci varování (ostatní zóny zraňují, dokud trvají).</summary>
+        static bool Blow(HazardKind k) => k == HazardKind.Slam || k == HazardKind.Soul || k == HazardKind.Rock;
 
         public class Hazard
         {
@@ -580,11 +600,12 @@ namespace M2
             public bool hit;
             public float tickT;
             public GameObject vis;
-            public Transform fill;
+            public Transform fill, rock;
         }
 
         static readonly List<Hazard> hazards = new List<Hazard>();
         public static int HazardCount => hazards.Count;
+        public static int CountHazards(HazardKind k) { int n = 0; foreach (var h in hazards) if (h.kind == k) n++; return n; }
 
         /// <summary>Host vytvoří zónu a pošle ji klientům. warn = značka na zemi, pak dur sekund účinku (Slam: jednorázový úder).</summary>
         public static void SpawnHazard(HazardKind kind, Vector3 pos, float r0, float r1, float warn, float dur, float pct)
@@ -600,11 +621,16 @@ namespace M2
             SoundCues.Add(kind == HazardKind.Slam ? SoundCues.Kind.Boss : SoundCues.Kind.Trap, h.pos);   // v0.25.1 (D4)
             h.vis = new GameObject("Hazard" + kind);
             h.vis.transform.position = h.pos + Vector3.up * 0.06f;
-            Color edge = kind == HazardKind.Slam ? new Color(1f, 0.25f, 0.15f, 0.55f) : new Color(1f, 0.45f, 0.1f, 0.5f);
+            Color edge = kind == HazardKind.Soul ? new Color(0.7f, 0.35f, 1f, 0.6f) : Blow(kind) ? new Color(1f, 0.25f, 0.15f, 0.55f) : new Color(1f, 0.45f, 0.1f, 0.5f);
             Res.MeshObj("edge", Annulus(Mathf.Max(0f, r1 - 0.25f), r1), h.vis.transform, Vector3.zero, Vector3.one, Res.Transparent(edge));
             if (r0 > 0f) Res.MeshObj("edgeIn", Annulus(r0, r0 + 0.25f), h.vis.transform, Vector3.zero, Vector3.one, Res.Transparent(edge));
-            h.fill = Res.MeshObj("fill", Annulus(r0, r1), h.vis.transform, Vector3.up * 0.01f, Vector3.one, Res.Transparent(new Color(1f, 0.2f, 0.1f, 0.28f))).transform;
+            h.fill = Res.MeshObj("fill", Annulus(r0, r1), h.vis.transform, Vector3.up * 0.01f, Vector3.one, Res.Transparent(kind == HazardKind.Soul ? new Color(0.6f, 0.2f, 1f, 0.28f) : new Color(1f, 0.2f, 0.1f, 0.28f))).transform;
             h.fill.localScale = new Vector3(0.05f, 1f, 0.05f);
+            if (kind == HazardKind.Rock)   // v0.28.0: balvan, který je při dopadu vidět
+            {
+                h.rock = Res.Prim(PrimitiveType.Cube, h.vis.transform, Vector3.up * 9f, new Vector3(1.5f, 1.3f, 1.6f), new Color(0.3f, 0.26f, 0.24f)).transform;
+                h.rock.localRotation = Quaternion.Euler(pos.x * 40f, pos.z * 55f, 20f);
+            }
             hazards.Add(h);
         }
 
@@ -651,20 +677,23 @@ namespace M2
                 bool active = t >= h.warn && t <= h.warn + h.dur;
                 float k = t < h.warn ? Mathf.Clamp01(t / h.warn) : 1f;
                 h.fill.localScale = h.r0 > 0f ? Vector3.one : new Vector3(Mathf.Max(0.05f, k), 1f, Mathf.Max(0.05f, k));
-                if (active && h.kind != HazardKind.Slam && Random.value < dt * 6f)
+                if (h.rock != null) h.rock.localPosition = Vector3.up * Mathf.Lerp(9f, 0.4f, Mathf.Clamp01((t - h.warn + 0.4f) / 0.4f));
+                if (active && !Blow(h.kind) && Random.value < dt * 6f)
                 {
                     var a = Random.insideUnitCircle.normalized * Random.Range(Mathf.Max(0.3f, h.r0), h.r1);
                     FX.Burst(h.pos + new Vector3(a.x, 0.3f, a.y), h.kind == HazardKind.Lava ? new Color(1f, 0.35f, 0.08f) : new Color(1f, 0.55f, 0.15f), 3, 2.5f);
                 }
-                if (t >= h.warn && h.kind == HazardKind.Slam && !h.hit)
+                if (t >= h.warn && Blow(h.kind) && !h.hit)
                 {
                     h.hit = true;
-                    FX.Ring(h.pos, h.r1, new Color(1f, 0.5f, 0.2f));
-                    FX.Burst(h.pos + Vector3.up * 0.4f, new Color(0.6f, 0.5f, 0.45f), 18, 6f);
-                    if (lp != null && (lp.transform.position - h.pos).sqrMagnitude < 30f * 30f) CameraRig.Shake(0.2f);
-                    if (lp != null && Inside(h, lp.transform.position)) lp.TakeTrapDamage(h.pct, Loc.T("Úder Kharzula"));
+                    bool soul = h.kind == HazardKind.Soul, close = lp != null && (lp.transform.position - h.pos).sqrMagnitude < 30f * 30f;
+                    FX.Ring(h.pos, h.r1, soul ? new Color(0.7f, 0.35f, 1f) : new Color(1f, 0.5f, 0.2f));
+                    FX.Burst(h.pos + Vector3.up * 0.4f, soul ? new Color(0.7f, 0.4f, 1f) : new Color(0.6f, 0.5f, 0.45f), 18, 6f);
+                    if (h.kind == HazardKind.Rock && close) Sfx.Play(SfxId.MetinBreak, 0.35f, h.pos);
+                    if (close) CameraRig.Shake(h.kind == HazardKind.Slam ? 0.2f : 0.1f);
+                    if (lp != null && Inside(h, lp.transform.position)) lp.TakeTrapDamage(h.pct, soul ? Loc.T("Výbuch duše") : h.kind == HazardKind.Rock ? Loc.T("Padající kámen") : Loc.T("Úder Kharzula"));
                 }
-                if (active && h.kind != HazardKind.Slam && lp != null && Inside(h, lp.transform.position))
+                if (active && !Blow(h.kind) && lp != null && Inside(h, lp.transform.position))
                 {
                     h.tickT -= dt;
                     if (h.tickT <= 0f) { h.tickT = 0.5f; lp.TakeTrapDamage(h.pct, h.kind == HazardKind.Lava ? Loc.T("Láva") : Loc.T("Oheň")); }
@@ -786,7 +815,6 @@ namespace M2
             }
             var lp = w.local;
             bool here = lp != null && WorldMap.At(lp.transform.position).index == Temple.MapIndex;
-            Temple.UpdateHazards(here && !lp.IsDead ? lp : null, dt);
             if (Temple.door != null) Temple.door.SetOpen(Temple.DoorOpen);
             for (int i = 0; i < 2; i++) if (Temple.levers[i] != null) Temple.levers[i].SetOn(Temple.LeverOn(i));
             if (!here) { HideTraps(); return; }

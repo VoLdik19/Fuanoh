@@ -44,6 +44,7 @@ namespace M2
             else if (pick.Length > 0 && pick != Quests.HorseKey)
                 foreach (var aq in Quests.Active(d)) if (Quests.Key(aq) == pick) { QuestTarget(ref t, ref tmap, aq, pp, here); break; }
             if (!t.valid && pick == Quests.HorseKey && d.horseQuest == 1) HorseTarget(ref t, ref tmap, pp, here);
+            if (!t.valid && pick == Legend.Key && d.legendActive && Legend.KillsDone(d)) NpcTarget(ref t, ref tmap, NpcKind.Blacksmith, 0);   // v0.28.0 (H3)
             if (!t.valid && pick == LocalPlayer.RideKey && d.rideQuest == 1) RideTarget(ref t, ref tmap, pp, here);
             if (!t.valid && q != null && Quests.Tracked(d, "main") && (!d.questAccepted ? d.level >= q.minLevel : true)) QuestTarget(ref t, ref tmap, q, pp, here);
             // v0.20.0: když příběh nemá kam vést (čeká na level), vede přijatý vedlejší nebo denní úkol

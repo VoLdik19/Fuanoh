@@ -18,7 +18,7 @@ namespace M2
             if (st == Mine.RunState.Running)
             {
                 int tier = Mine.TierFor(t);
-                head = Loc.T("Doly Černé rudy  ") + Mine.Clock(t) + " / " + Mine.Clock(Mine.TimeLimit);
+                head = Loc.T("Doly Černé rudy  ") + Mine.Clock(t) + " / " + Mine.Clock(Mine.Limit);
                 hc = Mine.Remaining < 60f && Mathf.Repeat(Time.time, 1f) < 0.5f ? new Color(1f, 0.4f, 0.3f) : Mine.TierColor(tier);
             }
             else if (st == Mine.RunState.Done) { head = Loc.T("Hotovo za ") + Mine.Clock(Mine.FinishTime) + " – " + Mine.TierName(Mine.Tier) + Loc.T(" truhla"); hc = Mine.TierColor(Mine.Tier); }
@@ -29,11 +29,11 @@ namespace M2
             float cw = r.width / 3f;
             for (int i = 0; i < 3; i++)
             {
-                bool past = st == Mine.RunState.Running ? t > Mine.TierTimes[i] : (st == Mine.RunState.Done ? i < Mine.Tier : true);
+                bool past = st == Mine.RunState.Running ? t > Mine.Tiers[i] : (st == Mine.RunState.Done ? i < Mine.Tier : true);
                 bool cur = st == Mine.RunState.Running ? Mine.TierFor(t) == i : st == Mine.RunState.Done && Mine.Tier == i;
                 Color c = past ? new Color(0.5f, 0.5f, 0.5f) : Mine.TierColor(i);
                 if (!cur) c.a = 0.75f;
-                string txt = Mine.TierName(i) + " " + Mine.Clock(Mine.TierTimes[i]);
+                string txt = Mine.TierName(i) + " " + Mine.Clock(Mine.Tiers[i]);
                 UIStyle.Shadow(new Rect(r.x + i * cw, r.y + 27, cw, 18), cur ? "<b>" + txt + "</b>" : txt, UIStyle.labelCenter, c);
             }
         }

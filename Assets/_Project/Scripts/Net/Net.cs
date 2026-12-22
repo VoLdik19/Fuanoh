@@ -48,7 +48,7 @@ namespace M2
     public class Net : MonoBehaviour
     {
         public static Net I;
-        public const int Version = 10;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
+        public const int Version = 11;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
         public const int DefaultPort = 7777;
         public const string DefaultRelay = "ws://127.0.0.1:8765";
         public const float ResumeSeconds = 60f;    // jak dlouho hostitel drží postavu odpojeného hráče a klient zkouší návrat
@@ -621,7 +621,7 @@ namespace M2
 
         void OnGUI()
         {
-            if (role == NetRole.None || GameUI.I == null || GameUI.I.player == null) return;
+            if (role == NetRole.None || GameUI.I == null || GameUI.I.player == null || PhotoMode.Active) return;
             if (role == NetRole.Host && !string.IsNullOrEmpty(roomCode))
             {
                 var r = new Rect(Screen.width / 2 - 130, 4, 260, 24);
@@ -893,6 +893,9 @@ namespace M2
                         Temple.HostPullLever(m.id, c.playerId);
                         break;
                     }
+                case "hard":   // v0.28.0 (H1): žádost o vstup do dungeonu v dané obtížnosti
+                    if (c.playerId != 0) Send(c, "hard", HardMode.HostHandle(JsonUtility.FromJson<HardMsg>(json)));
+                    break;
                 case "fx":
                     {
                         if (c.playerId == 0) break;
@@ -1254,6 +1257,9 @@ namespace M2
                 case "mine":
                     Mine.ApplyState(JsonUtility.FromJson<MineStateMsg>(json));
                     break;
+                case "hard":
+                    HardMode.Receive(JsonUtility.FromJson<HardMsg>(json));
+                    break;
                 case "awake":
                     { var a = JsonUtility.FromJson<AwakenMsg>(json); Monster.AwakenFx(new Vector3(a.x, a.y, a.z)); }
                     break;
@@ -1309,6 +1315,8 @@ namespace M2
 
         // ---------- Zapečetěný chrám ----------
         public void HostSendTemple(TempleStateMsg m) { if (role == NetRole.Host) Broadcast("tstate", m); }
+        public void HostSendHard(HardMsg m) { if (role == NetRole.Host) Broadcast("hard", m); }
+        public void ClientSendHard(HardMsg m) { if (role == NetRole.Client) Send(server, "hard", m); }
         public void HostSendMine(MineStateMsg m) { if (role == NetRole.Host) Broadcast("mine", m); }
         public void HostSendAwaken(Vector3 p) { if (role == NetRole.Host) Broadcast("awake", new AwakenMsg { x = p.x, y = p.y, z = p.z }); }
         public void HostSendDungeonReset(int map) { if (role == NetRole.Host) Broadcast("dreset", new DungeonResetMsg { map = map }); }

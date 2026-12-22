@@ -641,7 +641,7 @@ namespace M2
                 return RefineResult.Success;
             }
             data.stRefineFail++;
-            if (hasBless)
+            if (hasBless || Legend.Bound(item))   // v0.28.0 (H3): legendární zbraň se nikdy nerozpadne
             {
                 if (item.plus > 0) item.plus--;
                 Changed();

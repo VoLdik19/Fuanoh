@@ -80,22 +80,27 @@ namespace M2
         public static string Question(int dungeon) => Loc.T("Chceš vstoupit?");
 
         /// <summary>Strážce přenese hráče dovnitř (vrací false a důvod, když to nejde).</summary>
-        public static bool TryEnter(LocalPlayer p, int dungeon, out string why)
+        public static bool TryEnter(LocalPlayer p, int dungeon, out string why, bool hard = false)
         {
             why = null;
             if (dungeon == Mine.MapIndex)
             {
                 if (!Mine.CanEnter(p, out why)) return false;
-                Mine.Enter(p);
+                HardMode.Request(p, dungeon, hard, () => Mine.Enter(p));   // v0.28.0 (H1)
                 return true;
             }
             if (p.ch.data.level < Dungeon.MinLevel) { why = Loc.T("Do Podzemí Nevreth tě pustím až od levelu 20."); return false; }
             if (!p.ch.data.nevrethUnlocked) { why = Loc.T("Nevreth je zapečetěný. Nejdřív zjisti, co leží pod Reekou (úkol „Co je pod námi“)."); return false; }
+            HardMode.Request(p, dungeon, hard, () => EnterNevreth(p));
+            return true;
+        }
+
+        static void EnterNevreth(LocalPlayer p)
+        {
             p.TeleportTo(Dungeon.W(Dungeon.EntranceLocal.x + Random.Range(-2f, 2f), Dungeon.EntranceLocal.z + Random.Range(-1f, 1f)), 0f);
             p.ch.Msg(Loc.T("Sestoupil jsi do Podzemí Nevreth. Na konci chodeb čeká Morvak, pán Nevrethu."), new Color(0.75f, 0.6f, 1f));
             Sfx.Play(SfxId.Teleport);
             Net.I?.SendPlayerState(p, true);
-            return true;
         }
 
         // ------------------------------------------------------------------ stavba

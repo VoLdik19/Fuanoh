@@ -105,6 +105,12 @@ namespace M2
                 HostGuard.Relaxed = true;
                 StartCoroutine(MpTest(role, dir));
             }
+            else if (System.Array.IndexOf(args, "-mploottest") >= 0)   // v0.28.0
+            {
+                int mi = System.Array.IndexOf(args, "-mploottest");
+                HostGuard.Relaxed = true;
+                StartCoroutine(MpLootTest(args[mi + 1], args[mi + 2]));
+            }
             else if (System.Array.IndexOf(args, "-mptempletest") >= 0)
             {
                 int mi = System.Array.IndexOf(args, "-mptempletest");
@@ -291,6 +297,7 @@ namespace M2
         void OnApplicationQuit()
         {
             if (player != null) player.Save();
+            SaveSystem.Flush();   // v0.28.0 (O1): zápis běží ve vlákně, před koncem hry ho dokončit
         }
 
         // ---------- Dedikovaný server ----------
@@ -913,7 +920,7 @@ namespace M2
                     foreach (var e in SaveSystem.Storage.items) if (e.item.id == "dragon_sword") back = e;
                     bool backOk = back != null && store.TransferAuto(pinv, back);
                     // sklad je sdílený: nová instance ho načte ze souboru
-                    var reread = JsonUtility.FromJson<StorageData>(System.IO.File.ReadAllText(Path.Combine(SaveSystem.Dir, "storage.json")));
+                    var reread = SaveSystem.ReadStorage();
                     log.AppendLine("Storage: keeper=" + keeper.npcName + " model=" + keeper.rig.modelPath + " moved=" + moved + " inStorage=" + SaveSystem.Storage.items.Count +
                                    " onDisk=" + reread.items.Count + " pages=" + store.pages + " backToInv=" + backOk);
                     gameUI.TestStorage(null, 0);

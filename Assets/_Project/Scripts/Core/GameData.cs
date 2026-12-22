@@ -206,7 +206,7 @@ namespace M2
             if (d == null || d.type != ItemType.Weapon || d.AllowsJob(job)) return itemId;
             ItemDef best = null;
             foreach (var it in Items.Values)
-                if (it.type == ItemType.Weapon && it.AllowsJob(job) && it.level <= d.level && (best == null || it.level > best.level)) best = it;
+                if (it.type == ItemType.Weapon && !Legend.Is(it.id) && it.AllowsJob(job) && it.level <= d.level && (best == null || it.level > best.level)) best = it;
             return best != null ? best.id : itemId;
         }
 
@@ -449,6 +449,28 @@ namespace M2
             Bow("dragon_bow", Loc.T("Hvězdný luk"), 45, 94, 118, 260000, new Color(1f, 0.55f, 0.35f));
             Bow("obsidian_bow", Loc.T("Obsidiánový luk"), 52, 106, 133, 420000, new Color(0.28f, 0.24f, 0.3f));
             Bow("seal_bow", Loc.T("Luk pečeti"), 63, 124, 156, 750000, new Color(0.85f, 0.82f, 0.9f));
+
+            // v0.28.0 (H3): legendární zbraně od kováře – 3 stupně, cena 0 = nejsou v žádném obchodě (Legend.cs)
+            Weapon("legend_sword_1", Loc.T("Meč úsvitu"), 40, 94, 117, 0, new Color(1f, 0.88f, 0.6f));
+            Weapon("legend_sword_2", Loc.T("Planoucí meč úsvitu"), 52, 112, 140, 0, new Color(1f, 0.88f, 0.6f));
+            Weapon("legend_sword_3", Loc.T("Věčný úsvit"), 63, 131, 164, 0, new Color(1f, 0.88f, 0.6f));
+            for (int i = 1; i <= 3; i++) { Items["legend_sword_" + i].jobs = Mask(JobWarrior); Items["legend_sword_" + i].desc = Loc.T("Občas udeří paprskem úsvitu.") + "\n" + Loc.T("Vázaná k postavě. Vylepšení ji nezničí."); }
+            Weapon("legend_blade_1", Loc.T("Popelavá přísaha"), 40, 94, 117, 0, new Color(0.55f, 0.4f, 0.75f));
+            Weapon("legend_blade_2", Loc.T("Žhnoucí přísaha"), 52, 112, 140, 0, new Color(0.55f, 0.4f, 0.75f));
+            Weapon("legend_blade_3", Loc.T("Přísaha popela a krve"), 63, 131, 164, 0, new Color(0.55f, 0.4f, 0.75f));
+            for (int i = 1; i <= 3; i++) { Items["legend_blade_" + i].jobs = Mask(JobSura); Items["legend_blade_" + i].desc = Loc.T("Občas vzplane fialovým žárem.") + "\n" + Loc.T("Vázaná k postavě. Vylepšení ji nezničí."); }
+            Dagger("legend_dagger_1", Loc.T("Půlnoční osten"), 40, 85, 107, 0, new Color(0.6f, 0.85f, 0.85f));
+            Dagger("legend_dagger_2", Loc.T("Osten měsíční tmy"), 52, 109, 136, 0, new Color(0.6f, 0.85f, 0.85f));
+            Dagger("legend_dagger_3", Loc.T("Osten věčné noci"), 63, 128, 160, 0, new Color(0.6f, 0.85f, 0.85f));
+            for (int i = 1; i <= 3; i++) { Items["legend_dagger_" + i].jobs = Mask(JobNinja); Items["legend_dagger_" + i].desc = Loc.T("Občas zasáhne křížovým řezem.") + "\n" + Loc.T("Vázaná k postavě. Vylepšení ji nezničí."); }
+            Bow("legend_bow_1", Loc.T("Šeptající luk"), 40, 86, 108, 0, new Color(0.35f, 0.75f, 0.55f));
+            Bow("legend_bow_2", Loc.T("Luk starého lesa"), 52, 110, 138, 0, new Color(0.35f, 0.75f, 0.55f));
+            Bow("legend_bow_3", Loc.T("Hlas starého lesa"), 63, 129, 162, 0, new Color(0.35f, 0.75f, 0.55f));
+            for (int i = 1; i <= 3; i++) { Items["legend_bow_" + i].jobs = Mask(JobNinja); Items["legend_bow_" + i].desc = Loc.T("Občas vystřelí světelný šíp.") + "\n" + Loc.T("Vázaná k postavě. Vylepšení ji nezničí."); }
+            ShamanWeapon("legend_fan_1", Loc.T("Vějíř bouře"), 40, 86, 108, 0, new Color(0.35f, 0.5f, 0.95f), false);
+            ShamanWeapon("legend_fan_2", Loc.T("Vějíř hromového nebe"), 52, 110, 138, 0, new Color(0.35f, 0.5f, 0.95f), false);
+            ShamanWeapon("legend_fan_3", Loc.T("Oko bouře"), 63, 129, 162, 0, new Color(0.35f, 0.5f, 0.95f), false);
+            for (int i = 1; i <= 3; i++) { Items["legend_fan_" + i].jobs = Mask(JobShaman); Items["legend_fan_" + i].desc = Loc.T("Občas přivolá blesk.") + "\n" + Loc.T("Vázaná k postavě. Vylepšení ji nezničí."); }
 
             Color leather = new Color(0.55f, 0.38f, 0.22f);
             Armor("monk_plate", Loc.T("Poutnická zbroj"), ItemType.Armor, 1, 8, 500, new Color(0.45f, 0.35f, 0.3f), IconShape.Armor, 2);
@@ -743,7 +765,7 @@ namespace M2
                 // vybavení odpovídající levelu monstra
                 foreach (var it in Items.Values)
                 {
-                    if (!it.IsEquip) continue;
+                    if (!it.IsEquip || Legend.Is(it.id)) continue;
                     int diff = m.level - it.level;
                     if (diff < -2 || diff > 12) continue;
                     float ch = m.isMetin || m.isBoss ? 0.35f : m.elite ? 0.12f : 0.018f;

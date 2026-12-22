@@ -52,7 +52,14 @@ namespace M2
             if (s == Screen2.Login) { Music.I?.Play("fuanoh_title"); OnPreview?.Invoke(-1); }
         }
 
-        void Reload() { for (int i = 0; i < slots.Length; i++) slots[i] = SaveSystem.Load(i); }
+        readonly PlayerData[] deleted = new PlayerData[SaveSystem.Slots];   // v0.28.0: smazaná postava, kterou jde do prázdného slotu vrátit
+        void Reload()
+        {
+            for (int i = 0; i < slots.Length; i++) { slots[i] = SaveSystem.Load(i); deleted[i] = slots[i] == null ? SaveSystem.Deleted(i) : null; }
+            // v0.28.0: save, který někdo přepsal nebo se poškodil
+            foreach (int i in SaveSystem.Recovered) if (slots[i] != null) error = string.Format(Loc.T("Soubor postavy {0} byl poškozený nebo upravený. Načetla se poslední záloha."), slots[i].name);
+            foreach (int i in SaveSystem.Broken) error = string.Format(Loc.T("Soubor ve slotu {0} je poškozený nebo upravený a nejde načíst."), i + 1);
+        }
         int FirstUsed() { for (int i = 0; i < slots.Length; i++) if (slots[i] != null) return i; return -1; }
         public PlayerData Slot(int i) => i >= 0 && i < slots.Length ? slots[i] : null;
 
@@ -287,6 +294,14 @@ namespace M2
             {
                 GUI.Label(new Rect(x, y, w, 22), Loc.T("Prázdný slot"), UIStyle.title); y += 40;
                 if (GUI.Button(new Rect(x, y, w, 36), Loc.T("Vytvořit postavu"), UIStyle.button)) { newName = ""; focusName = true; GUIUtility.keyboardControl = 0; screen = Screen2.Create; OnPreviewNew?.Invoke(newJob, newGender); }
+                var del = deleted[selected];
+                if (del != null)
+                {
+                    y += 60;
+                    GUI.Label(new Rect(x, y, w, 40), Loc.T("Naposledy smazaná: ") + "<b>" + del.name + "</b>, " + DB.JobName(del.job) + " Lv. " + del.level, UIStyle.label);
+                    if (GUI.Button(new Rect(x, y + 42, w, 28), Loc.T("Obnovit postavu"), UIStyle.button) && SaveSystem.RestoreDeleted(selected)) { Reload(); OnPreview?.Invoke(selected); }
+                    GUI.Label(new Rect(x, y + 76, w, 40), "<color=#aaa>" + Loc.T("Vytvořením nové postavy se možnost obnovení neztratí, slot ale musí být prázdný.") + "</color>", UIStyle.labelSmall);
+                }
             }
             else GUI.Label(new Rect(x, y + 40, w, 40), Loc.T("Vyber slot vlevo."), UIStyle.labelCenter);
             if (GUI.Button(new Rect(30, H - 60, 120, 30), Loc.T("Zpět"), UIStyle.button)) Show(Screen2.Login);
@@ -353,7 +368,7 @@ namespace M2
             if (GUI.Button(new Rect(x, y, w / 2 - 6, 32), Loc.T("Vytvořit"), UIStyle.button) || (enter && ok))
             {
                 var d = PlayerData.CreateNew(newName.Trim(), newJob, newGender);
-                SaveSystem.Save(selected, d);
+                SaveSystem.Create(selected, d);
                 Show(Screen2.CharSelect);
             }
             GUI.enabled = true;

@@ -61,7 +61,11 @@ namespace M2
         public int netAnim;           // 1 = útok (jednorázově), 2 = slam, 3 = varování před slamem (v0.18.0)
         /// <summary>Násobky rychlosti pohybu a prodlevy útoku (boss chrámu ve 3. fázi zrychlí).</summary>
         public float speedMul = 1f, cdMul = 1f;
-        public float HP01 => def.hp > 0 ? Mathf.Clamp01(hp / (float)def.hp) : 0f;
+        public float HP01 => def.hp > 0 ? Mathf.Clamp01(hp / (float)MaxHp) : 0f;
+        /// <summary>v0.28.0 (H1): monstrum stojí v dungeonu, kde právě běží těžká verze.</summary>
+        public bool HardNow => HardMode.OnAt(transform.position);
+        public int MaxHp => HardNow ? Mathf.RoundToInt(def.hp * HardMode.Hp(def)) : def.hp;
+        int Atk(float a) => Mathf.RoundToInt(HardNow ? a * HardMode.Dmg : a);
 
         public bool InCombat => Time.time - lastHitTime < 8f || state == MobState.Chase || state == MobState.Attack;
 
@@ -69,10 +73,10 @@ namespace M2
         {
             this.id = id;
             def = d;
-            hp = d.hp;
             group = g;
             spawnPos = pos;
             transform.position = pos;
+            hp = MaxHp;
             transform.rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
             netPos = pos;
             gameObject.name = d.name + "#" + id;
@@ -337,8 +341,8 @@ namespace M2
                 case MobState.Return:
                     moveTo = spawnPos; speed = def.moveSpeed * 1.4f;
                     speedMul = cdMul = 1f;
-                    hp = Mathf.Min(def.hp, hp + Mathf.CeilToInt(def.hp * dt * 0.3f));
-                    if (Dist(spawnPos) < 1f) { state = MobState.Idle; hp = def.hp; damageBy.Clear(); }
+                    hp = Mathf.Min(MaxHp, hp + Mathf.CeilToInt(MaxHp * dt * 0.3f));
+                    if (Dist(spawnPos) < 1f) { state = MobState.Idle; hp = MaxHp; damageBy.Clear(); }
                     break;
             }
             if (slamWarn >= 0f)
@@ -354,7 +358,7 @@ namespace M2
                 if (hitDelay < 0f && target != null && !target.IsDead && Dist(target.Pos) < def.attackRange + radius + 1.2f)
                 {
                     if (def.ranged) FX.Arrow(transform.position + Vector3.up * 1.3f * def.scale, target.Pos + Vector3.up * 1.1f);
-                    target.ReceiveMobAttack(this, Random.Range(def.atkMin, def.atkMax + 1));
+                    target.ReceiveMobAttack(this, Atk(Random.Range(def.atkMin, def.atkMax + 1)));
                 }
             }
             if (speed > 0f)
@@ -444,7 +448,7 @@ namespace M2
             foreach (var a in World.I.avatars)
             {
                 if (a == null || a.IsDead) continue;
-                if (Dist(a.Pos) < 6f) a.ReceiveMobAttack(this, Mathf.RoundToInt(def.atkMax * 1.4f));
+                if (Dist(a.Pos) < 6f) a.ReceiveMobAttack(this, Atk(def.atkMax * 1.4f));
             }
         }
 
@@ -471,6 +475,7 @@ namespace M2
             if (dead) return;
             if (def.id == Temple.BossId) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * Temple.BossDamageTakenMul()));   // odolnost podle počtu hráčů v chrámu
             if (def.id == Mine.BossId) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * Mine.BossDamageTakenMul()));       // v0.19.0: i Hrudar v dolech
+            if (def.isBoss) dmg = HardMode.BossDamage(this, dmg);   // v0.28.0 (H1)
             lastHitTime = Time.time;
             hp -= dmg;
             rig.Flash();
@@ -497,6 +502,7 @@ namespace M2
                 if (!summoned50 && HP01 < 0.5f) { summoned50 = true; Summon("alpha_blue_wolf", 3, attacker); }
                 if (!summoned25 && HP01 < 0.25f) { summoned25 = true; Summon("grey_wolf", 3, attacker); }
             }
+            if (def.isBoss && hp > 0) HardMode.BossHit(this, attacker);
             if (hp <= 0)
             {
                 hp = 0;

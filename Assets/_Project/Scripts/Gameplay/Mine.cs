@@ -17,6 +17,10 @@ namespace M2
         public const string BossId = "boss_mine";
         public const float TimeLimit = 15 * 60f;
         public static readonly float[] TierTimes = { 7 * 60f, 10 * 60f, TimeLimit };   // zlato, stříbro, bronz
+        /// <summary>v0.28.0 (H1): těžká verze má kratší limit i hranice truhel.</summary>
+        static readonly float[] HardTimes = { 6 * 60f, 8.5f * 60f, 12 * 60f };
+        public static float[] Tiers => HardMode.On(MapIndex) ? HardTimes : TierTimes;
+        public static float Limit => Tiers[2];
         public const float DoneSeconds = 150f;      // po pádu bosse: čas na truhlu a odchod
         public const float FailSeconds = 8f;        // po vypršení času: hláška a vyhození
         public const float CloseSeconds = 4f;       // úklid dolů (hráče to vyhodí ven)
@@ -26,7 +30,7 @@ namespace M2
         public static Vector3 W(float x, float z) => Origin + new Vector3(x, 0, z);
         public static Vector3 W(Vector3 l) => Origin + new Vector3(l.x, 0, l.z);
 
-        public static readonly Vector3 EntranceLocal = new Vector3(0, 0, -110f);
+        public static readonly Vector3 EntranceLocal = new Vector3(0, 0, -106f);   // v0.28.0: dál od portálu, ať za ním neskončí kamera
         public static readonly Vector3 ExitLocal = new Vector3(0, 0, -117f);
         public static readonly Vector3 BossLocal = new Vector3(-17f, 0, 16f);
         public static readonly Vector3 ChestLocal = new Vector3(-17f, 0, 33f);
@@ -96,9 +100,9 @@ namespace M2
         public static readonly List<MonsterGroup> groups = new List<MonsterGroup>();
 
         public static float Elapsed => State == RunState.Running ? Time.time - runStart : FinishTime;
-        public static float Remaining => Mathf.Max(0f, TimeLimit - Elapsed);
+        public static float Remaining => Mathf.Max(0f, Limit - Elapsed);
         public static float StateLeft => Mathf.Max(0f, stateUntil - Time.time);
-        public static int TierFor(float t) => t <= TierTimes[0] ? 0 : t <= TierTimes[1] ? 1 : 2;
+        public static int TierFor(float t) => t <= Tiers[0] ? 0 : t <= Tiers[1] ? 1 : 2;
         public static string TierName(int t) => t == 0 ? Loc.T("Zlatá") : t == 1 ? Loc.T("Stříbrná") : Loc.T("Bronzová");
         public static Color TierColor(int t) => t == 0 ? new Color(1f, 0.8f, 0.3f) : t == 1 ? new Color(0.82f, 0.86f, 0.92f) : new Color(0.85f, 0.55f, 0.32f);
 
@@ -137,9 +141,9 @@ namespace M2
                 case RunState.Running:
                     if (n == 0) { emptyT += 0.25f; if (emptyT > EmptyAbortSeconds) Close(w); }
                     else emptyT = 0f;
-                    if (Time.time - runStart > TimeLimit)
+                    if (Time.time - runStart > Limit)
                     {
-                        State = RunState.Failed; stateUntil = Time.time + FailSeconds; FinishTime = TimeLimit; TestFails++;
+                        State = RunState.Failed; stateUntil = Time.time + FailSeconds; FinishTime = Limit; TestFails++;
                         Despawn(w);
                         Broadcast(true);
                     }
@@ -149,7 +153,7 @@ namespace M2
                     if (Time.time > stateUntil) Close(w);
                     break;
                 case RunState.Closing:
-                    if (Time.time > stateUntil) { State = RunState.Idle; Broadcast(true); }
+                    if (Time.time > stateUntil) { State = RunState.Idle; HardMode.HostEmptied(MapIndex); Broadcast(true); }
                     break;
             }
             sendT -= 0.25f;
@@ -204,7 +208,7 @@ namespace M2
             var w = World.I;
             if (w == null || w.local == null || !In(w.local.transform.position)) return;
             var ch = w.local.ch;
-            if (State == RunState.Running && prev != RunState.Running) ch.Msg(Loc.T("Výprava začala! Doběhni k Hrudarovi do 15 minut. Čím rychleji, tím lepší truhla."), new Color(1f, 0.8f, 0.45f));
+            if (State == RunState.Running && prev != RunState.Running) ch.Msg(string.Format(Loc.T("Výprava začala! Doběhni k Hrudarovi do {0} minut. Čím rychleji, tím lepší truhla."), Mathf.RoundToInt(Limit / 60f)), new Color(1f, 0.8f, 0.45f));
             if (State == RunState.Failed) ch.Msg(Loc.T("Čas vypršel. Hrudar zavalil štoly – doly tě vyhodí ven."), new Color(1f, 0.45f, 0.35f));
         }
 
@@ -250,7 +254,7 @@ namespace M2
             FX.Ring(p.transform.position, 4f, new Color(0.8f, 0.55f, 1f));
             Sfx.Play(SfxId.Teleport);
             p.ch.Msg(join ? Loc.T("Připojil ses k probíhající výpravě v Dolech Černé rudy.")
-                          : Loc.T("Sestoupil jsi do Dolů Černé rudy. Hrudar čeká na konci štol – máš 15 minut."), new Color(0.85f, 0.7f, 1f));
+                          : string.Format(Loc.T("Sestoupil jsi do Dolů Černé rudy. Hrudar čeká na konci štol – máš {0} minut."), Mathf.RoundToInt(Limit / 60f)), new Color(0.85f, 0.7f, 1f));
             if (World.I != null && World.I.authority && State == RunState.Idle) HostTick(World.I);   // výprava začne hned (singleplayer, host)
             Net.I?.SendPlayerState(p, true);
         }
