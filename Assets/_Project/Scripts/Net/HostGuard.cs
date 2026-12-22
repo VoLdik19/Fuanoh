@@ -96,6 +96,8 @@ namespace M2
                 if (Flat(p - OrcValleyBuilder.TeleporterWorld(i)) < SafeRadius) return true;
             if (Flat(p - Dungeon.W(Dungeon.EntranceLocal.x, Dungeon.EntranceLocal.z)) < SafeRadius) return true;
             if (Flat(p - Temple.W(Temple.EntranceLocal)) < SafeRadius) return true;
+            foreach (var gd in DungeonGate.Dungeons) if (Flat(p - DungeonGate.Arrive(gd)) < SafeRadius) return true;
+            if (Flat(p - SoulTree.W(SoulTree.EntranceLocal.x, SoulTree.EntranceLocal.z)) < SafeRadius) return true;   // v0.29.0
             return false;
         }
 

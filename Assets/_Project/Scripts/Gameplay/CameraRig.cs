@@ -94,7 +94,7 @@ namespace M2
             Quaternion rot = Quaternion.Euler(pitch, yaw, 0);
             Vector3 pos = focus - rot * Vector3.forward * distance;
             // podzemí: kamera nesmí zajet do skály za stěnou chodby – přiblížit ji
-            if (Dungeon.In(target.position) && Dungeon.Walkable(target.position, 0.1f))
+            if (Dungeon.In(target.position) && !SoulTree.In(target.position) && Dungeon.Walkable(target.position, 0.1f))
                 for (float d = distance; d > 2.5f; d -= 0.5f)
                 {
                     pos = focus - rot * Vector3.forward * d;

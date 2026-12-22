@@ -9,11 +9,11 @@ namespace M2
     public class Ambience : MonoBehaviour
     {
         public static Ambience I;
-        static readonly string[] Names = { "wind", "birds", "village", "forge", "drip" };
-        static readonly float[] Gain = { 0.5f, 0.45f, 1f, 0.8f, 0.9f };   // vyrovnání hlasitosti smyček
-        public const int Wind = 0, Birds = 1, Village = 2, Forge = 3, Drip = 4;
+        static readonly string[] Names = { "wind", "birds", "village", "forge", "drip", "whisper" };
+        static readonly float[] Gain = { 0.5f, 0.45f, 1f, 0.8f, 0.9f, 0.7f };   // vyrovnání hlasitosti smyček
+        public const int Wind = 0, Birds = 1, Village = 2, Forge = 3, Drip = 4, Whisper = 5;
         AudioSource[] src;
-        readonly float[] target = new float[5];
+        readonly float[] target = new float[6];
         float checkT;
         public static float volume = 0.5f;
 
@@ -60,6 +60,8 @@ namespace M2
             var m = WorldMap.At(p);
             if (m == null) return;
             if (m.IsTemple) { target[Drip] = 0.55f; target[Wind] = 0.35f; return; }
+            if (m.IsSoulTree) { target[Whisper] = 0.9f; target[Wind] = 0.5f; return; }
+            if (m.IsForest) { bool camp = Forest.InCamp(p - m.origin); target[Whisper] = camp ? 0.35f : 0.9f; target[Birds] = camp ? 0.4f : 0.18f; target[Wind] = 0.3f; return; }
             if (m.IsDungeon) { target[Drip] = 1f; target[Wind] = 0.12f; return; }
             if (WorldMap.InVillage(p)) { target[Village] = 0.8f; target[Birds] = 0.35f; target[Wind] = 0.15f; }
             else { target[Birds] = 0.7f; target[Wind] = 0.5f; }

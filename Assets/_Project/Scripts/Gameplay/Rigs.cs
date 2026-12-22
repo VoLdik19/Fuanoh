@@ -1818,6 +1818,75 @@ namespace M2
         }
     }
 
+    /// <summary>v0.29.0 (L2): vznášející se bytosti – duch (Models/Animals/ghost: roucho s cípy) a bludička (svítící koule s jiskrami).</summary>
+    public class FloatRig : Rig
+    {
+        Transform body, head, armL, armR;
+        readonly Transform[] tails = new Transform[3];
+        readonly Transform[] sparks = new Transform[5];
+        float baseY, seed;
+        bool wisp;
+
+        public static FloatRig Build(Transform parent, Color c, float scale, bool wisp)
+        {
+            var root = new GameObject(wisp ? "Wisp" : "Ghost").transform;
+            root.SetParent(parent, false);
+            root.localScale = Vector3.one * scale;
+            var rig = root.gameObject.AddComponent<FloatRig>();
+            rig.wisp = wisp; rig.seed = Random.value * 20f;
+            var parts = wisp ? null : PartsFromModel(root, "Models/Animals/ghost", c, "Body", "Head", "ArmL", "ArmR", "Tail0", "Tail1", "Tail2");
+            if (parts != null)
+            {
+                rig.body = parts["Body"]; rig.head = parts["Head"]; rig.armL = parts["ArmL"]; rig.armR = parts["ArmR"];
+                foreach (var n in new[] { "Head", "ArmL", "ArmR", "Tail0", "Tail1", "Tail2" }) parts[n].SetParent(rig.body, true);
+                for (int i = 0; i < 3; i++) rig.tails[i] = parts["Tail" + i];
+            }
+            else
+            {
+                rig.body = Res.Pivot("body", root, new Vector3(0, 1.25f, 0));
+                rig.head = Res.Pivot("head", rig.body, Vector3.zero);
+                Res.Prim(PrimitiveType.Sphere, rig.head, Vector3.zero, Vector3.one * 0.34f, Res.Emissive(Color.Lerp(c, Color.white, 0.55f), 3f));
+                Res.Prim(PrimitiveType.Sphere, rig.head, Vector3.zero, Vector3.one * 0.7f, Res.Transparent(new Color(c.r, c.g, c.b, 0.3f)));
+                Res.Prim(PrimitiveType.Sphere, rig.head, Vector3.zero, Vector3.one * 1.15f, Res.Transparent(new Color(c.r, c.g, c.b, 0.12f)));
+                for (int i = 0; i < rig.sparks.Length; i++)
+                    rig.sparks[i] = Res.Prim(PrimitiveType.Sphere, rig.body, Vector3.zero, Vector3.one * (0.07f + (i % 3) * 0.025f), Res.Emissive(c, 2.6f)).transform;
+            }
+            rig.baseY = rig.body.localPosition.y;
+            rig.CollectRenderers();
+            return rig;
+        }
+
+        protected override void Animate(float dt)
+        {
+            float t = Time.time + seed;
+            if (dead)
+            {
+                // duch se stočí k zemi, bludička zhasne
+                float f = Mathf.Clamp01(deadT * 1.4f);
+                body.localPosition = new Vector3(0, Mathf.Lerp(baseY, baseY * 0.25f, f), 0);
+                if (wisp) body.localScale = Vector3.one * Mathf.Max(0.05f, 1f - f); else body.localRotation = Quaternion.Euler(-55f * f, 40f * f, 0);
+                return;
+            }
+            float atk = attackT >= 0f ? Mathf.Sin(Mathf.Clamp01(attackT) * Mathf.PI) : 0f;
+            body.localPosition = new Vector3(Mathf.Sin(t * 0.9f) * 0.06f, baseY + Mathf.Sin(t * 1.7f) * 0.12f + atk * 0.15f, wisp ? atk * 0.5f : atk * 0.25f);
+            if (wisp)
+            {
+                head.localScale = Vector3.one * (1f + Mathf.Sin(t * 5f) * 0.06f + atk * 0.5f);
+                for (int i = 0; i < sparks.Length; i++)
+                {
+                    float a = t * (1.6f + i * 0.35f) * (i % 2 == 0 ? 1f : -1f) + i * 1.3f, r = 0.45f + 0.12f * Mathf.Sin(t * 2f + i) + atk * 0.35f;
+                    sparks[i].localPosition = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a * 0.7f + i) * 0.35f, Mathf.Sin(a) * r);
+                }
+                return;
+            }
+            body.localRotation = Quaternion.Euler(6f + move01 * 20f - atk * 14f, Mathf.Sin(t * 0.8f) * 5f, Mathf.Sin(t * 1.1f) * 3f);
+            head.localRotation = Quaternion.Euler(Mathf.Sin(t * 0.9f) * 5f - move01 * 12f, Mathf.Sin(t * 0.6f) * 12f * (1f - move01), 0);
+            float arm = attackT >= 0f ? (attackT < 0.5f ? Mathf.Lerp(-20f, -150f, attackT * 2f) : Mathf.Lerp(-150f, 10f, Mathf.Clamp01((attackT - 0.5f) * 3f))) : -18f + Mathf.Sin(t * 1.4f) * 8f - move01 * 25f;
+            armL.localRotation = Quaternion.Euler(arm, 0, -8f); armR.localRotation = Quaternion.Euler(arm + Mathf.Sin(t) * 5f, 0, 8f);
+            for (int i = 0; i < 3; i++) tails[i].localRotation = Quaternion.Euler(move01 * 28f + Mathf.Sin(t * 2.1f + i * 1.7f) * 12f, 0, Mathf.Sin(t * 1.6f + i * 2.3f) * 14f);
+        }
+    }
+
     public class MetinRig : Rig
     {
         Transform stone;
@@ -1840,6 +1909,8 @@ namespace M2
             { "metin_curse", new Color(0.85f, 0.3f, 1f) },
             { "metin_ash", new Color(1f, 0.45f, 0.1f) },
             { "metin_temple", new Color(1f, 0.62f, 0.22f) },
+            { "metin_whisper", new Color(0.45f, 1f, 0.8f) },
+            { "metin_roots", new Color(1f, 0.72f, 0.25f) },
         };
 
         public static MetinRig Build(Transform parent, Color c, float scale, string id = null)

@@ -30,7 +30,7 @@ namespace M2
         public int rewardYang;
         public QuestReward[] items;
         public bool unlocksNevreth, heroTitle;
-        public bool unlocksTemple, sealTitle;   // v0.10: otevře pečeť chrámu / titul Strážce pečeti
+        public bool unlocksTemple, sealTitle, forestTitle;   // v0.10: otevře pečeť chrámu / titul Strážce pečeti
         public int oldIndex = -1;       // index ve staré řadě úkolů (převod starých savů)
         public int v2Index = -1;        // index v řadě verze 2 (po kapitolách, do v0.10.2)
         public int v3Index = -1;        // v0.20.0: index v řadě verze 3 (do v0.19.0)
@@ -52,6 +52,7 @@ namespace M2
             Loc.T("Kapitola 4 – Klany Sodenu"),
             Loc.T("Kapitola 5 – Údolí orků"),
             Loc.T("Kapitola 6 – Zapečetěný chrám"),
+            Loc.T("Kapitola 7 – Les šepotů"),
         };
 
         /// <summary>Místo Zlomené pečeti v Tygřích horách (úkol 2.4).</summary>
@@ -219,7 +220,7 @@ namespace M2
             Q(4, NpcKind.Guard, 1, Loc.T("Vojevůdce Gorthak"),
                 Loc.T("Gorthak, vojevůdce orků, sídlí v opevněném táboře na severovýchodě údolí. Poraz ho – vezmi si partu."),
                 Loc.T("Gorthak padl! U něj jsi našel klíč z černé rudy se znakem chrámu. Stařenka v Reece bude vědět, co s ním."),
-                Loc.T("Poraz Gorthaka, vojevůdce orků (Údolí orků, severovýchod)"), QuestType.Kill, "boss_orc_warlord", 1, 50, X(50, 1.2f), 3000000, R("justice_sword", 1, 7), R("precious_gem", 3)).V2(30).V3(30),
+                Loc.T("Poraz Gorthaka, vojevůdce orků (Údolí orků, severovýchod)"), QuestType.Kill, "boss_orc_warlord", 1, 50, X(50, 1f), 3000000, R("justice_sword", 1, 7), R("precious_gem", 3)).V2(30).V3(30),
             Q(4, NpcKind.OldWoman, 0, Loc.T("Brána chrámu"),
                 Loc.T("Ten klíč… je to polovina pečeti. Dojdi k bráně chrámu Puertono uprostřed údolí a podívej se, jestli pasuje."),
                 Loc.T("Nepasuje – brána je zapečetěná zevnitř, stejně jako kdysi Nevreth. Za ní je něco velkého. Až přijde čas, otevřeme ji."),
@@ -227,33 +228,71 @@ namespace M2
             Q(5, NpcKind.OldWoman, 0, Loc.T("Druhá polovina klíče"),
                 Loc.T("Ten klíč od Gorthaka je jen polovina. Druhou Strážci spáleniště rozbili a úlomky rozházeli po Popelavé pláni na severozápadním okraji údolí, aby ji nikdo nesložil. Úlomky slabě žhnou rudě. Najdi jich 6."),
                 Loc.T("Tohle je ona – druhá polovina! Když úlomky přiložím k sobě, znak se rozzáří… a pálí. Kovář v Sodenu ví, jak ty dvě poloviny spojit."),
-                Loc.T("Najdi 6 úlomků klíče (Popelavá pláň, SZ okraj údolí)"), QuestType.Gather, "shards", 6, 51, X(51, 0.9f), 3000000, R("blessing_scroll", 3)).V2(33).V3(32),
+                Loc.T("Najdi 6 úlomků klíče (Popelavá pláň, SZ okraj údolí)"), QuestType.Gather, "shards", 6, 50, X(50, 0.8f), 3000000, R("blessing_scroll", 3)).V2(33).V3(32),
             Q(5, NpcKind.Blacksmith, 1, Loc.T("Žár spáleniště"),
                 Loc.T("Poloviny klíče spojím jen v žáru kamene Fuanoh. Na Popelavé pláni stojí Fuanohy Spáleniště – znič dva a přines mi jejich střepy, rozžhavím je ve výhni."),
                 Loc.T("Klíč je celý. Podívej se na ten znak – to není orčí písmo. Je starší než orkové… Než ho použiješ, Teleportér v Reece chce, abys vyčistil předhůří chrámu."),
-                Loc.T("Znič 2 Fuanohy Spáleniště (Popelavá pláň)"), QuestType.Kill, "metin_ash", 2, 53, X(53, 0.7f), 4000000, R("precious_gem", 2), R("obsidian_sword", 1, 4)).V2(34).V3(33),
+                Loc.T("Znič 2 Fuanohy Spáleniště (Popelavá pláň)"), QuestType.Kill, "metin_ash", 2, 51, X(51, 0.7f), 4000000, R("precious_gem", 2), R("obsidian_sword", 1, 4)).V2(34).V3(33),
             Q(4, NpcKind.Teleporter, 0, Loc.T("Strážci chrámu"),
                 Loc.T("Chrámoví strážci orků, krvaví kněží a zvěstovatelé zkázy cítí, že se o bránu někdo zajímá. Vyčisti Chrámové předhůří, ať chrám zůstane, kde je, dokud ho neotevřeme my."),
                 Loc.T("Předhůří chrámu je tiché. Teď odnes klíč ke Stařence – ona ví, co je za tou pečetí."),
-                Loc.T("Zabij 45 nepřátel v pásmu Chrámové předhůří"), QuestType.Kill, "zone:Chrámové předhůří", 45, 54, X(54, 0.6f), 4000000, R("precious_gem", 3), R("skill_book", 3)).V2(32).V3(34),
+                Loc.T("Zabij 45 nepřátel v pásmu Chrámové předhůří"), QuestType.Kill, "zone:Chrámové předhůří", 45, 52, X(52, 0.6f), 4000000, R("precious_gem", 3), R("skill_book", 3)).V2(32).V3(34),
             new QuestDef { chapter = 5, giver = NpcKind.OldWoman, giverMap = 0, turnIn = NpcKind.Teleporter, turnInMap = WorldMap.ValleyIndex, title = Loc.T("Otevření pečeti"),
                 text = Loc.T("Ten znak je jméno: Kharzul. Strážce, kterého orkové do chrámu zavřeli, protože ho nedokázali zabít. Pečeť nedrží orky venku – drží jeho uvnitř. Dojdi s klíčem k bráně chrámu a pak to oznam Teleportérovi na okraji údolí. Až pečeť povolí, budeš první, kdo vstoupí."),
                 doneText = Loc.T("Klíč zapadl a pečeť se rozzářila rudě… Slyšíš to? Kroky. Kamenné. Pečeť tě teď pustí dovnitř – vstoupíš rudým kruhem u schodů. Buď opatrný, chrám má tři patra."),
-                goal = Loc.T("Dojdi k bráně chrámu Puertono a promluv si s Teleportérem v údolí"), type = QuestType.Goto, target = "temple", count = 1, minLevel = 55,
-                rewardExp = X(55, 0.3f), rewardYang = 3000000, items = new[] { R("red_potion_l", 20) }, unlocksTemple = true }.V2(35).V3(35),
+                goal = Loc.T("Dojdi k bráně chrámu Puertono a promluv si s Teleportérem v údolí"), type = QuestType.Goto, target = "temple", count = 1, minLevel = 52,
+                rewardExp = X(52, 0.3f), rewardYang = 3000000, items = new[] { R("red_potion_l", 20) }, unlocksTemple = true }.V2(35).V3(35),
             Q(5, NpcKind.SkillTeacher, 0, Loc.T("Kamenní strážci"),
                 Loc.T("Chrám hlídají kamenní strážci, kněží a runoví dozorci. Nejsou živí – drží je runy, které Kharzulovi kněží vyryli. Projdi chrámem a rozbij 30 z nich, uvidíš, kam runy vedou."),
                 Loc.T("Runy z jejich hrudí vedou dolů, do pastí ve druhém patře. Kharzul tam ukryl kámen Fuanoh, ze kterého bere sílu."),
-                Loc.T("Zabij 30 nepřátel v Zapečetěném chrámu"), QuestType.Kill, "map:4", 30, 56, X(56, 1.5f), 5000000, R("precious_gem", 3), R("skill_book", 3)).V2(36).V3(36),
+                Loc.T("Zabij 30 nepřátel v Zapečetěném chrámu"), QuestType.Kill, "map:4", 30, 53, X(53, 0.9f), 5000000, R("precious_gem", 3), R("skill_book", 3)).V2(36).V3(36),
             Q(5, NpcKind.Guard, 1, Loc.T("Srdce pastí"),
                 Loc.T("Ve druhém patře chrámu jsou padající kameny a ohnivé trysky – dívej se na značky na zemi. Za zamčenými dveřmi (otevřou je dvě páky naráz) stojí Fuanoh Chrámu, Kharzulovo srdce. Znič ho."),
                 Loc.T("Fuanoh Chrámu se rozpadl a Kharzul zařval tak, že se zatřásly hradby Sodenu. Teď je slabší než kdykoli předtím. Je čas."),
-                Loc.T("Znič Fuanoh Chrámu (Chrám – Síň Fuanohu, 2. patro)"), QuestType.Kill, "metin_temple", 1, 60, X(60, 1.6f), 8000000, R("master_book"), R("blessing_scroll", 3)).V2(37).V3(37),
+                Loc.T("Znič Fuanoh Chrámu (Chrám – Síň Fuanohu, 2. patro)"), QuestType.Kill, "metin_temple", 1, 56, X(56, 0.9f), 8000000, R("master_book"), R("blessing_scroll", 3)).V2(37).V3(37),
             new QuestDef { chapter = 5, giver = NpcKind.OldWoman, giverMap = 0, turnIn = NpcKind.OldWoman, turnInMap = 0, title = Loc.T("Strážce pečeti"),
                 text = Loc.T("Kharzul čeká ve Svatyni pečeti pod druhým patrem. Až ho zraníš, probudí strážce a rozpálí podlahu – a nakonec bude chtít strhnout celý chrám s sebou. Nechoď sám. A vrať se."),
                 doneText = Loc.T("Vrátil ses… a Kharzul ne. Pečeť už nikoho nedrží, protože už není koho držet. Od dnešního dne jsi Strážce pečeti. Tohle patří tobě."),
-                goal = Loc.T("Poraz Kharzula, strážce pečeti (Chrám – Svatyně pečeti)"), type = QuestType.Kill, target = "boss_temple", count = 1, minLevel = 64,
-                rewardExp = X(64, 2f), rewardYang = 20000000, items = new[] { R("seal_sword", 1, 7), R("seal_plate", 1, 5), R("master_book", 2) }, sealTitle = true }.V2(38).V3(38),
+                goal = Loc.T("Poraz Kharzula, strážce pečeti (Chrám – Svatyně pečeti)"), type = QuestType.Kill, target = "boss_temple", count = 1, minLevel = 59,
+                rewardExp = X(59, 1.2f), rewardYang = 20000000, items = new[] { R("seal_sword", 1, 7), R("seal_plate", 1, 5), R("master_book", 2) }, sealTitle = true }.V2(38).V3(38),
+            // ---------- v0.29.0 (L2): kapitola 7 – Les šepotů ----------
+            Q(6, NpcKind.OldWoman, 0, Loc.T("Hlas z lesa"),
+                Loc.T("Od Kharzulova pádu nespím. Každou noc slyším šepot – z Lesa šepotů, kam nikdo nechodí. Teleportér tě tam pošle. Najdi hajného Borka v tábořišti a zjisti, co se děje."),
+                Loc.T("Stařenka tě posílá? Pak už to slyší i ve vesnici. Dobře, že jsi tady. Les se probouzí – a není to dobrý sen."),
+                Loc.T("Dojdi do Lesa šepotů (Teleportér, Lv 60+)"), QuestType.Goto, "forest", 1, 60, X(60, 0.3f), 6000000, R("red_potion_l", 15)).To(NpcKind.Guard, Forest.MapIndex),
+            Q(6, NpcKind.Guard, Forest.MapIndex, Loc.T("Probouzející se stromy"),
+                Loc.T("Pařezy, na kterých jsem dvacet let sedával, se zvedají a chodí. Vypadají jako obyčejné, dokud nejsi u nich. Vyčisti Šeptající okraj, ať se dá projít hlouběji."),
+                Loc.T("Dýchat se dá líp. Pod kůrou těch pařezů něco svítilo… Bylinkářka Vesna to chce vidět."),
+                Loc.T("Zabij 45 nepřátel v pásmu Šeptající okraj"), QuestType.Kill, "zone:Šeptající okraj", 45, 61, X(61, 0.9f), 6500000, R("whisper_shoes", 1, 3)),
+            Q(6, NpcKind.GeneralStore, Forest.MapIndex, Loc.T("Svítící houby"),
+                Loc.T("To světlo pod kůrou znám. Šepotky – houby, které rostou jen tam, kde les nemůže usnout. Na Houbovém palouku jich poznáš jantarově zářící. Přines mi 8, ale tiše, při sbírání tě monstra vyruší."),
+                Loc.T("Podívej, světlo v nich tepe jako srdce. Ty houby pijí z kořenů Stromu duší. A něco ten strom kazí."),
+                Loc.T("Nasbírej 8 šepotek (Houbový palouk)"), QuestType.Gather, "glowcaps", 8, 63, X(63, 0.7f), 7000000, R("green_potion_l", 3), R("purple_potion_l", 3)),
+            Q(6, NpcKind.GeneralStore, Forest.MapIndex, Loc.T("Bludičky"),
+                Loc.T("Bludičky na palouku lákají lidi mezi výtrusníky. Kdo za nimi jde, ráno už je z něj jen hromádka výtrusů. Vyčisti Houbový palouk."),
+                Loc.T("Na palouku je tma – a to je dobře. Borek našel v lese kámen, který tam dřív nebyl."),
+                Loc.T("Zabij 45 nepřátel v pásmu Houbový palouk"), QuestType.Kill, "zone:Houbový palouk", 45, 64, X(64, 0.9f), 7500000, R("amber_bracelet", 1, 2)),
+            Q(6, NpcKind.Guard, Forest.MapIndex, Loc.T("Kámen šepotu"),
+                Loc.T("Mezi stromy stojí kameny Fuanoh porostlé mechem. Když k nim přiložíš ucho, slyšíš hlasy těch, kdo se v lese ztratili. Znič dva Fuanohy Šepotu."),
+                Loc.T("Hlasy ztichly, jen jeden zůstal. Žena. Říká své jméno pořád dokola: Morwen."),
+                Loc.T("Znič 2 Fuanohy Šepotu (Šeptající okraj, Houbový palouk)"), QuestType.Kill, "metin_whisper", 2, 66, X(66, 0.9f), 8000000, R("whisper_helmet", 1, 3)),
+            Q(6, NpcKind.Guard, Forest.MapIndex, Loc.T("Utopenci v mlze"),
+                Loc.T("Morwen byla hajná přede mnou. Šla do mokřadu a nevrátila se – a ti, co ji šli hledat, tam bloudí dodnes. Vyčisti Mlžný mokřad, dej jim pokoj."),
+                Loc.T("Odpočívají. Teď zbývá ona."),
+                Loc.T("Zabij 45 nepřátel v pásmu Mlžný mokřad"), QuestType.Kill, "zone:Mlžný mokřad", 45, 68, X(68, 1f), 9000000, R("whisper_shield", 1, 3)),
+            Q(6, NpcKind.Guard, Forest.MapIndex, Loc.T("Stín v mlze"),
+                Loc.T("Morwen chodí po mokřadu s lucernou, která nesvítí. Už to není člověk. Prosím, ukonči to za mě – já bych to nedokázal."),
+                Loc.T("Děkuju. V její lucerně byl lístek: „Eldrun mě neslyší. Střep mu dorostl až k srdci.“ Eldrun je strážce lesa. Bydlí na vrcholu Stromu duší."),
+                Loc.T("Poraz Morwen, šepot mlhy (Mlžný mokřad)"), QuestType.Kill, "elite_morwen", 1, 69, X(69, 0.9f), 10000000, R("precious_gem", 4), R("skill_book", 3)),
+            Q(6, NpcKind.GeneralStore, Forest.MapIndex, Loc.T("Srdce lesa"),
+                Loc.T("Střep Fuanohu v srdci strážce… proto les nespí. Strážkyně stromu tě pustí dovnitř. Vystup po větvích co nejvýš a oslab ty, kdo ho hlídají, ať se k Eldrunovi vůbec dá dojít."),
+                Loc.T("Strom se třese. Eldrun o tobě ví. Odpočiň si, vezmi přátele a jdi až nahoru."),
+                Loc.T("Zabij 30 nepřátel ve Stromu duší (vchod uprostřed lesa)"), QuestType.Kill, "map:8", 30, 70, X(70, 1.1f), 12000000, R("whisper_sword", 1, 3), R("master_book")),
+            new QuestDef { chapter = 6, giver = NpcKind.Guard, giverMap = Forest.MapIndex, turnIn = NpcKind.OldWoman, turnInMap = 0, title = Loc.T("Strážce lesa"),
+                text = Loc.T("Eldrun sázel tenhle les, když ještě nestála Reeka. Zlý není – jen neslyší nic než ten střep. Probojuj se na vrchol koruny a uspi ho. Kořeny vyráží tam, kde stojíš, a plody padají shora – pořád se hýbej. Pak to řekni Stařence."),
+                doneText = Loc.T("Je ticho… poprvé za celé měsíce. Les usnul a ty s ním můžeš taky. Hajní říkají, že ti stromy ustupují z cesty. Tak se daří jen příteli lesa."),
+                goal = Loc.T("Poraz Eldruna, strážce lesa (Strom duší – Vrchol koruny)"), type = QuestType.Kill, target = "boss_forest", count = 1, minLevel = 73,
+                rewardExp = X(73, 1.3f), rewardYang = 30000000, items = new[] { R("whisper_sword", 1, 7), R("whisper_plate", 1, 5), R("master_book", 2) }, forestTitle = true },
         };
 
         // ------------------------------------------------------------------ v0.20.0 (Q7): vedlejší úkoly – běží souběžně s příběhem, každý jen jednou
@@ -302,23 +341,40 @@ namespace M2
             S("s_ravager", NpcKind.Teleporter, WorldMap.ValleyIndex, Loc.T("Pustošitelé"),
                 Loc.T("Orčí pustošitelé z Popelavé pláně pálí všechno, co najdou, i stromy kolem tábořišť. Zabij jich 12."),
                 Loc.T("Kouř z pláně řídne. Tady máš, co jsem našel u jednoho z nich."),
-                Loc.T("Zabij 12 Orčích pustošitelů (Popelavá pláň)"), "orc_ravager", 12, 54, R("enchant_item", 2)),
+                Loc.T("Zabij 12 Orčích pustošitelů (Popelavá pláň)"), "orc_ravager", 12, 52, R("enchant_item", 2)),
             S("s_priest", NpcKind.SkillTeacher, 0, Loc.T("Kněží chrámu"),
                 Loc.T("Orčí kněží v prvním patře chrámu léčí kamenné strážce a znovu jim vrývají runy. Zabij jich 12 a strážci budou křehčí."),
                 Loc.T("Bez kněží se runy rozpadají samy. Dobře."),
-                Loc.T("Zabij 12 Orčích kněží chrámu (Zapečetěný chrám)"), "temple_priest", 12, 58, R("skill_book", 2)),
+                Loc.T("Zabij 12 Orčích kněží chrámu (Zapečetěný chrám)"), "temple_priest", 12, 53, R("skill_book", 2)),
             S("s_rune_warden", NpcKind.OldWoman, 0, Loc.T("Runoví dozorci"),
                 Loc.T("Runoví dozorci ve druhém patře chrámu hlídají pasti. Každý nosí runu, kterou bych ráda prozkoumala. Zabij jich 10."),
                 Loc.T("Ty runy jsou starší než chrám… Vezmi si tuhle, mně stačí jedna."),
-                Loc.T("Zabij 10 Runových dozorců (Zapečetěný chrám)"), "rune_warden", 10, 60, R("reinforce_item")),
+                Loc.T("Zabij 10 Runových dozorců (Zapečetěný chrám)"), "rune_warden", 10, 55, R("reinforce_item")),
             S("s_flame_priest", NpcKind.Blacksmith, 0, Loc.T("Plamen pro výheň"),
                 Loc.T("Plamenní kněží v chrámu nosí plamen, který nezhasne. S ním bych kul i obsidián. Zabij jich 10 a přines mi jejich žár."),
                 Loc.T("Ten žár je neskutečný. Za to ti něco dlužím – tady."),
-                Loc.T("Zabij 10 Plamenných kněží (Zapečetěný chrám)"), "flame_priest", 10, 62, R("enchant_item", 2)),
+                Loc.T("Zabij 10 Plamenných kněží (Zapečetěný chrám)"), "flame_priest", 10, 56, R("enchant_item", 2)),
             S("s_golem", NpcKind.Blacksmith, 1, Loc.T("Obsidiánová kůže"),
                 Loc.T("Obsidiánoví kolosové v chrámu mají kůži tvrdší než ocel. Zabij jich 8 a já zjistím, jak ji zpracovat."),
                 Loc.T("Obsidián se dá kovat jen v plameni z chrámu… ale už vím jak. Díky."),
-                Loc.T("Zabij 8 Obsidiánových kolosů (Zapečetěný chrám)"), "obsidian_golem", 8, 63, R("reinforce_item"), R("blessing_scroll", 2)),
+                Loc.T("Zabij 8 Obsidiánových kolosů (Zapečetěný chrám)"), "obsidian_golem", 8, 57, R("reinforce_item"), R("blessing_scroll", 2)),
+            // v0.29.0: Les šepotů
+            S("s_wood_wolf", NpcKind.Guard, Forest.MapIndex, Loc.T("Vlci v mechu"),
+                Loc.T("Mechoví vlci leží v kapradí a nejsou vidět, dokud nezavrčí. Přišel jsem tak o tři psy. Zabij jich 14."),
+                Loc.T("Díky. Štěně už mám vybrané."),
+                Loc.T("Zabij 14 Mechových vlků (Šeptající okraj)"), "wood_wolf", 14, 62, R("blessing_scroll", 3)),
+            S("s_wood_boar", NpcKind.GeneralStore, Forest.MapIndex, Loc.T("Houby na hřbetě"),
+                Loc.T("Houboví kanci vyrývají celý palouk a šepotky pak nemají kde růst. Zabij jich 14."),
+                Loc.T("Palouk se zotaví. Z jednoho kance mám hub na celou zimu."),
+                Loc.T("Zabij 14 Houbových kanců (Houbový palouk)"), "wood_boar", 14, 65, R("red_potion_l", 20)),
+            S("s_wood_treant", NpcKind.Teleporter, Forest.MapIndex, Loc.T("Stromy, které chodí"),
+                Loc.T("Včera stál u mých kamenů strom. Dnes tam není. Najdi Živé stromy v mokřadu a hvozdu – poznáš je až zblízka – a poraz jich 10."),
+                Loc.T("Teď už si počítám jen ty, co stojí. Tady máš něco za odvahu."),
+                Loc.T("Poraz 10 Živých stromů (Mlžný mokřad, Kořenový hvozd)"), "wood_treant", 10, 69, R("reinforce_item", 2)),
+            S("s_wood_banshee", NpcKind.GeneralStore, Forest.MapIndex, Loc.T("Kvílení ve hvozdu"),
+                Loc.T("Když přízraky ve hvozdu kvílí, praskají mi lahvičky. Zabij jich 12, nebo budu léčit jen čajem."),
+                Loc.T("Ticho a celé sklo. Vezmi si tohle."),
+                Loc.T("Zabij 12 Kvílejících přízraků (Kořenový hvozd)"), "wood_banshee", 12, 71, R("enchant_item", 3)),
             // v0.24.0: řemesla v Přístavu Kaleth (řady po 3 úkolech, od Lv 40)
             L("k_fish1", null, NpcKind.Fisherman, QuestType.Fish, Loc.T("Rybářský křest"),
                 Loc.T("Každý rybář začínal se sardinkami. Kup si u mě prut a návnadu, postav se na molo čelem k moři a chyť 10 ryb – jakýchkoli."),
@@ -535,7 +591,7 @@ namespace M2
         {
             ("zone:Okolí vesnice", 1, 6), ("zone:Vlčí pláně", 6, 10), ("zone:Medvědí lesy", 10, 16), ("zone:Tygří hory", 16, 25),
             ("zone:Pláně Rudých tesáků", 25, 31), ("zone:Kaňon Popelavé mlhy", 31, 36), ("zone:Výšiny Kostěného klanu", 36, 41), ("zone:Okraj údolí", 35, 40),
-            ("zone:Totemová rokle", 40, 46), ("zone:Tábořiště Krvavých klů", 45, 51), ("zone:Popelavá pláň", 50, 56), ("zone:Chrámové předhůří", 52, 58), ("map:4", 56, 99),
+            ("zone:Totemová rokle", 40, 46), ("zone:Tábořiště Krvavých klů", 45, 51), ("zone:Popelavá pláň", 50, 55), ("zone:Chrámové předhůří", 51, 56), ("map:4", 53, 61), ("zone:Šeptající okraj", 60, 65), ("zone:Houbový palouk", 63, 68), ("zone:Mlžný mokřad", 66, 72), ("zone:Kořenový hvozd", 70, 99), ("map:8", 71, 99),
         };
         public const int DailyCount = 40;
 
@@ -565,12 +621,12 @@ namespace M2
             string key = target + "|" + lvl;
             if (dailyCache != null && dailyKey == key) return dailyCache;
             bool map = target.StartsWith("map:");
-            string where = map ? Loc.T("v Zapečetěném chrámu") : Loc.T("v pásmu ") + Loc.T(target.Substring(5));
+            string where = target == "map:8" ? Loc.T("ve Stromu duší") : map ? Loc.T("v Zapečetěném chrámu") : Loc.T("v pásmu ") + Loc.T(target.Substring(5));
             var items = lvl < 15 ? new[] { R("red_potion_m", 10), R("blessing_scroll") } : new[] { R("reinforce_item"), R("enchant_item", 2) };
             dailyCache = new QuestDef
             {
                 id = "daily", kind = QuestKind.Daily, chapter = -1, giver = NpcKind.NoticeBoard, giverMap = -1, turnIn = NpcKind.NoticeBoard, turnInMap = -1,
-                title = Loc.T("Denní úkol: ") + (map ? Loc.T("Zapečetěný chrám") : Loc.T(target.Substring(5))),
+                title = Loc.T("Denní úkol: ") + (target == "map:8" ? Loc.T("Strom duší") : map ? Loc.T("Zapečetěný chrám") : Loc.T(target.Substring(5))),
                 text = Loc.T("Vzkaz na nástěnce: „Kdo vyčistí okolí, dostane od rady odměnu. Platí do půlnoci.“ Zabij 40 nepřátel ") + where + Loc.T(". Kámen Fuanoh se počítá za 5."),
                 doneText = Loc.T("Na nástěnce je připíchnutý váček s odměnou a vzkaz: „Díky. Zítra tu bude další prosba.“"),
                 goal = Loc.T("Zabij 40 nepřátel ") + where, type = QuestType.Kill, target = target, count = DailyCount, minLevel = 1,
@@ -665,6 +721,11 @@ namespace M2
                     case NpcKind.Guard: return Loc.T("Strážce Sodenu");
                     case NpcKind.Villager: return Loc.T("Obyvatel Sodenu");
                 }
+            if (map == Forest.MapIndex)
+            {
+                if (k == NpcKind.Guard) return Loc.T("Hajný Borek");
+                if (k == NpcKind.GeneralStore) return Loc.T("Bylinkářka Vesna");
+            }
             switch (k)
             {
                 case NpcKind.Teleporter: return Loc.T("Teleportér");
@@ -691,6 +752,7 @@ namespace M2
             if (q.unlocksNevreth) sb.Append(", " + Loc.T("vstup do Podzemí Nevreth"));
             if (q.heroTitle) sb.Append(", " + Loc.T("titul Hrdina Reeky"));
             if (q.unlocksTemple) sb.Append(", " + Loc.T("vstup do Zapečetěného chrámu"));
+            if (q.forestTitle) sb.Append(", " + Loc.T("titul Přítel lesa"));
             if (q.sealTitle) sb.Append(", " + Loc.T("titul Strážce pečeti"));
             return sb.ToString();
         }
@@ -706,6 +768,9 @@ namespace M2
         }
 
         /// <summary>Převod starých savů: v1 (15 úkolů od Strážce) → v2 (po kapitolách) → v3 (podle levelu) → v4 (v0.20.0: nové úkoly a počty).</summary>
+        /// <summary>v0.29.0: první úkol kapitoly 7.</summary>
+        static int ForestStart => System.Array.FindIndex(List, q => q.target == "forest");
+
         public static void Migrate(PlayerData d)
         {
             if (d.questVersion >= Version) return;
@@ -729,7 +794,7 @@ namespace M2
             if (d.questVersion < 3 && d.questStage > 0)
             {
                 // v3: pokračuje se prvním úkolem, který hráč ve staré řadě ještě nesplnil (nic se nepřeskočí, pár úkolů se může zopakovat)
-                int s = d.questStage, stage = List.Length;
+                int s = d.questStage, stage = ForestStart;   // kdo starou řadu dokončil, pokračuje Lesem šepotů
                 for (int i = 0; i < List.Length; i++) if (List[i].v2Index >= s) { stage = i; break; }
                 if (!(stage < List.Length && List[stage].v2Index == s)) { d.questAccepted = false; d.questProgress = 0; }
                 d.questStage = stage;
@@ -737,7 +802,7 @@ namespace M2
             else if (d.questVersion == 3 && d.questStage > 0)
             {
                 // v4 (v0.20.0): stejný úkol v nové řadě (nové úkoly mezi nimi se přeskočí); počty a cíle se změnily, postup začíná znovu
-                int s = d.questStage, stage = List.Length;
+                int s = d.questStage, stage = ForestStart;
                 for (int i = 0; i < List.Length; i++) if (List[i].v3Index == s) { stage = i; break; }
                 d.questStage = stage;
                 d.questProgress = 0;

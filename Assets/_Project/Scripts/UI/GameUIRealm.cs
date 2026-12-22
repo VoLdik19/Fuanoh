@@ -32,17 +32,21 @@ namespace M2
                 desc = Loc.T("Podzemní krypta. Vchod hlídá strážce u brány Sodenu směrem do Reeky.") },
             new RealmSpot { map = WorldMap.ValleyIndex, pos = new Vector2(0.78f, 0.42f), r = 0.108f, kind = Loc.T("Lokace"), levels = "Lv 35–55",
                 desc = Loc.T("Údolí orků s tábořišti a třemi Teleportéry. Na severu Zapečetěný chrám, na severovýchodě štola do dolů.") },
-            new RealmSpot { map = Temple.MapIndex, pos = new Vector2(0.885f, 0.17f), r = 0.055f, kind = Loc.T("Dungeon"), levels = "Lv 50–64", dungeon = true,
+            new RealmSpot { map = Temple.MapIndex, pos = new Vector2(0.885f, 0.17f), r = 0.055f, kind = Loc.T("Dungeon"), levels = "Lv 50–60", dungeon = true,
                 desc = Loc.T("Tři patra s pastmi a pákami. Na konci čeká Kharzul.") },
             new RealmSpot { map = Mine.MapIndex, pos = new Vector2(0.925f, 0.63f), r = 0.05f, kind = Loc.T("Dungeon pro partu"), levels = "Lv 35+", dungeon = true,
                 desc = Loc.T("Doly Černé rudy: výprava na čas. Čím rychleji padne Hrudar, tím lepší truhla.") },
             new RealmSpot { map = Kaleth.MapIndex, pos = new Vector2(0.50f, 0.69f), r = 0.098f, kind = Loc.T("Přístavní město"), levels = "Lv 40+",
                 desc = Loc.T("Bez monster: rybaření, hornictví, PvP aréna a světový boss Sahrun, písečný kolos.") },
+            new RealmSpot { map = Forest.MapIndex, pos = new Vector2(0.235f, 0.74f), r = 0.108f, kind = Loc.T("Lokace"), levels = "Lv 60–75",
+                desc = Loc.T("Prastarý les, kde stromy jen spí. Svítící houby, duchové v mlze a uprostřed Strom duší.") },
+            new RealmSpot { map = SoulTree.MapIndex, pos = new Vector2(0.075f, 0.62f), r = 0.052f, kind = Loc.T("Dungeon"), levels = "Lv 70–75", dungeon = true,
+                desc = Loc.T("Cesta po větvích obřího stromu až na vrchol koruny k Eldrunovi, strážci lesa.") },
         };
 
         // cesty pěšky (portály a brány) a spojení Teleportérů
-        static readonly (int a, int b)[] RealmRoads = { (0, 1), (1, Dungeon.MapIndex), (1, WorldMap.ValleyIndex), (WorldMap.ValleyIndex, Temple.MapIndex), (WorldMap.ValleyIndex, Mine.MapIndex) };
-        static readonly (int a, int b)[] RealmTele = { (0, Kaleth.MapIndex), (WorldMap.ValleyIndex, Kaleth.MapIndex), (0, WorldMap.ValleyIndex) };
+        static readonly (int a, int b)[] RealmRoads = { (0, 1), (1, Dungeon.MapIndex), (1, WorldMap.ValleyIndex), (WorldMap.ValleyIndex, Temple.MapIndex), (WorldMap.ValleyIndex, Mine.MapIndex), (Forest.MapIndex, SoulTree.MapIndex) };
+        static readonly (int a, int b)[] RealmTele = { (0, Kaleth.MapIndex), (WorldMap.ValleyIndex, Kaleth.MapIndex), (0, WorldMap.ValleyIndex), (0, Forest.MapIndex), (Kaleth.MapIndex, Forest.MapIndex) };
 
         static Texture2D realmTex, ringTex, ringDarkTex;
         static readonly Dictionary<int, Texture2D> discTex = new Dictionary<int, Texture2D>();
@@ -145,6 +149,7 @@ namespace M2
                 }
                 if (m.bossLairs != null && m.bossLairs.Length > 0) sb.Append("\n<color=#ff9a8a>" + Loc.T("Doupata bossů: ") + m.bossLairs.Length + "</color>");
                 if (s.map == Kaleth.MapIndex) sb.Append("\n<color=#9ad0ff>" + Loc.T("Cesta: Teleportér (od Lv 40)") + "</color>");
+                if (s.map == Forest.MapIndex) sb.Append("\n<color=#9ad0ff>" + Loc.T("Cesta: Teleportér (od Lv 60)") + "</color>");
                 sb.Append("\n\n<color=#9be68c>" + Loc.T("Klikni pro podrobnou mapu") + "</color>");
                 var content = new GUIContent(sb.ToString());
                 float tw = 290, th = UIStyle.label.CalcHeight(content, tw - 20) + 18;

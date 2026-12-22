@@ -68,7 +68,7 @@ namespace M2
                 Check(Quests.List[v3b.questStage].target == "boss_temple", "migrate v3 last quest");
                 var v3c = PlayerData.CreateNew("V3c", 0); v3c.questVersion = 3; v3c.questStage = 39;
                 Quests.Migrate(v3c);
-                Check(v3c.questStage == Quests.List.Length, "migrate v3 story finished");
+                Check(v3c.questStage < Quests.List.Length && Quests.List[v3c.questStage].target == "forest", "migrate v3 story finished -> chapter 7");
                 // v0.20.0 (Q1): odměna = podíl EXP na level
                 var sbx = new System.Text.StringBuilder();
                 foreach (var qq in Quests.List) sbx.Append((qq.rewardExp / (double)DB.ExpToNext(qq.minLevel)).ToString("0.0#")).Append(' ');
@@ -232,7 +232,7 @@ namespace M2
                         {
                             Vector3 to = q.target == "seal" ? Quests.SealPos + new Vector3(0, 0, -4f) : q.target == "soden" ? WorldMap.All[1].townSpawn
                                 : q.target == "valley" ? WorldMap.All[WorldMap.ValleyIndex].townSpawn : q.target == "temple" ? OrcValleyBuilder.TempleStairs + new Vector3(0, 0, -3f)
-                                : Dungeon.W(Dungeon.EntranceLocal.x, Dungeon.EntranceLocal.z);
+                                : q.target == "forest" ? WorldMap.All[Forest.MapIndex].townSpawn : Dungeon.W(Dungeon.EntranceLocal.x, Dungeon.EntranceLocal.z);
                             if (q.target == "seal")
                             {
                                 // minimapa ukazuje cíl; nejdřív snímek z blízka

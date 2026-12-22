@@ -21,7 +21,7 @@ namespace M2
     public static class HardMode
     {
         static int mask;                 // bit = index mapy
-        static readonly float[] reserved = new float[8];   // hostitel: hráč právě vchází (chvíli ho ještě nevidí uvnitř)
+        static readonly float[] reserved = new float[16];   // hostitel: hráč právě vchází (chvíli ho ještě nevidí uvnitř)
         const float ReserveSeconds = 12f;
 
         public static bool On(int map) => map >= 0 && (mask & (1 << map)) != 0;

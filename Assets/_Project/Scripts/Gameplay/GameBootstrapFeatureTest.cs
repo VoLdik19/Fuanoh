@@ -104,6 +104,13 @@ namespace M2
                 Application.Quit();
                 yield break;
             }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v029test") >= 0)
+            {
+                yield return V029Test(dir, log);
+                File.WriteAllText(Path.Combine(dir, "log.txt"), log.ToString());
+                Application.Quit();
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v028test") >= 0)
             {
                 yield return V028Test(dir, log);
@@ -651,7 +658,7 @@ namespace M2
                         camRig.yaw = Mathf.Atan2(toG.x, toG.z) * Mathf.Rad2Deg + 25f; camRig.pitch = 16f; camRig.distance = 13f;
                         yield return Shot(dir, "f33_gate_" + gd, 1.2f);
                         if (gGuard != null) { gameUI.OpenNpc(gGuard); yield return Shot(dir, "f34_gate_dialog_" + gd, 0.5f); }
-                        ch.data.level = gd == Mine.MapIndex ? 40 : 25; ch.data.nevrethUnlocked = true;
+                        ch.data.level = gd == SoulTree.MapIndex ? 70 : gd == Mine.MapIndex ? 40 : 25; ch.data.nevrethUnlocked = true;
                         Mine.ResetState();
                         bool entered = DungeonGate.TryEnter(player, gd, out string why) && WorldMap.At(player.transform.position).index == gd;
                         yield return new WaitForSeconds(0.5f);
@@ -686,7 +693,7 @@ namespace M2
                         if (!inVil) vok = false;
                         vb.Append(" board" + bm + "=" + inVil);
                     }
-                    if (boards != 2) vok = false;
+                    if (boards != 3) vok = false;
                     // elity: stojí v doupěti v pásmu
                     foreach (var (eid, ezone, _) in World.Elites)
                     {
@@ -887,7 +894,7 @@ namespace M2
                         Destroy(show.gameObject);
                         foreach (var mm in hidden) if (mm != null) mm.gameObject.SetActive(true);
                         player.reviveGuard = 0f;
-                        sok = n == 13 && fromModel == 13 && newMats >= 13;
+                        sok = n == 15 && fromModel == 15 && newMats >= 15;
                         sb.Append(" stones=" + n + " models=" + fromModel + " newMats=" + newMats);
                         player.TeleportTo(World.TownSpawnFor(player.transform.position), 0f);
                     }

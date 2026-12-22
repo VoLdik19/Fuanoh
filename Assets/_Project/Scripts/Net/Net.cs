@@ -48,7 +48,7 @@ namespace M2
     public class Net : MonoBehaviour
     {
         public static Net I;
-        public const int Version = 11;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
+        public const int Version = 12;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
         public const int DefaultPort = 7777;
         public const string DefaultRelay = "ws://127.0.0.1:8765";
         public const float ResumeSeconds = 60f;    // jak dlouho hostitel drží postavu odpojeného hráče a klient zkouší návrat

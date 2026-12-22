@@ -246,6 +246,7 @@ namespace M2
                     case NpcKind.GeneralStore: return Loc.T("Lektvary, svitky a šperky! Za rozumné ceny, samozřejmě.");
                     case NpcKind.Guard:
                         if (WorldMap.At(transform.position).IsKaleth) return Loc.T("Vítej v Kalethu, poutníku. Ve městě se nebojuje – kdo chce měřit síly, ať jde do arény na severozápadě. A k Pohřebišti kolosů na severu choď jen se silnou družinou.");
+                        if (WorldMap.At(transform.position).IsForest) return Loc.T("Ticho. Slyšíš to? Les si šeptá. Drž se cest a nevěř stromu, který stojí moc blízko – některé jen spí. Uprostřed roste Strom duší a ten se bouří nejvíc.");
                         if (WorldMap.At(transform.position).index == 1) return Loc.T("Vítej v Sodenu, bojovníku. Za hradbami řádí Rudé tesáky, bojovníci Popelavé mlhy a Kostěný klan. Jejich náčelník se skrývá v severovýchodních výšinách.");
                         return Loc.T("Zdravím, cizinče. Okolí vesnice je plné divé zvěře a kolem se objevují podivné kameny Fuanoh…");
                     case NpcKind.SkillTeacher: return Loc.T("Jsem Mistr dovedností. Každý bojovník si na levelu 5 musí zvolit svou cestu – jednu ze dvou škol svého povolání. Volba je trvalá, tak vybírej moudře.");
@@ -253,8 +254,9 @@ namespace M2
                     case NpcKind.Storekeeper: return Loc.T("Vítej u skladu! Co tu uložíš, to na tebe počká – a dostanou se k tomu i tvé ostatní postavy. Mám pro tebe pět přihrádek.");
                     case NpcKind.Teleporter:
                         if (WorldMap.At(transform.position).IsKaleth) return Loc.T("Vítej v Přístavu Kaleth! Mohu tě přenést zpátky do vesnic nebo do Údolí Puertono. Kam si přeješ cestovat?");
+                        if (WorldMap.At(transform.position).IsForest) return Loc.T("Vítej v Lese šepotů. Dál už tě přenést nemůžu, kameny tu mezi kořeny neudržíš. Mohu tě vrátit do vesnic, do Údolí Puertono nebo do Přístavu Kaleth.");
                         if (WorldMap.At(transform.position).IsValley) return Loc.T("Vítej na okraji Údolí Puertono. Tady jsou orkové nejslabší, směrem k chrámu uprostřed sílí. Mohu tě přenést do vesnic nebo k dalším tábořištím v údolí.");
-                        return Loc.T("Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30) nebo do Přístavu Kaleth (od levelu 40). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat?");
+                        return Loc.T("Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30), do Přístavu Kaleth (od levelu 40) nebo do Lesa šepotů (od levelu 60). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat?");
                     case NpcKind.DungeonGuard: return DungeonGate.Description(gateDungeon);
                     case NpcKind.NoticeBoard: return Loc.T("Na nástěnce visí vzkazy od vesničanů. Jeden je čerstvý – rada vesnice za něj slibuje odměnu. Každý den visí nový.");
                     case NpcKind.Fisherman: return Loc.T("Moře živí celý Kaleth. Kup si prut a návnadu, postav se na kraj mola nebo na pláž čelem k vodě a použij prut. Až se splávek potopí, hned zasekni a pak drž rybu v zeleném poli. Čím víc chytíš, tím lepší rybář budeš.");

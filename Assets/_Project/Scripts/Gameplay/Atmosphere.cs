@@ -192,6 +192,29 @@ namespace M2
                     new Vector2(10f, 14f), new Vector2(4f, 6.5f), new Color(0.45f, 0.18f, 0.1f, 0.07f), new Color(0.3f, 0.12f, 0.08f, 0.06f),
                     new Vector3(0f, 0.03f, 0f), new Vector3(0.08f, 0.02f, 0.08f), 0f, 0.35f, 0.35f, ParticleSystemRenderMode.HorizontalBillboard, true);
             }
+            else if (map == Forest.MapIndex)
+            {
+                // Les šepotů: chuchvalce mlhy mezi kmeny, světlušky a padající listí
+                Volume(set, "forestMist", SkillFX.ParticleMat(2, false), 110, 6f, new Vector3(46f, 0.8f, 46f), 0.7f,
+                    new Vector2(11f, 16f), new Vector2(5f, 9f), new Color(0.7f, 0.86f, 0.82f, 0.09f), new Color(0.5f, 0.7f, 0.68f, 0.06f),
+                    new Vector3(0.15f, 0f, 0.08f), new Vector3(0.15f, 0.01f, 0.15f), 0f, 0.35f, 0.35f, ParticleSystemRenderMode.HorizontalBillboard, true);
+                Volume(set, "forestFireflies", SkillFX.ParticleMat(0, true), 220, 20f, new Vector3(34f, 3.4f, 34f), 1.9f,
+                    new Vector2(5f, 9f), new Vector2(0.05f, 0.11f), new Color(0.7f, 1.9f, 1.3f, 1f), new Color(1.6f, 1.5f, 0.6f, 0.9f),
+                    new Vector3(0f, 0.03f, 0f), new Vector3(0.16f, 0.1f, 0.16f), 0.5f, 0.25f, 0.35f);
+                Volume(set, "forestLeaves", SkillFX.ParticleMat(1, false), 70, 5f, new Vector3(34f, 1f, 34f), 9f,
+                    new Vector2(8f, 12f), new Vector2(0.09f, 0.17f), new Color(0.42f, 0.55f, 0.22f, 0.9f), new Color(0.7f, 0.5f, 0.2f, 0.9f),
+                    new Vector3(0.25f, -0.85f, 0.1f), new Vector3(0.25f, 0.2f, 0.25f), 0.5f, 0.1f, 0.15f, ParticleSystemRenderMode.Billboard, true);
+            }
+            else if (map == SoulTree.MapIndex)
+            {
+                // Strom duší: světlo stoupá z propasti a duše se vznášejí kolem větví
+                Volume(set, "soulMotes", SkillFX.ParticleMat(0, true), 380, 34f, new Vector3(44f, 12f, 44f), 1f,
+                    new Vector2(7f, 11f), new Vector2(0.05f, 0.13f), new Color(0.5f, 1.9f, 1.6f, 1f), new Color(0.9f, 1.4f, 2f, 0.9f),
+                    new Vector3(0f, 0.4f, 0f), new Vector3(0.12f, 0.2f, 0.12f), 0.4f, 0.2f, 0.35f);
+                Volume(set, "soulMist", SkillFX.ParticleMat(2, false), 70, 4f, new Vector3(50f, 3f, 50f), -5f,
+                    new Vector2(12f, 17f), new Vector2(7f, 12f), new Color(0.3f, 0.7f, 0.66f, 0.07f), new Color(0.2f, 0.45f, 0.5f, 0.05f),
+                    new Vector3(0.1f, 0.04f, 0.05f), new Vector3(0.15f, 0.03f, 0.15f), 0f, 0.35f, 0.35f, ParticleSystemRenderMode.Billboard, true);
+            }
             foreach (var ps in set.loops) ps.gameObject.SetActive(false);
             return set;
         }
@@ -207,7 +230,7 @@ namespace M2
             {
                 foreach (var kv in sets) if (kv.Value.on) { foreach (var ps in kv.Value.loops) ps.gameObject.SetActive(false); kv.Value.on = false; }
                 curMap = map;
-                if (map == Dungeon.MapIndex || map == Mine.MapIndex || map == Temple.MapIndex)
+                if (map == Dungeon.MapIndex || map == Mine.MapIndex || map == Temple.MapIndex || map == Forest.MapIndex || map == SoulTree.MapIndex)
                 {
                     if (!sets.TryGetValue(map, out var set)) sets[map] = set = Build(map);
                     foreach (var ps in set.loops) ps.gameObject.SetActive(true);

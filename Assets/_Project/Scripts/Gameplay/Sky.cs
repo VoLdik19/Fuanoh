@@ -27,10 +27,15 @@ namespace M2
         public static readonly Profile TempleSky = P(new Color(0.07f, 0.02f, 0.04f), new Color(0.32f, 0.08f, 0.06f), new Color(0.08f, 0.04f, 0.04f), new Color(1f, 0.42f, 0.3f), 0.4f, new Vector2(35f, -35f), new Color(0.38f, 0.1f, 0.1f), new Color(0.08f, 0.03f, 0.04f), 0.78f);
         public static readonly Profile Under = P(new Color(0.03f, 0.03f, 0.05f), new Color(0.08f, 0.07f, 0.1f), new Color(0.03f, 0.03f, 0.04f), new Color(0.6f, 0.6f, 0.7f), 0.4f, new Vector2(48f, -35f), Color.black, Color.black, 0f);
 
+        public static readonly Profile Woods = P(new Color(0.26f, 0.42f, 0.5f), new Color(0.6f, 0.7f, 0.64f), new Color(0.2f, 0.26f, 0.2f), new Color(0.82f, 0.94f, 0.8f), 0.82f, new Vector2(44f, -40f), new Color(0.72f, 0.8f, 0.78f), new Color(0.42f, 0.52f, 0.52f), 0.55f);
+        public static readonly Profile TreeSky = P(new Color(0.02f, 0.07f, 0.11f), new Color(0.1f, 0.3f, 0.32f), new Color(0.02f, 0.06f, 0.07f), new Color(0.6f, 0.95f, 0.9f), 0.55f, new Vector2(52f, -35f), new Color(0.14f, 0.34f, 0.36f), new Color(0.06f, 0.16f, 0.2f), 0.4f);
+
         public static Profile For(WorldMap m)
         {
             if (m == null) return Reeka;
             if (m.IsTemple) return TempleSky;
+            if (m.IsSoulTree) return TreeSky;
+            if (m.IsForest) return Woods;
             if (m.IsDungeon) return Under;
             if (m.IsKaleth) return Port;
             if (m.IsValley) return Valley;
@@ -57,7 +62,7 @@ namespace M2
             var w = World.I;
             var m = w != null && w.local != null ? WorldMap.At(w.local.transform.position) : null;
             var target = For(m);
-            TestProfile = m == null ? "menu" : m.IsTemple ? "temple" : m.IsDungeon ? "under" : m.IsKaleth ? "port" : m.IsValley ? "valley" : m.index == 0 ? "reeka" : "soden";
+            TestProfile = m == null ? "menu" : m.IsTemple ? "temple" : m.IsSoulTree ? "tree" : m.IsForest ? "forest" : m.IsDungeon ? "under" : m.IsKaleth ? "port" : m.IsValley ? "valley" : m.index == 0 ? "reeka" : "soden";
             float k = Mathf.Clamp01(Time.unscaledDeltaTime * 1.5f);
             cur = Lerp(cur, target, k);
             Apply(cur, false);
@@ -73,7 +78,8 @@ namespace M2
 
         void Apply(Profile p, bool snap)
         {
-            mat.SetColor("_Top", p.top); mat.SetColor("_Horizon", Color.Lerp(p.horizon, RenderSettings.fogColor, 0.5f));   // horizont navazuje na mlhu terénu mat.SetColor("_Ground", p.ground);
+            mat.SetColor("_Top", p.top); mat.SetColor("_Horizon", Color.Lerp(p.horizon, RenderSettings.fogColor, 0.5f));   // horizont navazuje na mlhu terénu
+            mat.SetColor("_Ground", p.ground);
             mat.SetColor("_SunColor", p.sun); mat.SetColor("_CloudColor", p.cloud); mat.SetColor("_CloudShade", p.shade);
             mat.SetFloat("_Cover", p.cover); mat.SetFloat("_Exposure", p.exposure);
             var sun = RenderSettings.sun;

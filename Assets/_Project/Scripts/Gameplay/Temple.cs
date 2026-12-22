@@ -4,12 +4,12 @@ using UnityEngine;
 namespace M2
 {
     /// <summary>
-    /// Zapečetěný chrám (v0.10): 5. mapa (index 4, střed 4000,0), Lv 50–75. Vstup přes pečeť u schodů chrámu v Údolí orků
+    /// Zapečetěný chrám (v0.10): 5. mapa (index 4, střed 4000,0), Lv 50–60 (v0.29.0). Vstup přes pečeť u schodů chrámu v Údolí orků
     /// (od Lv 50 a po úkolu kapitoly 6, který pečeť otevře). Chodby a síně jsou vyhloubené do skály stejně jako Podzemí Nevreth.
     /// Tři patra na jedné mapě (spojují je schodišťové portály):
-    ///  1. Síně stráží (Lv 50–60) – orkové kněží a kamenní strážci,
-    ///  2. Pasti (Lv 60–68) – padající kameny a ohnivé trysky v rytmu, páky otevírají zamčené dveře, kámen Fuanoh Lv 65,
-    ///  3. Svatyně – boss Kharzul (Lv 75) s fázemi podle HP, truhla jen pro ty, kdo byli u něj, znovu po 30 minutách.
+    ///  1. Síně stráží (Lv 51–56) – orkové kněží a kamenní strážci,
+    ///  2. Pasti (Lv 55–59) – padající kameny a ohnivé trysky v rytmu, páky otevírají zamčené dveře, kámen Fuanoh Lv 57,
+    ///  3. Svatyně – boss Kharzul (Lv 60) s fázemi podle HP, truhla jen pro ty, kdo byli u něj, znovu po 30 minutách.
     /// Rytmus pastí jde podle hodin hostitele (<see cref="Clock"/>), takže je všichni hráči vidí stejně; zranění si každý počítá sám.
     /// </summary>
     public static class Temple
@@ -149,7 +149,7 @@ namespace M2
             (new Vector3(0, 0, 114), new[] { "temple_reaper", "temple_reaper" }),
             (BossLocal, new[] { BossId, "stone_elder", "stone_elder" }),
         };
-        /// <summary>Kámen Fuanoh Lv 65 v Síni Fuanohu.</summary>
+        /// <summary>Kámen Fuanoh Lv 57 v Síni Fuanohu.</summary>
         public static readonly Vector3 MetinLocal = new Vector3(184f, 0, 0f);
 
         // ------------------------------------------------------------------ pasti
@@ -691,12 +691,12 @@ namespace M2
                     FX.Burst(h.pos + Vector3.up * 0.4f, soul ? new Color(0.7f, 0.4f, 1f) : new Color(0.6f, 0.5f, 0.45f), 18, 6f);
                     if (h.kind == HazardKind.Rock && close) Sfx.Play(SfxId.MetinBreak, 0.35f, h.pos);
                     if (close) CameraRig.Shake(h.kind == HazardKind.Slam ? 0.2f : 0.1f);
-                    if (lp != null && Inside(h, lp.transform.position)) lp.TakeTrapDamage(h.pct, soul ? Loc.T("Výbuch duše") : h.kind == HazardKind.Rock ? Loc.T("Padající kámen") : Loc.T("Úder Kharzula"));
+                    if (lp != null && Inside(h, lp.transform.position)) lp.TakeTrapDamage(h.pct, soul ? (SoulTree.In(h.pos) ? Loc.T("Padající plod") : Loc.T("Výbuch duše")) : h.kind == HazardKind.Rock ? Loc.T("Padající kámen") : SoulTree.In(h.pos) ? Loc.T("Kořeny ze země") : Loc.T("Úder Kharzula"));
                 }
                 if (active && !Blow(h.kind) && lp != null && Inside(h, lp.transform.position))
                 {
                     h.tickT -= dt;
-                    if (h.tickT <= 0f) { h.tickT = 0.5f; lp.TakeTrapDamage(h.pct, h.kind == HazardKind.Lava ? Loc.T("Láva") : Loc.T("Oheň")); }
+                    if (h.tickT <= 0f) { h.tickT = 0.5f; lp.TakeTrapDamage(h.pct, h.kind == HazardKind.Lava ? Loc.T("Láva") : SoulTree.In(h.pos) ? Loc.T("Trní") : Loc.T("Oheň")); }
                 }
             }
         }
@@ -730,15 +730,15 @@ namespace M2
 
         public static bool CanLoot(int serial) => eligible && lootedSerial != serial;
 
-        /// <summary>Vlastní odměna z truhly: výbava Lv 60–65 pro povolání hráče a šance na Knihu mistrovství.</summary>
+        /// <summary>Vlastní odměna z truhly: výbava do Lv 60 s vyšším vylepšením (v0.29.0; výbava pečeti padá v těžké verzi a v Lese šepotů) a šance na Knihu mistrovství.</summary>
         public static List<ItemInstance> RollLoot(int job, out int yang)
         {
             var list = new List<ItemInstance>();
             yang = Random.Range(150000, 250001);
             list.Add(new ItemInstance("red_potion_l", 10));
-            string[] gear = { DB.ForJob("seal_sword", job), "seal_plate", "seal_plate", DB.ForJob("seal_sword", job) };
-            list.Add(new ItemInstance(gear[Random.Range(0, gear.Length)], 1, Random.Range(0, 4)));
-            if (Random.value < 0.35f) list.Add(new ItemInstance(Random.value < 0.5f ? "rune_helmet" : "rune_shoes", 1, Random.Range(0, 4)));
+            string[] gear = { DB.ForJob("obsidian_sword", job), "obsidian_plate", "temple_shield", DB.ForJob("obsidian_sword", job) };
+            list.Add(new ItemInstance(gear[Random.Range(0, gear.Length)], 1, Random.Range(3, 7)));
+            if (Random.value < 0.35f) list.Add(new ItemInstance(Random.value < 0.5f ? "rune_helmet" : "rune_shoes", 1, Random.Range(2, 6)));
             if (Random.value < 0.15f) list.Add(new ItemInstance("master_book"));
             var table = new (string id, int count, int weight)[]
             {

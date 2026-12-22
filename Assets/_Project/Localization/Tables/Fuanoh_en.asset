@@ -776,7 +776,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1630527513
-    m_Localized: Trader
+    m_Localized: Goods Trader
     m_Metadata:
       m_Items: []
   - m_Id: 1630527514
@@ -1948,7 +1948,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1630527806
-    m_Localized: Armourer
+    m_Localized: Weaponsmith
     m_Metadata:
       m_Items: []
   - m_Id: 1630527807
@@ -6888,6 +6888,1222 @@ MonoBehaviour:
     m_Localized: '<b>Photos:</b> {0} = hide the whole UI, {1} = save a screenshot to the Snimky folder
 
 '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081185869824
+    m_Localized: 'Bonus on '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201472
+    m_Localized: ' changed: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201473
+    m_Localized: "The item has no bonus \u2013 use a Rune of Power first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201474
+    m_Localized: "The Ancient Rune adds a 6th bonus \u2013 the item needs 5 bonuses first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201475
+    m_Localized: "The Ancient Rune flared up \u2013 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201476
+    m_Localized: ' gained a 6th bonus!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201477
+    m_Localized: Rune of Focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201478
+    m_Localized: "Drag onto equipment and pick one bonus \u2013 only that one is rerolled, the others stay. Drops in dungeons."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201479
+    m_Localized: Ancient Rune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201480
+    m_Localized: 'Drag onto equipment with 5 bonuses: adds a rare 6th bonus. A very rare dungeon drop.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201481
+    m_Localized: Fishing Rod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201482
+    m_Localized: "Right-click (or use the hotbar) to cast \u2013 stand facing deep water. Each cast uses one bait. When a fish bites, strike at once and then keep the fish in the green zone (hold the left mouse button or Space)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201483
+    m_Localized: Bait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201484
+    m_Localized: Worms for fishing. One cast = one bait.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201485
+    m_Localized: Pickaxe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201486
+    m_Localized: With a pickaxe in your inventory you can click the veins in the Mines of Kaleth to mine them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201487
+    m_Localized: Sardine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201488
+    m_Localized: A tiny fish from the shallows. Any merchant will buy it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201489
+    m_Localized: Mackerel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201490
+    m_Localized: A striped sea fish. Lives only in the sea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081236201491
+    m_Localized: Sea Perch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395776
+    m_Localized: A sturdy fish, caught by anglers of level 3+.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395777
+    m_Localized: Eel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395778
+    m_Localized: "Slippery and strong \u2013 fishing 6+."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395779
+    m_Localized: Tuna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395780
+    m_Localized: "A big sea fish from deep water (end of the pier) \u2013 fishing 10+."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395781
+    m_Localized: Golden Fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395782
+    m_Localized: "A rarity they tell stories about in the harbour \u2013 fishing 20+."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395783
+    m_Localized: Pearl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395784
+    m_Localized: "Sometimes gets caught on the hook along with a shell \u2013 fishing 15+, sea only."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395785
+    m_Localized: Copper Ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395786
+    m_Localized: Mined in the Mines of Kaleth. Any merchant will buy it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395787
+    m_Localized: Silver Ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395788
+    m_Localized: Mined in the Mines of Kaleth (mining 5+).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395789
+    m_Localized: Gold Ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395790
+    m_Localized: Mined in the Mines of Kaleth (mining 15+).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395791
+    m_Localized: Sahrun, the Sand Colossus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395792
+    m_Localized: Kaleth Arena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395793
+    m_Localized: Mines of Kaleth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395794
+    m_Localized: Graveyard of the Colossi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395795
+    m_Localized: Dry Ravine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395796
+    m_Localized: Golden Beach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395797
+    m_Localized: Harbour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395798
+    m_Localized: Kaleth Harbour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395799
+    m_Localized: Desert Dunes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395800
+    m_Localized: Weaponsmith Haridan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395801
+    m_Localized: Armourer Samir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395802
+    m_Localized: Trader Leilah
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395803
+    m_Localized: Blacksmith Tarik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395804
+    m_Localized: Kaleth Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395805
+    m_Localized: Woman of Kaleth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395806
+    m_Localized: Man of Kaleth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395807
+    m_Localized: Fisherman Omar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395808
+    m_Localized: Arena Master Darius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395809
+    m_Localized: Miner Bahir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395810
+    m_Localized: Fishing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395811
+    m_Localized: Mining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395812
+    m_Localized: " \u2013 new level "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395813
+    m_Localized: A wider zone when reeling in and rarer fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395814
+    m_Localized: Faster mining and more ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395815
+    m_Localized: "Your inventory is full \u2013 the catch is gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395816
+    m_Localized: 'Received: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395817
+    m_Localized: Fishing interrupted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395818
+    m_Localized: Mining interrupted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395819
+    m_Localized: You can't fish from horseback.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395820
+    m_Localized: You have no bait. Buy some from the fisherman in the harbour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395821
+    m_Localized: "You can't fish while standing in water \u2013 climb onto the pier or a dry bank."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395822
+    m_Localized: "The water isn't deep enough here. Face the sea \u2013 at the edge of the pier or by the shore."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395823
+    m_Localized: "You struck too soon \u2013 the fish got spooked and the bait is gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395824
+    m_Localized: A bite! Strike (click / Space)!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395825
+    m_Localized: The fish ate the bait and got away. Strike as soon as the float goes under.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395826
+    m_Localized: The fish slipped off the hook.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395827
+    m_Localized: You need a pickaxe. Buy one from Miner Bahir in the Mines of Kaleth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395828
+    m_Localized: ': you need mining level '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395829
+    m_Localized: Use the pickaxe by clicking an ore vein in the Mines of Kaleth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395830
+    m_Localized: The Fuanoh Stone has awakened and called its guardians!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395831
+    m_Localized: The Stone is awakening!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395832
+    m_Localized: The Stone's guardians are coming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395833
+    m_Localized: The Fisherman's Baptism
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395834
+    m_Localized: "Every fisherman started with sardines. Buy a rod and bait from me, stand on the pier facing the sea and catch 10 fish \u2013 any kind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395835
+    m_Localized: "Ten fish and not one got away? You have a steady hand. I'll show you how to read the water \u2013 you'll know right away where the better fish bite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395836
+    m_Localized: Catch 10 fish (pier or beach)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395837
+    m_Localized: Perch by the Pier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395838
+    m_Localized: Perch keep to the pier posts, where there is shade. They take the hook carefully, so strike only when the float really goes under. Catch 3 perch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395839
+    m_Localized: "Fine perch! I'm keeping the biggest one for dinner. You're almost a fisherman now \u2013 one more test."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395840
+    m_Localized: Catch 3 sea perch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395841
+    m_Localized: Slippery Eel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395842
+    m_Localized: "Eels are strong and they twist \u2013 whoever can hold them in the green zone is a real fisherman. Catch 2 eels and you're one of us."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395843
+    m_Localized: Two eels! Now you're a fisherman of Kaleth. Take this, and may they always bite.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395844
+    m_Localized: Catch 2 eels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395845
+    m_Localized: First Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395846
+    m_Localized: "You hold a pickaxe with both hands and swing it at the vein, not at the rock. Buy one from me and mine 10 ores in the mines \u2013 any kind."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395847
+    m_Localized: Ten ores and you still have both hands? Good. I'll show you where silver runs through the quarry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395848
+    m_Localized: Mine 10 ores (Mines of Kaleth)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395849
+    m_Localized: The Silver Vein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395850
+    m_Localized: Silver has lighter veins and is harder than copper. At your level you can break it now. Mine 3 pieces of silver ore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395851
+    m_Localized: "Beautiful silver. Blacksmith Tarik could forge quite a few things from it. Now I'm sending you further \u2013 to the Dry Ravine."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395852
+    m_Localized: Mine 3 silver ores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395853
+    m_Localized: West of the city the Dry Ravine runs through the dunes. The veins there lie in the stone walls, and the deeper you go, the rarer they get. Mine 5 ores there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395854
+    m_Localized: "You've mastered the ravine. Now you're a miner of Kaleth \u2013 here's something to remember it by."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395855
+    m_Localized: Mine 5 ores in the Dry Ravine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395856
+    m_Localized: "\u201D is complete \u2013 return to the quest giver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395857
+    m_Localized: ' fishing EXP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395858
+    m_Localized: ' mining EXP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395859
+    m_Localized: "Welcome to Kaleth, traveller. There is no fighting in the city \u2013 if you want to test your strength, go to the arena in the northwest. And visit the Graveyard of the Colossi in the north only with a strong party."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395860
+    m_Localized: Welcome to Kaleth Harbour! I can send you back to the villages or to Puertono Valley. Where would you like to travel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395861
+    m_Localized: I can send you to another village of the realm, to Puertono Valley (from level 30) or to Kaleth Harbour (from level 40). The guards at the entrances will let you into the underground. Where would you like to travel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395862
+    m_Localized: The sea feeds all of Kaleth. Buy a rod and bait, stand at the edge of the pier or on the beach facing the water and use the rod. When the float goes under, strike at once and then keep the fish in the green zone. The more you catch, the better a fisherman you'll be.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395863
+    m_Localized: "This quarry is full of ore \u2013 copper, silver, gold, and those with skill will find Black Ore too. Buy a pickaxe and click a vein. The rarer veins will only yield to experience."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395864
+    m_Localized: Welcome to the arena! Inside, just click another fighter and the duel starts at once, no challenge needed. Whoever falls loses nothing but honour. Outside the arena there is no fighting in the city.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395865
+    m_Localized: You left the arena, the duel is over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395866
+    m_Localized: Crafts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395867
+    m_Localized: Fish / ore gathered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395868
+    m_Localized: Kaleth Harbour (from Lv 40)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395869
+    m_Localized: 'To: Kaleth Harbour (Lv 40+)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395870
+    m_Localized: I'll only let you travel to Kaleth Harbour from level 40.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395871
+    m_Localized: 'Kaleth Harbour: fishing by the sea (Fisherman Omar at the western pier), the Mines of Kaleth in the northeast, the arena in the northwest and the Graveyard of the Colossi with a world boss in the north.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395872
+    m_Localized: Whole realm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395873
+    m_Localized: Area map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395874
+    m_Localized: Back to my area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395875
+    m_Localized: Brown lines = roads on foot, blue dots = Teleporter. Click an area = its map.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395876
+    m_Localized: " \u2013 pick the bonus to reroll:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395877
+    m_Localized: 'Mining: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395878
+    m_Localized: 'Lv. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395879
+    m_Localized: "Wait until the float goes under\u2026  (moving = stop)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395880
+    m_Localized: A BITE! Click / Space!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395881
+    m_Localized: "Hold the left mouse button / Space \u2013 keep the fish in the green zone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395882
+    m_Localized: Fisherman Omar sells rods and bait. Stand facing the water and use the rod from your inventory or hotbar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395883
+    m_Localized: Miner Bahir sells pickaxes. With a pickaxe in your inventory, click an ore vein.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395884
+    m_Localized: Village
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395885
+    m_Localized: The starting village. Wolves and boars on the plains, bears in the forests, tigers and the Broken Seal in the mountains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395886
+    m_Localized: The village of the clans in the mountains. Red Fang Plains, Ash Mist Canyon and Bone Clan Heights.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395887
+    m_Localized: An underground crypt. The entrance is guarded by a warden at the gate of Soden that faces Reeka.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395888
+    m_Localized: Area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395889
+    m_Localized: The valley of orcs with its camps and three Teleporters. The Sealed Temple in the north, the tunnel to the mines in the northeast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395890
+    m_Localized: Three floors with traps and levers. Kharzul waits at the end.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395891
+    m_Localized: Party dungeon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395892
+    m_Localized: 'Black Ore Mines: a timed expedition. The faster Hrudar falls, the better the chest.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395893
+    m_Localized: Harbour city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395894
+    m_Localized: 'No monsters: fishing, mining, a PvP arena and the world boss Sahrun, the Sand Colossus.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395895
+    m_Localized: The Realm of Fuanoh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395896
+    m_Localized: map of the known lands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395897
+    m_Localized: quest objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395898
+    m_Localized: You are here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395899
+    m_Localized: 'Zones:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395900
+    m_Localized: 'Boss lairs: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395901
+    m_Localized: 'Travel: Teleporter (from Lv 40)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395902
+    m_Localized: Click for a detailed map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395903
+    m_Localized: Puertono Valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395904
+    m_Localized: Text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395905
+    m_Localized: Name tag size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395906
+    m_Localized: Damage number size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395907
+    m_Localized: Name tags and numbers above heads, independent of the UI size.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395908
+    m_Localized: Monster name tags
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395909
+    m_Localized: target only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395910
+    m_Localized: show
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395911
+    m_Localized: "\u201CTarget only\u201D: a name only under the cursor and on the selected monster, the others show just an HP bar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395912
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395913
+    m_Localized: Quest navigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395914
+    m_Localized: Navigation to monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395915
+    m_Localized: 'Off: the arrow and markers lead only to NPCs and places, you find the monsters yourself.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395916
+    m_Localized: Visible sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395917
+    m_Localized: Sound indicators
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395918
+    m_Localized: 'Shows at the edge of the screen where danger comes from: a boss winding up a strike, a trap, a monster behind you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395919
+    m_Localized: Boss strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395920
+    m_Localized: Trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395921
+    m_Localized: Monster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395922
+    m_Localized: ' defence.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395923
+    m_Localized: Copper Vein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395924
+    m_Localized: Black Ore Vein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5133081240395925
+    m_Localized: Gold Vein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027887296512
+    m_Localized: Whisper Sword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571200
+    m_Localized: Whisper Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571201
+    m_Localized: Whisper Dagger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571202
+    m_Localized: Whisper Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571203
+    m_Localized: Whisper Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571204
+    m_Localized: Antlered Whisper Helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571205
+    m_Localized: Whisper Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571206
+    m_Localized: Whisper Boots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571207
+    m_Localized: Amber Bracelet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571208
+    m_Localized: Amber Necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571209
+    m_Localized: Amber Earrings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571210
+    m_Localized: Awakened Stump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571211
+    m_Localized: Moss Wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571212
+    m_Localized: Whispering Ghost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571213
+    m_Localized: Mushroom Boar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571214
+    m_Localized: Sporeling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571215
+    m_Localized: Will-o'-the-Wisp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571216
+    m_Localized: Drowned of the Marsh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571217
+    m_Localized: Living Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571218
+    m_Localized: Ancient Bear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571219
+    m_Localized: Wailing Banshee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571220
+    m_Localized: Ancient Rootwalker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571221
+    m_Localized: Morwen, Whisper of the Mist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571222
+    m_Localized: Branch Warden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571223
+    m_Localized: Wandering Flame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571224
+    m_Localized: Crown Rootwalker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571225
+    m_Localized: Eldrun, Guardian of the Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571226
+    m_Localized: Fuanoh of Whispers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571227
+    m_Localized: Fuanoh of Roots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571228
+    m_Localized: The chest belongs to those who stood at the top of the crown when Eldrun fell asleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571229
+    m_Localized: 'You opened Eldrun''s chest:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571230
+    m_Localized: Keeper of the Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571231
+    m_Localized: "Behind me the Soul Tree opens. The path leads from the roots through the hollow trunk and along the branches up to the top of the crown. Branch wardens, wandering flames and rootwalkers guard it. At the top watches Eldrun, the guardian of the forest \u2013 and he no longer tells friend from foe.\n\nEntry is from level 70. Do not go alone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571232
+    m_Localized: Whispering Edge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571233
+    m_Localized: Mushroom Glade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571234
+    m_Localized: Misty Marsh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571235
+    m_Localized: Rootwood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571236
+    m_Localized: Ranger Borek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571237
+    m_Localized: Herbalist Vesna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571238
+    m_Localized: 'You earned a title: Friend of the Forest!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571239
+    m_Localized: "Chapter 7 \u2013 The Forest of Whispers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571240
+    m_Localized: A Voice from the Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571241
+    m_Localized: "Since Kharzul fell I cannot sleep. Every night I hear whispering \u2013 from the Forest of Whispers, where nobody goes. The Teleporter will send you there. Find Ranger Borek in the camp and learn what is going on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571242
+    m_Localized: "The Old Woman sent you? Then they hear it in the village too. Good that you are here. The forest is waking up \u2013 and it is not a good dream."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571243
+    m_Localized: Travel to the Forest of Whispers (Teleporter, Lv 60+)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571244
+    m_Localized: Waking Trees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571245
+    m_Localized: The stumps I have been sitting on for twenty years are getting up and walking. They look ordinary until you stand next to them. Clear the Whispering Edge so we can get deeper in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571246
+    m_Localized: "It is easier to breathe now. Something was glowing under the bark of those stumps\u2026 Herbalist Vesna wants to see it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571247
+    m_Localized: Kill 45 enemies in the Whispering Edge zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571248
+    m_Localized: Glowing Mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571249
+    m_Localized: "I know that light under the bark. Whispercaps \u2013 mushrooms that only grow where the forest cannot fall asleep. You will know them in the Mushroom Glade by their amber glow. Bring me 8, but quietly, monsters will interrupt your gathering."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571250
+    m_Localized: Look, the light in them beats like a heart. These mushrooms drink from the roots of the Soul Tree. And something is spoiling that tree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571251
+    m_Localized: Gather 8 whispercaps (Mushroom Glade)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571252
+    m_Localized: Will-o'-the-Wisps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571253
+    m_Localized: The wisps in the glade lure people in among the sporelings. Whoever follows them is just a pile of spores by morning. Clear the Mushroom Glade.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571254
+    m_Localized: "The glade is dark \u2013 and that is good. Borek found a stone in the forest that was not there before."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571255
+    m_Localized: Kill 45 enemies in the Mushroom Glade zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571256
+    m_Localized: Stone of Whispers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571257
+    m_Localized: Moss-covered Fuanoh stones stand among the trees. Put your ear to one and you hear the voices of those who got lost in the forest. Destroy two Fuanohs of Whispers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027979571258
+    m_Localized: 'The voices went silent, only one is left. A woman. She keeps repeating her own name: Morwen.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154112
+    m_Localized: Destroy 2 Fuanohs of Whispers (Whispering Edge, Mushroom Glade)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154113
+    m_Localized: The Drowned in the Mist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154114
+    m_Localized: "Morwen was the ranger before me. She went into the marsh and never came back \u2013 and those who went looking for her still wander there today. Clear the Misty Marsh and give them peace."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154115
+    m_Localized: They are at rest. Now only she is left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154116
+    m_Localized: Kill 45 enemies in the Misty Marsh zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154117
+    m_Localized: A Shadow in the Mist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154118
+    m_Localized: "Morwen walks the marsh with a lantern that gives no light. She is not human any more. Please, end it for me \u2013 I could not do it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154119
+    m_Localized: "Thank you. There was a note in her lantern: \u201CEldrun cannot hear me. The shard has grown into his heart.\u201D Eldrun is the guardian of the forest. He lives at the top of the Soul Tree."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154120
+    m_Localized: Defeat Morwen, Whisper of the Mist (Misty Marsh)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154121
+    m_Localized: Heart of the Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154122
+    m_Localized: "A Fuanoh shard in the guardian's heart\u2026 that is why the forest cannot sleep. The Keeper of the Tree will let you in. Climb the branches as high as you can and weaken those who guard him, so Eldrun can be reached at all."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154123
+    m_Localized: The tree is trembling. Eldrun knows about you. Rest, take your friends and go all the way up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154124
+    m_Localized: Kill 30 enemies in the Soul Tree (entrance in the middle of the forest)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154125
+    m_Localized: Guardian of the Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154126
+    m_Localized: "Eldrun planted this forest before Reeka even stood. He is not evil \u2013 he just hears nothing but that shard. Fight your way to the top of the crown and put him to sleep. Roots burst out where you stand and fruit falls from above \u2013 keep moving. Then tell the Old Woman."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154127
+    m_Localized: "It is quiet\u2026 for the first time in months. The forest has fallen asleep and now you can too. The rangers say the trees step out of your way. That only happens to a friend of the forest."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154128
+    m_Localized: "Defeat Eldrun, Guardian of the Forest (Soul Tree \u2013 Top of the Crown)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154129
+    m_Localized: Wolves in the Moss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154130
+    m_Localized: Moss wolves lie in the ferns and you cannot see them until they growl. I have lost three dogs that way. Kill 14 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154131
+    m_Localized: Thanks. I have already picked a puppy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154132
+    m_Localized: Kill 14 Moss Wolves (Whispering Edge)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154133
+    m_Localized: Mushrooms on the Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154134
+    m_Localized: Mushroom boars dig up the whole glade and the whispercaps have nowhere to grow. Kill 14 of them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154135
+    m_Localized: The glade will recover. One boar gives me mushrooms for the whole winter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154136
+    m_Localized: Kill 14 Mushroom Boars (Mushroom Glade)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154137
+    m_Localized: Trees That Walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154138
+    m_Localized: "Yesterday a tree stood by my stones. Today it is gone. Find the Living Trees in the marsh and the Rootwood \u2013 you only recognise them up close \u2013 and defeat 10 of them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154139
+    m_Localized: Now I only count the ones that stand still. Here is something for your courage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154140
+    m_Localized: Defeat 10 Living Trees (Misty Marsh, Rootwood)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154141
+    m_Localized: Wailing in the Rootwood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154142
+    m_Localized: When the banshees in the Rootwood wail, my vials crack. Kill 12 of them or I will be healing with nothing but tea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154143
+    m_Localized: Silence and unbroken glass. Take this.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154144
+    m_Localized: Kill 12 Wailing Banshees (Rootwood)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154145
+    m_Localized: in the Soul Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154146
+    m_Localized: Soul Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154147
+    m_Localized: title Friend of the Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154148
+    m_Localized: The roots closed in front of you. The Soul Tree can only be entered from level 70.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154149
+    m_Localized: You entered the Soul Tree. The path leads along the branches to the top of the crown.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154150
+    m_Localized: "Eldrun: \u201CWho disturbs the dream of the tree?\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154151
+    m_Localized: "Eldrun: \u201CBranches, defend your heart!\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154152
+    m_Localized: "Eldrun: \u201CThe forest will take you back!\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154153
+    m_Localized: Eldrun has fallen asleep. A reward chest appeared at the top of the crown.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154154
+    m_Localized: Falling fruit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154155
+    m_Localized: Roots from the ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154156
+    m_Localized: Thorns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154157
+    m_Localized: "Silence. Do you hear it? The forest is whispering. Keep to the paths and never trust a tree that stands too close \u2013 some are only sleeping. The Soul Tree grows in the middle and it is the most restless of all."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154158
+    m_Localized: Welcome to the Forest of Whispers. I cannot take you any further, the stones will not hold among these roots. I can return you to the villages, to the Puertono Valley or to Kaleth Harbour.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154159
+    m_Localized: I can take you to another village of the realm, to the Puertono Valley (from level 30), to Kaleth Harbour (from level 40) or to the Forest of Whispers (from level 60). The guards at the entrances will let you underground. Where would you like to travel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154160
+    m_Localized: Roots of the Soul Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154161
+    m_Localized: Forest of Whispers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154162
+    m_Localized: Rangers' Camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154163
+    m_Localized: Nevreth / Mines / Temple / Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154164
+    m_Localized: Forest of Whispers (from Lv 60)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154165
+    m_Localized: 'To: Forest of Whispers (Lv 60+)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154166
+    m_Localized: I will only let you into the Forest of Whispers from level 60. The trees there do not sleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154167
+    m_Localized: Keep to the paths. Some trees and stumps are only sleeping and wake up when you walk close. The Soul Tree stands in the middle of the forest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154168
+    m_Localized: An ancient forest where the trees are only sleeping. Glowing mushrooms, ghosts in the mist and the Soul Tree in the middle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154169
+    m_Localized: A path along the branches of a giant tree up to the top of the crown, to Eldrun, the guardian of the forest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154170
+    m_Localized: 'Route: Teleporter (from Lv 60)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154171
+    m_Localized: Root Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154172
+    m_Localized: Root Path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154173
+    m_Localized: Hollow Trunk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154174
+    m_Localized: Eastern Branch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154175
+    m_Localized: Mushroom Platform
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154176
+    m_Localized: Steep Branch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154177
+    m_Localized: Wisp Nest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144027992154178
+    m_Localized: Branch to the Heart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144028000542720
+    m_Localized: Heart of the Crown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144028000542721
+    m_Localized: Western Branch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144028000542722
+    m_Localized: Hall of Echoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144028000542723
+    m_Localized: Last Branch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144028000542724
+    m_Localized: Top of the Crown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5144028000542725
+    m_Localized: Whispercap
     m_Metadata:
       m_Items: []
   references:

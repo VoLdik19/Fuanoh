@@ -58,6 +58,8 @@ namespace M2
         public const string Table = "Fuanoh";
         static Dictionary<string, string> en;
         static bool loading; static int failures;
+        static readonly HashSet<string> missing = new HashSet<string>();
+        static readonly char[] CzechOnly = "ěščřžýůďťňĚŠČŘŽÝŮĎŤŇ".ToCharArray();
 
         /// <summary>Čeština → angličtina z tabulky Unity Localization (načte se při prvním použití).</summary>
         public static Dictionary<string, string> En { get { if (en == null) Init(); return en ?? new Dictionary<string, string>(); } }
@@ -100,7 +102,10 @@ namespace M2
         public static string T(string cz)
         {
             if (cz == null || !English) return cz;
-            return En.TryGetValue(cz, out var e) ? e : cz;
+            if (En.TryGetValue(cz, out var e)) return e;
+            // chybějící překlad jednou za běh do logu (už přeložený text v datech nemá českou diakritiku)
+            if (missing.Add(cz) && cz.IndexOfAny(CzechOnly) >= 0) Debug.LogWarning("[M2] Loc missing: " + cz);
+            return cz;
         }
 
         /// <summary>Částka v lunách se správným tvarem: 1 luna, 2 luny, 5 lun / 1 luna, 5 lunas.</summary>

@@ -14,7 +14,7 @@ namespace M2
         AttackValue, Defense, HPRegen, StrongVsAnimals, StrongVsMetin, ExpBonus, YangDrop
     }
 
-    public enum ModelKind { Dog, Wolf, Boar, Bear, Tiger, Soldier, Ape, Metin, Horse, Golem, TempleBoss }
+    public enum ModelKind { Dog, Wolf, Boar, Bear, Tiger, Soldier, Ape, Metin, Horse, Golem, TempleBoss, Treant, Sporeling, Ghost, Wisp, ForestBoss }
 
     public enum IconShape { Sword, Armor, Helmet, Shield, Shoes, Ring, Necklace, Earring, Potion, Claw, Scroll, Book, Gem, Coin, Fan, Bell, Dagger, Bow, Tusk, Gall, Ore, Rune }
 
@@ -119,6 +119,7 @@ namespace M2
         public bool isAnimal = true;
         public bool ranged;             // lučištník – střílí šípy z dálky
         public bool elite;              // v0.20.0 (Q2): pojmenovaný elitní nepřítel pro úkol (silnější, vlastní doupě, obnova po 2 min)
+        public bool dormant;            // v0.29.0 (L2): spící strom – vypadá jako obyčejný, probudí se, když hráč projde blízko
         public string summonId;         // boss: koho vyvolává
         public bool horns;              // vzhled: rohy (Bestiální)
         public bool orc;                // vzhled: ork (zelená kůže, kly, bez helmy) – Údolí orků
@@ -403,7 +404,7 @@ namespace M2
             Weapon("justice_sword", Loc.T("Soudcův meč"), 40, 102, 127, 160000, new Color(0.95f, 0.9f, 0.6f)).atkSpeed = 88;   // těžká: pomalejší, +20 % útoku zbraně (DPS postavy ≈ stejné)
             Weapon("dragon_sword", Loc.T("Hvězdný meč"), 45, 96, 120, 260000, new Color(1f, 0.55f, 0.35f));
 
-            // Zapečetěný chrám (v0.10): obsidiánové zbraně Lv 52 (přechodové pásmo a 1. patro), pečetní Lv 63 (2. patro, boss)
+            // Zapečetěný chrám (v0.10): obsidiánové zbraně Lv 52 (přechodové pásmo a 1. patro), pečetní Lv 63 (těžká verze chrámu, Les šepotů)
             Weapon("obsidian_sword", Loc.T("Obsidiánový meč"), 52, 108, 135, 420000, new Color(0.35f, 0.3f, 0.4f));
             Weapon("seal_sword", Loc.T("Meč pečeti"), 63, 126, 158, 750000, new Color(0.9f, 0.88f, 0.95f));
 
@@ -450,6 +451,12 @@ namespace M2
             Bow("obsidian_bow", Loc.T("Obsidiánový luk"), 52, 106, 133, 420000, new Color(0.28f, 0.24f, 0.3f));
             Bow("seal_bow", Loc.T("Luk pečeti"), 63, 124, 156, 750000, new Color(0.85f, 0.82f, 0.9f));
 
+            // v0.29.0 (L2): řada Šepot (Lv 70) – Les šepotů a Strom duší
+            Weapon("whisper_sword", Loc.T("Meč šepotu"), 70, 138, 172, 1100000, new Color(0.72f, 0.86f, 0.8f));
+            ShamanWeapon("whisper_fan", Loc.T("Vějíř šepotu"), 70, 136, 170, 1100000, new Color(0.3f, 0.52f, 0.32f), false);
+            Dagger("whisper_dagger", Loc.T("Dýka šepotu"), 70, 135, 168, 1100000, new Color(0.72f, 0.86f, 0.8f));
+            Bow("whisper_bow", Loc.T("Luk šepotu"), 70, 136, 170, 1100000, new Color(0.42f, 0.3f, 0.18f));
+
             // v0.28.0 (H3): legendární zbraně od kováře – 3 stupně, cena 0 = nejsou v žádném obchodě (Legend.cs)
             Weapon("legend_sword_1", Loc.T("Meč úsvitu"), 40, 94, 117, 0, new Color(1f, 0.88f, 0.6f));
             Weapon("legend_sword_2", Loc.T("Planoucí meč úsvitu"), 52, 112, 140, 0, new Color(1f, 0.88f, 0.6f));
@@ -495,6 +502,12 @@ namespace M2
             Armor("temple_shield", Loc.T("Chrámový štít"), ItemType.Shield, 58, 26, 420000, new Color(0.4f, 0.16f, 0.14f), IconShape.Shield, 1);
             Armor("rune_shoes", Loc.T("Runové boty"), ItemType.Shoes, 54, 17, 340000, new Color(0.3f, 0.27f, 0.32f), IconShape.Shoes, 1);
 
+            // v0.29.0 (L2): řada Šepot
+            Armor("whisper_plate", Loc.T("Zbroj šepotu"), ItemType.Armor, 70, 112, 1050000, new Color(0.24f, 0.36f, 0.2f), IconShape.Armor, 2);
+            Armor("whisper_helmet", Loc.T("Rohatá přilba šepotu"), ItemType.Helmet, 66, 26, 560000, new Color(0.36f, 0.44f, 0.26f), IconShape.Helmet, 1);
+            Armor("whisper_shield", Loc.T("Štít šepotu"), ItemType.Shield, 68, 31, 620000, new Color(0.42f, 0.3f, 0.18f), IconShape.Shield, 1);
+            Armor("whisper_shoes", Loc.T("Boty šepotu"), ItemType.Shoes, 64, 20, 500000, new Color(0.4f, 0.29f, 0.18f), IconShape.Shoes, 1);
+
             Color wood = new Color(0.6f, 0.42f, 0.25f);
             Jewel("wood_bracelet", Loc.T("Dřevěný náramek"), ItemType.Bracelet, 1, BonusType.MaxHP, 50, 15, 300, wood, IconShape.Ring);
             Jewel("copper_bracelet", Loc.T("Měděný náramek"), ItemType.Bracelet, 15, BonusType.MaxHP, 150, 30, 6000, new Color(0.85f, 0.5f, 0.3f), IconShape.Ring);
@@ -509,6 +522,11 @@ namespace M2
             Jewel("gold_bracelet", Loc.T("Zlatý náramek"), ItemType.Bracelet, 50, BonusType.MaxHP, 650, 80, 300000, gold, IconShape.Ring);
             Jewel("gold_necklace", Loc.T("Zlatý náhrdelník"), ItemType.Necklace, 50, BonusType.MaxSP, 450, 55, 300000, gold, IconShape.Necklace);
             Jewel("gold_earrings", Loc.T("Zlaté náušnice"), ItemType.Earrings, 50, BonusType.Defense, 20, 4, 300000, gold, IconShape.Earring);
+
+            var amber = new Color(1f, 0.69f, 0.19f);
+            Jewel("amber_bracelet", Loc.T("Jantarový náramek"), ItemType.Bracelet, 65, BonusType.MaxHP, 850, 95, 600000, amber, IconShape.Ring);
+            Jewel("amber_necklace", Loc.T("Jantarový náhrdelník"), ItemType.Necklace, 65, BonusType.MaxSP, 580, 65, 600000, amber, IconShape.Necklace);
+            Jewel("amber_earrings", Loc.T("Jantarové náušnice"), ItemType.Earrings, 65, BonusType.Defense, 26, 5, 600000, amber, IconShape.Earring);
 
             AddItem(new ItemDef { id = "red_potion_s", name = Loc.T("Červený lektvar (M)"), type = ItemType.Potion, price = 40, maxStack = 200, healHP = 150, color = new Color(0.9f, 0.15f, 0.15f), icon = IconShape.Potion, desc = Loc.T("Obnoví 150 HP.") });
             AddItem(new ItemDef { id = "red_potion_m", name = Loc.T("Červený lektvar (V)"), type = ItemType.Potion, price = 150, maxStack = 200, healHP = 450, level = 10, color = new Color(0.75f, 0.05f, 0.1f), icon = IconShape.Potion, desc = Loc.T("Obnoví 450 HP.") });
@@ -634,31 +652,52 @@ namespace M2
             Mob(new MobDef { id = "orc_veteran", name = Loc.T("Orčí veterán"), level = 48, hp = 13500, atkMin = 285, atkMax = 340, def = 100, exp = 6200, model = ModelKind.Soldier, color = orcC, scale = 1.3f, aggressive = true, orc = true, isAnimal = false, yangMin = 420, yangMax = 840 });
             Mob(new MobDef { id = "orc_raider", name = Loc.T("Orčí nájezdník"), level = 49, hp = 12000, atkMin = 295, atkMax = 350, def = 96, exp = 6700, model = ModelKind.Soldier, color = orcB * 0.8f, scale = 1.2f, aggressive = true, orc = true, ranged = true, aggroRange = 13f, attackRange = 12f, attackCooldown = 1.9f, isAnimal = false, yangMin = 440, yangMax = 880 });
             // Chrámové předhůří (Lv 51–55) – kolem chrámu, menší dosah agrese, ať se dá projít z nádvoří po cestách
-            Mob(new MobDef { id = "orc_templar", name = Loc.T("Chrámový strážce orků"), level = 52, hp = 17000, atkMin = 320, atkMax = 385, def = 112, exp = 8200, model = ModelKind.Soldier, color = orcD, scale = 1.35f, aggressive = true, orc = true, aggroRange = 7f, isAnimal = false, yangMin = 500, yangMax = 1000 });
-            Mob(new MobDef { id = "orc_blood_priest", name = Loc.T("Krvavý kněz"), level = 53, hp = 14000, atkMin = 335, atkMax = 400, def = 104, exp = 8800, model = ModelKind.Soldier, color = new Color(0.45f, 0.08f, 0.1f), scale = 1.2f, aggressive = true, orc = true, ranged = true, aggroRange = 10f, attackRange = 11f, attackCooldown = 2.2f, isAnimal = false, yangMin = 520, yangMax = 1040 });
-            Mob(new MobDef { id = "orc_doombringer", name = Loc.T("Zhoubce chrámu"), level = 55, hp = 21000, atkMin = 355, atkMax = 425, def = 120, exp = 10000, model = ModelKind.Soldier, color = new Color(0.12f, 0.1f, 0.12f), scale = 1.45f, aggressive = true, orc = true, aggroRange = 7f, attackCooldown = 1.4f, isAnimal = false, yangMin = 560, yangMax = 1120 });
+            Mob(new MobDef { id = "orc_templar", name = Loc.T("Chrámový strážce orků"), level = 51, hp = 17000, atkMin = 320, atkMax = 385, def = 112, exp = 14500, model = ModelKind.Soldier, color = orcD, scale = 1.35f, aggressive = true, orc = true, aggroRange = 7f, isAnimal = false, yangMin = 500, yangMax = 1000 });
+            Mob(new MobDef { id = "orc_blood_priest", name = Loc.T("Krvavý kněz"), level = 52, hp = 14000, atkMin = 335, atkMax = 400, def = 104, exp = 14500, model = ModelKind.Soldier, color = new Color(0.45f, 0.08f, 0.1f), scale = 1.2f, aggressive = true, orc = true, ranged = true, aggroRange = 10f, attackRange = 11f, attackCooldown = 2.2f, isAnimal = false, yangMin = 520, yangMax = 1040 });
+            Mob(new MobDef { id = "orc_doombringer", name = Loc.T("Zhoubce chrámu"), level = 54, hp = 21000, atkMin = 350, atkMax = 420, def = 120, exp = 18000, model = ModelKind.Soldier, color = new Color(0.12f, 0.1f, 0.12f), scale = 1.45f, aggressive = true, orc = true, aggroRange = 7f, attackCooldown = 1.4f, isAnimal = false, yangMin = 560, yangMax = 1120 });
             Mob(new MobDef { id = "boss_orc_warlord", name = Loc.T("Gorthak, vojevůdce orků"), level = 50, hp = 160000, atkMin = 360, atkMax = 450, def = 115, exp = 400000, model = ModelKind.Soldier, color = new Color(0.25f, 0.08f, 0.06f), scale = 2.1f, aggressive = true, isBoss = true, orc = true, isAnimal = false, attackRange = 3.6f, attackCooldown = 1.8f, aggroRange = 14f, summonId = "orc_veteran", yangMin = 60000, yangMax = 100000 });
 
             // Popelavá pláň – přechodové pásmo na SZ okraji údolí (Lv 50–55, v0.10): tady hráč doroste na vstup do chrámu
             Color ash = new Color(0.25f, 0.2f, 0.18f);
-            Mob(new MobDef { id = "orc_ash_guard", name = Loc.T("Strážce spáleniště"), level = 51, hp = 18500, atkMin = 330, atkMax = 395, def = 114, exp = 9000, model = ModelKind.Soldier, color = ash, scale = 1.3f, aggressive = true, orc = true, isAnimal = false, yangMin = 500, yangMax = 1000 });
-            Mob(new MobDef { id = "orc_ash_archer", name = Loc.T("Střelec spáleniště"), level = 52, hp = 15000, atkMin = 335, atkMax = 400, def = 106, exp = 9400, model = ModelKind.Soldier, color = ash * 1.35f, scale = 1.15f, aggressive = true, orc = true, ranged = true, aggroRange = 13f, attackRange = 12f, attackCooldown = 2.0f, isAnimal = false, yangMin = 500, yangMax = 1000 });
-            Mob(new MobDef { id = "orc_ravager", name = Loc.T("Orčí pustošitel"), level = 54, hp = 22000, atkMin = 350, atkMax = 420, def = 118, exp = 10500, model = ModelKind.Soldier, color = new Color(0.36f, 0.12f, 0.08f), scale = 1.4f, aggressive = true, orc = true, moveSpeed = 5.6f, attackCooldown = 1.3f, isAnimal = false, yangMin = 540, yangMax = 1080 });
+            Mob(new MobDef { id = "orc_ash_guard", name = Loc.T("Strážce spáleniště"), level = 50, hp = 17500, atkMin = 322, atkMax = 385, def = 111, exp = 14500, model = ModelKind.Soldier, color = ash, scale = 1.3f, aggressive = true, orc = true, isAnimal = false, yangMin = 500, yangMax = 1000 });
+            Mob(new MobDef { id = "orc_ash_archer", name = Loc.T("Střelec spáleniště"), level = 51, hp = 14500, atkMin = 330, atkMax = 394, def = 105, exp = 14500, model = ModelKind.Soldier, color = ash * 1.35f, scale = 1.15f, aggressive = true, orc = true, ranged = true, aggroRange = 13f, attackRange = 12f, attackCooldown = 2.0f, isAnimal = false, yangMin = 500, yangMax = 1000 });
+            Mob(new MobDef { id = "orc_ravager", name = Loc.T("Orčí pustošitel"), level = 53, hp = 21000, atkMin = 345, atkMax = 412, def = 117, exp = 17500, model = ModelKind.Soldier, color = new Color(0.36f, 0.12f, 0.08f), scale = 1.4f, aggressive = true, orc = true, moveSpeed = 5.6f, attackCooldown = 1.3f, isAnimal = false, yangMin = 540, yangMax = 1080 });
 
-            // Zapečetěný chrám (5. mapa, v0.10) – 1. patro Síně stráží (Lv 50–60)
-            Mob(new MobDef { id = "temple_acolyte", name = Loc.T("Chrámový akolyta"), level = 53, hp = 19000, atkMin = 340, atkMax = 405, def = 114, exp = 9500, model = ModelKind.Soldier, color = new Color(0.32f, 0.1f, 0.12f), scale = 1.2f, aggressive = true, orc = true, aggroRange = 11f, isAnimal = false, yangMin = 520, yangMax = 1040 });
-            Mob(new MobDef { id = "temple_priest", name = Loc.T("Orčí kněz chrámu"), level = 56, hp = 18500, atkMin = 365, atkMax = 435, def = 116, exp = 11500, model = ModelKind.Soldier, color = new Color(0.5f, 0.06f, 0.08f), scale = 1.2f, aggressive = true, orc = true, ranged = true, aggroRange = 12f, attackRange = 11f, attackCooldown = 2.2f, isAnimal = false, yangMin = 560, yangMax = 1120 });
-            Mob(new MobDef { id = "stone_guardian", name = Loc.T("Kamenný strážce"), level = 58, hp = 30000, atkMin = 385, atkMax = 460, def = 135, exp = 14500, model = ModelKind.Golem, color = new Color(0.36f, 0.34f, 0.38f), scale = 1.15f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 2.6f, attackCooldown = 2.0f, moveSpeed = 3.8f, yangMin = 600, yangMax = 1200 });
-            Mob(new MobDef { id = "stone_elder", name = Loc.T("Prastarý strážce"), level = 60, hp = 38000, atkMin = 405, atkMax = 485, def = 142, exp = 18000, model = ModelKind.Golem, color = new Color(0.3f, 0.28f, 0.3f), scale = 1.4f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 3f, attackCooldown = 2.1f, moveSpeed = 3.6f, yangMin = 650, yangMax = 1300 });
-            // 2. patro Pasti (Lv 60–68)
-            Mob(new MobDef { id = "rune_warden", name = Loc.T("Runový dozorce"), level = 62, hp = 34000, atkMin = 425, atkMax = 505, def = 145, exp = 20000, model = ModelKind.Soldier, color = new Color(0.2f, 0.16f, 0.2f), scale = 1.35f, aggressive = true, orc = true, aggroRange = 11f, isAnimal = false, yangMin = 700, yangMax = 1400 });
-            Mob(new MobDef { id = "flame_priest", name = Loc.T("Plamenný kněz"), level = 64, hp = 30000, atkMin = 445, atkMax = 530, def = 138, exp = 22500, model = ModelKind.Soldier, color = new Color(0.62f, 0.2f, 0.06f), scale = 1.25f, aggressive = true, orc = true, ranged = true, aggroRange = 12f, attackRange = 11f, attackCooldown = 2.1f, isAnimal = false, yangMin = 740, yangMax = 1480 });
-            Mob(new MobDef { id = "obsidian_golem", name = Loc.T("Obsidiánový kolos"), level = 66, hp = 52000, atkMin = 470, atkMax = 560, def = 165, exp = 27000, model = ModelKind.Golem, color = new Color(0.16f, 0.14f, 0.18f), scale = 1.55f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 3.2f, attackCooldown = 2.2f, moveSpeed = 3.5f, yangMin = 800, yangMax = 1600 });
-            Mob(new MobDef { id = "temple_reaper", name = Loc.T("Chrámový žnec"), level = 68, hp = 44000, atkMin = 495, atkMax = 590, def = 160, exp = 30000, model = ModelKind.Soldier, color = new Color(0.12f, 0.08f, 0.1f), scale = 1.4f, aggressive = true, orc = true, horns = true, aggroRange = 12f, moveSpeed = 6.2f, attackCooldown = 1.2f, isAnimal = false, yangMin = 850, yangMax = 1700 });
-            // 3. patro Svatyně – boss (Lv 75): fáze podle HP řídí Temple.BossUpdate, odolnost podle počtu hráčů v chrámu
+            // Zapečetěný chrám (5. mapa, v0.10) – 1. patro Síně stráží (Lv 51–56, v0.29.0 celý chrám 50–60)
+            Mob(new MobDef { id = "temple_acolyte", name = Loc.T("Chrámový akolyta"), level = 51, hp = 17000, atkMin = 325, atkMax = 388, def = 109, exp = 14800, model = ModelKind.Soldier, color = new Color(0.32f, 0.1f, 0.12f), scale = 1.2f, aggressive = true, orc = true, aggroRange = 11f, isAnimal = false, yangMin = 520, yangMax = 1040 });
+            Mob(new MobDef { id = "temple_priest", name = Loc.T("Orčí kněz chrámu"), level = 53, hp = 16000, atkMin = 340, atkMax = 405, def = 108, exp = 15800, model = ModelKind.Soldier, color = new Color(0.5f, 0.06f, 0.08f), scale = 1.2f, aggressive = true, orc = true, ranged = true, aggroRange = 12f, attackRange = 11f, attackCooldown = 2.2f, isAnimal = false, yangMin = 560, yangMax = 1120 });
+            Mob(new MobDef { id = "stone_guardian", name = Loc.T("Kamenný strážce"), level = 54, hp = 24000, atkMin = 352, atkMax = 420, def = 119, exp = 19500, model = ModelKind.Golem, color = new Color(0.36f, 0.34f, 0.38f), scale = 1.15f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 2.6f, attackCooldown = 2.0f, moveSpeed = 3.8f, yangMin = 600, yangMax = 1200 });
+            Mob(new MobDef { id = "stone_elder", name = Loc.T("Prastarý strážce"), level = 56, hp = 29500, atkMin = 368, atkMax = 440, def = 127, exp = 23000, model = ModelKind.Golem, color = new Color(0.3f, 0.28f, 0.3f), scale = 1.4f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 3f, attackCooldown = 2.1f, moveSpeed = 3.6f, yangMin = 650, yangMax = 1300 });
+            // 2. patro Pasti (Lv 55–59)
+            Mob(new MobDef { id = "rune_warden", name = Loc.T("Runový dozorce"), level = 55, hp = 23500, atkMin = 362, atkMax = 432, def = 123, exp = 18800, model = ModelKind.Soldier, color = new Color(0.2f, 0.16f, 0.2f), scale = 1.35f, aggressive = true, orc = true, aggroRange = 11f, isAnimal = false, yangMin = 700, yangMax = 1400 });
+            Mob(new MobDef { id = "flame_priest", name = Loc.T("Plamenný kněz"), level = 56, hp = 20500, atkMin = 372, atkMax = 444, def = 119, exp = 19200, model = ModelKind.Soldier, color = new Color(0.62f, 0.2f, 0.06f), scale = 1.25f, aggressive = true, orc = true, ranged = true, aggroRange = 12f, attackRange = 11f, attackCooldown = 2.1f, isAnimal = false, yangMin = 740, yangMax = 1480 });
+            Mob(new MobDef { id = "obsidian_golem", name = Loc.T("Obsidiánový kolos"), level = 57, hp = 34000, atkMin = 385, atkMax = 460, def = 137, exp = 25500, model = ModelKind.Golem, color = new Color(0.16f, 0.14f, 0.18f), scale = 1.55f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 3.2f, attackCooldown = 2.2f, moveSpeed = 3.5f, yangMin = 800, yangMax = 1600 });
+            Mob(new MobDef { id = "temple_reaper", name = Loc.T("Chrámový žnec"), level = 59, hp = 29500, atkMin = 402, atkMax = 480, def = 138, exp = 24000, model = ModelKind.Soldier, color = new Color(0.12f, 0.08f, 0.1f), scale = 1.4f, aggressive = true, orc = true, horns = true, aggroRange = 12f, moveSpeed = 6.2f, attackCooldown = 1.2f, isAnimal = false, yangMin = 850, yangMax = 1700 });
+            // 3. patro Svatyně – boss (Lv 60): fáze podle HP řídí Temple.BossUpdate, odolnost podle počtu hráčů v chrámu
             // v0.24.0 (L2): světový boss Přístavu Kaleth – písečný kolos, na kterého je potřeba víc hráčů
             Mob(new MobDef { id = "boss_sand_colossus", name = Loc.T("Sahrun, písečný kolos"), level = 60, hp = 900000, atkMin = 480, atkMax = 600, def = 150, exp = 2500000, model = ModelKind.Golem, color = new Color(0.78f, 0.64f, 0.42f), scale = 2.8f, aggressive = true, isBoss = true, isAnimal = false, attackRange = 4.6f, attackCooldown = 2.2f, aggroRange = 16f, moveSpeed = 3.6f, yangMin = 150000, yangMax = 250000 });
-            Mob(new MobDef { id = "boss_temple", name = Loc.T("Kharzul, strážce pečeti"), level = 75, hp = 450000, atkMin = 600, atkMax = 740, def = 185, exp = 3000000, model = ModelKind.TempleBoss, color = new Color(0.2f, 0.16f, 0.2f), scale = 2.2f, aggressive = true, isBoss = true, isAnimal = false, attackRange = 4.2f, attackCooldown = 2.0f, aggroRange = 18f, moveSpeed = 4.2f, summonId = "stone_guardian", yangMin = 150000, yangMax = 250000 });
+            Mob(new MobDef { id = "boss_temple", name = Loc.T("Kharzul, strážce pečeti"), level = 60, hp = 300000, atkMin = 490, atkMax = 600, def = 152, exp = 1150000, model = ModelKind.TempleBoss, color = new Color(0.2f, 0.16f, 0.2f), scale = 2.2f, aggressive = true, isBoss = true, isAnimal = false, attackRange = 4.2f, attackCooldown = 2.0f, aggroRange = 18f, moveSpeed = 4.2f, summonId = "stone_guardian", yangMin = 150000, yangMax = 250000 });
+
+            // v0.29.0 (L2): Les šepotů (Lv 60–73) – od okraje ke kořenům; „dormant“ = spící strom, probudí se, až někdo projde blízko
+            Mob(new MobDef { id = "wood_sprout", name = Loc.T("Procitlý pařez"), level = 60, hp = 29000, atkMin = 405, atkMax = 484, def = 140, exp = 21000, model = ModelKind.Treant, color = new Color(0.42f, 0.31f, 0.21f), scale = 0.55f, aggressive = true, dormant = true, aggroRange = 7f, isAnimal = false, attackCooldown = 1.5f, moveSpeed = 4.6f, yangMin = 860, yangMax = 1720 });
+            Mob(new MobDef { id = "wood_wolf", name = Loc.T("Mechový vlk"), level = 61, hp = 27500, atkMin = 414, atkMax = 494, def = 139, exp = 21300, model = ModelKind.Wolf, color = new Color(0.26f, 0.36f, 0.2f), scale = 1.35f, aggressive = true, aggroRange = 10f, moveSpeed = 6.2f, attackCooldown = 1.2f, yangMin = 880, yangMax = 1760 });
+            Mob(new MobDef { id = "wood_ghost", name = Loc.T("Šeptající duch"), level = 63, hp = 28000, atkMin = 430, atkMax = 512, def = 142, exp = 22000, model = ModelKind.Ghost, color = new Color(0.5f, 0.78f, 0.76f), scale = 1.0f, aggressive = true, aggroRange = 11f, isAnimal = false, moveSpeed = 5.4f, attackCooldown = 1.5f, yangMin = 920, yangMax = 1840 });
+            Mob(new MobDef { id = "wood_boar", name = Loc.T("Houbový kanec"), level = 64, hp = 36000, atkMin = 438, atkMax = 522, def = 152, exp = 23000, model = ModelKind.Boar, color = new Color(0.4f, 0.26f, 0.24f), scale = 1.5f, aggressive = true, aggroRange = 9f, moveSpeed = 5.6f, yangMin = 940, yangMax = 1880 });
+            Mob(new MobDef { id = "wood_sporeling", name = Loc.T("Výtrusník"), level = 65, hp = 31500, atkMin = 444, atkMax = 528, def = 150, exp = 22800, model = ModelKind.Sporeling, color = new Color(0.62f, 0.2f, 0.3f), scale = 1.05f, aggressive = true, ranged = true, aggroRange = 12f, attackRange = 10f, attackCooldown = 2.1f, isAnimal = false, moveSpeed = 3.8f, yangMin = 960, yangMax = 1920 });
+            Mob(new MobDef { id = "wood_wisp", name = Loc.T("Bludička"), level = 66, hp = 28500, atkMin = 452, atkMax = 538, def = 146, exp = 23000, model = ModelKind.Wisp, color = new Color(0.45f, 1f, 0.82f), scale = 1.0f, aggressive = true, ranged = true, aggroRange = 12f, attackRange = 11f, attackCooldown = 1.9f, isAnimal = false, moveSpeed = 5.8f, yangMin = 980, yangMax = 1960 });
+            Mob(new MobDef { id = "wood_drowned", name = Loc.T("Utopenec z mokřadu"), level = 68, hp = 41000, atkMin = 466, atkMax = 555, def = 163, exp = 25000, model = ModelKind.Ghost, color = new Color(0.42f, 0.55f, 0.34f), scale = 1.15f, aggressive = true, aggroRange = 10f, isAnimal = false, moveSpeed = 4.6f, attackCooldown = 1.6f, yangMin = 1020, yangMax = 2040 });
+            Mob(new MobDef { id = "wood_treant", name = Loc.T("Živý strom"), level = 69, hp = 52000, atkMin = 476, atkMax = 566, def = 176, exp = 27500, model = ModelKind.Treant, color = new Color(0.42f, 0.31f, 0.21f), scale = 1.0f, aggressive = true, dormant = true, aggroRange = 7f, isAnimal = false, attackRange = 3.2f, attackCooldown = 2f, moveSpeed = 3.8f, yangMin = 1060, yangMax = 2120 });
+            Mob(new MobDef { id = "wood_bear", name = Loc.T("Prastarý medvěd"), level = 70, hp = 50000, atkMin = 484, atkMax = 576, def = 172, exp = 27000, model = ModelKind.Bear, color = new Color(0.24f, 0.22f, 0.16f), scale = 1.7f, aggressive = true, aggroRange = 10f, attackRange = 2.8f, moveSpeed = 5.2f, yangMin = 1100, yangMax = 2200 });
+            Mob(new MobDef { id = "wood_banshee", name = Loc.T("Kvílející přízrak"), level = 71, hp = 40000, atkMin = 490, atkMax = 584, def = 165, exp = 26500, model = ModelKind.Ghost, color = new Color(0.72f, 0.66f, 0.9f), scale = 1.1f, aggressive = true, ranged = true, aggroRange = 13f, attackRange = 11f, attackCooldown = 2f, isAnimal = false, moveSpeed = 4.8f, yangMin = 1120, yangMax = 2240 });
+            Mob(new MobDef { id = "wood_elder", name = Loc.T("Prastarý kořenáč"), level = 73, hp = 64000, atkMin = 506, atkMax = 603, def = 186, exp = 31500, model = ModelKind.Treant, color = new Color(0.3f, 0.25f, 0.2f), scale = 1.3f, aggressive = true, dormant = true, aggroRange = 8f, isAnimal = false, attackRange = 3.8f, attackCooldown = 2.2f, moveSpeed = 3.6f, yangMin = 1180, yangMax = 2360 });
+            Mob(new MobDef { id = "elite_morwen", name = Loc.T("Morwen, šepot mlhy"), level = 72, hp = 235000, atkMin = 520, atkMax = 620, def = 172, exp = 190000, model = ModelKind.Ghost, color = new Color(0.62f, 0.86f, 0.95f), scale = 1.9f, aggressive = true, elite = true, aggroRange = 12f, isAnimal = false, attackRange = 3.4f, moveSpeed = 5.2f, attackCooldown = 1.4f, yangMin = 30000, yangMax = 60000 });
+            // Strom duší (dungeon, Lv 71–75)
+            Mob(new MobDef { id = "soul_keeper", name = Loc.T("Strážce větví"), level = 71, hp = 46000, atkMin = 492, atkMax = 586, def = 174, exp = 28000, model = ModelKind.Sporeling, color = new Color(0.24f, 0.45f, 0.5f), scale = 1.25f, aggressive = true, aggroRange = 11f, isAnimal = false, attackRange = 2.4f, moveSpeed = 5f, attackCooldown = 1.4f, yangMin = 1150, yangMax = 2300 });
+            Mob(new MobDef { id = "soul_archer", name = Loc.T("Bludný plamínek"), level = 72, hp = 38500, atkMin = 498, atkMax = 593, def = 166, exp = 27500, model = ModelKind.Wisp, color = new Color(0.5f, 0.85f, 1f), scale = 1.2f, aggressive = true, ranged = true, aggroRange = 13f, attackRange = 12f, attackCooldown = 1.9f, isAnimal = false, moveSpeed = 5.8f, yangMin = 1150, yangMax = 2300 });
+            Mob(new MobDef { id = "soul_treant", name = Loc.T("Korunní kořenáč"), level = 73, hp = 66000, atkMin = 506, atkMax = 603, def = 186, exp = 32500, model = ModelKind.Treant, color = new Color(0.2f, 0.32f, 0.3f), scale = 1.15f, aggressive = true, aggroRange = 10f, isAnimal = false, attackRange = 3.4f, attackCooldown = 2f, moveSpeed = 4f, yangMin = 1250, yangMax = 2500 });
+            Mob(new MobDef { id = "boss_forest", name = Loc.T("Eldrun, strážce lesa"), level = 75, hp = 520000, atkMin = 600, atkMax = 730, def = 182, exp = 2300000, model = ModelKind.ForestBoss, color = new Color(0.36f, 0.34f, 0.3f), scale = 1.75f, aggressive = true, isBoss = true, isAnimal = false, attackRange = 4.4f, attackCooldown = 2f, aggroRange = 18f, moveSpeed = 4.2f, summonId = "soul_keeper", yangMin = 150000, yangMax = 260000 });
+            Mob(new MobDef { id = "metin_whisper", name = Loc.T("Fuanoh Šepotu"), level = 65, hp = 150000, def = 172, exp = 130000, model = ModelKind.Metin, color = new Color(0.24f, 0.3f, 0.22f), isMetin = true, isAnimal = false, yangMin = 58500, yangMax = 104000, metinSpawns = new[] { "wood_ghost", "wood_wolf", "wood_sporeling" } });
+            Mob(new MobDef { id = "metin_roots", name = Loc.T("Fuanoh Kořenů"), level = 71, hp = 190000, def = 190, exp = 165000, model = ModelKind.Metin, color = new Color(0.26f, 0.19f, 0.13f), isMetin = true, isAnimal = false, yangMin = 63900, yangMax = 113600, metinSpawns = new[] { "wood_bear", "wood_banshee", "wood_drowned" } });
 
             // Bossové
             Mob(new MobDef { id = "boss_bestial_captain", name = Loc.T("Náčelník Kostěného klanu"), level = 42, hp = 70000, atkMin = 260, atkMax = 330, def = 90, exp = 60000, model = ModelKind.Soldier, color = new Color(0.3f, 0.08f, 0.08f), scale = 1.9f, aggressive = true, isBoss = true, horns = true, isAnimal = false, attackRange = 3.5f, attackCooldown = 1.8f, aggroRange = 14f, summonId = "bestial_soldier", yangMin = 20000, yangMax = 40000 });
@@ -695,9 +734,9 @@ namespace M2
             Mob(new MobDef { id = "metin_war", name = Loc.T("Fuanoh Války"), level = 38, hp = 48000, def = 70, exp = 22000, model = ModelKind.Metin, color = new Color(0.3f, 0.22f, 0.16f), isMetin = true, isAnimal = false, yangMin = 14000, yangMax = 24000, metinSpawns = new[] { "orc_scout", "orc_slinger", "orc_warrior" } });
             Mob(new MobDef { id = "metin_blood", name = Loc.T("Fuanoh Krve"), level = 43, hp = 60000, def = 84, exp = 32000, model = ModelKind.Metin, color = new Color(0.32f, 0.08f, 0.08f), isMetin = true, isAnimal = false, yangMin = 18000, yangMax = 30000, metinSpawns = new[] { "orc_hunter", "orc_berserker", "orc_shaman" } });
             Mob(new MobDef { id = "metin_ruin", name = Loc.T("Fuanoh Zkázy"), level = 48, hp = 76000, def = 98, exp = 45000, model = ModelKind.Metin, color = new Color(0.22f, 0.24f, 0.2f), isMetin = true, isAnimal = false, yangMin = 24000, yangMax = 38000, metinSpawns = new[] { "orc_veteran", "orc_raider", "orc_veteran" } });
-            Mob(new MobDef { id = "metin_ash", name = Loc.T("Fuanoh Spáleniště"), level = 55, hp = 110000, def = 120, exp = 75000, model = ModelKind.Metin, color = new Color(0.3f, 0.18f, 0.12f), isMetin = true, isAnimal = false, yangMin = 34000, yangMax = 54000, metinSpawns = new[] { "orc_ash_guard", "orc_ash_archer", "orc_ravager" } });
-            Mob(new MobDef { id = "metin_temple", name = Loc.T("Fuanoh Chrámu"), level = 65, hp = 150000, def = 150, exp = 140000, model = ModelKind.Metin, color = new Color(0.35f, 0.05f, 0.08f), isMetin = true, isAnimal = false, yangMin = 45000, yangMax = 70000, metinSpawns = new[] { "rune_warden", "flame_priest", "obsidian_golem" } });
-            Mob(new MobDef { id = "metin_curse", name = Loc.T("Fuanoh Prokletí"), level = 53, hp = 95000, def = 112, exp = 60000, model = ModelKind.Metin, color = new Color(0.16f, 0.08f, 0.2f), isMetin = true, isAnimal = false, yangMin = 30000, yangMax = 48000, metinSpawns = new[] { "orc_templar", "orc_blood_priest", "orc_templar" } });
+            Mob(new MobDef { id = "metin_ash", name = Loc.T("Fuanoh Spáleniště"), level = 54, hp = 105000, def = 117, exp = 85000, model = ModelKind.Metin, color = new Color(0.3f, 0.18f, 0.12f), isMetin = true, isAnimal = false, yangMin = 34000, yangMax = 54000, metinSpawns = new[] { "orc_ash_guard", "orc_ash_archer", "orc_ravager" } });
+            Mob(new MobDef { id = "metin_temple", name = Loc.T("Fuanoh Chrámu"), level = 57, hp = 118000, def = 126, exp = 100000, model = ModelKind.Metin, color = new Color(0.35f, 0.05f, 0.08f), isMetin = true, isAnimal = false, yangMin = 45000, yangMax = 70000, metinSpawns = new[] { "rune_warden", "flame_priest", "obsidian_golem" } });
+            Mob(new MobDef { id = "metin_curse", name = Loc.T("Fuanoh Prokletí"), level = 53, hp = 95000, def = 112, exp = 78000, model = ModelKind.Metin, color = new Color(0.16f, 0.08f, 0.2f), isMetin = true, isAnimal = false, yangMin = 30000, yangMax = 48000, metinSpawns = new[] { "orc_templar", "orc_blood_priest", "orc_templar" } });
 
             // v0.20.0 (Q2): elitní nepřátelé pro úkoly – stojí ve svém doupěti s doprovodem, obnoví se po 2 minutách
             Mob(new MobDef { id = "elite_grar", name = Loc.T("Jednooký Grar"), level = 11, hp = 4200, atkMin = 62, atkMax = 74, def = 20, exp = 700, model = ModelKind.Wolf, color = new Color(0.32f, 0.34f, 0.42f), scale = 1.75f, aggressive = true, elite = true, aggroRange = 11f, yangMin = 400, yangMax = 800 });
@@ -741,8 +780,11 @@ namespace M2
                         m.drops.Add(new DropEntry(GemId(gk.key, 1), m.isBoss ? 0.15f : 0.06f));
                         if (m.isBoss || m.level >= 40) m.drops.Add(new DropEntry(GemId(gk.key, 2), m.isBoss ? 0.05f : 0.015f));
                     }
-                    // Kniha mistrovství (tier P): vzácná – bossové Morvak, Gorthak a boss chrámu, kameny Lv 55 a 65
+                    // Kniha mistrovství (tier P): vzácná – bossové Morvak, Gorthak a boss chrámu, kameny Spáleniště, Chrámu a Šepotu
                     if (m.id == "boss_nevreth" || m.id == "boss_orc_warlord") m.drops.Add(new DropEntry("master_book", 0.15f));
+                    if (m.id == "metin_whisper") m.drops.Add(new DropEntry("master_book", 0.08f));
+                    if (m.id == "metin_roots") m.drops.Add(new DropEntry("master_book", 0.1f));
+                    if (m.id == "boss_forest") m.drops.Add(new DropEntry("master_book", 0.6f));
                     if (m.id == "boss_temple") m.drops.Add(new DropEntry("master_book", 0.5f));
                     if (m.id == "boss_sand_colossus")
                     {

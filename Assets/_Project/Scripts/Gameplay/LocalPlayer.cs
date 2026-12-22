@@ -22,7 +22,7 @@ namespace M2
             Monster best = null; float bd = 15f;
             foreach (var m in World.I.monsters.Values)
             {
-                if (m == null || m.dead || m.def.isMetin) continue;
+                if (m == null || m.dead || m.asleep || m.def.isMetin) continue;
                 float d = m.Dist(transform.position) - m.radius;
                 bool aggro = m.target == this || (m.target == null && m.InCombat && d < 8f);
                 if (aggro && d < bd) { bd = d; best = m; }
@@ -274,6 +274,7 @@ namespace M2
             if (m.id == Dungeon.BossId) ch.data.stNevreth++;
             if (m.id == Mine.BossId) ch.data.stMine++;
             if (m.id == Temple.BossId) ch.data.stTemple++;
+            if (m.id == SoulTree.BossId) ch.data.stTree++;
             Legend.OnKill(this, m);   // v0.28.0 (H3)
             // úkol
             var d = ch.data;
@@ -462,7 +463,7 @@ namespace M2
                     skillDur = 0.6f;
                     ch.blessTime = 60f + lvl * 4f; ch.blessBonus = ch.SkillScaled(s, 10 + lvl * 3);
                     ch.Changed();
-                    ch.Msg(Loc.T("Požehnání: +") + ch.blessBonus + " obrana.", d.color);
+                    ch.Msg(Loc.T("Požehnání: +") + ch.blessBonus + Loc.T(" obrana."), d.color);
                     break;
                 case SkillId.Reflect:
                     skillDur = 0.6f;
@@ -515,7 +516,7 @@ namespace M2
                     skillDur = 0.6f;
                     ch.armorTime = 60f + lvl * 4f; ch.armorBonus = ch.SkillScaled(s, 12 + lvl * 3);
                     ch.Changed();
-                    ch.Msg(Loc.T("Runový krunýř: +") + ch.armorBonus + " obrana.", d.color);
+                    ch.Msg(Loc.T("Runový krunýř: +") + ch.armorBonus + Loc.T(" obrana."), d.color);
                     break;
                 case SkillId.DragonAid:
                     skillDur = 0.6f;
@@ -946,6 +947,7 @@ namespace M2
             }
             var m = WorldMap.At(p);
             if (m == null) return SfxId.StepGrass;
+            if (m.IsSoulTree) return SfxId.StepWood;
             if (m.IsDungeon) return SfxId.StepStone;
             Vector3 l = p - m.origin; float r = new Vector2(l.x, l.z).magnitude;
             if (WorldMap.InVillage(p)) return m.index == 1 || m.IsValley ? SfxId.StepStone : SfxId.StepDirt;
@@ -1096,6 +1098,7 @@ namespace M2
                 case "soden": { var m = WorldMap.At(p); return m.index == 1 && WorldMap.InVillage(p); }
                 case "dungeon": return WorldMap.At(p).index == Dungeon.MapIndex;
                 case "valley": return WorldMap.At(p).IsValley;
+                case "forest": return WorldMap.At(p).IsForest;
                 case "temple": return WorldMap.At(p).IsValley && Flat(p - OrcValleyBuilder.TempleStairs).magnitude < OrcValleyBuilder.TempleRadius;
             }
             return false;
@@ -1158,6 +1161,7 @@ namespace M2
             if (q.heroTitle) d.heroTitle = true;
             if (q.unlocksTemple) d.templeUnlocked = true;
             if (q.sealTitle) d.sealTitle = true;
+            if (q.forestTitle) d.forestTitle = true;
             if (q.kind == QuestKind.Main) { d.questStage++; d.questAccepted = false; d.questProgress = 0; }
             else if (q.kind == QuestKind.Side) Quests.SideState(d, q.id, true).state = 2;
             else d.dailyState = 2;
@@ -1166,6 +1170,7 @@ namespace M2
             if (q.unlocksNevreth) ch.Msg(Loc.T("Strážce podzemí u krypty v Sodenu tě teď pustí do Podzemí Nevreth."), new Color(0.75f, 0.6f, 1f));
             if (q.heroTitle) ch.Msg(Loc.T("Získal jsi titul: Hrdina Reeky!"), new Color(1f, 0.8f, 0.3f));
             if (q.unlocksTemple) ch.Msg(Loc.T("Pečeť chrámu Puertono se rozzářila rudě – teď tě pustí dovnitř (od Lv 50)."), new Color(1f, 0.55f, 0.45f));
+            if (q.forestTitle) ch.Msg(Loc.T("Získal jsi titul: Přítel lesa!"), new Color(1f, 0.8f, 0.3f));
             if (q.sealTitle) ch.Msg(Loc.T("Získal jsi titul: Strážce pečeti!"), new Color(1f, 0.8f, 0.3f));
             Sfx.Play(SfxId.QuestComplete);
             var next = Quests.Current(d);
@@ -1730,6 +1735,7 @@ namespace M2
             var wm = WorldMap.At(transform.position);
             float gh = wm.Height(transform.position.x, transform.position.z);
             if (transform.position.y < gh - 1f) { cc.enabled = false; transform.position = new Vector3(transform.position.x, gh + 0.2f, transform.position.z); cc.enabled = true; }
+            if (SoulTree.Rescue(transform.position, out var safe)) { cc.enabled = false; transform.position = safe + Vector3.up * 0.2f; vy = 0f; cc.enabled = true; }   // v0.29.0: mimo větev se nedá spadnout
             // hranice mapy
             Vector3 p = transform.position - wm.origin;
             float lim = wm.half - 8f;

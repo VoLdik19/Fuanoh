@@ -96,6 +96,52 @@ namespace M2
             block.height = d.isMetin ? 4f : Mathf.Max(1.2f, 1.6f * d.scale);
             block.center = new Vector3(0, block.height / 2f, 0);
             wanderAt = Time.time + Random.Range(1f, 6f);
+            if (d.dormant) Sleep();
+        }
+
+        // ------------------------------------------------------------------ v0.29.0 (L2): spící stromy
+        /// <summary>Spí: místo monstra je vidět obyčejný strom, nejde zaměřit a nemá jmenovku. Probudí ho hráč do 7 m nebo zásah.</summary>
+        public bool asleep;
+        GameObject disguise;
+        public static int TestWakes;
+
+        void Sleep()
+        {
+            if (asleep || dead) return;
+            asleep = true;
+            rig.gameObject.SetActive(false);
+            var col = GetComponent<Collider>(); if (col) col.enabled = false;
+            if (disguise == null)
+            {
+                bool stump = def.scale < 0.8f;
+                bool settle = Props.SettleEnabled; Props.SettleEnabled = false;
+                disguise = Props.Place(stump ? "forest_stump" : "forest_sleeper", transform, WorldMap.GroundAt(transform.position), transform.eulerAngles.y, stump ? 1f : def.scale, Forest.LeafColor(id));
+                Props.SettleEnabled = settle;
+            }
+            if (disguise != null) disguise.SetActive(true);
+            netAnim = 5;
+        }
+
+        void Wake()
+        {
+            if (!asleep) return;
+            asleep = false;
+            TestWakes++;
+            rig.gameObject.SetActive(true);
+            var col = GetComponent<Collider>(); if (col) col.enabled = !dead;
+            if (disguise != null) disguise.SetActive(false);
+            attackCd = Mathf.Max(attackCd, 0.9f);
+            netAnim = 4;
+            Vector3 p = transform.position;
+            var lp = World.I != null ? World.I.local : null;
+            if (lp == null || (lp.transform.position - p).sqrMagnitude > 45f * 45f) return;
+            // listí a hlína se rozletí, strom se zvedne
+            FX.Burst(p + Vector3.up * 2.4f * def.scale, new Color(0.3f, 0.5f, 0.25f), 26, 5f);
+            FX.Burst(p + Vector3.up * 0.3f, new Color(0.35f, 0.26f, 0.17f), 18, 4f);
+            FX.Ring(p, 2.4f * Mathf.Max(0.8f, def.scale), new Color(0.6f, 1f, 0.7f));
+            Sfx.Play(SfxId.TreeWake, 0.9f, p);
+            rig.PlayAttack(2, 0.8f);
+            if ((lp.transform.position - p).sqrMagnitude < 12f * 12f) CameraRig.Shake(0.12f);
         }
 
         /// <summary>v0.23.0: model frakce pro lidská a orčí monstra (Resources/Models/Mobs).</summary>
@@ -146,6 +192,11 @@ namespace M2
                 case ModelKind.Ape: r = ApeRig.Build(t, d.color, d.scale, d.id == "boss_rock_ape" ? "Models/Animals/boss_rock_ape" : "Models/Animals/ape"); radius = 0.7f * d.scale; break;
                 case ModelKind.Golem: r = ApeRig.Build(t, d.color, d.scale, d.id == "boss_sand_colossus" ? "Models/Animals/boss_sand_colossus" : "Models/Animals/golem"); radius = 0.75f * d.scale; break;
                 case ModelKind.TempleBoss: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/temple_boss"); radius = 0.85f * d.scale; break;
+                case ModelKind.Treant: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/treant"); radius = 0.7f * d.scale; break;
+                case ModelKind.ForestBoss: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/boss_forest"); radius = 0.9f * d.scale; break;
+                case ModelKind.Sporeling: r = ApeRig.Build(t, d.color, d.scale, "Models/Animals/sporeling"); radius = 0.5f * d.scale; break;
+                case ModelKind.Ghost: r = FloatRig.Build(t, d.color, d.scale, false); radius = 0.5f * d.scale; break;
+                case ModelKind.Wisp: r = FloatRig.Build(t, d.color, d.scale, true); radius = 0.45f * d.scale; break;
                 case ModelKind.Metin: r = MetinRig.Build(t, d.color, 1f, d.id); radius = 1.3f; break;
                 default: r = QuadrupedRig.Build(t, d.model, d.color, d.scale, d.id == "boss_wolf_king" ? "Models/Animals/boss_wolf_king" : null); radius = 0.55f * d.scale + (d.model == ModelKind.Bear ? 0.3f : 0f); break;
             }
@@ -250,6 +301,8 @@ namespace M2
         {
             netPos = pos; netRot = rotY;
             if (!hasNet) { transform.position = pos; transform.rotation = Quaternion.Euler(0, rotY, 0); hasNet = true; }
+            if (asleep && (anim == 1 || anim == 4 || newHp < MaxHp || (pos - transform.position).sqrMagnitude > 0.6f)) Wake();
+            else if (!asleep && anim == 5 && def.dormant) { transform.position = pos; Sleep(); }
             if (newHp < hp) rig.Flash();
             hp = newHp;
             if (anim == 1 && !rig.Attacking) rig.PlayAttack(0, def.attackCooldown * 0.5f);
@@ -269,6 +322,13 @@ namespace M2
             var w = World.I;
             var wm = Map;
             Vector3 before = transform.position;
+            if (asleep)
+            {
+                var near = w.NearestAvatar(transform.position, def.aggroRange);
+                if (near == null || WorldMap.InVillage(near.Pos)) return;
+                Wake();
+                SetTarget(near, true);
+            }
             attackCd -= dt;
             slamCd -= dt;
             // knockback
@@ -300,6 +360,7 @@ namespace M2
                         wanderAt = Time.time + Random.Range(4f, 9f);
                         var r = Random.insideUnitCircle * 6f;
                         wanderTarget = spawnPos + new Vector3(r.x, 0, r.y);
+                        if (Map != null && WorldMap.HeightAt(wanderTarget.x, wanderTarget.z) < Map.waterLevel + 0.05f) wanderTarget = spawnPos;   // v0.29.0: netoulat se do vody
                     }
                     if (Dist(wanderTarget) > 0.5f) { moveTo = wanderTarget; speed = def.moveSpeed * 0.35f; }
                     break;
@@ -342,7 +403,7 @@ namespace M2
                     moveTo = spawnPos; speed = def.moveSpeed * 1.4f;
                     speedMul = cdMul = 1f;
                     hp = Mathf.Min(MaxHp, hp + Mathf.CeilToInt(MaxHp * dt * 0.3f));
-                    if (Dist(spawnPos) < 1f) { state = MobState.Idle; hp = MaxHp; damageBy.Clear(); }
+                    if (Dist(spawnPos) < 1f) { state = MobState.Idle; hp = MaxHp; damageBy.Clear(); if (def.dormant) { Sleep(); return; } }
                     break;
             }
             if (slamWarn >= 0f)
@@ -352,12 +413,14 @@ namespace M2
                 if (slamWarn < 0f) BossSlam();
             }
             if (def.id == Temple.BossId) Temple.BossThink(this, dt);
+            if (def.id == SoulTree.BossId) SoulTree.BossThink(this, dt);
             if (hitDelay >= 0f)
             {
                 hitDelay -= dt;
                 if (hitDelay < 0f && target != null && !target.IsDead && Dist(target.Pos) < def.attackRange + radius + 1.2f)
                 {
-                    if (def.ranged) FX.Arrow(transform.position + Vector3.up * 1.3f * def.scale, target.Pos + Vector3.up * 1.1f);
+                    if (def.ranged && def.model != ModelKind.Soldier) FX.Bolt(transform.position + Vector3.up * 1.4f * def.scale, target.Pos + Vector3.up * 1.1f, Color.Lerp(def.color, Color.white, 0.2f), 0.22f, 0.6f, 0f);
+                    else if (def.ranged) FX.Arrow(transform.position + Vector3.up * 1.3f * def.scale, target.Pos + Vector3.up * 1.1f);
                     target.ReceiveMobAttack(this, Atk(Random.Range(def.atkMin, def.atkMax + 1)));
                 }
             }
@@ -455,6 +518,7 @@ namespace M2
         public void SetTarget(Avatar a, bool alertGroup)
         {
             if (a == null || dead || def.isMetin) return;
+            if (asleep) Wake();
             if (target == null) state = MobState.Chase;
             // v0.25.1 (D4): monstrum se rozběhlo na místního hráče mimo záběr kamery
             if (target != a && a is LocalPlayer lpa && lpa.BehindCamera(transform.position)) SoundCues.Add(SoundCues.Kind.Behind, transform.position);
@@ -465,7 +529,7 @@ namespace M2
             // v0.18.0 (U7): celý tábor – i monstra jiných skupin do 12 m, která zrovna nic nedělají
             if (alertGroup && World.I != null)
                 foreach (var m in World.I.monsters.Values)
-                    if (m != null && m != this && !m.dead && m.target == null && !m.def.isMetin && m.state != MobState.Return && m.Dist(transform.position) < 12f && Mathf.Abs(m.def.level - def.level) <= 10)
+                    if (m != null && m != this && !m.dead && m.target == null && !m.asleep && !m.def.isMetin && m.state != MobState.Return && m.Dist(transform.position) < 12f && Mathf.Abs(m.def.level - def.level) <= 10)
                         m.SetTarget(a, false);
         }
 
@@ -474,6 +538,7 @@ namespace M2
         {
             if (dead) return;
             if (def.id == Temple.BossId) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * Temple.BossDamageTakenMul()));   // odolnost podle počtu hráčů v chrámu
+            if (def.id == SoulTree.BossId) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * SoulTree.BossDamageTakenMul()));
             if (def.id == Mine.BossId) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * Mine.BossDamageTakenMul()));       // v0.19.0: i Hrudar v dolech
             if (def.isBoss) dmg = HardMode.BossDamage(this, dmg);   // v0.28.0 (H1)
             lastHitTime = Time.time;
@@ -492,7 +557,7 @@ namespace M2
                 }
             }
             if (def.isMetin) MetinCheckWaves(attacker);
-            if (def.isBoss && !string.IsNullOrEmpty(def.summonId) && def.id != Temple.BossId)
+            if (def.isBoss && !string.IsNullOrEmpty(def.summonId) && def.id != Temple.BossId && def.id != SoulTree.BossId)
             {
                 if (!summoned50 && HP01 < 0.5f) { summoned50 = true; Summon(def.summonId, 3, attacker); }
                 if (!summoned25 && HP01 < 0.25f) { summoned25 = true; Summon(def.summonId, 3, attacker); }
@@ -592,6 +657,7 @@ namespace M2
 
         void OnDeathVisuals()
         {
+            if (asleep) Wake();
             rig.dead = true;
             var col = GetComponent<Collider>();
             if (col) col.enabled = false;
@@ -601,6 +667,7 @@ namespace M2
             if (def.id == Dungeon.BossId) Dungeon.OnBossDied();
             if (def.id == Temple.BossId) Temple.OnBossDied();
             if (def.id == Mine.BossId) Mine.OnBossDied();
+            if (def.id == SoulTree.BossId) SoulTree.OnBossDied();
             Sfx.Play(def.isMetin ? SfxId.MetinBreak : SfxId.MobDie, 0.8f, transform.position);
             if ((def.isMetin || def.isBoss) && Camera.main != null && (Camera.main.transform.position - transform.position).sqrMagnitude < 40f * 40f) CameraRig.Shake(def.isBoss ? 0.3f : 0.2f);
         }

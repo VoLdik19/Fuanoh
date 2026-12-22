@@ -10,7 +10,7 @@ namespace M2
     public static class CoinShop
     {
         public const string CoinId = "dungeon_coin";
-        public const int NevrethCoins = 3, TempleCoins = 6;
+        public const int NevrethCoins = 3, TempleCoins = 6, TreeCoins = 8;
         public static int MineCoins(int tier) => 2 + (2 - Mathf.Clamp(tier, 0, 2));   // zlato 4, stříbro 3, bronz 2
 
         public struct Offer { public string id; public int count, plus, cost; }

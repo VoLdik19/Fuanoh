@@ -31,6 +31,7 @@ namespace M2
         {
             var m = WorldMap.At(p);
             if (m.IsTemple) return WorldMap.GroundAt(OrcValleyBuilder.TempleStairs + new Vector3(0, 0, -8f));   // z chrámu ven ke schodům
+            if (m.IsSoulTree) return DungeonGate.Arrive(SoulTree.MapIndex);      // v0.29.0: ke kořenům Stromu duší
             if (m.IsMine) return DungeonGate.Arrive(Mine.MapIndex);              // v0.19.0: ke vchodu do dolů (Puertono)
             if (m.IsDungeon) return DungeonGate.Arrive(Dungeon.MapIndex);        // v0.19.0: ke kryptě Nevrethu (Soden)
             if (m.IsValley) return WorldMap.GroundAt(OrcValleyBuilder.TeleporterWorld(OrcValleyBuilder.NearestTeleporter(p)) + new Vector3(0, 0, 3f));   // nejbližší tábořiště
@@ -58,7 +59,7 @@ namespace M2
             StopBackgroundBuild();
             WorldMap.All.Clear();
             Instancer.Clear();
-            maps = new WorldMap[7];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám, Doly Černé rudy, Přístav Kaleth
+            maps = new WorldMap[9];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám, Doly Černé rudy, Přístav Kaleth, Les šepotů, Strom duší
             mapBuilt = new bool[maps.Length];
             for (int i = 0; i < maps.Length; i++)
             {
@@ -126,6 +127,8 @@ namespace M2
                 case WorldMap.ValleyIndex: OrcValleyBuilder.Build(root, this, maps[WorldMap.ValleyIndex]); DungeonGate.BuildFor(WorldMap.ValleyIndex, root, this); break;
                 case 4: Temple.Build(root, this); break;
                 case Mine.MapIndex: Mine.Build(root, this); break;
+                case Forest.MapIndex: Forest.Build(root, this, maps[Forest.MapIndex]); DungeonGate.BuildFor(Forest.MapIndex, root, this); break;
+                case SoulTree.MapIndex: SoulTree.Build(root, this, maps[SoulTree.MapIndex]); break;
                 case Kaleth.MapIndex: Kaleth.Build(root, this, maps[Kaleth.MapIndex]); break;
             }
             long content = sw.ElapsedMilliseconds - c0;
@@ -170,7 +173,7 @@ namespace M2
             var here = WorldMap.At(p);
             int cur = here != null ? here.index : 0;
             // pořadí podle toho, kam se nejspíš půjde: Reeka ↔ Soden portálem, pak údolí, podzemí, chrám
-            int[] order = cur == 1 ? new[] { 0, 3, 2, 4 } : cur == WorldMap.ValleyIndex ? new[] { 4, 0, 1, 2 } : cur == 4 ? new[] { 3, 0, 1, 2 } : cur == Kaleth.MapIndex ? new[] { 0, 1, 3 } : new[] { 1, 3, 2, 4, 0 };
+            int[] order = cur == 1 ? new[] { 0, 3, 2, 4 } : cur == WorldMap.ValleyIndex ? new[] { 4, 0, 1, 2 } : cur == 4 ? new[] { 3, 0, 1, 2 } : cur == Forest.MapIndex ? new[] { SoulTree.MapIndex, 0, 1, 3 } : cur == Kaleth.MapIndex ? new[] { 0, 1, 3 } : new[] { 1, 3, 2, 4, 0 };
             foreach (int i in order) if (i >= 0 && i < maps.Length && !mapBuilt[i]) return i;
             for (int i = 0; i < maps.Length; i++) if (!mapBuilt[i]) return i;
             return -1;
@@ -259,6 +262,7 @@ namespace M2
             if (defId == Dungeon.BossId) Dungeon.OnBossSpawned();
             if (defId == Temple.BossId) Temple.OnBossSpawned();
             if (defId == Mine.BossId) Mine.OnBossSpawned();
+            if (defId == SoulTree.BossId) SoulTree.OnBossSpawned();
             if (d.isBoss) HardMode.OnBossSpawned(defId);
             if (d.elite) EliteRing(go.transform, d.scale);
             return m;
@@ -306,7 +310,7 @@ namespace M2
             Monster best = null; float bd = r;
             foreach (var m in monsters.Values)
             {
-                if (m == null || m.dead) continue;
+                if (m == null || m.dead || m.asleep) continue;
                 float d = m.Dist(p) - m.radius;
                 if (d < bd) { bd = d; best = m; }
             }
@@ -337,6 +341,7 @@ namespace M2
         public static SfxId HitSound(MobDef d)
         {
             if (d.isMetin || d.model == ModelKind.Golem) return SfxId.HitStone;
+            if (d.model == ModelKind.Treant || d.model == ModelKind.ForestBoss) return SfxId.StepWood;
             if (d.model == ModelKind.Soldier || d.model == ModelKind.TempleBoss || d.orc) return SfxId.HitMetal;
             return SfxId.HitFlesh;
         }
@@ -481,11 +486,19 @@ namespace M2
                 groups.Add(g);
                 SpawnGroup(g);
             }
-            // Zapečetěný chrám: skupiny po 3 minutách, kámen Fuanoh Lv 65 po 5 minutách, Kharzul po 10 minutách
+            // Zapečetěný chrám: skupiny po 3 minutách, kámen Fuanoh Lv 57 po 5 minutách, Kharzul po 10 minutách
             foreach (var (c, ids) in Temple.Groups)
             {
                 bool boss = ids[0] == Temple.BossId;
                 var g = new MonsterGroup { isBoss = boss, mobIds = ids, center = Temple.Origin + c, respawnDelay = boss ? 600f : 180f };
+                groups.Add(g);
+                SpawnGroup(g);
+            }
+            // v0.29.0 (L2): Strom duší – skupiny po 3 minutách, Eldrun po 10
+            foreach (var (c, ids) in SoulTree.Groups)
+            {
+                bool boss = ids[0] == SoulTree.BossId;
+                var g = new MonsterGroup { isBoss = boss, mobIds = ids, center = SoulTree.Origin + c, respawnDelay = boss ? 600f : 180f };
                 groups.Add(g);
                 SpawnGroup(g);
             }
@@ -517,6 +530,7 @@ namespace M2
             ("elite_grar", "Vlčí pláně", "blue_wolf"),
             ("elite_vargas", "Kaňon Popelavé mlhy", "blackwind_soldier"),
             ("elite_ugrash", "Tábořiště Krvavých klů", "orc_veteran"),
+            ("elite_morwen", "Mlžný mokřad", "wood_ghost"),   // v0.29.0
         };
 
         public static WorldMap.Zone FindZone(string czName)
@@ -547,7 +561,7 @@ namespace M2
         }
 
         // ------------------------------------------------------------------ v0.20.0 (Q5): dungeon se obnoví, když ho všichni opustí
-        public static readonly int[] ResettingDungeons = { Dungeon.MapIndex, Temple.MapIndex };
+        public static readonly int[] ResettingDungeons = { Dungeon.MapIndex, Temple.MapIndex, SoulTree.MapIndex };
         readonly Dictionary<int, float> emptySince = new Dictionary<int, float>();
         readonly HashSet<int> visited = new HashSet<int>();
         public const float DungeonResetDelay = 3f;
@@ -586,6 +600,7 @@ namespace M2
         public static void ApplyDungeonReset(int mapIndex)
         {
             if (mapIndex == Dungeon.MapIndex && DungeonChest.Current != null) Object.Destroy(DungeonChest.Current.gameObject);
+            if (mapIndex == SoulTree.MapIndex) { DungeonChest.Clear(DungeonChest.Kind.Tree); Temple.ClearHazards(false); SoulTree.ResetState(); }
             if (mapIndex == Temple.MapIndex)
             {
                 if (DungeonChest.CurrentTemple != null) Object.Destroy(DungeonChest.CurrentTemple.gameObject);
@@ -663,6 +678,8 @@ namespace M2
                     float a = i * 2.4f;
                     p += new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (g.mobIds.Length > 1 ? 2.5f : 0f);
                 }
+                // v0.29.0: kdo by stál v tůni, posune se ke středu skupiny (ten je vždy na suchu)
+                if (!g.isBoss && WorldMap.HeightAt(p.x, p.z) < WorldMap.At(p).waterLevel + 0.1f) p = Vector3.Lerp(g.center, p, 0.35f);
                 SpawnMonster(g.mobIds[i], WorldMap.GroundAt(p), g);
             }
             g.respawnAt = -1f;
@@ -704,7 +721,7 @@ namespace M2
                 bool sleep = lvl >= 2 && !m.dead && !AnyAvatarNear(p, 100f);
                 if (m.enabled == sleep) { m.enabled = !sleep; m.rig.enabled = !sleep; }
                 if (sleep) sleeping++;
-                if (d2 < 70f * 70f) nearCam.Add(m);
+                if (d2 < 70f * 70f && !m.asleep) nearCam.Add(m);
             }
             // v0.16.0 (G2): NPC a ostatní hráči – na dálku bez stínu a s hrubším modelem
             foreach (var n in npcs)

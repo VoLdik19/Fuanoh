@@ -24,6 +24,7 @@ namespace M2
             new Set { id = "herbs", map = 0, zone = "Medvědí lesy", itemName = "Mateřídouška", seed = 4101 },
             new Set { id = "supplies", map = 1, zone = "Kaňon Popelavé mlhy", itemName = "Bedna se zásobami", seed = 4202 },
             new Set { id = "shards", map = WorldMap.ValleyIndex, zone = "Popelavá pláň", itemName = "Úlomek klíče", seed = 4303 },
+            new Set { id = "glowcaps", map = Forest.MapIndex, zone = "Houbový palouk", itemName = "Šepotka", seed = 4404 },
         };
 
         public static Set? Find(string id)
@@ -177,6 +178,12 @@ namespace M2
                         rope.transform.rotation = t.rotation;
                         var small = Res.Prim(PrimitiveType.Cube, t, new Vector3(0.62f, 0.18f, 0.1f), new Vector3(0.36f, 0.36f, 0.36f), wood * 0.85f);
                         small.transform.rotation = t.rotation * Quaternion.Euler(0, 25f, 0);
+                        break;
+                    }
+                case "glowcaps":
+                    {
+                        n.glow = new Color(1f, 0.8f, 0.4f);
+                        Props.Place("shroom_c", t, pos, index * 67f, 0.3f, Color.white);
                         break;
                     }
                 default:

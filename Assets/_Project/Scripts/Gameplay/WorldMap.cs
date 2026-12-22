@@ -54,7 +54,10 @@ namespace M2
 
 
         /// <summary>Podzemní mapa (chodby vyhloubené ve skále): Podzemí Nevreth a Zapečetěný chrám.</summary>
-        public bool IsDungeon => index == Dungeon.MapIndex || index == Temple.MapIndex || index == Mine.MapIndex;
+        public bool IsDungeon => index == Dungeon.MapIndex || index == Temple.MapIndex || index == Mine.MapIndex || index == SoulTree.MapIndex;
+        /// <summary>v0.29.0 (L2): Les šepotů a Strom duší.</summary>
+        public bool IsForest => index == Forest.MapIndex;
+        public bool IsSoulTree => index == SoulTree.MapIndex;
         public bool IsMine => index == Mine.MapIndex;
         public bool IsTemple => index == Temple.MapIndex;
         public const int ValleyIndex = 3;
@@ -71,6 +74,7 @@ namespace M2
             if (m.IsDungeon) return false;
             if (m.IsValley && OrcValleyBuilder.TeleporterCampAt(p) >= 0) return true;   // tábořiště Teleportérů – bezpečno
             if (m.IsKaleth) return Kaleth.SafeLocal(p - m.origin);
+            if (m.IsForest) return Forest.InCamp(p - m.origin) || DungeonGate.SafeAt(p);
             if (DungeonGate.SafeAt(p)) return true;                                       // v0.19.0: vchody do dungeonů
             Vector3 l = p - m.origin;
             if (m.squareVillage) return Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.z)) < m.villageRadius + 4f;
@@ -83,7 +87,7 @@ namespace M2
             if (m.IsDungeon) return Dungeon.AreaName(p);
             if (m.IsValley) { int tc = OrcValleyBuilder.TeleporterCampAt(p); if (tc >= 0) return Loc.T(OrcValleyBuilder.TeleporterNames[tc]); }
             if (m.IsKaleth) return Kaleth.AreaName(p - m.origin);
-            int gd = DungeonGate.GateAt(p); if (gd >= 0) return gd == Mine.MapIndex ? Loc.T("Vstup do Dolů Černé rudy") : Loc.T("Krypta Nevrethu");
+            int gd = DungeonGate.GateAt(p); if (gd >= 0) return gd == SoulTree.MapIndex ? Loc.T("Kořeny Stromu duší") : gd == Mine.MapIndex ? Loc.T("Vstup do Dolů Černé rudy") : Loc.T("Krypta Nevrethu");
             if (InVillage(p)) return m.villageName;
             var z = m.ZoneAt(p);
             return z != null ? z.name : m.mapName;
@@ -121,6 +125,7 @@ namespace M2
             float best = 9999f;
             if (IsDungeon) return best;
             if (IsKaleth) return Kaleth.PathDistance(x, z);
+            if (IsForest) return Forest.PathDistance(x, z);
             if (index == ValleyIndex)
             {
                 // Údolí orků: 4 cesty z nádvoří chrámu ke krajům (mírně se vlní) a dvě okružní cesty na hranicích pásem
@@ -169,6 +174,8 @@ namespace M2
 
         float RawHeight0(float x, float z)
         {
+            if (IsSoulTree) return SoulTree.Height(x, z);
+            if (IsForest) return Forest.Height(this, x, z);
             // podzemí: rovná podlaha v chodbách a síních, všude jinde skála (chodby jsou do ní vyhloubené)
             if (IsDungeon)
             {
@@ -356,6 +363,35 @@ namespace M2
                 zones = new Zone[0];
                 return;
             }
+            if (idx == Forest.MapIndex)
+            {
+                size = 800f; res = 321;
+                mapName = Loc.T("Les šepotů"); villageName = Loc.T("Tábořiště hajných");
+                villageRadius = -100f; squareVillage = false;
+                townSpawn = origin + Forest.CampLocal + new Vector3(-1f, 0, 3.5f);
+                portalPos = origin + new Vector3(0, 0, -9999f);   // jen Teleportér
+                waterLevel = Forest.WaterLevel;
+                fogColor = new Color(0.42f, 0.54f, 0.5f);
+                villageMusic = "forest_camp"; wildMusic = "forest_whispers";
+                bossLairs = new Vector3[0];
+                zones = Forest.Zones();
+                foreach (var zz in zones) zz.map = this;
+                return;
+            }
+            if (idx == SoulTree.MapIndex)
+            {
+                size = 300f; res = 241;
+                mapName = Loc.T("Strom duší"); villageName = Loc.T("Strom duší");
+                villageRadius = -100f; squareVillage = false;
+                townSpawn = origin + SoulTree.EntranceLocal;
+                portalPos = origin + new Vector3(0, 0, -9999f);
+                waterLevel = -200f;
+                fogColor = new Color(0.05f, 0.15f, 0.16f);
+                villageMusic = "soul_tree"; wildMusic = "soul_tree";
+                bossLairs = new[] { origin + SoulTree.BossLocal };
+                zones = new Zone[0];
+                return;
+            }
             if (idx == Kaleth.MapIndex)
             {
                 mapName = Loc.T("Přístav Kaleth"); villageName = Loc.T("Přístav Kaleth");
@@ -467,9 +503,12 @@ namespace M2
                 for (int x = 0; x < n - 1; x++)
                 {
                     int a = z * n + x, b = a + 1, c = a + n, e = c + 1;
+                    // Strom duší: mezi větvemi je propast – trojúhelníky dál než okraj větve se vynechají
+                    if (IsSoulTree && SoulTree.Void(d.verts[a]) && SoulTree.Void(d.verts[b]) && SoulTree.Void(d.verts[c]) && SoulTree.Void(d.verts[e])) continue;
                     d.tris[ti++] = a; d.tris[ti++] = c; d.tris[ti++] = b;
                     d.tris[ti++] = b; d.tris[ti++] = c; d.tris[ti++] = e;
                 }
+            if (ti < d.tris.Length) System.Array.Resize(ref d.tris, ti);
             return d;
         }
 
@@ -505,7 +544,7 @@ namespace M2
             if (tex == null) { tex = BuildTexture(tsz); TexCache.Save("terrain" + idx, tex); }
             tex.wrapMode = TextureWrapMode.Clamp; tex.filterMode = FilterMode.Trilinear; tex.anisoLevel = 4;
             TexMs += tsw.ElapsedMilliseconds;
-            int kind = IsDungeon ? 2 : index == 0 ? 0 : IsKaleth ? 3 : 1;
+            int kind = IsDungeon ? 2 : index == 0 || IsForest ? 0 : IsKaleth ? 3 : 1;
             var (detail, detailN) = DetailTextures(kind);
             go.AddComponent<MeshRenderer>().sharedMaterial = M2.Res.Terrain(tex, detail, detailN, size / (IsDungeon ? 5f : 6.4f));
             if (collider) go.AddComponent<MeshCollider>().sharedMesh = mesh;
@@ -524,6 +563,7 @@ namespace M2
             {
                 // tmavý kámen, podlaha s dlažbou
                 float od = Dungeon.OutsideDistance(Dungeon.AreasOf(index), lx, lz);
+                if (IsSoulTree) return SoulTree.GroundColor(lx, lz, noise);
                 if (IsMine)
                 {
                     // doly: udusaná hlína a štěrk, stěny tmavá skála s fialovými žilkami Černé rudy
@@ -557,6 +597,7 @@ namespace M2
                 return c;
             }
             if (IsKaleth) return Kaleth.GroundColor(this, lx, lz, h, noise, pathA);
+            if (IsForest) return Forest.GroundColor(this, lx, lz, h, noise, pathA);
             if (index == ValleyIndex)
             {
                 // vyprahlá olivová tráva na okraji, k chrámu spálená rudohnědá zem, skály šedé; nádvoří z tmavých kamenných desek

@@ -209,6 +209,7 @@ namespace M2
                 case "soden": m = 1; p = WorldMap.All[m].townSpawn; break;
                 case "dungeon": m = 1; p = DungeonGate.GuardPos(Dungeon.MapIndex); break;   // v0.19.0: ke Strážci podzemí u krypty v Sodenu
                 case "valley": m = WorldMap.ValleyIndex; p = WorldMap.All[m].townSpawn; break;
+                case "forest": m = Forest.MapIndex; p = WorldMap.All[m].townSpawn; break;
                 case "temple": m = WorldMap.ValleyIndex; p = WorldMap.All[m].origin + new Vector3(0f, 0, -18f); break;
                 default: return;
             }

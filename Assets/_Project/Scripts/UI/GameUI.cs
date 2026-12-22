@@ -1115,7 +1115,7 @@ namespace M2
             float half = size / 2f - 2f, px = DotRes / size;
             foreach (var m in World.I.monsters.Values)
             {
-                if (m == null || m.dead) continue;
+                if (m == null || m.dead || m.asleep) continue;
                 Vector3 wp = m.transform.position;
                 float dx = (wp.x - pp.x) * k, dz = (wp.z - pp.z) * k;
                 if (Mathf.Abs(dx) > half || Mathf.Abs(dz) > half) continue;
@@ -1273,7 +1273,7 @@ namespace M2
             Row(Loc.T("Souboje: výhry / prohry"), d.stDuelWin + " / " + d.stDuelLost);
             Gap();
             Head(Loc.T("Dungeony"));
-            Row(Loc.T("Nevreth / Doly / Chrám"), d.stNevreth + " / " + d.stMine + " / " + d.stTemple);
+            Row(Loc.T("Nevreth / Doly / Chrám / Strom"), d.stNevreth + " / " + d.stMine + " / " + d.stTemple + " / " + d.stTree);
             Row(Loc.T("Truhly z těžkých dungeonů"), d.stHard.ToString());
             Gap();
             Head(Loc.T("Předměty"));
@@ -1939,15 +1939,17 @@ namespace M2
                 foreach (var m in WorldMap.All)
                 {
                     if (m == here || m.IsDungeon) continue;
-                    bool locked = m.IsValley && player.ch.data.level < WorldMap.ValleyMinLevel || m.IsKaleth && player.ch.data.level < Kaleth.MinLevel;
+                    bool locked = m.IsValley && player.ch.data.level < WorldMap.ValleyMinLevel || m.IsKaleth && player.ch.data.level < Kaleth.MinLevel || m.IsForest && player.ch.data.level < Forest.MinLevel;
                     string label = m.IsValley ? (locked ? Loc.T("Údolí Puertono (od Lv 30)") : Loc.T("Do: Údolí Puertono (Lv 30+)"))
+                                 : m.IsForest ? (locked ? Loc.T("Les šepotů (od Lv 60)") : Loc.T("Do: Les šepotů (Lv 60+)"))
                                  : m.IsKaleth ? (locked ? Loc.T("Přístav Kaleth (od Lv 40)") : Loc.T("Do: Přístav Kaleth (Lv 40+)")) : Loc.T("Do: ") + m.villageName;
                     if (GUI.Button(new Rect(x, ty, bw, 28), label, UIStyle.button))
                     {
-                        if (locked) { player.ch.Msg(m.IsKaleth ? Loc.T("Do Přístavu Kaleth tě pustím až od levelu 40.") : Loc.T("Do Údolí Puertono tě pustím až od levelu 30. Orkové tam nikoho nešetří."), new Color(1f, 0.6f, 0.4f)); return; }
+                        if (locked) { player.ch.Msg(m.IsForest ? Loc.T("Do Lesa šepotů tě pustím až od levelu 60. Stromy tam nespí.") : m.IsKaleth ? Loc.T("Do Přístavu Kaleth tě pustím až od levelu 40.") : Loc.T("Do Údolí Puertono tě pustím až od levelu 30. Orkové tam nikoho nešetří."), new Color(1f, 0.6f, 0.4f)); return; }
                         player.TeleportTo(m.townSpawn + new Vector3(Random.Range(-2f, 2f), 0, Random.Range(-2f, 2f)), 0f);
-                        player.ch.Msg(Loc.T("Teleportován do: ") + (m.IsValley ? m.mapName : m.villageName), new Color(0.6f, 0.9f, 1f));
+                        player.ch.Msg(Loc.T("Teleportován do: ") + (m.IsValley || m.IsForest ? m.mapName : m.villageName), new Color(0.6f, 0.9f, 1f));
                         if (m.IsKaleth) player.ch.Msg(Loc.T("Přístav Kaleth: u moře rybaření (rybář Omar u západního mola), na severovýchodě Doly Kalethu, na severozápadě aréna a na severu Pohřebiště kolosů se světovým bossem."), new Color(1f, 0.85f, 0.5f));
+                        if (m.IsForest) player.ch.Msg(Loc.T("Drž se cest. Některé stromy a pařezy jen spí a probudí se, když projdeš blízko. Uprostřed lesa stojí Strom duší."), new Color(0.65f, 1f, 0.85f));
                         if (m.IsValley) player.ch.Msg(Loc.T("Jsi na okraji údolí, tady jsou orkové nejslabší. Nejsilnější jsou uprostřed u chrámu. Další Teleportéři stojí na severu, východě a západě."), new Color(1f, 0.85f, 0.5f));
                         Sfx.Play(SfxId.Teleport);
                         dialogNpc = null; return;
@@ -1993,11 +1995,12 @@ namespace M2
             if (d == Mine.MapIndex && Mine.State == Mine.RunState.Running) txt += Loc.T("\n\nV dolech právě probíhá výprava – můžeš se k ní připojit.");
             GUI.Label(new Rect(x, y, w, by - y - 100), txt, UIStyle.label);
             // v0.28.0 (H1): těžká verze
-            bool hardOk = HardMode.Unlocked(player, d, out string hardWhy);
+            bool tree = d == SoulTree.MapIndex; string hardWhy = "";
+            bool hardOk = !tree && HardMode.Unlocked(player, d, out hardWhy);
             if (HardMode.On(d)) hardWhy = null;
-            GUI.Label(new Rect(x, by - 98, w, 36), "<color=" + (hardOk ? "#ff9977" : "#999999") + ">" + (hardOk ? HardMode.Describe(d) : hardWhy ?? HardMode.Describe(d)) + "</color>", UIStyle.labelSmall);
+            GUI.Label(new Rect(x, by - 98, w, 36), "<color=" + (hardOk ? "#ff9977" : "#999999") + ">" + (tree ? "" : hardOk ? HardMode.Describe(d) : hardWhy ?? HardMode.Describe(d)) + "</color>", UIStyle.labelSmall);
             bool gen = GUI.enabled; GUI.enabled = gen && hardOk;
-            bool goHard = GUI.Button(new Rect(x, by - 60, 220, 26), Loc.T("Vstoupit do těžké verze"), UIStyle.button);
+            bool goHard = !tree && GUI.Button(new Rect(x, by - 60, 220, 26), Loc.T("Vstoupit do těžké verze"), UIStyle.button);
             GUI.enabled = gen;
             if (goHard)
             {

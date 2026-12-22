@@ -90,7 +90,7 @@ namespace M2
 
             // 5) EXP křivka: kolik zabití monstra odpovídajícího levelu na jeden level (v0.10.1: Lv 50–75 mezi 60 a 200 zabitími)
             long total = 0;
-            foreach (var (lv, mob) in new[] { (30, "orc_scout"), (40, "orc_hunter"), (45, "orc_veteran"), (50, "orc_ash_guard"), (55, "temple_priest"), (60, "rune_warden"), (65, "obsidian_golem"), (70, "temple_reaper"), (74, "temple_reaper") })
+            foreach (var (lv, mob) in new[] { (30, "orc_scout"), (40, "orc_hunter"), (45, "orc_veteran"), (50, "orc_ash_guard"), (55, "rune_warden"), (59, "temple_reaper"), (60, "wood_sprout"), (65, "wood_sporeling"), (70, "wood_bear"), (74, "wood_elder") })
             {
                 var m = DB.Mob(mob);
                 long perKill = (long)(m.exp * DB.MobExpRate(m.level) * Character.ExpLevelFactor(lv, m.level));

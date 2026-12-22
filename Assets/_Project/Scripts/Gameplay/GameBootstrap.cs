@@ -111,6 +111,12 @@ namespace M2
                 HostGuard.Relaxed = true;
                 StartCoroutine(MpLootTest(args[mi + 1], args[mi + 2]));
             }
+            else if (System.Array.IndexOf(args, "-mpforesttest") >= 0)   // v0.29.0
+            {
+                int mi = System.Array.IndexOf(args, "-mpforesttest");
+                HostGuard.Relaxed = true;
+                StartCoroutine(ForestMpTest(args[mi + 1], args[mi + 2]));
+            }
             else if (System.Array.IndexOf(args, "-mptempletest") >= 0)
             {
                 int mi = System.Array.IndexOf(args, "-mptempletest");

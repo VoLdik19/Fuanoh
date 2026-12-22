@@ -88,10 +88,11 @@ namespace M2
             if (id.StartsWith("house_") || id.StartsWith("soden_") || id == "village_gate" || id == "wall_torch" || id == "broken_seal" || id == "fence_rail"
                 || id == "tele_dais" || id == "tele_brazier"
                 || id.StartsWith("kaleth_") || id.StartsWith("pier") || id.StartsWith("boat_") || id == "ship" || id == "bollard" || id == "lighthouse"
-                || id == "arena" || id == "market_stall" || id == "mine_entrance") return false;   // v0.24.0: stavby Kalethu a stánky stojí rovně   // v0.18.0: platforma Teleportéra a mísy na ní stojí rovně
+                || id == "arena" || id == "market_stall" || id == "mine_entrance"
+                || id.StartsWith("soul_") || id == "root_arch") return false;   // v0.24.0: stavby Kalethu a stánky stojí rovně   // v0.18.0: platforma Teleportéra a mísy na ní stojí rovně
             if (id == "orc_palisade") { sink = 0.3f; foot = 1.4f; return true; }                                        // úsek palisády: svisle, zaražený
             if (id.StartsWith("rock_") && id != "rock_spire") { tilt = 32f; sink = 0.05f; sinkH = 0.07f; }               // kameny: přilnou ke svahu
-            else if (id.StartsWith("tree_")) { sink = 0.12f; foot = 0.5f; }                                              // stromy rostou kolmo vzhůru
+            else if (id.StartsWith("tree_") || id.StartsWith("forest_giant") || id == "forest_sleeper") { sink = 0.12f; foot = 0.5f; }                                              // stromy rostou kolmo vzhůru
             else if (id == "palisade_stake") { sink = 0.25f; foot = 0.2f; }                                              // kůly zaražené do země
             else if (id == "rock_spire" || id.StartsWith("pillar_") || id == "lair_menhir" || id == "lair_totem" || id == "orc_statue"
                      || id == "orc_totem" || id == "tele_stone") { sink = 0.1f; sinkH = 0.02f; }

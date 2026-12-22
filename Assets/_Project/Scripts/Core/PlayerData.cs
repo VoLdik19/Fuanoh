@@ -168,6 +168,8 @@ namespace M2
         public bool nevrethUnlocked;  // Podzemí Nevreth odemčeno úkolem „Co je pod námi“
         public bool heroTitle;        // titul Hrdina Reeky (konec příběhu)
         public bool templeUnlocked;   // v0.10: pečeť Zapečetěného chrámu otevřena úkolem kapitoly 6
+        public bool forestTitle;      // v0.29.0: titul Přítel lesa (konec kapitoly 7)
+        public int stTree;            // v0.29.0: kolikrát hráč porazil Eldruna
         public bool sealTitle;        // v0.10: titul Strážce pečeti (konec kapitoly 6)
         public long templeBossReadyAt; // v0.10: unixový čas, od kdy smí do svatyně ke Kharzulovi (30 min po jeho pádu)
         // kůň: úkol u Stájníka (0 = nepřijat, 1 = přijat, 2 = splněn) a jestli hráč právě jede (medaile je pak „u koně“, ne v inventáři)

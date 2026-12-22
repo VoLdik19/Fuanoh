@@ -10,7 +10,7 @@ namespace M2
     /// </summary>
     public static class MapCulling
     {
-        static readonly List<Renderer>[] perMap = new List<Renderer>[8];
+        static readonly List<Renderer>[] perMap = new List<Renderer>[12];
         static int shownMap = -1;
         public static int Hidden { get; private set; }
         public static bool Enabled = true;

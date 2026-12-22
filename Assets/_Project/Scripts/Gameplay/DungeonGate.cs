@@ -15,10 +15,10 @@ namespace M2
         public const float SafeRadius = 14f, FlatInner = 11f, FlatOuter = 26f;
 
         /// <summary>Vchod: mapa, kde stojí, lokální poloha budovy a natočení její přední strany (0 = k +Z).</summary>
-        static Vector3 LocalOf(int dungeon) => dungeon == Mine.MapIndex ? new Vector3(250f, 0, 250f) : new Vector3(18f, 0, -184f);
-        static float YawOf(int dungeon) => dungeon == Mine.MapIndex ? 225f : 270f;
-        public static int MapOf(int dungeon) => dungeon == Mine.MapIndex ? WorldMap.ValleyIndex : 1;
-        public static readonly int[] Dungeons = { Dungeon.MapIndex, Mine.MapIndex };
+        static Vector3 LocalOf(int dungeon) => dungeon == SoulTree.MapIndex ? new Vector3(0, 0, 16f) : dungeon == Mine.MapIndex ? new Vector3(250f, 0, 250f) : new Vector3(18f, 0, -184f);
+        static float YawOf(int dungeon) => dungeon == SoulTree.MapIndex ? 180f : dungeon == Mine.MapIndex ? 225f : 270f;
+        public static int MapOf(int dungeon) => dungeon == SoulTree.MapIndex ? Forest.MapIndex : dungeon == Mine.MapIndex ? WorldMap.ValleyIndex : 1;
+        public static readonly int[] Dungeons = { Dungeon.MapIndex, Mine.MapIndex, SoulTree.MapIndex };
 
         static Vector3 MapOrigin(int map) => new Vector3(map * WorldMap.MapSpacing, 0, 0);
         public static Vector3 Center(int dungeon) => MapOrigin(MapOf(dungeon)) + LocalOf(dungeon);
@@ -28,7 +28,7 @@ namespace M2
         /// <summary>Kam hráč dorazí při odchodu z dungeonu nebo po oživení.</summary>
         public static Vector3 Arrive(int dungeon) => WorldMap.GroundAt(Center(dungeon) + Rot(dungeon) * new Vector3(-1.5f, 0, 8.5f));
 
-        public static string GuardName(int dungeon) => dungeon == Mine.MapIndex ? Loc.T("Strážce dolů") : Loc.T("Strážce podzemí");
+        public static string GuardName(int dungeon) => dungeon == SoulTree.MapIndex ? Loc.T("Strážkyně stromu") : dungeon == Mine.MapIndex ? Loc.T("Strážce dolů") : Loc.T("Strážce podzemí");
 
         /// <summary>Je bod (světově) v bezpečném kruhu u některého vchodu?</summary>
         public static bool SafeAt(Vector3 world) => GateAt(world) >= 0;
@@ -72,6 +72,8 @@ namespace M2
         // ------------------------------------------------------------------ vstup
         public static string Description(int dungeon)
         {
+            if (dungeon == SoulTree.MapIndex)
+                return Loc.T("Za mnou se otevírá Strom duší. Cesta vede z kořenů dutinou kmene a po větvích až na vrchol koruny. Hlídají ji strážci větví, bludné plamínky a kořenáči. Nahoře bdí Eldrun, strážce lesa – a ten už nepozná přítele od nepřítele.\n\nVstup je od levelu 70. Nechoď sám.");
             if (dungeon == Mine.MapIndex)
                 return Loc.T("Za mnou jsou Doly Černé rudy. Kostěný klan tam dole těží rudu pro orky a hlídají ho kopáči, vrhači, rudní golemi a dozorci. Na konci štol sedí jejich pán Hrudar.\n\nVstup je od levelu 35. Jakmile vstoupíš, máš 15 minut, abys Hrudara porazil. Čím rychleji, tím lepší truhla: zlatá do 7 minut, stříbrná do 10, bronzová do 15. Nejlépe jdi s partou.");
             return Loc.T("Tahle krypta vede do Podzemí Nevreth, starého vězení pod říší. V chodbách číhají stínoví vlci, strážci, lučištníci a kamenní drtiči. V trůnní síni čeká Morvak, pán Nevrethu.\n\nVstup je od levelu 20 a jen pro ty, kdo vědí, co leží pod námi (úkol „Co je pod námi“). Kdo je u Morvakova pádu, dostane truhlu s odměnou.");
@@ -83,6 +85,12 @@ namespace M2
         public static bool TryEnter(LocalPlayer p, int dungeon, out string why, bool hard = false)
         {
             why = null;
+            if (dungeon == SoulTree.MapIndex)
+            {
+                if (!SoulTree.CanEnter(p, out why)) return false;
+                SoulTree.Enter(p);
+                return true;
+            }
             if (dungeon == Mine.MapIndex)
             {
                 if (!Mine.CanEnter(p, out why)) return false;
@@ -118,6 +126,13 @@ namespace M2
                 root.SetParent(parent, false);
                 var statics = new GameObject("GateStatic").transform;
                 statics.SetParent(root, false);
+                if (d == SoulTree.MapIndex)
+                {
+                    var sg = Npc.Create(root, NpcKind.DungeonGuard, GuardName(d), GuardPos(d), YawOf(d) + 15f, new Color(0.2f, 0.42f, 0.36f), null, "npc_old_woman");
+                    sg.gateDungeon = d;
+                    w.npcs.Add(sg);
+                    continue;   // vchod je v samotném stromu (Forest.Build)
+                }
                 if (d == Mine.MapIndex) BuildMine(root, statics); else BuildCrypt(root, statics);
                 var g = Npc.Create(root, NpcKind.DungeonGuard, GuardName(d), GuardPos(d), YawOf(d) + 20f, d == Mine.MapIndex ? new Color(0.42f, 0.3f, 0.2f) : new Color(0.28f, 0.24f, 0.38f), null, "npc_soden_guard");
                 g.gateDungeon = d;

@@ -171,7 +171,7 @@ Kruhový štít ||| Round Shield
 Krásný den, že? ||| Lovely day, isn't it?
 Krátký luk ||| Short Bow
 Krátký nůž ||| Short Knife
-Kupkyně ||| Trader
+Kupkyně ||| Goods Trader
 Ledový vůdce smečky ||| Frost Pack Leader
 Lektvary, svitky a šperky! Za rozumné ceny, samozřejmě. ||| Potions, scrolls and jewellery! At fair prices, of course.
 Lesní brumlák ||| Forest Bruin
@@ -460,7 +460,7 @@ Z nebe udeří blesky kolem cíle. ||| Lightning strikes from the sky around the
 Založit lokální server a hrát ||| Host a local server and play
 Zbraň ||| Weapon
 Zbroj ||| Armour
-Zbrojmistr ||| Armourer
+Zbrojmistr ||| Weaponsmith
 Zbrojíř ||| Armourer
 Zbrojíř ze Sodenu ||| Armourer of Soden
 Zdravím, cizinče. Okolí vesnice je plné divé zvěře a kolem se objevují podivné kameny Fuanoh… ||| Greetings, stranger. The area around the village is full of wild beasts and strange Fuanoh stones keep appearing…
@@ -1679,3 +1679,308 @@ Režim fotek: {0} = vyfotit, {1} nebo Esc = konec ||| Photo mode: {0} = take a p
 Snímek uložen:  ||| Screenshot saved: 
 Snímek se nepodařilo uložit:  ||| The screenshot could not be saved: 
 <b>Fotky:</b> {0} = skrýt celé UI, {1} = uložit snímek do složky Snimky\n ||| <b>Photos:</b> {0} = hide the whole UI, {1} = save a screenshot to the Snimky folder\n
+Bonus předmětu  ||| Bonus on 
+ se změnil:  |||  changed: 
+Předmět nemá žádný bonus – nejdřív použij Runu síly. ||| The item has no bonus – use a Rune of Power first.
+Prastará runa přidá 6. bonus – předmět musí mít nejdřív 5 bonusů. ||| The Ancient Rune adds a 6th bonus – the item needs 5 bonuses first.
+Prastará runa vzplála – předmět  ||| The Ancient Rune flared up – 
+ získal 6. bonus! |||  gained a 6th bonus!
+Runa zaostření ||| Rune of Focus
+Přetáhni na vybavení a vyber jeden bonus – přehodí se jen ten, ostatní zůstanou. Padá v dungeonech. ||| Drag onto equipment and pick one bonus – only that one is rerolled, the others stay. Drops in dungeons.
+Prastará runa ||| Ancient Rune
+Přetáhni na vybavení s 5 bonusy: přidá vzácný 6. bonus. Velmi vzácně padá v dungeonech. ||| Drag onto equipment with 5 bonuses: adds a rare 6th bonus. A very rare dungeon drop.
+Rybářský prut ||| Fishing Rod
+Pravým tlačítkem (nebo z rychlé lišty) nahodíš – postav se čelem k hluboké vodě. Každé nahození spotřebuje návnadu. Při záběru hned zasekni a pak drž rybu v zeleném poli (drž levé tlačítko nebo mezerník). ||| Right-click (or use the hotbar) to cast – stand facing deep water. Each cast uses one bait. When a fish bites, strike at once and then keep the fish in the green zone (hold the left mouse button or Space).
+Návnada ||| Bait
+Červi pro rybaření. Jedno nahození = jedna návnada. ||| Worms for fishing. One cast = one bait.
+Krumpáč ||| Pickaxe
+S krumpáčem v inventáři můžeš kliknutím těžit žíly v Dolech Kalethu. ||| With a pickaxe in your inventory you can click the veins in the Mines of Kaleth to mine them.
+Sardinka ||| Sardine
+Drobná rybka z mělčin. Prodáš ji kterémukoli obchodníkovi. ||| A tiny fish from the shallows. Any merchant will buy it.
+Makrela ||| Mackerel
+Pruhovaná mořská ryba. Žije jen v moři. ||| A striped sea fish. Lives only in the sea.
+Okoun mořský ||| Sea Perch
+Statná ryba, chytí ji rybář s úrovní 3+. ||| A sturdy fish, caught by anglers of level 3+.
+Úhoř ||| Eel
+Kluzký a silný – rybaření 6+. ||| Slippery and strong – fishing 6+.
+Tuňák ||| Tuna
+Velká mořská ryba z hluboké vody (konec mola) – rybaření 10+. ||| A big sea fish from deep water (end of the pier) – fishing 10+.
+Zlatá ryba ||| Golden Fish
+Vzácnost, o které se v přístavu vypráví – rybaření 20+. ||| A rarity they tell stories about in the harbour – fishing 20+.
+Perla ||| Pearl
+Občas uvízne na háčku spolu s mušlí – rybaření 15+, jen v moři. ||| Sometimes gets caught on the hook along with a shell – fishing 15+, sea only.
+Měděná ruda ||| Copper Ore
+Vytěžená v Dolech Kalethu. Prodáš ji kterémukoli obchodníkovi. ||| Mined in the Mines of Kaleth. Any merchant will buy it.
+Stříbrná ruda ||| Silver Ore
+Vytěžená v Dolech Kalethu (hornictví 5+). ||| Mined in the Mines of Kaleth (mining 5+).
+Zlatá ruda ||| Gold Ore
+Vytěžená v Dolech Kalethu (hornictví 15+). ||| Mined in the Mines of Kaleth (mining 15+).
+Sahrun, písečný kolos ||| Sahrun, the Sand Colossus
+Aréna Kalethu ||| Kaleth Arena
+Doly Kalethu ||| Mines of Kaleth
+Pohřebiště kolosů ||| Graveyard of the Colossi
+Suchá rokle ||| Dry Ravine
+Zlatá pláž ||| Golden Beach
+Přístav ||| Harbour
+Přístav Kaleth ||| Kaleth Harbour
+Pouštní duny ||| Desert Dunes
+Zbrojmistr Haridan ||| Weaponsmith Haridan
+Zbrojíř Samir ||| Armourer Samir
+Obchodnice Leilah ||| Trader Leilah
+Kovář Tarik ||| Blacksmith Tarik
+Strážce Kalethu ||| Kaleth Guard
+Obyvatelka Kalethu ||| Woman of Kaleth
+Obyvatel Kalethu ||| Man of Kaleth
+Rybář Omar ||| Fisherman Omar
+Mistr arény Darius ||| Arena Master Darius
+Horník Bahir ||| Miner Bahir
+Rybaření ||| Fishing
+Hornictví ||| Mining
+ – nová úroveň  |||  – new level 
+Širší pole při zdolávání a vzácnější ryby ||| A wider zone when reeling in and rarer fish
+Rychlejší těžba a víc rudy ||| Faster mining and more ore
+Nemáš místo v inventáři – úlovek je pryč. ||| Your inventory is full – the catch is gone.
+Získáno:  ||| Received: 
+Rybaření přerušeno. ||| Fishing interrupted.
+Těžba přerušena. ||| Mining interrupted.
+Z koně rybařit nejde. ||| You can't fish from horseback.
+Nemáš návnadu. Koupíš ji u rybáře v přístavu. ||| You have no bait. Buy some from the fisherman in the harbour.
+Ve vodě se rybařit nedá – vylez na molo nebo na suchý břeh. ||| You can't fish while standing in water – climb onto the pier or a dry bank.
+Tady není dost hluboká voda. Postav se čelem k moři – na kraj mola nebo ke břehu. ||| The water isn't deep enough here. Face the sea – at the edge of the pier or by the shore.
+Zasekl jsi moc brzy – ryba se lekla a návnada je pryč. ||| You struck too soon – the fish got spooked and the bait is gone.
+Záběr! Zasekni (klik / mezerník)! ||| A bite! Strike (click / Space)!
+Ryba sežrala návnadu a utekla. Zasekni hned, jak se splávek potopí. ||| The fish ate the bait and got away. Strike as soon as the float goes under.
+Ryba se utrhla z háčku. ||| The fish slipped off the hook.
+Potřebuješ krumpáč. Koupíš ho u horníka Bahira v Dolech Kalethu. ||| You need a pickaxe. Buy one from Miner Bahir in the Mines of Kaleth.
+: potřebuješ hornictví na úrovni  ||| : you need mining level 
+Krumpáčem těžíš kliknutím na žílu rudy v Dolech Kalethu. ||| Use the pickaxe by clicking an ore vein in the Mines of Kaleth.
+Kámen Fuanoh se probudil a povolal své strážce! ||| The Fuanoh Stone has awakened and called its guardians!
+Kámen se probouzí! ||| The Stone is awakening!
+Strážci kamene přicházejí ||| The Stone's guardians are coming
+Rybářský křest ||| The Fisherman's Baptism
+Každý rybář začínal se sardinkami. Kup si u mě prut a návnadu, postav se na molo čelem k moři a chyť 10 ryb – jakýchkoli. ||| Every fisherman started with sardines. Buy a rod and bait from me, stand on the pier facing the sea and catch 10 fish – any kind.
+Deset ryb a žádná neutekla? Ruku máš klidnou. Ukážu ti, jak číst vodu – hned poznáš, kde berou lepší ryby. ||| Ten fish and not one got away? You have a steady hand. I'll show you how to read the water – you'll know right away where the better fish bite.
+Chyť 10 ryb (molo nebo pláž) ||| Catch 10 fish (pier or beach)
+Okouni u mola ||| Perch by the Pier
+Okouni se drží u sloupů mol, kde je stín. Na háček jdou opatrně, tak zasekni až ve chvíli, kdy se splávek opravdu potopí. Chyť 3 okouny. ||| Perch keep to the pier posts, where there is shade. They take the hook carefully, so strike only when the float really goes under. Catch 3 perch.
+Pěkní okouni! Ten největší si nechám na večeři. Teď už jsi skoro rybář – ještě jedna zkouška. ||| Fine perch! I'm keeping the biggest one for dinner. You're almost a fisherman now – one more test.
+Chyť 3 okouny mořské ||| Catch 3 sea perch
+Kluzký úhoř ||| Slippery Eel
+Úhoři jsou silní a vykrucují se – kdo je udrží v zeleném poli, je opravdový rybář. Chyť 2 úhoře a jsi jedním z nás. ||| Eels are strong and they twist – whoever can hold them in the green zone is a real fisherman. Catch 2 eels and you're one of us.
+Dva úhoři! Teď jsi rybář z Kalethu. Vezmi si tohle a ať ti to bere. ||| Two eels! Now you're a fisherman of Kaleth. Take this, and may they always bite.
+Chyť 2 úhoře ||| Catch 2 eels
+První kopnutí ||| First Strike
+Krumpáč se drží oběma rukama a seká se do žíly, ne do skály. Kup si ho u mě a vytěž v dolech 10 rud – jakýchkoli. ||| You hold a pickaxe with both hands and swing it at the vein, not at the rock. Buy one from me and mine 10 ores in the mines – any kind.
+Deset rud a ruce ještě máš? Dobře. Ukážu ti, kde v lomu teče stříbro. ||| Ten ores and you still have both hands? Good. I'll show you where silver runs through the quarry.
+Vytěž 10 rud (Doly Kalethu) ||| Mine 10 ores (Mines of Kaleth)
+Stříbrná žíla ||| The Silver Vein
+Stříbro má světlejší žíly a je tvrdší než měď. S tvou úrovní už ho useknete. Vytěž 3 kusy stříbrné rudy. ||| Silver has lighter veins and is harder than copper. At your level you can break it now. Mine 3 pieces of silver ore.
+Krásné stříbro. Z toho by ti kovář Tarik ukul leccos. Teď tě pošlu dál – do Suché rokle. ||| Beautiful silver. Blacksmith Tarik could forge quite a few things from it. Now I'm sending you further – to the Dry Ravine.
+Vytěž 3 stříbrné rudy ||| Mine 3 silver ores
+Západně od města se v dunách táhne Suchá rokle. Žíly tam leží v kamenných stěnách a čím hlouběji jdeš, tím jsou vzácnější. Vytěž tam 5 rud. ||| West of the city the Dry Ravine runs through the dunes. The veins there lie in the stone walls, and the deeper you go, the rarer they get. Mine 5 ores there.
+Rokli jsi zvládl. Teď jsi horník z Kalethu – tady máš něco na památku. ||| You've mastered the ravine. Now you're a miner of Kaleth – here's something to remember it by.
+Vytěž 5 rud v Suché rokli ||| Mine 5 ores in the Dry Ravine
+“ je hotový – vrať se za zadavatelem. ||| ” is complete – return to the quest giver.
+ EXP rybaření |||  fishing EXP
+ EXP hornictví |||  mining EXP
+Vítej v Kalethu, poutníku. Ve městě se nebojuje – kdo chce měřit síly, ať jde do arény na severozápadě. A k Pohřebišti kolosů na severu choď jen se silnou družinou. ||| Welcome to Kaleth, traveller. There is no fighting in the city – if you want to test your strength, go to the arena in the northwest. And visit the Graveyard of the Colossi in the north only with a strong party.
+Vítej v Přístavu Kaleth! Mohu tě přenést zpátky do vesnic nebo do Údolí Puertono. Kam si přeješ cestovat? ||| Welcome to Kaleth Harbour! I can send you back to the villages or to Puertono Valley. Where would you like to travel?
+Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30) nebo do Přístavu Kaleth (od levelu 40). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat? ||| I can send you to another village of the realm, to Puertono Valley (from level 30) or to Kaleth Harbour (from level 40). The guards at the entrances will let you into the underground. Where would you like to travel?
+Moře živí celý Kaleth. Kup si prut a návnadu, postav se na kraj mola nebo na pláž čelem k vodě a použij prut. Až se splávek potopí, hned zasekni a pak drž rybu v zeleném poli. Čím víc chytíš, tím lepší rybář budeš. ||| The sea feeds all of Kaleth. Buy a rod and bait, stand at the edge of the pier or on the beach facing the water and use the rod. When the float goes under, strike at once and then keep the fish in the green zone. The more you catch, the better a fisherman you'll be.
+Tenhle lom je plný rudy – měď, stříbro, zlato a kdo umí, najde i Černou rudu. Kup si krumpáč a klikni na žílu. Vzácnější žíly ti povolí až zkušenost. ||| This quarry is full of ore – copper, silver, gold, and those with skill will find Black Ore too. Buy a pickaxe and click a vein. The rarer veins will only yield to experience.
+Vítej v aréně! Uvnitř stačí kliknout na jiného bojovníka a souboj začne hned, bez vyzývání. Kdo padne, neztrácí nic než čest. Mimo arénu se ve městě nebojuje. ||| Welcome to the arena! Inside, just click another fighter and the duel starts at once, no challenge needed. Whoever falls loses nothing but honour. Outside the arena there is no fighting in the city.
+Opustil jsi arénu, souboj končí. ||| You left the arena, the duel is over.
+Řemesla ||| Crafts
+Ulovené ryby / ruda ||| Fish / ore gathered
+Přístav Kaleth (od Lv 40) ||| Kaleth Harbour (from Lv 40)
+Do: Přístav Kaleth (Lv 40+) ||| To: Kaleth Harbour (Lv 40+)
+Do Přístavu Kaleth tě pustím až od levelu 40. ||| I'll only let you travel to Kaleth Harbour from level 40.
+Přístav Kaleth: u moře rybaření (rybář Omar u západního mola), na severovýchodě Doly Kalethu, na severozápadě aréna a na severu Pohřebiště kolosů se světovým bossem. ||| Kaleth Harbour: fishing by the sea (Fisherman Omar at the western pier), the Mines of Kaleth in the northeast, the arena in the northwest and the Graveyard of the Colossi with a world boss in the north.
+Celá říše ||| Whole realm
+Mapa lokace ||| Area map
+Zpět na mou lokaci ||| Back to my area
+Hnědé čáry = cesty pěšky, modré tečky = Teleportér. Klik na lokaci = její mapa. ||| Brown lines = roads on foot, blue dots = Teleporter. Click an area = its map.
+ – vyber bonus, který se přehodí: |||  – pick the bonus to reroll:
+Těžím:  ||| Mining: 
+úr.  ||| Lv. 
+Čekej, až se splávek potopí…  (pohyb = konec) ||| Wait until the float goes under…  (moving = stop)
+ZÁBĚR! Klikni / mezerník! ||| A BITE! Click / Space!
+Drž levé tlačítko / mezerník – udrž rybu v zeleném poli ||| Hold the left mouse button / Space – keep the fish in the green zone
+Prut a návnadu prodává rybář Omar. Postav se čelem k vodě a použij prut z inventáře nebo z lišty. ||| Fisherman Omar sells rods and bait. Stand facing the water and use the rod from your inventory or hotbar.
+Krumpáč prodává horník Bahir. S krumpáčem v inventáři klikni na žílu rudy. ||| Miner Bahir sells pickaxes. With a pickaxe in your inventory, click an ore vein.
+Vesnice ||| Village
+Výchozí vesnice. Na pláních vlci a kanci, v lesích medvědi, v horách tygři a Zlomená pečeť. ||| The starting village. Wolves and boars on the plains, bears in the forests, tigers and the Broken Seal in the mountains.
+Vesnice klanů v horách. Pláně Rudých tesáků, Kaňon Popelavé mlhy a výšiny Kostěného klanu. ||| The village of the clans in the mountains. Red Fang Plains, Ash Mist Canyon and Bone Clan Heights.
+Podzemní krypta. Vchod hlídá strážce u brány Sodenu směrem do Reeky. ||| An underground crypt. The entrance is guarded by a warden at the gate of Soden that faces Reeka.
+Lokace ||| Area
+Údolí orků s tábořišti a třemi Teleportéry. Na severu Zapečetěný chrám, na severovýchodě štola do dolů. ||| The valley of orcs with its camps and three Teleporters. The Sealed Temple in the north, the tunnel to the mines in the northeast.
+Tři patra s pastmi a pákami. Na konci čeká Kharzul. ||| Three floors with traps and levers. Kharzul waits at the end.
+Dungeon pro partu ||| Party dungeon
+Doly Černé rudy: výprava na čas. Čím rychleji padne Hrudar, tím lepší truhla. ||| Black Ore Mines: a timed expedition. The faster Hrudar falls, the better the chest.
+Přístavní město ||| Harbour city
+Bez monster: rybaření, hornictví, PvP aréna a světový boss Sahrun, písečný kolos. ||| No monsters: fishing, mining, a PvP arena and the world boss Sahrun, the Sand Colossus.
+Říše Fuanoh ||| The Realm of Fuanoh
+mapa známých zemí ||| map of the known lands
+cíl úkolu ||| quest objective
+Jsi zde ||| You are here
+Oblasti: ||| Zones:
+Doupata bossů:  ||| Boss lairs: 
+Cesta: Teleportér (od Lv 40) ||| Travel: Teleporter (from Lv 40)
+Klikni pro podrobnou mapu ||| Click for a detailed map
+Údolí Puertono ||| Puertono Valley
+Texty ||| Text
+Velikost jmenovek ||| Name tag size
+Velikost čísel zranění ||| Damage number size
+Jmenovky a čísla nad hlavami nezávisle na velikosti UI. ||| Name tags and numbers above heads, independent of the UI size.
+Jmenovky monster ||| Monster name tags
+jen u cíle ||| target only
+zobrazit ||| show
+„Jen u cíle“: jméno jen pod myší a u označeného monstra, ostatní mají jen lištu HP. ||| “Target only”: a name only under the cursor and on the selected monster, the others show just an HP bar.
+Obraz ||| Display
+Navigace úkolů ||| Quest navigation
+Navigace k monstrům ||| Navigation to monsters
+Vypnuto: šipka a značky vedou jen k NPC a místům, monstra si najdeš sám. ||| Off: the arrow and markers lead only to NPCs and places, you find the monsters yourself.
+Zvuky viditelně ||| Visible sounds
+Ukazatele zvuků ||| Sound indicators
+Na okraji obrazovky ukáže, odkud jde nebezpečí: boss se nadechuje k úderu, past, monstrum za zády. ||| Shows at the edge of the screen where danger comes from: a boss winding up a strike, a trap, a monster behind you.
+Úder bosse ||| Boss strike
+Past ||| Trap
+Monstrum ||| Monster
+ obrana. |||  defence.
+Měděná žíla ||| Copper Vein
+Žíla Černé rudy ||| Black Ore Vein
+Zlatá žíla ||| Gold Vein
+# v0.29.0: Les šepotů
+Meč šepotu ||| Whisper Sword
+Vějíř šepotu ||| Whisper Fan
+Dýka šepotu ||| Whisper Dagger
+Luk šepotu ||| Whisper Bow
+Zbroj šepotu ||| Whisper Armor
+Rohatá přilba šepotu ||| Antlered Whisper Helmet
+Štít šepotu ||| Whisper Shield
+Boty šepotu ||| Whisper Boots
+Jantarový náramek ||| Amber Bracelet
+Jantarový náhrdelník ||| Amber Necklace
+Jantarové náušnice ||| Amber Earrings
+Procitlý pařez ||| Awakened Stump
+Mechový vlk ||| Moss Wolf
+Šeptající duch ||| Whispering Ghost
+Houbový kanec ||| Mushroom Boar
+Výtrusník ||| Sporeling
+Bludička ||| Will-o'-the-Wisp
+Utopenec z mokřadu ||| Drowned of the Marsh
+Živý strom ||| Living Tree
+Prastarý medvěd ||| Ancient Bear
+Kvílející přízrak ||| Wailing Banshee
+Prastarý kořenáč ||| Ancient Rootwalker
+Morwen, šepot mlhy ||| Morwen, Whisper of the Mist
+Strážce větví ||| Branch Warden
+Bludný plamínek ||| Wandering Flame
+Korunní kořenáč ||| Crown Rootwalker
+Eldrun, strážce lesa ||| Eldrun, Guardian of the Forest
+Fuanoh Šepotu ||| Fuanoh of Whispers
+Fuanoh Kořenů ||| Fuanoh of Roots
+Truhla patří těm, kdo stáli na vrcholu koruny, když Eldrun usnul. ||| The chest belongs to those who stood at the top of the crown when Eldrun fell asleep.
+Otevřel jsi Eldrunovu truhlu: ||| You opened Eldrun's chest:
+Strážkyně stromu ||| Keeper of the Tree
+Za mnou se otevírá Strom duší. Cesta vede z kořenů dutinou kmene a po větvích až na vrchol koruny. Hlídají ji strážci větví, bludné plamínky a kořenáči. Nahoře bdí Eldrun, strážce lesa – a ten už nepozná přítele od nepřítele.\n\nVstup je od levelu 70. Nechoď sám. ||| Behind me the Soul Tree opens. The path leads from the roots through the hollow trunk and along the branches up to the top of the crown. Branch wardens, wandering flames and rootwalkers guard it. At the top watches Eldrun, the guardian of the forest – and he no longer tells friend from foe.\n\nEntry is from level 70. Do not go alone.
+Šeptající okraj ||| Whispering Edge
+Houbový palouk ||| Mushroom Glade
+Mlžný mokřad ||| Misty Marsh
+Kořenový hvozd ||| Rootwood
+Hajný Borek ||| Ranger Borek
+Bylinkářka Vesna ||| Herbalist Vesna
+Získal jsi titul: Přítel lesa! ||| You earned a title: Friend of the Forest!
+Kapitola 7 – Les šepotů ||| Chapter 7 – The Forest of Whispers
+Hlas z lesa ||| A Voice from the Forest
+Od Kharzulova pádu nespím. Každou noc slyším šepot – z Lesa šepotů, kam nikdo nechodí. Teleportér tě tam pošle. Najdi hajného Borka v tábořišti a zjisti, co se děje. ||| Since Kharzul fell I cannot sleep. Every night I hear whispering – from the Forest of Whispers, where nobody goes. The Teleporter will send you there. Find Ranger Borek in the camp and learn what is going on.
+Stařenka tě posílá? Pak už to slyší i ve vesnici. Dobře, že jsi tady. Les se probouzí – a není to dobrý sen. ||| The Old Woman sent you? Then they hear it in the village too. Good that you are here. The forest is waking up – and it is not a good dream.
+Dojdi do Lesa šepotů (Teleportér, Lv 60+) ||| Travel to the Forest of Whispers (Teleporter, Lv 60+)
+Probouzející se stromy ||| Waking Trees
+Pařezy, na kterých jsem dvacet let sedával, se zvedají a chodí. Vypadají jako obyčejné, dokud nejsi u nich. Vyčisti Šeptající okraj, ať se dá projít hlouběji. ||| The stumps I have been sitting on for twenty years are getting up and walking. They look ordinary until you stand next to them. Clear the Whispering Edge so we can get deeper in.
+Dýchat se dá líp. Pod kůrou těch pařezů něco svítilo… Bylinkářka Vesna to chce vidět. ||| It is easier to breathe now. Something was glowing under the bark of those stumps… Herbalist Vesna wants to see it.
+Zabij 45 nepřátel v pásmu Šeptající okraj ||| Kill 45 enemies in the Whispering Edge zone
+Svítící houby ||| Glowing Mushrooms
+To světlo pod kůrou znám. Šepotky – houby, které rostou jen tam, kde les nemůže usnout. Na Houbovém palouku jich poznáš jantarově zářící. Přines mi 8, ale tiše, při sbírání tě monstra vyruší. ||| I know that light under the bark. Whispercaps – mushrooms that only grow where the forest cannot fall asleep. You will know them in the Mushroom Glade by their amber glow. Bring me 8, but quietly, monsters will interrupt your gathering.
+Podívej, světlo v nich tepe jako srdce. Ty houby pijí z kořenů Stromu duší. A něco ten strom kazí. ||| Look, the light in them beats like a heart. These mushrooms drink from the roots of the Soul Tree. And something is spoiling that tree.
+Nasbírej 8 šepotek (Houbový palouk) ||| Gather 8 whispercaps (Mushroom Glade)
+Bludičky ||| Will-o'-the-Wisps
+Bludičky na palouku lákají lidi mezi výtrusníky. Kdo za nimi jde, ráno už je z něj jen hromádka výtrusů. Vyčisti Houbový palouk. ||| The wisps in the glade lure people in among the sporelings. Whoever follows them is just a pile of spores by morning. Clear the Mushroom Glade.
+Na palouku je tma – a to je dobře. Borek našel v lese kámen, který tam dřív nebyl. ||| The glade is dark – and that is good. Borek found a stone in the forest that was not there before.
+Zabij 45 nepřátel v pásmu Houbový palouk ||| Kill 45 enemies in the Mushroom Glade zone
+Kámen šepotu ||| Stone of Whispers
+Mezi stromy stojí kameny Fuanoh porostlé mechem. Když k nim přiložíš ucho, slyšíš hlasy těch, kdo se v lese ztratili. Znič dva Fuanohy Šepotu. ||| Moss-covered Fuanoh stones stand among the trees. Put your ear to one and you hear the voices of those who got lost in the forest. Destroy two Fuanohs of Whispers.
+Hlasy ztichly, jen jeden zůstal. Žena. Říká své jméno pořád dokola: Morwen. ||| The voices went silent, only one is left. A woman. She keeps repeating her own name: Morwen.
+Znič 2 Fuanohy Šepotu (Šeptající okraj, Houbový palouk) ||| Destroy 2 Fuanohs of Whispers (Whispering Edge, Mushroom Glade)
+Utopenci v mlze ||| The Drowned in the Mist
+Morwen byla hajná přede mnou. Šla do mokřadu a nevrátila se – a ti, co ji šli hledat, tam bloudí dodnes. Vyčisti Mlžný mokřad, dej jim pokoj. ||| Morwen was the ranger before me. She went into the marsh and never came back – and those who went looking for her still wander there today. Clear the Misty Marsh and give them peace.
+Odpočívají. Teď zbývá ona. ||| They are at rest. Now only she is left.
+Zabij 45 nepřátel v pásmu Mlžný mokřad ||| Kill 45 enemies in the Misty Marsh zone
+Stín v mlze ||| A Shadow in the Mist
+Morwen chodí po mokřadu s lucernou, která nesvítí. Už to není člověk. Prosím, ukonči to za mě – já bych to nedokázal. ||| Morwen walks the marsh with a lantern that gives no light. She is not human any more. Please, end it for me – I could not do it.
+Děkuju. V její lucerně byl lístek: „Eldrun mě neslyší. Střep mu dorostl až k srdci.“ Eldrun je strážce lesa. Bydlí na vrcholu Stromu duší. ||| Thank you. There was a note in her lantern: “Eldrun cannot hear me. The shard has grown into his heart.” Eldrun is the guardian of the forest. He lives at the top of the Soul Tree.
+Poraz Morwen, šepot mlhy (Mlžný mokřad) ||| Defeat Morwen, Whisper of the Mist (Misty Marsh)
+Srdce lesa ||| Heart of the Forest
+Střep Fuanohu v srdci strážce… proto les nespí. Strážkyně stromu tě pustí dovnitř. Vystup po větvích co nejvýš a oslab ty, kdo ho hlídají, ať se k Eldrunovi vůbec dá dojít. ||| A Fuanoh shard in the guardian's heart… that is why the forest cannot sleep. The Keeper of the Tree will let you in. Climb the branches as high as you can and weaken those who guard him, so Eldrun can be reached at all.
+Strom se třese. Eldrun o tobě ví. Odpočiň si, vezmi přátele a jdi až nahoru. ||| The tree is trembling. Eldrun knows about you. Rest, take your friends and go all the way up.
+Zabij 30 nepřátel ve Stromu duší (vchod uprostřed lesa) ||| Kill 30 enemies in the Soul Tree (entrance in the middle of the forest)
+Strážce lesa ||| Guardian of the Forest
+Eldrun sázel tenhle les, když ještě nestála Reeka. Zlý není – jen neslyší nic než ten střep. Probojuj se na vrchol koruny a uspi ho. Kořeny vyráží tam, kde stojíš, a plody padají shora – pořád se hýbej. Pak to řekni Stařence. ||| Eldrun planted this forest before Reeka even stood. He is not evil – he just hears nothing but that shard. Fight your way to the top of the crown and put him to sleep. Roots burst out where you stand and fruit falls from above – keep moving. Then tell the Old Woman.
+Je ticho… poprvé za celé měsíce. Les usnul a ty s ním můžeš taky. Hajní říkají, že ti stromy ustupují z cesty. Tak se daří jen příteli lesa. ||| It is quiet… for the first time in months. The forest has fallen asleep and now you can too. The rangers say the trees step out of your way. That only happens to a friend of the forest.
+Poraz Eldruna, strážce lesa (Strom duší – Vrchol koruny) ||| Defeat Eldrun, Guardian of the Forest (Soul Tree – Top of the Crown)
+Vlci v mechu ||| Wolves in the Moss
+Mechoví vlci leží v kapradí a nejsou vidět, dokud nezavrčí. Přišel jsem tak o tři psy. Zabij jich 14. ||| Moss wolves lie in the ferns and you cannot see them until they growl. I have lost three dogs that way. Kill 14 of them.
+Díky. Štěně už mám vybrané. ||| Thanks. I have already picked a puppy.
+Zabij 14 Mechových vlků (Šeptající okraj) ||| Kill 14 Moss Wolves (Whispering Edge)
+Houby na hřbetě ||| Mushrooms on the Back
+Houboví kanci vyrývají celý palouk a šepotky pak nemají kde růst. Zabij jich 14. ||| Mushroom boars dig up the whole glade and the whispercaps have nowhere to grow. Kill 14 of them.
+Palouk se zotaví. Z jednoho kance mám hub na celou zimu. ||| The glade will recover. One boar gives me mushrooms for the whole winter.
+Zabij 14 Houbových kanců (Houbový palouk) ||| Kill 14 Mushroom Boars (Mushroom Glade)
+Stromy, které chodí ||| Trees That Walk
+Včera stál u mých kamenů strom. Dnes tam není. Najdi Živé stromy v mokřadu a hvozdu – poznáš je až zblízka – a poraz jich 10. ||| Yesterday a tree stood by my stones. Today it is gone. Find the Living Trees in the marsh and the Rootwood – you only recognise them up close – and defeat 10 of them.
+Teď už si počítám jen ty, co stojí. Tady máš něco za odvahu. ||| Now I only count the ones that stand still. Here is something for your courage.
+Poraz 10 Živých stromů (Mlžný mokřad, Kořenový hvozd) ||| Defeat 10 Living Trees (Misty Marsh, Rootwood)
+Kvílení ve hvozdu ||| Wailing in the Rootwood
+Když přízraky ve hvozdu kvílí, praskají mi lahvičky. Zabij jich 12, nebo budu léčit jen čajem. ||| When the banshees in the Rootwood wail, my vials crack. Kill 12 of them or I will be healing with nothing but tea.
+Ticho a celé sklo. Vezmi si tohle. ||| Silence and unbroken glass. Take this.
+Zabij 12 Kvílejících přízraků (Kořenový hvozd) ||| Kill 12 Wailing Banshees (Rootwood)
+ve Stromu duší ||| in the Soul Tree
+Strom duší ||| Soul Tree
+titul Přítel lesa ||| title Friend of the Forest
+Kořeny se před tebou sevřely. Do Stromu duší se dá vstoupit až od levelu 70. ||| The roots closed in front of you. The Soul Tree can only be entered from level 70.
+Vstoupil jsi do Stromu duší. Cesta vede po větvích až na vrchol koruny. ||| You entered the Soul Tree. The path leads along the branches to the top of the crown.
+Eldrun: „Kdo ruší sen stromu?“ ||| Eldrun: “Who disturbs the dream of the tree?”
+Eldrun: „Větve, braňte své srdce!“ ||| Eldrun: “Branches, defend your heart!”
+Eldrun: „Les si vás vezme zpátky!“ ||| Eldrun: “The forest will take you back!”
+Eldrun usnul. Na vrcholu koruny se objevila truhla s odměnou. ||| Eldrun has fallen asleep. A reward chest appeared at the top of the crown.
+Padající plod ||| Falling fruit
+Kořeny ze země ||| Roots from the ground
+Trní ||| Thorns
+Ticho. Slyšíš to? Les si šeptá. Drž se cest a nevěř stromu, který stojí moc blízko – některé jen spí. Uprostřed roste Strom duší a ten se bouří nejvíc. ||| Silence. Do you hear it? The forest is whispering. Keep to the paths and never trust a tree that stands too close – some are only sleeping. The Soul Tree grows in the middle and it is the most restless of all.
+Vítej v Lese šepotů. Dál už tě přenést nemůžu, kameny tu mezi kořeny neudržíš. Mohu tě vrátit do vesnic, do Údolí Puertono nebo do Přístavu Kaleth. ||| Welcome to the Forest of Whispers. I cannot take you any further, the stones will not hold among these roots. I can return you to the villages, to the Puertono Valley or to Kaleth Harbour.
+Mohu tě přenést do jiné vesnice říše, do Údolí Puertono (od levelu 30), do Přístavu Kaleth (od levelu 40) nebo do Lesa šepotů (od levelu 60). Do podzemí tě pustí strážci u vchodů. Kam si přeješ cestovat? ||| I can take you to another village of the realm, to the Puertono Valley (from level 30), to Kaleth Harbour (from level 40) or to the Forest of Whispers (from level 60). The guards at the entrances will let you underground. Where would you like to travel?
+Kořeny Stromu duší ||| Roots of the Soul Tree
+Les šepotů ||| Forest of Whispers
+Tábořiště hajných ||| Rangers' Camp
+Nevreth / Doly / Chrám / Strom ||| Nevreth / Mines / Temple / Tree
+Les šepotů (od Lv 60) ||| Forest of Whispers (from Lv 60)
+Do: Les šepotů (Lv 60+) ||| To: Forest of Whispers (Lv 60+)
+Do Lesa šepotů tě pustím až od levelu 60. Stromy tam nespí. ||| I will only let you into the Forest of Whispers from level 60. The trees there do not sleep.
+Drž se cest. Některé stromy a pařezy jen spí a probudí se, když projdeš blízko. Uprostřed lesa stojí Strom duší. ||| Keep to the paths. Some trees and stumps are only sleeping and wake up when you walk close. The Soul Tree stands in the middle of the forest.
+Prastarý les, kde stromy jen spí. Svítící houby, duchové v mlze a uprostřed Strom duší. ||| An ancient forest where the trees are only sleeping. Glowing mushrooms, ghosts in the mist and the Soul Tree in the middle.
+Cesta po větvích obřího stromu až na vrchol koruny k Eldrunovi, strážci lesa. ||| A path along the branches of a giant tree up to the top of the crown, to Eldrun, the guardian of the forest.
+Cesta: Teleportér (od Lv 60) ||| Route: Teleporter (from Lv 60)
+Kořenová síň ||| Root Hall
+Kořenová stezka ||| Root Path
+Dutina kmene ||| Hollow Trunk
+Východní větev ||| Eastern Branch
+Houbová plošina ||| Mushroom Platform
+Strmá větev ||| Steep Branch
+Hnízdo bludiček ||| Wisp Nest
+Větev k srdci ||| Branch to the Heart
+Srdce koruny ||| Heart of the Crown
+Západní větev ||| Western Branch
+Síň ozvěn ||| Hall of Echoes
+Poslední větev ||| Last Branch
+Vrchol koruny ||| Top of the Crown
+Šepotka ||| Whispercap

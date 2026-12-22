@@ -52,10 +52,12 @@ namespace M2
             bool under = m != null && m.IsDungeon;
             float k = Mathf.Clamp01(dt * 2f);
             if (Sky.I == null && RenderSettings.sun != null) RenderSettings.sun.intensity = Mathf.Lerp(RenderSettings.sun.intensity, under ? 0.4f : 1.25f, k);   // v0.26.0: slunce řídí Sky (G1)
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, under ? new Color(0.34f, 0.33f, 0.42f) : new Color(0.62f, 0.7f, 0.82f), k);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, under ? new Color(0.28f, 0.26f, 0.32f) : new Color(0.5f, 0.52f, 0.48f), k);
-            RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, under ? 18f : 70f, k);
-            RenderSettings.fogEndDistance = Mathf.Lerp(RenderSettings.fogEndDistance, under ? 70f : 260f, k);
+            // v0.29.0: Les šepotů – přítmí pod korunami a mlha; Strom duší – tyrkysová noc s dalekým výhledem
+            bool forest = m != null && m.IsForest, tree = m != null && m.IsSoulTree;
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, tree ? new Color(0.4f, 0.58f, 0.6f) : forest ? new Color(0.5f, 0.62f, 0.62f) : under ? new Color(0.34f, 0.33f, 0.42f) : new Color(0.62f, 0.7f, 0.82f), k);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, tree ? new Color(0.28f, 0.42f, 0.42f) : forest ? new Color(0.38f, 0.46f, 0.42f) : under ? new Color(0.28f, 0.26f, 0.32f) : new Color(0.5f, 0.52f, 0.48f), k);
+            RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, tree ? 45f : forest ? 28f : under ? 18f : 70f, k);
+            RenderSettings.fogEndDistance = Mathf.Lerp(RenderSettings.fogEndDistance, tree ? 190f : forest ? 170f : under ? 70f : 260f, k);
             checkT -= dt;
             if (checkT > 0f) return;
             checkT = 1f;
@@ -63,6 +65,7 @@ namespace M2
             // v0.12: každá mapa má vlastní hudbu (vesnice / tábořiště a divočina); Zapečetěný chrám má zvlášť boss fight
             // v0.27.1: boss hudba až uvnitř arény (dřív už 30–45 m před ní, často za zdí nebo ještě na cestě)
             if (m.IsTemple) { Vector3 bl = Temple.W(Temple.BossLocal); Play(new Vector2(p.x - bl.x, p.z - bl.z).magnitude < Temple.ArenaRadius ? "temple_boss" : m.wildMusic); return; }
+            if (m.IsSoulTree) { Play(InBossRoom(m, p) ? "forest_boss" : m.wildMusic); return; }
             if (m.IsDungeon) { if (InBossRoom(m, p)) { Play("boss_battle"); return; } }
             else if (!m.IsKaleth) { foreach (var l in m.bossLairs) if (new Vector2(p.x - l.x, p.z - l.z).magnitude < LairArena) { Play("boss_battle"); return; } }
             if (m.IsKaleth && new Vector2(p.x - Kaleth.BossWorld.x, p.z - Kaleth.BossWorld.z).magnitude < Kaleth.BossBasin - 4f) { Play("kaleth_colossus"); return; }   // v0.24.0
