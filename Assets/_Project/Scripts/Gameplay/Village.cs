@@ -152,7 +152,7 @@ namespace M2
         public Vector3? anvilTop;
         float baseYaw = float.NaN, lookT, lookYaw, lookPitch, gestT, gestDur;
         float hammerT = -1f;
-        public static int TestSparks;
+        public static int TestSparks, TestAnvil;
 
         void Update()
         {
@@ -181,8 +181,11 @@ namespace M2
                 if (hammerT >= 0f)
                 {
                     float before = hammerT; hammerT += dt;
-                    if (before < 0.49f && hammerT >= 0.49f && anvilTop.HasValue && dist < 40f)
+                    if (before < 0.49f && hammerT >= 0.49f && anvilTop.HasValue && pl != null && dist < 40f)   // v hlavním menu hráč není → ticho
+                    {
                         Sfx.Play(SfxId.Anvil, 0.5f, anvilTop.Value);   // v0.27.1: zvuk přesně při dopadu kladiva
+                        TestAnvil++;
+                    }
                     if (before < 0.49f && hammerT >= 0.49f && anvilTop.HasValue && Atmosphere.I != null && dist < 40f)
                     {
                         Atmosphere.I.SparkBurst(anvilTop.Value, Random.Range(5, 10));

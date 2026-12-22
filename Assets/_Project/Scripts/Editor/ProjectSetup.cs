@@ -154,6 +154,23 @@ namespace M2.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
+        const string IconPath = "Assets/_Project/Icon/fuanoh_icon.png";
+
+        /// <summary>Ikona hry (zkřížené meče) místo ikony Unity – okno, spodní lišta i soubor hry, pro všechny platformy.</summary>
+        static void SetGameIcon()
+        {
+            if (AssetImporter.GetAtPath(IconPath) is TextureImporter ti && (ti.textureCompression != TextureImporterCompression.Uncompressed || !ti.alphaIsTransparency || ti.npotScale != TextureImporterNPOTScale.None))
+            {
+                ti.textureCompression = TextureImporterCompression.Uncompressed;   // bez kompresních artefaktů v malých velikostech
+                ti.alphaIsTransparency = true;
+                ti.npotScale = TextureImporterNPOTScale.None;
+                ti.SaveAndReimport();
+            }
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+            if (icon == null) { Debug.LogError("[M2] Chybí ikona hry: " + IconPath); return; }
+            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);   // výchozí ikona
+        }
+
         [MenuItem("Fuanoh/Build Windows")]
         public static void Build() => Build(BuildTarget.StandaloneWindows64);
 
@@ -177,6 +194,7 @@ namespace M2.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "cz.skolniprojekt.fuanoh");
             PlayerSettings.bundleVersion = GameVersion.Number;
             PostFXFeatureProfile();
+            SetGameIcon();
             // v0.27.0 (O3): ořezání nepoužitého kódu .NET (Medium); link.xml chrání hru, URP, lokalizaci a Addressables
             PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium);
             if (target == BuildTarget.StandaloneOSX && !SetMacUniversal()) return false;

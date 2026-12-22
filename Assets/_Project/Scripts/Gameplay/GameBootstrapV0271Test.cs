@@ -155,6 +155,19 @@ namespace M2
 
             // ---- kovář a Stařenka
             Check(Sfx.HasFile(SfxId.Anvil), "anvil sound file");
+            {
+                var smith = FindNpc(NpcKind.Blacksmith);
+                player.TeleportTo(smith.transform.position + smith.transform.forward * 6f, 0f);
+                int a0 = Npc.TestAnvil, s0 = Npc.TestSparks;
+                yield return new WaitForSeconds(5f);
+                int near = Npc.TestAnvil - a0;
+                // hlavní menu: svět běží, ale hráč v něm není
+                world.local = null; a0 = Npc.TestAnvil; s0 = Npc.TestSparks;
+                yield return new WaitForSeconds(5f);
+                int menuHits = Npc.TestAnvil - a0, menuSparks = Npc.TestSparks - s0;
+                world.local = player;
+                Check(near > 0 && menuHits == 0 && menuSparks > 0, "anvil sound near smith=" + near + ", in menu=" + menuHits + " (sparks " + menuSparks + ")");
+            }
             var old = FindNpc(NpcKind.OldWoman);
             if (old != null)
             {
