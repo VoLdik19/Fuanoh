@@ -8040,6 +8040,46 @@ MonoBehaviour:
     m_Localized: "\u0160epotka"
     m_Metadata:
       m_Items: []
+  - m_Id: 5176542203207680
+    m_Localized: "Nasedl jsi na kon\u011B. Sesednout: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542274510848
+    m_Localized: Sesednout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705152
+    m_Localized: " je\u0161t\u011B neum\xED\u0161 (bod dovednost\xED od levelu 5, okno "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705153
+    m_Localized: "Chyb\xED ti suroviny nebo luny."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705154
+    m_Localized: ' Lun'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705155
+    m_Localized: Ne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705156
+    m_Localized: ' vyprchalo.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705157
+    m_Localized: 'Pozice: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705158
+    m_Localized: "P\u0159edm\u011Bt pr\xE1v\u011B nab\xEDz\xED\u0161 druh\xE9mu hr\xE1\u010Di."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705159
+    m_Localized: "Invent\xE1\u0159 je pln\xFD \u2013 le\u017E\xED u tebe na zemi: "
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

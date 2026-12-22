@@ -20,18 +20,24 @@ namespace M2
             data.playTimeSeconds = 100;
             data.level = 30;
             data.equipment[0] = new ItemInstance("bamboo_sword", 1, 7);
+            StepRunner.LogSlow = true;
+            var pargs = System.Environment.GetCommandLineArgs();
+            if (System.Array.IndexOf(pargs, "-notexcache") >= 0) TexCache.Enabled = false;   // jako první spuštění nové verze
             var ssw = System.Diagnostics.Stopwatch.StartNew();
             StartGame(-1, data, GameMode.Single, null, 0);
             long startGameMs = ssw.ElapsedMilliseconds;
             StartBuilt = World.MapsBuilt;
-            yield return new WaitForSeconds(3f);
+            yield return new WaitForSeconds(1.8f);   // stavba na pozadí začíná po 2 s
             log.AppendLine("Startup: " + World.BuildTimes + " (terrain textures " + WorldMap.TexMs + " ms, cache hits=" + TexCache.Hits + " misses=" + TexCache.Misses + ") startGame=" + startGameMs + " ms");
             // v0.17.0 (O3): ostatní mapy se dostaví na pozadí – jak dlouho to trvá a jak dlouhý je nejdelší snímek
             {
                 float bt = 0f, maxFrame = 0f; int frames = 0;
                 bool allBuilt() { foreach (var b in world.mapBuilt) if (!b) return false; return true; }
                 while (!allBuilt() && bt < 40f) { float dt = Time.unscaledDeltaTime; bt += dt; frames++; if (frames > 2) maxFrame = Mathf.Max(maxFrame, dt * 1000f); yield return null; }
-                log.AppendLine("BACKGROUND maps built=" + World.BackgroundBuilt + " in " + bt.ToString("0.0") + " s, max frame " + maxFrame.ToString("0") + " ms, max content " + World.MaxContentMs + " ms -> " + (allBuilt() ? "OK" : "FAIL"));
+                log.AppendLine("BACKGROUND maps built=" + World.BackgroundBuilt + " in " + bt.ToString("0.0") + " s, max frame " + maxFrame.ToString("0") + " ms, max content " + World.MaxContentMs + " ms, max step " + StepRunner.MaxStepMs.ToString("0.0") + " ms (" + StepRunner.MaxStepAt + "), map images=" + MapOverlay.Ready + " -> " + (allBuilt() ? "OK" : "FAIL"));
+                float mt = 0f; while (MapOverlay.Ready < world.maps.Length && mt < 10f) { mt += Time.unscaledDeltaTime; maxFrame = Mathf.Max(maxFrame, Time.unscaledDeltaTime * 1000f); yield return null; }
+                log.AppendLine("MAP IMAGES " + MapOverlay.Ready + "/" + world.maps.Length + " after " + mt.ToString("0.0") + " s, last build main thread " + MapOverlay.LastBuildMs.ToString("0.0") + " ms, max frame " + maxFrame.ToString("0") + " ms -> " + (MapOverlay.Ready == world.maps.Length ? "OK" : "FAIL"));
+                if (System.Array.IndexOf(pargs, "-perfbg") >= 0) { File.WriteAllText(Path.Combine(dir, "log.txt"), log.ToString()); Application.Quit(); yield break; }   // jen stavba na pozadí (~20 s)
                 yield return new WaitForSeconds(1f);
             }
             log.AppendLine("Monsters=" + world.monsters.Count + " renderers=" + FindObjectsByType<Renderer>().Length);

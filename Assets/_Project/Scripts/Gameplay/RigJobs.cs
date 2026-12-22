@@ -148,7 +148,6 @@ namespace M2
 
         static float SS(float x) { x = Clamp01(x); return x * x * (3f - 2f * x); }
         static float Cos(float x) => (float)System.Math.Cos(x);
-        static float Abs(float x) => x < 0f ? -x : x;
 
         /// <summary>Póza zvířete (přírůstky k chůzi): posun těla, náklon, krk, hlava, čelist, přední/zadní noha a holeň, tlapa vlevo.</summary>
         public struct BP
@@ -386,7 +385,7 @@ namespace M2
                             t.localPosition = new Vector3(0, Lerp(b.p, b.p * 0.45f, f), 0);
                             return;
                         }
-                        float pitch = 15f + r.move * 10f + Sin(time * 1.6f) * 2f, yaw = 0f, lift = 0f, fwd = 0f;
+                        float pitch = 15f + r.move * 10f + Sin(time * 1.6f) * 2f, yaw, lift = 0f, fwd = 0f;
                         float s1 = Sin(r.walk * 0.8f);
                         yaw = s1 * 6f * r.move;   // kolébavá chůze
                         if (r.attack >= 0f)

@@ -436,15 +436,6 @@ namespace M2
         public static string ZoneName(QuestDef q) => q.IsZone ? q.target.Substring(5) : null;
         public static int MapOf(QuestDef q) => q.IsMapKill && int.TryParse(q.target.Substring(4), out int i) ? i : -1;
 
-        /// <summary>Mapa, kde leží pásmo úkolu (-1 = neznámé).</summary>
-        public static int ZoneMap(QuestDef q)
-        {
-            if (!q.IsZone) return -1;
-            string n = Loc.T(ZoneName(q));
-            foreach (var m in WorldMap.All) foreach (var z in m.zones) if (z.name == n) return m.index;
-            return -1;
-        }
-
         public static WorldMap.Zone FindZone(QuestDef q, out WorldMap map)
         {
             map = null;
@@ -530,7 +521,6 @@ namespace M2
             ch.Changed();
         }
 
-        /// <summary>Přijaté úkoly: příběh, vedlejší, denní.</summary>
         // ---------- v0.26.0 (K1): sledované úkoly a cíl šipky ----------
         public const string HorseKey = "horse";
         public static string Key(QuestDef q) => q == null ? "" : q.kind == QuestKind.Main ? "main" : q.kind == QuestKind.Daily ? "daily" : q.id;
@@ -548,6 +538,7 @@ namespace M2
             if (d.navQuest == key) SetTracked(d, key, true);
         }
 
+        /// <summary>Přijaté úkoly: příběh, vedlejší, denní.</summary>
         public static System.Collections.Generic.List<QuestDef> Active(PlayerData d)
         {
             var l = new System.Collections.Generic.List<QuestDef>();

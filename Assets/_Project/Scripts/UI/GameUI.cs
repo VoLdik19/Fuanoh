@@ -505,7 +505,7 @@ namespace M2
             if (Event.current.type == EventType.Repaint && player.cam != null) SoundCues.Draw(player.cam.cam, W, H);   // v0.25.1 (D4)
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; HudBegin(HudBar); DrawTaskbar(); HudEnd(); if (ProfOn) Prof[1] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; HudBegin(HudChat); DrawChat(); HudEnd(); if (ProfOn) Prof[2] += profSw.ElapsedTicks - t0; }
-            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; HudBegin(HudMinimap); DrawMinimap(); HudEnd(); if (ProfOn) Prof[3] += profSw.ElapsedTicks - t0; }
+            { long t0 = ProfOn ? profSw.ElapsedTicks : 0; HudBegin(HudMinimap); DrawMinimapCached(); HudEnd(); if (ProfOn) Prof[3] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawTarget(); if (ProfOn) Prof[4] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawBuffs(); if (ProfOn) Prof[5] += profSw.ElapsedTicks - t0; }
             { long t0 = ProfOn ? profSw.ElapsedTicks : 0; DrawPartyPanel(); if (ProfOn) Prof[6] += profSw.ElapsedTicks - t0; }
@@ -656,9 +656,12 @@ namespace M2
             }
             if (ProfOn) { long tn = profSw.ElapsedTicks; Prof[13] += tn - wl; wl = tn; }
             // hráči
+            LastPlayerLabels = 0;
+            var myMap = WorldMap.At(pp);
             foreach (var a in w.avatars)
             {
-                if (a == null) continue;
+                if (a == null || (a != player && WorldMap.At(a.transform.position) != myMap)) continue;   // v0.29.1: hráč na jiné mapě nemá jméno ani lištu HP vidět přes půl světa
+                LastPlayerLabels++;
                 if (!WorldToGui(cam, a.transform.position + Vector3.up * 2.3f, out Vector2 sp)) continue;
                 Color c = a == player ? new Color(0.85f, 1f, 0.6f) : a.playerId == Social.duelWith ? new Color(1f, 0.35f, 0.3f)
                     : Social.InPartyWith(a.playerId) ? new Color(0.55f, 0.85f, 1f) : new Color(1f, 1f, 1f);
@@ -699,6 +702,9 @@ namespace M2
             if (Event.current.type == EventType.Repaint) TextBatch.Flush(UIStyle.number);
             if (ProfOn) Prof[16] += profSw.ElapsedTicks - wl;
         }
+
+        /// <summary>Kolik hráčů na této mapě mělo nárok na jmenovku (testy).</summary>
+        public int LastPlayerLabels { get; private set; }
 
         /// <summary>v0.17.0 (O5): jmenovka – dávkou přes TextBatch (střed obdélníku), s -noopt postaru přes GUI.Label.</summary>
         static void Tag(Rect r, string text, GUIStyle style, Color c)
@@ -969,7 +975,7 @@ namespace M2
         public bool TestHelpShown => showHelp;
         void SubmitChat()
         {
-            string t = chatInput.Trim();
+            string t = Net.Plain(chatInput.Trim());
             chatInput = "";
             ChatFocused = false;
             chatClosedAt = Time.unscaledTime;
@@ -994,7 +1000,18 @@ namespace M2
                 case "/whisper":
                 case "/š":
                     if (parts.Length < 3) AddChat(Loc.T("Použití: /w jméno text"), UIStyle.goldC);
-                    else Social.Whisper(parts[1], t.Substring(t.IndexOf(' ', t.IndexOf(' ') + 1) + 1).Trim());
+                    else
+                    {
+                        string rest = t.Substring(t.IndexOf(' ') + 1).Trim(), who = null;
+                        // jméno může mít mezeru – vybrat nejdelší jméno hráče ve hře nebo z přátel, kterým zpráva začíná
+                        void Try(string n) { if (n.Length > (who?.Length ?? 0) && rest.StartsWith(n + " ", System.StringComparison.OrdinalIgnoreCase)) who = n; }
+                        foreach (var n in onlineNames) Try(n);
+                        if (Friends != null) foreach (var n in Friends) Try(n);
+                        if (who == null) who = rest.IndexOf(' ') > 0 ? rest.Substring(0, rest.IndexOf(' ')) : rest;
+                        string text = rest.Substring(who.Length).Trim();
+                        if (text.Length == 0) AddChat(Loc.T("Použití: /w jméno text"), UIStyle.goldC);
+                        else Social.Whisper(who, text);
+                    }
                     break;
                 case "/r":
                     if (string.IsNullOrEmpty(Social.lastWhisper)) AddChat(Loc.T("Zatím ti nikdo nepsal."), UIStyle.goldC);
@@ -1004,9 +1021,9 @@ namespace M2
                 case "/pritel":
                 case "/friend":
                     if (parts.Length < 2) { showFriends = true; break; }
-                    AddFriend(parts[1]);
+                    AddFriend(t.Substring(t.IndexOf(' ') + 1));
                     break;
-                case "/pos": var p = player.transform.position; AddChat("Pozice: " + p.x.ToString("0") + ", " + p.z.ToString("0") + " (" + WorldMap.AreaName(p) + ")", UIStyle.goldC); break;
+                case "/pos": var p = player.transform.position; AddChat(Loc.T("Pozice: ") + p.x.ToString("0") + ", " + p.z.ToString("0") + " (" + WorldMap.AreaName(p) + ")", UIStyle.goldC); break;
                 case "/save": player.Save(); AddChat(Loc.T("Postava uložena."), UIStyle.goldC); break;
                 case "/online": AddChat(Net.I != null && Net.I.role != NetRole.None ? Loc.T("Hráčů online: ") + Net.I.PlayerCount : Loc.T("Hraješ sám (singleplayer)."), UIStyle.goldC); break;
                 default: AddChat(Loc.T("Neznámý příkaz. Napiš /help."), new Color(1f, 0.5f, 0.4f)); break;
@@ -1016,12 +1033,45 @@ namespace M2
         Npc smithNpc;
 
         // ---------- Minimapa ----------
+        const float MinimapSize = 168f;
+        RenderTexture miniRT; float miniNext; int miniKey; bool miniValid;
+        public static int MinimapDraws;
+
+        /// <summary>v0.29.1: minimapa se překresluje 15× za sekundu do textury, mezi tím se jen vykreslí její výřez.
+        /// Pod myší a při úpravě rozložení je živá; kliky běží v ostatních událostech vždy.</summary>
+        void DrawMinimapCached()
+        {
+            var e = Event.current;
+            var area = new Rect(W - MinimapSize - 90f, 0f, MinimapSize + 90f, MinimapSize + 72f);   // rámeček, stín a řádek se serverem pod ním
+            if (!WindowCache || e.type != EventType.Repaint || HudEdit || area.Contains(e.mousePosition)) { miniValid = false; DrawMinimap(); return; }
+            Vector2 p0 = GUI.matrix.MultiplyPoint(new Vector3(area.x, area.y)), p1 = GUI.matrix.MultiplyPoint(new Vector3(area.xMax, area.yMax));
+            int key = Hx(Hx(Hx(Hx(Screen.width * 10000 + Screen.height, p0.x), p0.y), p1.x), minimapZoom + (Loc.English ? 8 : 0));
+            if (miniRT == null || !miniRT.IsCreated() || miniRT.width != Screen.width || miniRT.height != Screen.height)
+            {
+                if (miniRT != null) miniRT.Release();
+                miniRT = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32) { name = "MinimapCache" };
+                miniValid = false;
+            }
+            if (!miniValid || key != miniKey || Time.unscaledTime >= miniNext)
+            {
+                var prev = RenderTexture.active;
+                RenderTexture.active = miniRT;
+                GL.Clear(true, true, Color.clear);
+                try { DrawMinimap(); }
+                finally { RenderTexture.active = prev; }
+                miniKey = key; miniValid = true; miniNext = Time.unscaledTime + 1f / 15f;
+                MinimapDraws++;
+            }
+            float sw = Screen.width, sh = Screen.height;
+            GUI.DrawTextureWithTexCoords(area, miniRT, new Rect(p0.x / sw, 1f - p1.y / sh, (p1.x - p0.x) / sw, (p1.y - p0.y) / sh), true);
+        }
+
         void DrawMinimap()
         {
             var map = WorldMap.At(player.transform.position);
             if (map == null || map.minimapTex == null) return;
             var mtex = MapOverlay.Get(map) ?? map.minimapTex;
-            float size = 168;
+            const float size = MinimapSize;
             var r = new Rect(W - size - 14, 14, size, size);
             var frame = new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 32);
             UIStyle.DropShadow(frame);
@@ -1057,9 +1107,8 @@ namespace M2
             // značky úkolů (! / ?) a cíl „dojdi na místo“
             foreach (var n in World.I.npcs)
             {
-                if (n == null) continue;
-                var mk = Quests.MarkFor(n, player.ch);
-                if (mk == Quests.Mark.None) continue;
+                if (n == null || n.mark == Quests.Mark.None) continue;
+                var mk = n.mark;
                 if (WorldMap.At(n.transform.position) != map) continue;
                 float dx = Mathf.Clamp((n.transform.position.x - pp.x) * k, -size / 2 + 6, size / 2 - 6), dz = Mathf.Clamp((n.transform.position.z - pp.z) * k, -size / 2 + 8, size / 2 - 8);
                 UIStyle.Shadow(new Rect(r.center.x + dx - 10, r.center.y - dz - 11, 20, 20), "<b>" + MarkText(mk) + "</b>", UIStyle.labelCenter, MarkColor(mk));
@@ -1494,7 +1543,6 @@ namespace M2
                     {
                         if (at != null && at != dragEntry && (dragEntry.item.Def.type == ItemType.Scroll || dragEntry.item.Def.type == ItemType.Gem) && at.item.Def.IsEquip)
                         { ch.ApplyScrollTo(dragEntry, at.item); drag = DragKind.None; }
-                        else if (at != null && at != dragEntry && smithTarget(at)) { }
                         else if (ch.inv.Move(dragEntry, at != null && at != dragEntry && at.item.id == dragEntry.item.id ? at.slot : cell)) drag = DragKind.None;
                         else ch.Msg(Loc.T("Sem se předmět nevejde."));
                         ch.Changed();
@@ -1590,6 +1638,7 @@ namespace M2
                     {
                         // z inventáře do skladu
                         if (Legend.Bound(dragEntry.item)) ch.Msg(Loc.T("Legendární zbraň patří jen tobě."), new Color(1f, 0.75f, 0.4f));
+                        else if (InTrade(dragEntry)) { }
                         else if (ch.inv.TransferTo(storeInv, dragEntry, at != null && at != dragEntry && at.item.id == dragEntry.item.id ? at.slot : cell))
                         { drag = DragKind.None; SaveSystem.SaveStorage(); ch.Changed(); }
                         else ch.Msg(Loc.T("Sem se předmět nevejde."));
@@ -1611,8 +1660,6 @@ namespace M2
             GUI.Label(new Rect(storeRect.x + 12, storeRect.yMax - 40, storeRect.width - 24, 34),
                 "<color=#bbb>" + Loc.T("Sdílený všemi postavami. PTM = do inventáře") + "</color>", UIStyle.labelSmall);
         }
-
-        bool smithTarget(InvEntry at) => false;
 
         /// <summary>Malý zámek v rohu políčka (zamčený předmět).</summary>
         static void DrawLock(Rect r)
@@ -1675,8 +1722,17 @@ namespace M2
             if (GUI.Button(new Rect(r.xMax - 114, r.y + 94, 100, 26), Loc.T("Zrušit"), UIStyle.button)) qtyItem = null;
         }
 
+        /// <summary>v0.29.1: předmět nabídnutý druhému hráči nejde mezitím prodat ani uložit do skladu.</summary>
+        bool InTrade(InvEntry e)
+        {
+            if (!Trade.Offered(e)) return false;
+            player.ch.Msg(Loc.T("Předmět právě nabízíš druhému hráči."), new Color(1f, 0.75f, 0.4f));
+            return true;
+        }
+
         void Sell(InvEntry e)
         {
+            if (InTrade(e)) return;
             if (Legend.Bound(e.item)) { player.ch.Msg(Loc.T("Legendární zbraň patří jen tobě."), new Color(1f, 0.75f, 0.4f)); return; }
             if (e.item.locked) { player.ch.Msg(Loc.T("Předmět je zamčený (Ctrl + PTM odemkne)."), new Color(1f, 0.75f, 0.4f)); return; }
             var d = e.item.Def;
@@ -1684,11 +1740,9 @@ namespace M2
             player.ch.inv.RemoveEntry(e);
             player.ch.data.yang += price;
             player.ch.Msg(Loc.T("Prodáno: ") + e.item.DisplayName + Loc.T(" za ") + Loc.Money(price) + ".", UIStyle.goldC);
-            foreach (var h in player.ch.data.hotbar) { }
             player.ch.Changed();
         }
 
-        // ---------- Obchod ----------
         // ---------- Obchod: mřížka jako inventář (5 sloupců, předměty 1–3 políčka), stránky po 9 řádcích ----------
         const int ShopCols = 5, ShopRows = 9;
         int shopPage; Npc shopPageNpc; float shopW = 190;
@@ -1773,7 +1827,7 @@ namespace M2
             }
             {   // v0.18.0 (U6): prodej odpadu – druhý klik do 3 s potvrdí
                 int junk = 0; long junkSum = 0;
-                foreach (var je in player.ch.data.inventory) if (IsJunk(je.item, player.ch.data)) { junk++; junkSum += (long)je.item.Def.SellPrice * je.item.count; }
+                foreach (var je in player.ch.data.inventory) if (IsJunk(je.item, player.ch.data) && !Trade.Offered(je)) { junk++; junkSum += (long)je.item.Def.SellPrice * je.item.count; }
                 var jr = new Rect(shopRect.x + 10, shopRect.yMax - 36, shopRect.width - 20, 26);
                 bool confirm = Time.unscaledTime < junkConfirmUntil;
                 string jl = junk == 0 ? Loc.T("Žádný odpad") : confirm ? Loc.T("Opravdu? ") + Loc.Money(junkSum) : Loc.T("Prodat odpad") + " (" + junk + ")";
@@ -2082,7 +2136,7 @@ namespace M2
                     int have = ch.inv.Count(id);
                     sb.Append(have >= c ? "<color=#8fd88f>" : "<color=#ff8866>").Append(DB.Item(id)?.name ?? id).Append(" ").Append(have).Append("/").Append(c).Append("</color>, ");
                 }
-                sb.Append(ch.data.yang >= m.yang ? "<color=#f2cc73>" : "<color=#ff8866>").Append(m.yang.ToString("N0")).Append(" Yang</color>");
+                sb.Append(ch.data.yang >= m.yang ? "<color=#f2cc73>" : "<color=#ff8866>").Append(m.yang.ToString("N0")).Append(Loc.T(" Lun")).Append("</color>");
                 GUI.Label(new Rect(36, ry + 37, content.width - 108, 20), "<size=11>" + sb + "</size>", UIStyle.label);
                 GUI.enabled = Cooking.CanCook(ch, m);
                 if (GUI.Button(new Rect(content.width - 104, ry + 14, 100, 28), Loc.T("Uvařit"), UIStyle.button))
@@ -2169,7 +2223,7 @@ namespace M2
                     if (ch.ChangeSkillGroup(other)) { FX.LevelUp(player.transform.position); Sfx.Play(SfxId.LevelUp); }
                     changeConfirm = 0;
                 }
-                if (GUI.Button(new Rect(x + 146, by - 36, 100, 28), "Ne", UIStyle.button)) changeConfirm = 0;
+                if (GUI.Button(new Rect(x + 146, by - 36, 100, 28), Loc.T("Ne"), UIStyle.button)) changeConfirm = 0;
             }
         }
 
@@ -2233,7 +2287,7 @@ namespace M2
         void DrawHelp()
         {
             var r = new Rect(W / 2 - 250, 50, 500, 528);
-            Window(ref r, 7, Loc.T("Ovládání"), ref showHelp);
+            Window(ref r, 13, Loc.T("Ovládání"), ref showHelp);
             string t =
                 string.Format(Loc.T("<b>Pohyb:</b> {0} (podle kamery) nebo klik / držení levého tlačítka myši\n"), K(Act.MoveUp) + "/" + K(Act.MoveLeft) + "/" + K(Act.MoveDown) + "/" + K(Act.MoveRight)) +
                 string.Format(Loc.T("<b>Útok:</b> {0} (držením combo 4 úderů) nebo klik na monstrum\n"), K(Act.Attack)) +

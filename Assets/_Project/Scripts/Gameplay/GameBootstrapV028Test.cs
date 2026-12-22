@@ -377,8 +377,8 @@ namespace M2
                         LootRoll.Answer(o, f(o));
                     }
                     yield return Vote(_ => LootRoll.Need, "rune_fan");
-                    yield return new WaitForSeconds(1.5f);
-                    var got = player.ch.data.inventory.Find(e => e.item.id == "rune_fan");
+                    InvEntry got = null;   // výsledek přijde, až odpoví i hostitel – čekat na něj, ne pevný čas
+                    t = 0; while (t < 25f && got == null) { t += Time.deltaTime; got = player.ch.data.inventory.Find(e => e.item.id == "rune_fan"); yield return null; }
                     Check(got != null && got.item.bonuses.Count == 2 && got.item.plus == 2, "výhra v inventáři i s bonusy");
                     yield return Vote(_ => LootRoll.Need, "seal_sword");
                     yield return Vote(_ => LootRoll.Pass, "master_book");

@@ -39,8 +39,9 @@ namespace M2
                 int cid = rp != null ? rp.playerId : -1;
                 log.AppendLine("HOST client id=" + cid + (rp != null ? " OK" : " FAIL"));
                 // výpadek: postava čeká jako duch, po návratu je to stejný hráč
-                t = 0; while (t < 30f && Net.I.GhostCount == 0) { t += Time.deltaTime; yield return null; }
-                log.AppendLine("HOST ghost while away=" + Net.I.GhostCount + (Net.I.GhostCount == 1 ? " OK" : " FAIL"));
+                t = 0; while (t < 30f && Net.I.lostCount == 0) { t += Time.deltaTime; yield return null; }
+                // rychlý návrat může hostitel poznat až při převzetí postavy (GhostCount je pak 0) – proto počítadlo
+                log.AppendLine("HOST connection lost=" + Net.I.lostCount + " ghosts=" + Net.I.GhostCount + (Net.I.lostCount == 1 ? " OK" : " FAIL"));
                 t = 0; while (t < 40f && Net.I.GhostCount > 0) { t += Time.deltaTime; yield return null; }
                 yield return new WaitForSeconds(1f);
                 bool same = rp != null && rp.playerId == cid && !rp.hidden && Net.I.PlayerCount == 2;

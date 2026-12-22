@@ -92,7 +92,7 @@ namespace M2
             {
                 if (n == null || WorldMap.At(n.transform.position) != map) continue;
                 var p = ToMap(n.transform.position);
-                var mk = Quests.MarkFor(n, player.ch);
+                var mk = n.mark;
                 bool quest = mk == Quests.Mark.Available || mk == Quests.Mark.Ready;
                 Color c = quest ? (blink ? new Color(1f, 0.9f, 0.2f) : new Color(1f, 0.55f, 0.1f)) : new Color(0.4f, 0.8f, 1f);
                 float s = quest ? 8 : 6;
@@ -107,7 +107,7 @@ namespace M2
                 if (n == null || WorldMap.At(n.transform.position) != map) continue;
                 var p = ToMap(n.transform.position);
                 bool up = (idx++ % 2) == 0;
-                UIStyle.Shadow(new Rect(p.x - 60, up ? p.y - 17 - (Quests.MarkFor(n, player.ch) != Quests.Mark.None ? 12 : 0) : p.y + 3, 120, 14), n.npcName, UIStyle.labelSmallCenter, new Color(0.75f, 0.92f, 1f));
+                UIStyle.Shadow(new Rect(p.x - 60, up ? p.y - 17 - (n.mark != Quests.Mark.None ? 12 : 0) : p.y + 3, 120, 14), n.npcName, UIStyle.labelSmallCenter, new Color(0.75f, 0.92f, 1f));
             }
             // v0.18.0 (U1): cíl úkolu (místo, monstrum, portál / Teleportér na cestě) s popiskem
             if (nav.valid && WorldMap.At(nav.pos) == map && !(nav.npc && !nav.travel))

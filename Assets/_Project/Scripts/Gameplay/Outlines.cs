@@ -101,9 +101,7 @@ namespace M2
         void OnDestroy() { if (mat != null) Destroy(mat); }
 
         /// <summary>Kolik dílů má obrys (pro testy).</summary>
-        public int ShellCount { get { if (!built) Build(); return shells.Count; } }
         public bool Shown => shown;
-        public Color CurrentColor => color;
     }
 
     /// <summary>Kdo má mít obrys – volá se každý snímek z GameUI.</summary>

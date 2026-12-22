@@ -487,7 +487,7 @@ namespace M2
         {
             int n = res;
             var d = new TerrainArrays { heights = new float[n, n], verts = new Vector3[n * n], uvs = new Vector2[n * n], tris = new int[(n - 1) * (n - 1) * 6] };
-            System.Threading.Tasks.Parallel.For(0, n, z =>
+            System.Threading.Tasks.Parallel.For(0, n, StepRunner.Threads, z =>
             {
                 for (int x = 0; x < n; x++)
                 {
@@ -515,7 +515,8 @@ namespace M2
         public void Build(int idx)
         {
             if (All.Count == 0 || !All.Contains(this) || index != idx) Prepare(idx);
-            ApplyTerrain(ComputeTerrain(), true);
+            StepRunner.RunAll(TerrainSteps(ComputeTerrain()));
+            AddCollider();
         }
 
         GameObject terrainGo;
@@ -523,33 +524,64 @@ namespace M2
         /// <summary>Kolize terénu (mesh už upečený jinde, např. na pracovním vlákně přes Physics.BakeMesh).</summary>
         public void AddCollider() { if (terrainGo != null && terrainGo.GetComponent<MeshCollider>() == null) terrainGo.AddComponent<MeshCollider>().sharedMesh = TerrainMesh; }
 
-        /// <summary>Hlavní vlákno: mesh, textura, materiál, minimapa (a kolize, když collider = true).</summary>
-        public void ApplyTerrain(TerrainArrays d, bool collider)
+        /// <summary>Hlavní vlákno: mesh, textura, materiál, minimapa (kolize zvlášť přes AddCollider).</summary>
+        public System.Collections.IEnumerator TerrainSteps(TerrainArrays d)
         {
             int idx = index;
-            heights = d.heights;
             var verts = d.verts; var uvs = d.uvs; var tris = d.tris;
             var mesh = new Mesh { name = Loc.T("Terrain") + idx, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             mesh.vertices = verts; mesh.uv = uvs; mesh.triangles = tris;
+            yield return null;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            yield return null;
 
             TerrainMesh = mesh;
             var go = terrainGo = new GameObject("Terrain " + mapName);
             go.transform.SetParent(transform, false);
             go.transform.position = origin;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var tsw = System.Diagnostics.Stopwatch.StartNew();
+            heights = d.heights;   // teprve teď je terén „postavený“ (Built)
             int tsz = size > Size ? 1536 : 1024;
-            var tex = TexCache.Load("terrain" + idx, tsz, TextureFormat.RGB24, true);
-            if (tex == null) { tex = BuildTexture(tsz); TexCache.Save("terrain" + idx, tex); }
+            TexCache.Init();
+            var read = System.Threading.Tasks.Task.Run(() => TexCache.Read("terrain" + idx, tsz, TextureFormat.RGB24, true));
+            yield return read;
+            var tsw = System.Diagnostics.Stopwatch.StartNew();
+            var tex = TexCache.Create(read.Result, tsz, TextureFormat.RGB24, true);
+            if (tex == null)
+            {
+                // první spuštění verze: barvy spočítat na pracovních vláknech
+                var paint = System.Threading.Tasks.Task.Run(() => TexturePixels(tsz));
+                yield return paint;
+                tex = new Texture2D(tsz, tsz, TextureFormat.RGB24, true);
+                tex.SetPixels32(paint.Result); tex.Apply(true);
+                yield return null;
+                TexCache.Save("terrain" + idx, tex);
+            }
             tex.wrapMode = TextureWrapMode.Clamp; tex.filterMode = FilterMode.Trilinear; tex.anisoLevel = 4;
             TexMs += tsw.ElapsedMilliseconds;
+            yield return null;
             int kind = IsDungeon ? 2 : index == 0 || IsForest ? 0 : IsKaleth ? 3 : 1;
-            var (detail, detailN) = DetailTextures(kind);
+            if (!detailCache.TryGetValue(kind, out var det) || det.Item1 == null)
+            {
+                var pix = System.Threading.Tasks.Task.Run(() => DetailPixels(kind));   // v0.29.1: 100–170 ms, proto mimo hlavní vlákno
+                yield return pix;
+                var ta = DetailTexture(pix.Result.Item1, false);
+                yield return null;
+                det = (ta, DetailTexture(pix.Result.Item2, true));
+                detailCache[kind] = det;
+                yield return null;
+            }
+            var (detail, detailN) = det;
             go.AddComponent<MeshRenderer>().sharedMaterial = M2.Res.Terrain(tex, detail, detailN, size / (IsDungeon ? 5f : 6.4f));
-            if (collider) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            yield return null;
             minimapTex = TexCache.Load("minimap" + idx, 256, TextureFormat.RGB24, false);
-            if (minimapTex == null) { minimapTex = BuildMinimap(256); TexCache.Save("minimap" + idx, minimapTex); }
+            if (minimapTex == null)
+            {
+                var mini = System.Threading.Tasks.Task.Run(() => MinimapPixels(256));
+                yield return mini;
+                minimapTex = MinimapTexture(mini.Result, 256);
+                TexCache.Save("minimap" + idx, minimapTex);
+            }
             minimapTex.wrapMode = TextureWrapMode.Clamp; minimapTex.hideFlags = HideFlags.DontSave;
         }
 
@@ -666,12 +698,11 @@ namespace M2
         /// <summary>Součet času generování textur terénu (ms) – pro test výkonu.</summary>
         public static long TexMs;
 
-        Texture2D BuildTexture(int tsize)
+        Color32[] TexturePixels(int tsize)
         {
-            var tex = new Texture2D(tsize, tsize, TextureFormat.RGB24, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var px = new Color32[tsize * tsize];
             // řádky textury se počítají paralelně na všech jádrech (barva země je čistá funkce polohy)
-            System.Threading.Tasks.Parallel.For(0, tsize, y =>
+            System.Threading.Tasks.Parallel.For(0, tsize, StepRunner.Threads, y =>
             {
                 for (int x = 0; x < tsize; x++)
                 {
@@ -695,9 +726,7 @@ namespace M2
                     px[y * tsize + x] = c;
                 }
             });
-            tex.SetPixels32(px);
-            tex.Apply(true);
-            return tex;
+            return px;
         }
 
         // ---------- detailní textura země (opakuje se po 6,4 m, na okrajích navazuje) ----------
@@ -725,9 +754,8 @@ namespace M2
         /// Šedá detailní mapa (0,5 = beze změny barvy) a její normálová mapa. kind 0 = tráva (Reeka),
         /// 1 = suchá tráva se štěrkem (Soden, údolí), 2 = kamenná dlažba (podzemí).
         /// </summary>
-        static (Texture2D, Texture2D) DetailTextures(int kind)
+        static (Color[], Color[]) DetailPixels(int kind)
         {
-            if (detailCache.TryGetValue(kind, out var cached) && cached.Item1 != null) return cached;
             // 512 px na 6,4 m (podzemí 5 m): perioda 2× delší než dřív, aby opakování nebylo vidět
             const int S = 512;
             var hgt = new float[S * S];
@@ -808,13 +836,15 @@ namespace M2
                     var n = new Vector3(-dx * 2.2f, -dy * 2.2f, 1f).normalized;
                     nrm[y * S + x] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
                 }
-            var ta = new Texture2D(S, S, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontSave };
-            ta.SetPixels(alb); ta.Apply(true);
-            var tn = new Texture2D(S, S, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontSave };
-            tn.SetPixels(nrm); tn.Apply(true);
-            var res = (ta, tn);
-            detailCache[kind] = res;
-            return res;
+            return (alb, nrm);
+        }
+
+        static Texture2D DetailTexture(Color[] px, bool linear)
+        {
+            int s = Mathf.RoundToInt(Mathf.Sqrt(px.Length));
+            var t = new Texture2D(s, s, TextureFormat.RGBA32, true, linear) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontSave };
+            t.SetPixels(px); t.Apply(true);
+            return t;
         }
 
         Texture2D realmThumb;
@@ -822,13 +852,21 @@ namespace M2
         public Texture2D RealmThumb()
         {
             if (minimapTex != null) return minimapTex;
-            if (realmThumb == null) realmThumb = TexCache.Load("minimap" + index, 256, TextureFormat.RGB24, false) ?? BuildMinimap(96);
+            if (realmThumb == null) realmThumb = TexCache.Load("minimap" + index, 256, TextureFormat.RGB24, false) ?? MinimapTexture(MinimapPixels(96), 96);
             return realmThumb;
         }
 
-        Texture2D BuildMinimap(int tsize)
+        static Texture2D MinimapTexture(Color[] px, int tsize)
         {
             var tex = new Texture2D(tsize, tsize, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            tex.SetPixels(px);
+            tex.Apply();
+            return tex;
+        }
+
+        /// <summary>Barvy minimapy – čistý výpočet, smí běžet na pracovním vlákně.</summary>
+        Color[] MinimapPixels(int tsize)
+        {
             var px = new Color[tsize * tsize];
             for (int y = 0; y < tsize; y++)
                 for (int x = 0; x < tsize; x++)
@@ -839,9 +877,7 @@ namespace M2
                     float shade = 0.85f + Mathf.Clamp((Height(origin.x + lx + 2, origin.z + lz + 2) - h) * -0.08f, -0.2f, 0.2f);
                     px[y * tsize + x] = c * shade;
                 }
-            tex.SetPixels(px);
-            tex.Apply();
-            return tex;
+            return px;
         }
 
         // ---------- Zóny monster ----------

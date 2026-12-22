@@ -41,7 +41,6 @@ namespace M2
         public int blessBonus, reflectPct, dragonAidBonus;
         public bool IsShaman => data.job == DB.JobShaman;
         public bool IsNinja => data.job == DB.JobNinja;
-        public bool IsSura => data.job == DB.JobSura;
         // ninja
         public float stealthTime;
         // sura
@@ -190,7 +189,7 @@ namespace M2
             for (int i = buffs.Count - 1; i >= 0; i--)
             {
                 buffs[i].time -= dt;
-                if (buffs[i].time <= 0) { Msg(DB.Skills[(int)buffs[i].skill].name + " vyprchalo."); buffs.RemoveAt(i); changed = true; }
+                if (buffs[i].time <= 0) { Msg(DB.Skills[(int)buffs[i].skill].name + Loc.T(" vyprchalo.")); buffs.RemoveAt(i); changed = true; }
             }
             if (changed) Changed();
             if (hp > 0)

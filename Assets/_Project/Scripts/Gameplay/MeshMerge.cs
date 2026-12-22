@@ -18,7 +18,6 @@ namespace M2
         static Shader vcShader;
         static bool vcTried;
         static readonly Dictionary<int, Material> vcMats = new Dictionary<int, Material>();
-        static readonly Dictionary<(Mesh, int), Mesh> colored = new Dictionary<(Mesh, int), Mesh>();
 
         internal static Shader VC
         {
@@ -35,7 +34,7 @@ namespace M2
         internal static Color BaseColor(Material m) => m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
 
         /// <summary>Kopie meshe s barvou c ve všech vrcholech (sdílená pro stejný mesh a barvu).</summary>
-        static Mesh Colored(Mesh mesh, Color c)
+        static Mesh Colored(Dictionary<(Mesh, int), Mesh> colored, Mesh mesh, Color c)
         {
             var lc = c.linear;
             int ck = (Mathf.RoundToInt(lc.r * 1023) << 20) ^ (Mathf.RoundToInt(lc.g * 1023) << 10) ^ Mathf.RoundToInt(lc.b * 1023);
@@ -88,17 +87,21 @@ namespace M2
 
         public const int MinGroup = 3;   // menší skupiny nemá cenu slučovat (zdržují start, draw callů skoro neubude)
 
-        public static void Merge(Transform statics)
+        /// <summary>Sloučení po částech (yield = místo, kde se smí přejít do dalšího snímku); v0.29.1 – spouští World přes StepRunner.</summary>
+        public static System.Collections.IEnumerator Steps(Transform statics)
         {
-            if (!Enabled || statics == null) return;
-            Instancer.Take(statics);   // v0.17.0 (O1): opakované modely (stromy, kameny…) se kreslí instancingem, slučuje se zbytek
+            if (!Enabled || statics == null) yield break;
+            yield return Instancer.Steps(statics);   // v0.17.0 (O1): opakované modely (stromy, kameny…) se kreslí instancingem, slučuje se zbytek
             // 1) klíče (kus mapy × vzhled materiálu × vrstva × stín × velikost) pro každou část každého rendereru
             var parts = new List<(MeshRenderer r, Mesh mesh, Key[] keys)>();
             var count = new Dictionary<Key, int>();
             var mats = new Dictionary<int, Material>();
+            var colored = new Dictionary<(Mesh, int), Mesh>();
+            int step = 0;
             foreach (var r in statics.GetComponentsInChildren<MeshRenderer>(false))
             {
-                if (!r.enabled) continue;
+                if ((++step & 63) == 0) yield return null;
+                if (r == null || !r.enabled) continue;
                 var mf = r.GetComponent<MeshFilter>();
                 var mesh = mf != null ? mf.sharedMesh : null;
                 if (mesh == null || !mesh.isReadable || r.GetComponentInParent<LODGroup>() != null) { Skipped++; continue; }
@@ -127,6 +130,7 @@ namespace M2
             var done = new List<MeshRenderer>();
             foreach (var p in parts)
             {
+                if ((++step & 31) == 0) yield return null;
                 bool all = true;
                 foreach (var k in p.keys) if (count[k] < MinGroup) { all = false; break; }
                 if (!all) continue;
@@ -134,17 +138,18 @@ namespace M2
                 {
                     if (!groups.TryGetValue(p.keys[s], out var list)) groups[p.keys[s]] = list = new List<CombineInstance>();
                     var sm = p.r.sharedMaterials[s];
-                    var src = CanVC(sm) ? Colored(p.mesh, BaseColor(sm)) : p.mesh;
+                    var src = CanVC(sm) ? Colored(colored, p.mesh, BaseColor(sm)) : p.mesh;
                     list.Add(new CombineInstance { mesh = src, subMeshIndex = s, transform = p.r.localToWorldMatrix });
                 }
                 done.Add(p.r);
             }
-            if (done.Count == 0) return;
+            if (done.Count == 0) yield break;
             var parent = new GameObject("Merged").transform;
             parent.SetParent(statics, false);
             var w2l = parent.worldToLocalMatrix;
             foreach (var kv in groups)
             {
+                yield return null;
                 var list = kv.Value;
                 for (int i = 0; i < list.Count; i++) { var ci = list[i]; ci.transform = w2l * ci.transform; list[i] = ci; }
                 var mesh = new Mesh { name = "merged", indexFormat = IndexFormat.UInt32 };
@@ -167,7 +172,6 @@ namespace M2
             foreach (var r in done) r.enabled = false;
             Merged += done.Count;
             foreach (var m in colored.Values) if (m != null) Object.Destroy(m);   // CPU kopie s barvou už sloučené – netřeba
-            colored.Clear();
         }
     }
 }

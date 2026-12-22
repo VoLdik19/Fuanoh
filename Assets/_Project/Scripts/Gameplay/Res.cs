@@ -49,15 +49,6 @@ namespace M2
             return m;
         }
 
-        public static Material LitUnique(Color c, float smooth = 0.15f)
-        {
-            Init();
-            var m = new Material(litBase);
-            SetColor(m, c);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-            return m;
-        }
-
         public static Material Emissive(Color c, float intensity = 2f)
         {
             Init();
@@ -173,7 +164,6 @@ namespace M2
                 int i = v.Count; v.Add(a); v.Add(b); v.Add(cc); t.Add(i); t.Add(i + 1); t.Add(i + 2);
                 int j = v.Count; v.Add(a); v.Add(b); v.Add(cc); t.Add(j); t.Add(j + 2); t.Add(j + 1);
             }
-            Vector3 mid0 = new Vector3(0, 0.55f, -0.22f), mid2 = new Vector3(0, 0.55f, 0.22f);
             // přední strana (z-)
             Tri(c00, m0, r0); Tri(m0, c10, r1); Tri(m0, r1, r0);
             // zadní (z+)

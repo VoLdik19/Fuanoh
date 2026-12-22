@@ -61,11 +61,11 @@ namespace M2
             return true;
         }
 
-        /// <summary>Uvaří jídlo: vezme suroviny a yang, dá předmět. Vrací chybu nebo null.</summary>
+        /// <summary>Uvaří jídlo: vezme suroviny a luny, dá předmět. Vrací chybu nebo null.</summary>
         public static string Cook(LocalPlayer p, Meal m)
         {
             var ch = p.ch;
-            if (!CanCook(ch, m)) return Loc.T("Chybí ti suroviny nebo yang.");
+            if (!CanCook(ch, m)) return Loc.T("Chybí ti suroviny nebo luny.");
             var it = new ItemInstance(m.id, 1);
             if (!ch.inv.HasSpaceFor(it)) return Loc.T("Nemáš místo v inventáři.");
             foreach (var (id, c) in m.need) ch.inv.Remove(id, c);

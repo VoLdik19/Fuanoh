@@ -235,9 +235,8 @@ namespace M2
         public Transform elbowL, elbowR, kneeL, kneeR, handL, bowMount;
         bool jointed = true;   // model má předloktí a holeně zvlášť (starší modely ne → lokty a kolena se neohýbají)
         public Renderer[] armorRenderers;
-        GameObject weaponObj, shieldObj, helmetObj, glowObj;
+        GameObject weaponObj, shieldObj, helmetObj;
         public Color skin = new Color(0.93f, 0.76f, 0.62f);
-        public float spinT = -1f;
         // v0.21.0 (G2): jemné animace NPC (nastavuje Npc.Update) – přičtou se k postoji, jen když npcIdle
         public bool npcIdle;
         public float npcHeadYaw, npcHeadPitch, npcLean, npcSeed, npcGesture;
@@ -254,7 +253,7 @@ namespace M2
             rig.torso = Res.Pivot("torso", rig.body, Vector3.zero);
             var chest = Res.Prim(PrimitiveType.Cube, rig.torso, new Vector3(0, 0.32f, 0), new Vector3(0.5f, 0.6f, 0.3f), armor);
             var skirt = Res.Prim(PrimitiveType.Cube, rig.torso, new Vector3(0, -0.05f, 0), new Vector3(0.54f, 0.25f, 0.34f), armor * 0.8f);
-            var belt = Res.Prim(PrimitiveType.Cube, rig.torso, new Vector3(0, 0.06f, 0), new Vector3(0.52f, 0.06f, 0.32f), new Color(0.3f, 0.2f, 0.1f));
+            Res.Prim(PrimitiveType.Cube, rig.torso, new Vector3(0, 0.06f, 0), new Vector3(0.52f, 0.06f, 0.32f), new Color(0.3f, 0.2f, 0.1f));
             var shoulderL = Res.Prim(PrimitiveType.Sphere, rig.torso, new Vector3(-0.3f, 0.58f, 0), new Vector3(0.22f, 0.18f, 0.24f), armor * 0.9f);
             var shoulderR = Res.Prim(PrimitiveType.Sphere, rig.torso, new Vector3(0.3f, 0.58f, 0), new Vector3(0.22f, 0.18f, 0.24f), armor * 0.9f);
             rig.armorRenderers = new[] { chest.GetComponent<Renderer>(), skirt.GetComponent<Renderer>(), shoulderL.GetComponent<Renderer>(), shoulderR.GetComponent<Renderer>() };
@@ -518,7 +517,6 @@ namespace M2
             wornObjs.Clear();
             if (shieldObj) Destroy(shieldObj);
             if (helmetObj) Destroy(helmetObj);
-            if (glowObj) Destroy(glowObj);
             var wd = DB.Item(weaponId);
             BasicTrailColor = wd != null ? Color.Lerp(wd.color, new Color(0.85f, 0.9f, 1f), 0.6f) : new Color(0.85f, 0.9f, 1f);   // v0.17.0 (G1)
             weaponPlusCur = wd != null ? weaponPlus : 0;
@@ -578,7 +576,7 @@ namespace M2
                 float len = 0.8f + Mathf.Min(0.6f, wd.level * 0.02f);
                 Res.Prim(PrimitiveType.Cube, weaponObj.transform, new Vector3(0, -0.05f, 0), new Vector3(0.05f, 0.22f, 0.05f), new Color(0.25f, 0.15f, 0.08f));
                 Res.Prim(PrimitiveType.Cube, weaponObj.transform, new Vector3(0, 0.07f, 0), new Vector3(0.24f, 0.04f, 0.07f), new Color(0.75f, 0.6f, 0.25f));
-                var blade = Res.Prim(PrimitiveType.Cube, weaponObj.transform, new Vector3(0, 0.09f + len / 2f, 0), new Vector3(0.08f, len, 0.02f),
+                Res.Prim(PrimitiveType.Cube, weaponObj.transform, new Vector3(0, 0.09f + len / 2f, 0), new Vector3(0.08f, len, 0.02f),
                     weaponPlus >= 7 ? Res.Emissive(Color.Lerp(wd.color, new Color(0.6f, 0.8f, 1f), 0.5f), 0.4f + (weaponPlus - 6) * 0.5f) : Res.Lit(wd.color, 0.8f));
                 // meč míří dopředu
                 weaponObj.transform.localRotation = Quaternion.Euler(90f, 0, 0);
@@ -961,8 +959,6 @@ namespace M2
             CollectRenderers();
         }
 
-        public void PlaySpin(float duration) { Snapshot(); spinT = 0f; attackDur = duration; attackKind = 3; attackT = 0f; }
-
         // v0.14.0 (G3): plynulé přechody – nový úder začíná z pózy, ve které postava právě je (konec předchozího úderu),
         // a během prvních BlendIn (podíl délky úderu) do své pózy přejde, místo aby skočil.
         const float BlendIn = 0.16f;
@@ -1145,7 +1141,6 @@ namespace M2
         protected override void Animate(float dt)
         {
             bowAimW = 0f; bowAimPitch = 0f;   // nastaví pózy střelby z luku
-            if (spinT >= 0f) { spinT += dt / attackDur; if (spinT >= 1f) spinT = -1f; }
             if (dead)
             {
                 float f = Mathf.Clamp01(deadT * 3f);

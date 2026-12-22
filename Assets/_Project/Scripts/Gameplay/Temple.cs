@@ -17,7 +17,6 @@ namespace M2
         public const int MapIndex = 4;
         public const int MinLevel = 50;
         public const string BossId = "boss_temple";
-        public const long BossCooldownSeconds = 30 * 60;
 
         public static Vector3 Origin => new Vector3(MapIndex * WorldMap.MapSpacing, 0, 0);
         public static Vector3 W(float x, float z) => Origin + new Vector3(x, 0, z);
@@ -275,9 +274,6 @@ namespace M2
             return true;
         }
 
-        /// <summary>v0.20.0: svatyně je otevřená vždy – chrám se obnoví, když ho všichni opustí (dřív 30 min čekání po pádu Kharzula).</summary>
-        public static bool CanEnterSanctum(LocalPlayer p, out string why) { why = null; return true; }
-
         public static long Now => System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         public static void Enter(LocalPlayer p)
@@ -298,15 +294,17 @@ namespace M2
         public static TempleDoor door;
         public static readonly TempleLever[] levers = new TempleLever[2];
 
-        public static void Build(Transform parent, World w)
+        public static System.Collections.IEnumerator Build(Transform parent, World w)
         {
             ResetState();
             var root = new GameObject("SealedTemple").transform;
             root.SetParent(parent, false);
             var statics = new GameObject("TempleStatic").transform;
             statics.SetParent(root, false);
+            yield return null;
             for (int i = 0; i < Areas.Length; i++)
             {
+                yield return null;
                 var a = Areas[i];
                 bool room = (a.z - a.x) > 12f && (a.w - a.y) > 12f;
                 bool sanctum = i == Areas.Length - 1;
@@ -334,37 +332,48 @@ namespace M2
                     if (k % 3 == 1) Res.Prim(PrimitiveType.Capsule, statics, W(px + 0.8f, pz), new Vector3(0.08f, 0.3f, 0.08f), bone).transform.rotation = Quaternion.Euler(90f, (float)rng.NextDouble() * 180f, 0);
                 }
             }
+            yield return null;
             Idol(statics, W(-43f, -40f));
+            yield return null;
             Idol(statics, W(-125f, -224f));
+            yield return null;
             Idol(statics, W(176f, 10f));
             // svatyně: oltář se zlomenou pečetí za místem bosse a rudý kruh arény
+            yield return null;
             var altar = W(0, 202f);
+            yield return null;
             Res.Prim(PrimitiveType.Cube, statics, altar + new Vector3(0, 0.5f, 0), new Vector3(10f, 1f, 3.5f), basaltDark, true);
+            yield return null;
             Res.Prim(PrimitiveType.Cube, statics, altar + new Vector3(0, 3.2f, 0.8f), new Vector3(3.2f, 5.4f, 0.8f), basalt, true);
+            yield return null;
             var seal = Res.Prim(PrimitiveType.Cylinder, statics, altar + new Vector3(0, 3.6f, 0.35f), new Vector3(2.6f, 0.05f, 2.6f), Res.Emissive(new Color(0.75f, 0.12f, 0.08f), 1.1f));
             seal.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+            yield return null;
             RuneCircle(statics, W(BossLocal) + new Vector3(0, 0.03f, 0), 14f);
+            yield return null;
             RuneCircle(statics, W(BossLocal) + new Vector3(0, 0.03f, 0), 26f);
             // schodišťové portály mezi patry a východy ven
+            yield return null;
             var valley = WorldMap.All[WorldMap.ValleyIndex];
             Vector3 outside = OrcValleyBuilder.TempleStairs + new Vector3(0, 0, -6f);
             Portal.Create(root, W(ExitLocal), outside, Loc.T("Východ do Údolí orků"));
             Portal.Create(root, W(BossExitLocal), outside, Loc.T("Východ do Údolí orků"));
+            yield return null;
             Stair(root, W(F1DownLocal), W(F2ArriveLocal), Loc.T("Dolů: Pasti (2. patro)"), Loc.T("Sestoupil jsi do 2. patra – Pasti. Dávej pozor na značky na zemi."), null);
+            yield return null;
             Stair(root, W(F2UpLocal), W(F1ArriveLocal), Loc.T("Nahoru: Síně stráží (1. patro)"), Loc.T("Vrátil ses do 1. patra – Síně stráží."), null);
-            Stair(root, W(F2DownLocal), W(F3ArriveLocal), Loc.T("Dolů: Svatyně pečeti"), Loc.T("Sestoupil jsi do Svatyně pečeti. Kharzul čeká."), p =>
-            {
-                if (CanEnterSanctum(p, out string why)) return true;
-                p.ch.Msg(why, new Color(1f, 0.6f, 0.4f));
-                return false;
-            });
+            yield return null;
+            Stair(root, W(F2DownLocal), W(F3ArriveLocal), Loc.T("Dolů: Svatyně pečeti"), Loc.T("Sestoupil jsi do Svatyně pečeti. Kharzul čeká."), null);
+            yield return null;
             Stair(root, W(F3UpLocal), W(F2BackLocal), Loc.T("Nahoru: Pasti (2. patro)"), Loc.T("Vrátil ses do 2. patra – Pasti."), null);
             // dveře, páky a pasti (pohyblivé části)
             door = TempleDoor.Create(root, W((DoorRect.x + DoorRect.z) / 2f, (DoorRect.y + DoorRect.w) / 2f), DoorRect.z - DoorRect.x);
+            yield return null;
             for (int i = 0; i < 2; i++) levers[i] = TempleLever.Create(root, W(LeverLocal[i]), i);
+            yield return null;
             TrapNozzles(statics);
             new GameObject("TempleRuntime").AddComponent<TempleRuntime>().transform.SetParent(root, false);
-            MeshMerge.Merge(statics);   // v0.15.0 (O1)
+            yield return MeshMerge.Steps(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

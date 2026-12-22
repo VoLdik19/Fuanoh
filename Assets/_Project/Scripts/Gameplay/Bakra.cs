@@ -18,7 +18,7 @@ namespace M2
         static readonly Color red = new Color(0.6f, 0.16f, 0.1f);
         static readonly Color wood = new Color(0.4f, 0.26f, 0.15f);
 
-        public static void Build(Transform parent, World w, WorldMap map)
+        public static System.Collections.IEnumerator Build(Transform parent, World w, WorldMap map)
         {
             var root = new GameObject("Village Soden").transform;
             root.SetParent(parent, false);
@@ -29,6 +29,7 @@ namespace M2
 
             // domy ve čtyřech čtvrtích (dveře k nejbližší ulici)
             int k = 0;
+            yield return null;
             for (int qx = -1; qx <= 1; qx += 2)
                 for (int qz = -1; qz <= 1; qz += 2)
                 {
@@ -36,10 +37,13 @@ namespace M2
                     VillageBuilder.House(statics, G(qx * 17f, qz * 31f), qx > 0 ? 270f : 90f, (k++ % 2 == 0) ? roofYellow : roofBlue, 5.5f, 5f);
                     VillageBuilder.House(statics, G(qx * 32f, qz * 33f), qx > 0 ? 270f : 90f, (k++ % 3 == 0) ? roofYellow : roofBlue, 6.5f, 5.5f);
                 }
+            yield return null;
             Pagoda(statics, G(0, 0));
+            yield return null;
             Wall(statics, root, map);
 
             // lucerny podél hlavních ulic
+            yield return null;
             for (int i = 0; i < 8; i++)
             {
                 float a = (i * 45f + 22.5f) * Mathf.Deg2Rad;
@@ -47,10 +51,12 @@ namespace M2
             }
             // kovárna
             Vector3 forge = G(-14f, -11f);
+            yield return null;
             VillageBuilder.Forge(statics, forge, 43f, wallDark);   // v0.21.0 (G2)
             // kovadlina před kovářem (model z Blenderu), vedle sud s vodou na kalení
             if (Props.Place("anvil", statics, map.Ground(forge + new Vector3(1.95f, 0, 2.45f)), 120f, 1.1f, Color.white, 0.35f, 1f) == null)
                 Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(2.2f, 0.45f, -0.8f), new Vector3(0.9f, 0.9f, 0.5f), new Color(0.2f, 0.2f, 0.22f), true);
+            yield return null;
             Props.Place("barrel", statics, map.Ground(forge + new Vector3(2.3f, 0, -0.8f)), 0f, 1f, Color.white, 0.32f, 1f);
             VillageBuilder.AddLight(root, forge + Vector3.up * 1.6f, new Color(1f, 0.5f, 0.2f), 9f, 2.5f);
             // stánky s plachtami
@@ -60,36 +66,55 @@ namespace M2
                 Vector3 fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
                 Canopy(statics, G(x - fwd.x * 1.5f, z - fwd.z * 1.5f), cloth, yaw);
             }
+            yield return null;
             StallBehind(11.5f, -9.5f, 300f, roofYellow);
+            yield return null;
             StallBehind(11.5f, 9.5f, 240f, roofBlue);
+            yield return null;
             StallBehind(-11.5f, 9.5f, 120f, red);
 
             // NPC
+            yield return null;
             var smith = Npc.Create(root, NpcKind.Blacksmith, Loc.T("Kovář ze Sodenu"), forge + new Vector3(1.5f, 0, 1.6f), 30f, new Color(0.45f, 0.3f, 0.2f), null, "npc_soden_blacksmith");
             smith.anvilTop = map.Ground(forge + new Vector3(1.95f, 0, 2.45f)) + Vector3.up * 0.9f;   // v0.21.0 (G2)
+            yield return null;
             w.npcs.Add(smith);
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.WeaponShop, Loc.T("Zbrojmistr"), G(11.5f, -9.5f), 300f, new Color(0.55f, 0.35f, 0.12f),
                 new[] { "broad_sword", "silver_sword", "full_moon_sword", "battle_sword", "justice_sword", "round_shield", "lion_shield", "peacock_fan", "jade_bell", "phoenix_fan", "thunder_bell", "heaven_fan", "wide_dagger", "moon_dagger", "shadow_dagger", "viper_dagger", "battle_bow", "horn_bow", "crow_bow", "eagle_bow" }, "npc_soden_weapon_master"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.ArmorShop, Loc.T("Zbrojíř ze Sodenu"), G(11.5f, 9.5f), 240f, new Color(0.2f, 0.3f, 0.55f),
                 new[] { "battle_plate", "tiger_plate", "lion_plate", "iron_helmet", "horned_helmet", "iron_shoes", "steel_shoes" }, "npc_soden_armorer"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.GeneralStore, Loc.T("Kupkyně"), G(-11.5f, 9.5f), 120f, new Color(0.6f, 0.45f, 0.55f),
                 new[] { "red_potion_m", "red_potion_l", "blue_potion_m", "blue_potion_l", "green_potion_s", "green_potion_m", "green_potion_l", "purple_potion_s", "purple_potion_m", "purple_potion_l", "town_scroll", "blessing_scroll", "copper_bracelet", "copper_necklace", "copper_earrings", "silver_bracelet", "silver_necklace", "silver_earrings" }, "npc_soden_merchant"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Guard, Loc.T("Strážce Sodenu"), G(-5f, -40f), 0f, new Color(0.2f, 0.28f, 0.5f), null, "npc_soden_guard"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Guard, Loc.T("Strážce Sodenu"), G(5f, 40f), 180f, new Color(0.2f, 0.28f, 0.5f), null, "npc_soden_guard"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Teleporter, Loc.T("Teleportér"), G(6f, -20f), 330f, new Color(0.25f, 0.3f, 0.6f), null, "npc_teleporter"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.SkillTeacher, Loc.T("Mistr dovedností"), G(-6f, 19f), 150f, new Color(0.55f, 0.45f, 0.2f), null, "npc_skill_master"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.OldWoman, Loc.T("Stařenka"), G(6f, 19f), 210f, new Color(0.35f, 0.3f, 0.4f), null, "npc_old_woman"));
             // Skladník (stejné jméno jako v Reece → stejný model)
+            yield return null;
             VillageBuilder.StoreCrates(statics, map, new Vector3(-6f, 0, -20f), 17f);
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Storekeeper, Loc.T("Skladník"), G(-6f, -20f), 17f, new Color(0.4f, 0.32f, 0.22f), null, "npc_storekeeper"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Villager, Loc.T("Obyvatel Sodenu"), G(-4f, -9f), 160f, new Color(0.6f, 0.55f, 0.35f), null, "npc_soden_resident"));
+            yield return null;
             w.npcs.Add(Npc.CreateBoard(root, G(BoardLocal.x, BoardLocal.z), 225f));   // v0.20.0 (Q8): nástěnka s denním úkolem
 
-            Nature(statics, map);
+            yield return null;
+            yield return Nature(statics, map);
+            yield return null;
             var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(50f, 1f, 50f), Water.Material(new Color(0.36f, 0.52f, 0.52f, 0.35f), new Color(0.1f, 0.26f, 0.32f, 0.9f), new Color(0.7f, 0.74f, 0.78f)));
             water.name = Loc.T("Water Soden");
             WaterReflection.Register(water);   // v0.17.0 (G2)
-            MeshMerge.Merge(statics);   // v0.15.0 (O1)
+            yield return MeshMerge.Steps(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 
@@ -206,7 +231,7 @@ namespace M2
                 Res.Prim(PrimitiveType.Cube, s, new Vector3(-1.1f + i * 0.55f, 1.12f, 0), new Vector3(0.3f, 0.25f, 0.3f), Color.HSVToRGB(0.05f + i * 0.12f, 0.55f, 0.8f));
         }
 
-        static void Nature(Transform parent, WorldMap map)
+        static System.Collections.IEnumerator Nature(Transform parent, WorldMap map)
         {
             var rng = new System.Random(4242);
             Vector3 o = map.origin;
@@ -223,6 +248,7 @@ namespace M2
             int placed = 0;
             for (int i = 0; i < 5000 && placed < 420; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 12f);
                 float z = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 12f);
                 if (!Free(x, z, 5f)) continue;
@@ -236,6 +262,7 @@ namespace M2
             // skalní pilíře a balvany (rezavý kámen)
             for (int i = 0; i < 380; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 15f);
                 float z = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 15f);
                 if (!Free(x, z, 4.5f)) continue;

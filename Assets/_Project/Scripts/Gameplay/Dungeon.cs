@@ -117,7 +117,7 @@ namespace M2
         };
 
         // ---------------------------------------------------------------- stavba
-        public static void Build(Transform parent, World w)
+        public static System.Collections.IEnumerator Build(Transform parent, World w)
         {
             var root = new GameObject("Nevreth").transform;
             root.SetParent(parent, false);
@@ -125,6 +125,7 @@ namespace M2
             statics.SetParent(root, false);
             Color stone = new Color(0.3f, 0.28f, 0.32f), dark = new Color(0.17f, 0.15f, 0.19f);
             // sloupy a pochodně v každé síni
+            yield return null;
             for (int i = 0; i < Areas.Length; i++)
             {
                 var a = Areas[i];
@@ -158,17 +159,22 @@ namespace M2
                 }
             }
             // v0.11: pochodně pevně na skalních stěnách všech chodeb a síní (každých ~8 m, ne v průchodech)
+            yield return null;
             WallTorches(root, statics);
             // trůn bosse
+            yield return null;
             var throne = W(-20f, 49f);
+            yield return null;
             Res.Prim(PrimitiveType.Cube, statics, throne + new Vector3(0, 0.4f, 0), new Vector3(6f, 0.8f, 4f), dark, true);
+            yield return null;
             Res.Prim(PrimitiveType.Cube, statics, throne + new Vector3(0, 2.4f, 1.4f), new Vector3(2.6f, 4f, 0.6f), stone, true);
+            yield return null;
             Res.Prim(PrimitiveType.Cube, statics, throne + new Vector3(0, 4.6f, 1.4f), new Vector3(3.2f, 0.4f, 0.7f), Res.Emissive(new Color(0.4f, 0.18f, 0.7f), 0.5f));
             // portály ven (do Reeky): ve vstupní síni a v trůnní síni za truhlou
             Vector3 home = DungeonGate.Arrive(MapIndex);   // v0.19.0: ven ke kryptě u brány v Sodenu
             Portal.Create(root, W(ExitLocal.x, ExitLocal.z), home, Loc.T("Východ z podzemí"));
             Portal.Create(root, W(BossExitLocal.x, BossExitLocal.z), home, Loc.T("Východ z podzemí"));
-            MeshMerge.Merge(statics);   // v0.15.0 (O1)
+            yield return MeshMerge.Steps(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

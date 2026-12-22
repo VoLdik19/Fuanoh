@@ -392,6 +392,5 @@ namespace M2
             return n + embers.particleCount + sparks.particleCount + dust.particleCount + pebbles.particleCount;
         }
 
-        public int EmberCount => embers.particleCount;
     }
 }

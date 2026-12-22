@@ -601,7 +601,7 @@ Otevřel jsi Morvakovu truhlu: ||| You opened Morvak's chest:
 Úkol „Kanci na pastvině“:  ||| Quest “Boars in the Pasture”:
 Úkol splněn! Vrať se ke Stájníkovi. ||| Quest complete! Return to the Stablemaster.
 Nemáš Stříbrnou medaili. Získáš ji u Stájníka v Reece (od levelu 10). ||| You don't have a Silver Medal. Get one from the Stablemaster in Reeka (from level 10).
-Nasedl jsi na koně. Ctrl+G = sesednout. ||| You mounted your horse. Ctrl+G = dismount.
+Nasedl jsi na koně. Sesednout:  ||| You mounted your horse. Dismount: 
 Uvolni v inventáři místo pro medaili, jinak nemůžeš sesednout. ||| Free up inventory space for the medal, otherwise you can't dismount.
 Sesedl jsi z koně. ||| You dismounted.
 Pěšky je to po říši daleko, viď? Mám tu koně pro ty, kdo se osvědčí. ||| The realm is a long way on foot, isn't it? I have horses for those who prove themselves.
@@ -637,7 +637,7 @@ Parta ||| Party
 Opustit ||| Leave
 (daleko) ||| (far away)
  – klikni na něj a útoč! ||| – click them and attack!
-Sesednout (Ctrl+G) ||| Dismount (Ctrl+G)
+Sesednout ||| Dismount
 Kanci na pastvině ||| Boars in the Pasture
 Jak se ti jezdí? Medaili v inventáři použij pravým tlačítkem nebo stiskni Ctrl+G a kůň přiběhne. ||| How do you like riding? Right-click the medal in your inventory or press Ctrl+G and the horse will come running.
 Ty jsi medaili ztratil? Za 50 000 Lun ti dám novou. ||| You lost the medal? I'll give you a new one for 50,000 Lun.
@@ -800,7 +800,7 @@ Fuanoh Krve ||| Fuanoh of Blood
 Fuanoh Zkázy ||| Fuanoh of Ruin
 Fuanoh Prokletí ||| Fuanoh of the Curse
  EXP z truhly. |||  EXP from the chest.
- ještě neumíš (bod dovedností od levelu 5, okno V). |||  yet (skill points from level 5, window V).
+ ještě neumíš (bod dovedností od levelu 5, okno  |||  yet (skill points from level 5, window 
 Vedlejší úkol:  ||| Side quest: 
  – odměna: kůň |||  – reward: a horse
 Nový vedlejší úkol „Kanci na pastvině“ – jdi za:  ||| New side quest “Boars in the Pasture” – go to: 
@@ -1537,7 +1537,7 @@ regenerace HP a SP ||| HP and SP regeneration
 menší přijaté zranění ||| less damage taken
 Jídlo od kuchařky z Kalethu. Pravým tlačítkem sníš:  ||| A meal from the Kaleth cook. Right-click to eat: 
 . Působí jen jedno jídlo najednou. ||| . Only one meal works at a time.
-Chybí ti suroviny nebo yang. ||| You are missing ingredients or yang.
+Chybí ti suroviny nebo luny. ||| You are missing ingredients or Luny.
 Kuchařka Leila ||| Cook Leila
 Ryba z moře, kus masa z lovu a trocha koření – a hned se líp bojuje! Přines mi suroviny a uvařím ti. Sníst ale zvládneš jen jedno jídlo najednou. ||| Fish from the sea, meat from the hunt and a pinch of spice – and you fight better right away! Bring me ingredients and I'll cook for you. You can only eat one meal at a time, though.
  Předchozí jídlo přestalo působit. |||  The previous meal stopped working.
@@ -1984,3 +1984,9 @@ Síň ozvěn ||| Hall of Echoes
 Poslední větev ||| Last Branch
 Vrchol koruny ||| Top of the Crown
 Šepotka ||| Whispercap
+ Lun |||  Luny
+Ne ||| No
+ vyprchalo. |||  has worn off.
+Pozice:  ||| Position: 
+Předmět právě nabízíš druhému hráči. ||| You are offering this item to another player.
+Inventář je plný – leží u tebe na zemi:  ||| Your inventory is full – lying on the ground next to you: 

@@ -8,6 +8,7 @@ namespace M2
         public HumanoidRig rig;
         public int hp = 1, maxHp = 1;
         public bool dead, hidden;
+        public int buffs, yangBonus;   // v0.29.1: aury a bonus na luny (hostitel je posílá dál / počítá s nimi)
         public int job;   // v0.28.0: povolání (hlasování o kořisti)
         public override bool Hidden => hidden;
         Vector3 netPos; float netRot; bool hasPos;
@@ -39,7 +40,8 @@ namespace M2
             hp = s.hp; maxHp = Mathf.Max(1, s.maxHp);
             dead = s.dead;
             if (s.hidden != hidden) { hidden = s.hidden; rig.SetGhost(hidden, 0.12f); }
-            rig.SetBuffFx(s.buffs);
+            buffs = s.buffs; yangBonus = Mathf.Clamp(s.yb, 0, 100);
+            rig.SetBuffFx(buffs);
             if (World.I != null && World.I.authority) World.I.EnsureMapAt(new Vector3(s.x, s.y, s.z));   // v0.17.0 (O2): hostitel potřebuje mapu, kde je klient (chrám, truhly, pasti)
             netPos = new Vector3(s.x, s.y, s.z);
             netRot = s.rot;

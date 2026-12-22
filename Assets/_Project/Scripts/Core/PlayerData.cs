@@ -143,7 +143,6 @@ namespace M2
         public int hp = -1, sp = -1;
         public float x, y, z, rotY;
         public bool hasPosition;
-        public int hairColor;
         public long playTimeSeconds;
         public List<InvEntry> inventory = new List<InvEntry>();
         public ItemInstance[] equipment = new ItemInstance[(int)EquipSlot.Count];

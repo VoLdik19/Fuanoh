@@ -8106,6 +8106,46 @@ MonoBehaviour:
     m_Localized: Whispercap
     m_Metadata:
       m_Items: []
+  - m_Id: 5176542203207680
+    m_Localized: 'You mounted your horse. Dismount: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542274510848
+    m_Localized: Dismount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705152
+    m_Localized: ' yet (skill points from level 5, window '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705153
+    m_Localized: You are missing ingredients or Luny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705154
+    m_Localized: ' Luny'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705155
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705156
+    m_Localized: ' has worn off.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705157
+    m_Localized: 'Position: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705158
+    m_Localized: You are offering this item to another player.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5176542278705159
+    m_Localized: "Your inventory is full \u2013 lying on the ground next to you: "
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

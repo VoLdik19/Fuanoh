@@ -25,7 +25,7 @@ namespace M2
         public static Phase phase;
         public static bool Active => mode != Mode.None;
         static float t, waitFor, nibbleT;
-        static Vector3 bobberPos, castFrom;
+        static Vector3 bobberPos;
         static GameObject bobber, tool;
         static LineRenderer line;
         static ToolPose pose;
@@ -171,7 +171,6 @@ namespace M2
         static bool Pressed => TestPress || (MouseOk && In.MouseDown(0)) || (KeysOk && (Keybinds.Down(Act.Attack) || In.KeyDown(KeyCode.Space)));
         static bool Held => TestHold || (MouseOk && In.Mouse(0)) || (KeysOk && (Keybinds.Held(Act.Attack) || In.Key(KeyCode.Space)));
 
-        /// <summary>Najde místo pro splávek před hráčem: voda hluboká aspoň 0,6 m ve vzdálenosti 4–10 m.</summary>
         /// <summary>Hráč stojí ve vodě (nohy pod hladinou, mokrý písek u kraje se nepočítá).</summary>
         public static bool InWater(Vector3 pos)
         {
@@ -219,7 +218,6 @@ namespace M2
             int lvl = FishLvl(p.ch.data);
             waitFor = Random.Range(3f, 9f) * (1f - lvl * 0.012f);
             nibbleT = Random.Range(1f, 2f);
-            castFrom = p.transform.position;
             bobberPos = spot;
             var map = WorldMap.At(spot);
             fishId = PickFish(lvl, depth, map != null && map.index == Kaleth.MapIndex).id;

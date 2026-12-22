@@ -21,7 +21,6 @@ namespace M2
         MenuUI menu;
         LocalPlayer player;
         GameObject preview;
-        GameMode mode;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoCreate()
@@ -233,7 +232,6 @@ namespace M2
         // ---------- Start hry ----------
         void StartGame(int slot, PlayerData data, GameMode m, string ip, int port)
         {
-            mode = m;
             world.ResetAll();
             if (m == GameMode.Client)
             {

@@ -104,6 +104,13 @@ namespace M2
                 Application.Quit();
                 yield break;
             }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v0291test") >= 0)
+            {
+                yield return V0291Test(dir, log);
+                File.WriteAllText(Path.Combine(dir, "log.txt"), log.ToString());
+                Application.Quit();
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v029test") >= 0)
             {
                 yield return V029Test(dir, log);
@@ -750,9 +757,6 @@ namespace M2
                     bool resetOk = full > 0 && afterKill == full - killed && afterReset == full;
                     if (!resetOk) vok = false;
                     vb.Append(" reset=" + full + "/" + afterKill + "/" + afterReset);
-                    bool sanctum = Temple.CanEnterSanctum(player, out _);
-                    if (!sanctum) vok = false;
-                    vb.Append(" sanctum=" + sanctum);
                     ch.data.level = lvR; ch.Recompute();
                     log.AppendLine("v0.20 world:" + vb + (vok ? " OK" : " FAIL"));
                 }

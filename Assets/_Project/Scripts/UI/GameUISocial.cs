@@ -25,7 +25,7 @@ namespace M2
         void DrawPlayerMenu()
         {
             if (menuTarget == null) return;
-            if (menuTarget == null || Vector3.Distance(menuTarget.Pos, player.Pos) > 60f) { menuTarget = null; return; }
+            if (Vector3.Distance(menuTarget.Pos, player.Pos) > 60f) { menuTarget = null; return; }
             int id = menuTarget.playerId;
             bool sameParty = Social.InPartyWith(id);
             bool inDuel = Social.duelWith != 0;
@@ -127,10 +127,9 @@ namespace M2
             if (!player.Mounted || player.IsDead) return;
             var r = new Rect(W / 2 - 75, H - 104, 150, 24);
             Mark(r);
-            if (GUI.Button(r, Loc.T("Sesednout (Ctrl+G)"), UIStyle.buttonSmall)) player.Dismount();
+            if (GUI.Button(r, Loc.T("Sesednout") + " (" + Keybinds.Name(Act.Mount) + ")", UIStyle.buttonSmall)) player.Dismount();
         }
 
-        /// <summary>Stájník: úkol „Kanci na pastvině“ (od Lv 10), odměnou Stříbrná medaile.</summary>
         /// <summary>v0.27.0: cena výměny koně u Stájníka (první výběr po úkolu je zdarma).</summary>
         public const int HorseLookPrice = 10000;
         bool horseChange;
@@ -153,6 +152,7 @@ namespace M2
             ch.Msg(Loc.T("Tvůj kůň: ") + Loc.T(HumanoidRig.HorseLookNames[look]) + (free ? "" : Loc.T(" (zaplaceno ") + HorseLookPrice.ToString("N0") + Loc.T(" Lun)")), new Color(0.85f, 0.95f, 1f));
         }
 
+        /// <summary>Stájník: úkol „Kanci na pastvině“ (od Lv 10), odměnou Stříbrná medaile; výběr koně a Jezdecký výcvik.</summary>
         void DrawStablemaster(float x, float y, float w, float by)
         {
             var ch = player.ch; var d = ch.data;

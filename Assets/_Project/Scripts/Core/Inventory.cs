@@ -102,8 +102,12 @@ namespace M2
             var d = item.Def;
             if (d == null) return false;
             if (d.Stackable)
-                foreach (var e in list)
-                    if (e.item.id == item.id && e.item.count + item.count <= d.maxStack) return true;
+            {
+                // zbytek se rozdělí do všech načatých hromádek stejně jako v Add
+                int left = item.count;
+                foreach (var e in list) if (e.item.id == item.id) left -= Mathf.Max(0, d.maxStack - e.item.count);
+                if (left <= 0) return true;
+            }
             return FindFree(d.height) >= 0;
         }
 

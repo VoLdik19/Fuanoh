@@ -115,7 +115,6 @@ namespace M2
         }
         public static bool PadDown(Act a) { var b = PadAct(a); return b != null && b.wasPressedThisFrame; }
         public static bool PadHeld(Act a) { var b = PadAct(a); return b != null && b.isPressed; }
-        static float Dz(float v) => Mathf.Abs(v) < 0.2f ? 0f : v;
         static Vector2 Dz(Vector2 v) => v.magnitude < 0.2f ? Vector2.zero : v;
         public static bool PadConnected => Gamepad.current != null;
         /// <summary>Levá páčka (chůze), s mrtvou zónou.</summary>

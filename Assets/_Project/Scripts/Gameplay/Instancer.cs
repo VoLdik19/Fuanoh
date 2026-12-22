@@ -41,13 +41,15 @@ namespace M2
         }
 
         /// <summary>Vybere ze statických objektů opakované modely, převezme je do instancí a jejich renderery odstraní.</summary>
-        public static void Take(Transform statics)
+        public static System.Collections.IEnumerator Steps(Transform statics)
         {
-            if (!Enabled || statics == null || MeshMerge.VC == null || !SystemInfo.supportsInstancing) return;
+            int step = 0;
+            if (!Enabled || statics == null || MeshMerge.VC == null || !SystemInfo.supportsInstancing) yield break;
             var parts = new List<(MeshRenderer r, Mesh mesh)>();
             var count = new Dictionary<(Mesh, int, int), int>();
             foreach (var r in statics.GetComponentsInChildren<MeshRenderer>(false))
             {
+                if ((++step & 63) == 0) yield return null;
                 if (!r.enabled || r.GetComponentInParent<LODGroup>() != null) continue;
                 var mf = r.GetComponent<MeshFilter>();
                 var mesh = mf != null ? mf.sharedMesh : null;
@@ -69,6 +71,7 @@ namespace M2
             var perKey = new Dictionary<Key, int>();
             foreach (var (r, mesh) in parts)
             {
+                if ((++step & 63) == 0) yield return null;
                 var ms = r.sharedMaterials;
                 bool all = true;
                 for (int s = 0; s < mesh.subMeshCount; s++) if (count[(mesh, s, MeshMerge.MatKey(ms[s]))] < MinCount) { all = false; break; }
@@ -91,6 +94,7 @@ namespace M2
             int taken = 0;
             foreach (var pl in plan)
             {
+                if ((++step & 63) == 0) yield return null;
                 bool ok = true;
                 foreach (var k in pl.keys) if (perKey[k] < MinBatch) { ok = false; break; }
                 if (!ok) continue;
@@ -157,6 +161,7 @@ namespace M2
             for (int i = 0; i < batches.Count; i++)
             {
                 var b = batches[i];
+                if (b.m == null) continue;   // mapa se ještě staví na pozadí
                 float lim = b.size == 0 ? dSmall : b.size == 1 ? dMid : far;
                 // dohled jako layerCullDistances: nejbližší bod kusu mapy dál než limit → nekreslit
                 float d2 = b.bounds.SqrDistance(cp);

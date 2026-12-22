@@ -86,7 +86,7 @@ namespace M2
             }
         }
 
-        public static void Build(Transform parent, World w, WorldMap map)
+        public static System.Collections.IEnumerator Build(Transform parent, World w, WorldMap map)
         {
             var root = new GameObject("Orc Valley Puertono").transform;
             root.SetParent(parent, false);
@@ -96,31 +96,40 @@ namespace M2
             Vector3 G(float x, float z) => map.Ground(o + new Vector3(x, 0, z));
 
             Camps.Clear();
+            yield return null;
             foreach (var cp in CampPolar)
             {
                 float a = cp.y * Mathf.Deg2Rad;
                 Camps.Add(new Vector3(Mathf.Cos(a) * cp.x, 0, Mathf.Sin(a) * cp.x));
             }
 
+            yield return null;
             Temple(statics, root, map);
+            yield return null;
             Plaza(statics, root, map);
             TempleStairs = G(0f, -18f);
 
             // Teleportéři – jediná NPC v údolí, čtyřikrát ve vnějším pásmu (tábořiště u cest na jihu, východě, západě a severu)
+            yield return null;
             for (int i = 0; i < TeleporterLocal.Length; i++) TeleporterCamp(statics, root, w, map, i);
 
             int ci = 0;
+            yield return null;
             foreach (var c in Camps) Camp(statics, map, c, ci++);
+            yield return null;
             WarlordCamp(statics, root, map);
-            Nature(statics, map);
+            yield return null;
+            yield return Nature(statics, map);
 
+            yield return null;
             var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(80f, 1f, 80f), Water.Material(new Color(0.34f, 0.4f, 0.3f, 0.45f), new Color(0.12f, 0.18f, 0.13f, 0.92f), new Color(0.72f, 0.66f, 0.56f)));
             water.name = "Water Puertono";
             WaterReflection.Register(water);   // v0.17.0 (G2)
+            yield return null;
             var seal = new GameObject("TempleSeal").AddComponent<TempleSeal>();
             seal.transform.SetParent(root, false);
             seal.transform.position = TempleStairs;
-            MeshMerge.Merge(statics);   // v0.15.0 (O1)
+            yield return MeshMerge.Steps(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 
@@ -517,7 +526,7 @@ namespace M2
         }
 
         // ------------------------------------------------------------------ příroda
-        static void Nature(Transform s, WorldMap map)
+        static System.Collections.IEnumerator Nature(Transform s, WorldMap map)
         {
             var rng = new System.Random(5150);
             Vector3 o = map.origin;
@@ -533,6 +542,7 @@ namespace M2
             int placed = 0;
             for (int i = 0; i < 9000 && placed < 620; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * lim, z = (float)(rng.NextDouble() * 2 - 1) * lim;
                 if (!Free(x, z, 5f)) continue;
                 float r = Mathf.Sqrt(x * x + z * z);
@@ -547,6 +557,7 @@ namespace M2
             // šedé balvany a skalní jehly
             for (int i = 0; i < 520; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * lim, z = (float)(rng.NextDouble() * 2 - 1) * lim;
                 if (!Free(x, z, 4.5f)) continue;
                 Vector3 p = map.Ground(o + new Vector3(x, 0, z));
@@ -573,6 +584,7 @@ namespace M2
             // trsy suché trávy a kosti
             for (int i = 0; i < 380; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * lim, z = (float)(rng.NextDouble() * 2 - 1) * lim;
                 if (!Free(x, z, 3.5f)) continue;
                 Vector3 p = map.Ground(o + new Vector3(x, 0, z));

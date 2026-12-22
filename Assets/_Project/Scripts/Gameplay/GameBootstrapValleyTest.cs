@@ -90,7 +90,7 @@ namespace M2
             // v0.15.0: kameny usazené na svahu – nejvíc nakloněný kámen v údolí zblízka
             {
                 Transform best = null; float bestA = 0f; 
-                foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                foreach (var t in FindObjectsByType<Transform>())
                     if ((t.name == "rock_a" || t.name == "rock_b") && WorldMap.At(t.position) == vm && !OrcValleyBuilder.NearCamp(t.position - vm.origin, 30f))
                     {
                         float ang = Vector3.Angle(Vector3.up, t.up);

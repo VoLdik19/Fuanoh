@@ -13,6 +13,8 @@ namespace M2
         public HumanoidRig rig;
         /// <summary>v0.19.0: strážce vchodu – do kterého dungeonu (index mapy) pouští, jinak -1.</summary>
         public int gateDungeon = -1;
+        /// <summary>v0.29.1: značka úkolu (! / ?), počítá ji GameUI 4× za sekundu.</summary>
+        [System.NonSerialized] public Quests.Mark mark;
         float idleT;
         Transform staff;   // hůl Teleportéra / Stařenky: stojí svisle a jen sleduje ruku (nejde skrz předloktí)
 
@@ -309,16 +311,18 @@ namespace M2
             Res.Prim(PrimitiveType.Cylinder, statics, P(1.1f, -1.2f) + Vector3.up * 0.45f, new Vector3(0.58f, 0.04f, 0.58f), new Color(0.3f, 0.3f, 0.32f));
         }
 
-        public static void Build(Transform parent, World w)
+        public static System.Collections.IEnumerator Build(Transform parent, World w)
         {
             var root = new GameObject("Village").transform;
             root.SetParent(parent, false);
             var statics = new GameObject("Static").transform;
             statics.SetParent(root, false);
+            yield return null;
             var map = w.map;
 
             // domy dokola náměstí, mimo cesty
             float[] angles = { 22, 48, 68, 112, 135, 158, 202, 228, 248, 292, 315, 338 };
+            yield return null;
             for (int i = 0; i < angles.Length; i++)
             {
                 float a = angles[i] * Mathf.Deg2Rad;
@@ -328,23 +332,31 @@ namespace M2
                 House(statics, map.Ground(p), rot, i % 3 == 0 ? roofRed : roofBlue, 5f + (i % 3), 4f + (i % 2));
             }
             // náměstí: studna, vlajky
-            Vector3 well = Vector3.zero;
+            // v0.29.1: studna stojí stranou – střed náměstí, kde se postavy objevují, zůstává volný
+            Vector3 well = map.Ground(WellPos);
+            yield return null;
             Res.Prim(PrimitiveType.Cylinder, statics, well + new Vector3(0, 0.4f, 0), new Vector3(2.4f, 0.4f, 2.4f), stone, true);
+            yield return null;
             Res.Prim(PrimitiveType.Cylinder, statics, well + new Vector3(0, 0.82f, 0), new Vector3(1.9f, 0.02f, 1.9f), new Color(0.2f, 0.35f, 0.5f));
+            yield return null;
             for (int i = 0; i < 2; i++)
             {
                 float x = i == 0 ? -1.1f : 1.1f;
-                Res.Prim(PrimitiveType.Cube, statics, new Vector3(x, 1.5f, 0), new Vector3(0.15f, 2.2f, 0.15f), wood);
+                Res.Prim(PrimitiveType.Cube, statics, well + new Vector3(x, 1.5f, 0), new Vector3(0.15f, 2.2f, 0.15f), wood);
             }
-            Res.MeshObj("wellRoof", Res.Roof(), statics, new Vector3(0, 2.5f, 0), new Vector3(3f, 1f, 2f), Res.Lit(roofRed));
+            yield return null;
+            Res.MeshObj("wellRoof", Res.Roof(), statics, well + new Vector3(0, 2.5f, 0), new Vector3(3f, 1f, 2f), Res.Lit(roofRed));
+            yield return null;
             foreach (var fp in new[] { new Vector3(-6, 0, 6), new Vector3(6, 0, 6), new Vector3(-6, 0, -6), new Vector3(6, 0, -6) })
             {
                 Res.Prim(PrimitiveType.Cylinder, statics, fp + new Vector3(0, 3.5f, 0), new Vector3(0.12f, 3.5f, 0.12f), darkWood, true);
                 Res.Prim(PrimitiveType.Cube, statics, fp + new Vector3(0.55f, 5.6f, 0), new Vector3(1f, 1.4f, 0.03f), new Color(0.75f, 0.1f, 0.08f));
             }
             // palisáda se 4 branami
+            yield return null;
             Palisade(statics, map);
             // lucerny
+            yield return null;
             for (int i = 0; i < 8; i++)
             {
                 float a = (i * 45f + 22.5f) * Mathf.Deg2Rad;
@@ -353,54 +365,79 @@ namespace M2
             }
             // kovárna
             Vector3 forge = new Vector3(-14f, 0, 8f);
+            yield return null;
             Forge(statics, map.Ground(forge), 137f, stone);   // v0.21.0 (G2): výheň z Blenderu, předkem ke kováři
             // kovadlina (model z Blenderu) přímo před kovářem; výheň zůstává
             if (Props.Place("anvil", statics, map.Ground(forge + new Vector3(1.95f, 0, -2.45f)), 240f, 1.1f, Color.white, 0.35f, 1f) == null)
                 Res.Prim(PrimitiveType.Cube, statics, forge + new Vector3(2.2f, 0.45f, 0.8f), new Vector3(0.9f, 0.9f, 0.5f), new Color(0.2f, 0.2f, 0.22f), true);
+            yield return null;
             Props.Place("barrel", statics, map.Ground(forge + new Vector3(2.3f, 0, 0.8f)), 0f, 1f, Color.white, 0.32f, 1f);
             AddLight(root, forge + Vector3.up * 1.6f, new Color(1f, 0.5f, 0.2f), 9f, 2.5f);
             // stánky
+            yield return null;
             Stall(statics, new Vector3(12f, 0, 9f), 60f, new Color(0.7f, 0.2f, 0.15f));
+            yield return null;
             Stall(statics, new Vector3(14f, 0, -6f), 110f, new Color(0.2f, 0.4f, 0.6f));
+            yield return null;
             Stall(statics, new Vector3(-12f, 0, -9f), 240f, new Color(0.6f, 0.5f, 0.15f));
 
             // NPC
+            yield return null;
             var smith = Npc.Create(root, NpcKind.Blacksmith, Loc.T("Kovář"), map.Ground(forge + new Vector3(1.5f, 0, -1.6f)), 150f, new Color(0.45f, 0.3f, 0.2f), null, "npc_blacksmith");
             smith.anvilTop = map.Ground(forge + new Vector3(1.95f, 0, -2.45f)) + Vector3.up * 0.9f;   // v0.21.0 (G2): jiskry z kovadliny
+            yield return null;
             w.npcs.Add(smith);
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.WeaponShop, Loc.T("Obchodník se zbraněmi"), map.Ground(new Vector3(11f, 0, 7.5f)), 235f, new Color(0.6f, 0.2f, 0.18f),
                 new[] { "sword", "long_sword", "crescent_sword", "bamboo_sword", "broad_sword", "battle_shield", "round_shield", "fan", "copper_bell", "crane_fan", "silver_bell", "peacock_fan", "dagger", "amija", "cobra_dagger", "nine_blade", "short_knife", "short_bow", "long_bow", "composite_bow", "battle_bow" }, "npc_weapon_merchant"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.ArmorShop, Loc.T("Zbrojíř"), map.Ground(new Vector3(12.5f, 0, -5f)), 290f, new Color(0.25f, 0.35f, 0.55f),
                 new[] { "monk_plate", "iron_plate", "battle_plate", "trad_helmet", "iron_helmet", "leather_shoes", "iron_shoes" }, "npc_armor_merchant"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.GeneralStore, Loc.T("Obchodnice"), map.Ground(new Vector3(-11f, 0, -7.5f)), 60f, new Color(0.65f, 0.5f, 0.6f),
                 new[] { "red_potion_s", "red_potion_m", "blue_potion_s", "blue_potion_m", "green_potion_s", "purple_potion_s", "town_scroll", "blessing_scroll", "wood_bracelet", "wood_necklace", "wood_earrings", "copper_bracelet", "copper_necklace", "copper_earrings" }, "npc_general_store"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Guard, Loc.T("Strážce brány"), map.Ground(new Vector3(4f, 0, 34f)), 180f, new Color(0.5f, 0.15f, 0.12f), null, "npc_guard"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Guard, Loc.T("Strážce brány"), map.Ground(new Vector3(-4f, 0, -34f)), 0f, new Color(0.5f, 0.15f, 0.12f), null, "npc_guard"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Teleporter, Loc.T("Teleportér"), map.Ground(new Vector3(-6f, 0, -15f)), 22f, new Color(0.25f, 0.3f, 0.6f), null, "npc_teleporter"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.SkillTeacher, Loc.T("Mistr dovedností"), map.Ground(new Vector3(6f, 0, 14f)), 200f, new Color(0.55f, 0.45f, 0.2f), null, "npc_skill_master"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.OldWoman, Loc.T("Stařenka"), map.Ground(new Vector3(-7f, 0, 12f)), 150f, new Color(0.35f, 0.3f, 0.4f), null, "npc_old_woman"));
             // Skladník se zásobami (bedny a sudy za ním)
             // v0.11: posunut ven z domu (dřív stál ve zdi domu na jihovýchodě)
             Vector3 store = new Vector3(10f, 0, -11.5f);
+            yield return null;
             StoreCrates(statics, map, store, 320f);
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Storekeeper, Loc.T("Skladník"), map.Ground(store), 320f, new Color(0.4f, 0.32f, 0.22f), null, "npc_storekeeper"));
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Villager, Loc.T("Vesničan"), map.Ground(new Vector3(3f, 0, 4f)), 200f, new Color(0.5f, 0.55f, 0.4f), null, "npc_villager"));
             // Stájník u ohrady u západní brány
+            yield return null;
             Paddock(statics, root, map);
+            yield return null;
             BrokenSeal(statics, map);
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Stablemaster, Loc.T("Stájník"), map.Ground(StablemasterPos), 160f, new Color(0.45f, 0.4f, 0.3f), null, "npc_stablemaster"));
+            yield return null;
             w.npcs.Add(Npc.CreateBoard(root, map.Ground(BoardPos), 335f));   // v0.20.0 (Q8)
 
             // stromy, kameny, voda
-            Nature(statics, map);
+            yield return null;
+            yield return Nature(statics, map);
+            yield return null;
             var water = Res.Prim(PrimitiveType.Plane, root, new Vector3(0, World.WaterLevel, 0), new Vector3(50f, 1f, 50f), Water.Material(new Color(0.3f, 0.55f, 0.55f, 0.32f), new Color(0.07f, 0.24f, 0.32f, 0.88f), new Color(0.62f, 0.76f, 0.9f)));
             water.name = Loc.T("Water");
             WaterReflection.Register(water);   // v0.17.0 (G2)
 
-            MeshMerge.Merge(statics);   // v0.15.0 (O1)
+            yield return MeshMerge.Steps(statics);   // v0.15.0 (O1)
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 
+        public static readonly Vector3 WellPos = new Vector3(-9f, 0, 4.5f);
         public static readonly Vector3 StablemasterPos = new Vector3(-27f, 0, 3.6f);
         public static readonly Vector3 BoardPos = new Vector3(6.2f, 0, -13.6f);   // v0.21.0: vedle Skladníka, mimo cestu k jižní bráně
 
@@ -567,7 +604,7 @@ namespace M2
             h.rotation = Quaternion.Euler(0, rotY, 0);
             float wallH = 2.8f;
             Res.Prim(PrimitiveType.Cube, h, new Vector3(0, 0.15f, 0), new Vector3(w + 0.6f, 0.5f, d + 0.6f), stone);
-            var walls = Res.Prim(PrimitiveType.Cube, h, new Vector3(0, 0.4f + wallH / 2f, 0), new Vector3(w, wallH, d), plaster, true);
+            Res.Prim(PrimitiveType.Cube, h, new Vector3(0, 0.4f + wallH / 2f, 0), new Vector3(w, wallH, d), plaster, true);
             // dřevěné sloupy a trámy
             for (int sx = -1; sx <= 1; sx += 2)
                 for (int sz = -1; sz <= 1; sz += 2)
@@ -758,12 +795,13 @@ namespace M2
 
         static bool NearSeal(float x, float z, float r) => new Vector2(x - Quests.SealPos.x, z - Quests.SealPos.z).sqrMagnitude < r * r;
 
-        static void Nature(Transform parent, WorldMap map)
+        static System.Collections.IEnumerator Nature(Transform parent, WorldMap map)
         {
             var rng = new System.Random(777);
             int placed = 0;
             for (int i = 0; i < 6000 && placed < 1100; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 10f);
                 float z = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 10f);
                 float r = Mathf.Sqrt(x * x + z * z);
@@ -785,6 +823,7 @@ namespace M2
             // kameny
             for (int i = 0; i < 250; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 15f);
                 float z = (float)(rng.NextDouble() * 2 - 1) * (WorldMap.Half - 15f);
                 if (Mathf.Sqrt(x * x + z * z) < WorldMap.VillageRadius + 4f || map.PathDistance(x, z) < 4f) continue;
@@ -799,7 +838,7 @@ namespace M2
             if (Props.Has("lair_menhir"))
             {
                 foreach (var lair in map.bossLairs) LairDecor(parent, map, lair, 13f, new Color(0.45f, 0.43f, 0.41f), 0);
-                return;
+                yield break;
             }
             foreach (var lair in map.bossLairs)
                 for (int i = 0; i < 10; i++)
@@ -850,7 +889,7 @@ namespace M2
             string id = conifer ? (v == 0 ? "tree_conifer_a" : "tree_conifer_b") : (v == 0 ? "tree_broad_a" : "tree_broad_b");
             Color leaf = conifer ? new Color(0.2f, 0.4f, 0.22f) * sh : new Color(0.3f, 0.52f, 0.22f) * sh;
             if (Props.Place(id, parent, p, yaw, s * (conifer ? 1.05f : 1f), leaf, 0.35f * s, 3f * s) != null) return;
-            var trunk = Res.Prim(PrimitiveType.Cylinder, parent, p + new Vector3(0, 1.5f * s, 0), new Vector3(0.35f * s, 1.5f * s, 0.35f * s), new Color(0.35f, 0.24f, 0.15f), true);
+            Res.Prim(PrimitiveType.Cylinder, parent, p + new Vector3(0, 1.5f * s, 0), new Vector3(0.35f * s, 1.5f * s, 0.35f * s), new Color(0.35f, 0.24f, 0.15f), true);
             float shade = 0.8f + (float)rng.NextDouble() * 0.3f;
             if (conifer)
             {

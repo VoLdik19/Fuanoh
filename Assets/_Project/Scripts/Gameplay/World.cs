@@ -57,10 +57,12 @@ namespace M2
             var bt = new System.Text.StringBuilder();
             void Lap(string n) { bt.Append(n).Append('=').Append(sw.ElapsedMilliseconds).Append(" ms  "); sw.Restart(); }
             StopBackgroundBuild();
+            MapOverlay.Clear();
             WorldMap.All.Clear();
             Instancer.Clear();
             maps = new WorldMap[9];   // Reeka, Soden, Podzemí Nevreth, Údolí orků – Puertono, Zapečetěný chrám, Doly Černé rudy, Přístav Kaleth, Les šepotů, Strom duší
             mapBuilt = new bool[maps.Length];
+            building = new StepRunner[maps.Length]; contentRoot = new Transform[maps.Length];
             for (int i = 0; i < maps.Length; i++)
             {
                 var go = new GameObject("Map " + i);
@@ -88,72 +90,90 @@ namespace M2
 
         public void EnsureAll() { for (int i = 0; i < maps.Length; i++) EnsureMap(i); }
 
-        /// <summary>Postaví mapu i (terén, vesnici / podzemí / údolí / chrám, NPC, portály), pokud ještě není.</summary>
+        /// <summary>Postaví mapu i (terén, vesnici / podzemí / údolí / chrám, NPC, portály), pokud ještě není.
+        /// Když se zrovna staví na pozadí, dokončí ji hned.</summary>
         public void EnsureMap(int i)
         {
             if (maps == null || i < 0 || i >= maps.Length || mapBuilt[i]) return;
+            Builder(i).Finish();
+            mapBuilt[i] = true;
+        }
+
+        /// <summary>Rozdělaná stavba mapy (v0.29.1: po krocích, viz StepRunner).</summary>
+        StepRunner[] building;
+        Transform[] contentRoot;
+        /// <summary>Objekty postavené mapy (vesnice, stromy…); null = mapa ještě nestojí.</summary>
+        public Transform ContentOf(int i) => contentRoot != null && i >= 0 && i < contentRoot.Length && mapBuilt[i] ? contentRoot[i] : null;
+
+        StepRunner Builder(int i) => building[i] ?? (building[i] = new StepRunner("mapa " + i, MapSteps(i)));
+
+        /// <summary>Celá stavba mapy: terén (výpočet a kolize na pracovních vláknech), objekty, slučování a mřížka pro chůzi.</summary>
+        System.Collections.IEnumerator MapSteps(int i)
+        {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            if (bgMap == i && bgTask != null)
-            {   // v0.17.0 (O3): mapa se právě staví na pozadí – dokončit hned
-                if (!maps[i].Built) maps[i].ApplyTerrain(bgTask.Result, false);
-                bgBake?.Wait();
-                maps[i].AddCollider();
-                bgTask = null; bgBake = null; bgMap = -1;
-            }
-            else if (!maps[i].Built) maps[i].Build(i);
-            else maps[i].AddCollider();
-            BuildContent(i, sw, sw.ElapsedMilliseconds, "");
+            var map = maps[i];
+            var compute = System.Threading.Tasks.Task.Run(() => map.ComputeTerrain());
+            yield return compute;
+            yield return map.TerrainSteps(compute.Result);
+            var meshId = map.TerrainMesh.GetEntityId();
+            yield return System.Threading.Tasks.Task.Run(() => Physics.BakeMesh(meshId, false));
+            map.AddCollider();
+            yield return null;
+            long terrain = sw.ElapsedMilliseconds;
+            yield return ContentSteps(i);
+            MapsBuilt++;
+            long content = sw.ElapsedMilliseconds - terrain;
+            LazyTimes += "build" + i + (bgMap == i ? "bg" : "") + "=" + sw.ElapsedMilliseconds + " ms (terén " + terrain + ", obsah " + content + ")  ";
+            if (bgMap != i && content > MaxContentMs) MaxContentMs = content;
+            mapBuilt[i] = true;
         }
 
         /// <summary>Obsah mapy (vesnice / podzemí / údolí / chrám, NPC, portály) – terén už stojí.</summary>
-        void BuildContent(int i, System.Diagnostics.Stopwatch sw, long terrain, string tag)
+        System.Collections.IEnumerator ContentSteps(int i)
         {
-            mapBuilt[i] = true;
-            long c0 = sw.ElapsedMilliseconds;
             var root = new GameObject("Built " + i).transform;
             root.SetParent(transform, false);
+            contentRoot[i] = root;
             switch (i)
             {
                 case 0:
-                    VillageBuilder.Build(root, this);
+                    yield return VillageBuilder.Build(root, this);
                     Portal.Create(root, maps[0].portalPos, maps[1].portalPos, Loc.T("Brána do Sodenu"));
                     break;
                 case 1:
-                    BakraBuilder.Build(root, this, maps[1]);
+                    yield return BakraBuilder.Build(root, this, maps[1]);
                     Portal.Create(root, maps[1].portalPos, maps[0].portalPos, Loc.T("Brána do Reeky"));
-                    DungeonGate.BuildFor(1, root, this);
+                    yield return DungeonGate.BuildFor(1, root, this);
                     break;
-                case 2: Dungeon.Build(root, this); break;
-                case WorldMap.ValleyIndex: OrcValleyBuilder.Build(root, this, maps[WorldMap.ValleyIndex]); DungeonGate.BuildFor(WorldMap.ValleyIndex, root, this); break;
-                case 4: Temple.Build(root, this); break;
-                case Mine.MapIndex: Mine.Build(root, this); break;
-                case Forest.MapIndex: Forest.Build(root, this, maps[Forest.MapIndex]); DungeonGate.BuildFor(Forest.MapIndex, root, this); break;
-                case SoulTree.MapIndex: SoulTree.Build(root, this, maps[SoulTree.MapIndex]); break;
-                case Kaleth.MapIndex: Kaleth.Build(root, this, maps[Kaleth.MapIndex]); break;
+                case 2: yield return Dungeon.Build(root, this); break;
+                case WorldMap.ValleyIndex: yield return OrcValleyBuilder.Build(root, this, maps[i]); yield return DungeonGate.BuildFor(i, root, this); break;
+                case 4: yield return Temple.Build(root, this); break;
+                case Mine.MapIndex: yield return Mine.Build(root, this); break;
+                case Forest.MapIndex: yield return Forest.Build(root, this, maps[i]); yield return DungeonGate.BuildFor(i, root, this); break;
+                case SoulTree.MapIndex: yield return SoulTree.Build(root, this, maps[i]); break;
+                case Kaleth.MapIndex: yield return Kaleth.Build(root, this, maps[i]); break;
             }
-            long content = sw.ElapsedMilliseconds - c0;
+            yield return null;
             GfxQuality.TagDecor(root);
             GfxQuality.Apply();
+            yield return null;
             MapCulling.Collect(transform);
+            yield return null;
             PathFind.Prepare(maps[i]);   // v0.27.0 (O6)
-            MapsBuilt++;
-            LazyTimes += "build" + i + tag + "=" + sw.ElapsedMilliseconds + " ms (terén " + terrain + ", obsah " + content + ")  ";
-            if (content > MaxContentMs) MaxContentMs = content;
         }
 
+        /// <summary>Nejdelší stavba obsahu najednou (start, vstup na nepostavenou mapu).</summary>
         public static long MaxContentMs;
 
         // ------------------------------------------------------------------ v0.17.0 (O3): stavba na pozadí
         public static bool Background = true;
         int bgMap = -1;
-        System.Threading.Tasks.Task<WorldMap.TerrainArrays> bgTask;
-        System.Threading.Tasks.Task bgBake;
         Coroutine bgRun;
         /// <summary>Kolik map se dostavělo na pozadí (testy).</summary>
         public static int BackgroundBuilt;
 
-        /// <summary>Po vstupu do hry dostavět ostatní mapy postupně na pozadí: terén na pracovních vláknech, kolize se peče
-        /// na vlákně (Physics.BakeMesh), obsah mapy v jednom snímku, mezi mapami pauza. Nejdřív mapa za nejbližším portálem.</summary>
+        /// <summary>Po vstupu do hry dostavět ostatní mapy postupně na pozadí, nejdřív mapu za nejbližším portálem.
+        /// v0.29.1: každý snímek jen kousek (BackgroundBudgetMs), ať hra po startu neškube; pak se připraví i jejich obrázek pro velkou mapu.</summary>
         public void StartBackgroundBuild(System.Func<Vector3> playerPos)
         {
             if (!Background || BuildAllAtStart || bgRun != null) return;
@@ -163,9 +183,8 @@ namespace M2
         public void StopBackgroundBuild()
         {
             if (bgRun != null) StopCoroutine(bgRun);
-            bgRun = null;
-            if (bgTask != null) { try { bgTask.Wait(); bgBake?.Wait(); } catch { } }
-            bgTask = null; bgBake = null; bgMap = -1;
+            bgRun = null; bgMap = -1;
+            if (building != null) foreach (var b in building) b?.WaitTask();
         }
 
         int NextBackgroundMap(Vector3 p)
@@ -186,31 +205,21 @@ namespace M2
             {
                 int i = NextBackgroundMap(playerPos());
                 if (i < 0) break;
-                var map = maps[i];
-                var sw = System.Diagnostics.Stopwatch.StartNew();
                 bgMap = i;
-                bgTask = System.Threading.Tasks.Task.Run(() => map.ComputeTerrain());
-                while (bgTask != null && !bgTask.IsCompleted) yield return null;
-                if (bgTask == null || mapBuilt[i]) { yield return null; continue; }   // mezitím postaveno přes EnsureMap
-                if (bgTask.IsFaulted) { Debug.LogException(bgTask.Exception); bgTask = null; bgMap = -1; EnsureMap(i); continue; }
-                map.ApplyTerrain(bgTask.Result, false);
-                long terrain = sw.ElapsedMilliseconds;
-                yield return null;
-                var meshId = map.TerrainMesh.GetEntityId();
-                bgBake = System.Threading.Tasks.Task.Run(() => Physics.BakeMesh(meshId, false));
-                while (bgBake != null && !bgBake.IsCompleted) yield return null;
-                if (mapBuilt[i]) { yield return null; continue; }
-                map.AddCollider();
-                bgTask = null; bgBake = null; bgMap = -1;
-                yield return null;
-                BuildContent(i, sw, terrain, "bg");
+                var b = Builder(i);
+                while (!b.Done && !mapBuilt[i]) { b.Run(BackgroundBudgetMs); yield return null; }
+                mapBuilt[i] = true;   // i po chybě ve stavbě (je v logu) – nezkoušet dokola
+                bgMap = -1;
                 BackgroundBuilt++;
+                MapOverlay.Request(maps[i]);
                 yield return new WaitForSeconds(BackgroundGap);
             }
             bgRun = null;
         }
 
-        public static float BackgroundDelay = 2f, BackgroundGap = 1.5f;
+        /// <summary>Kolik ms ze snímku smí stavba na pozadí zabrat.</summary>
+        public static float BackgroundBudgetMs = 3f;
+        public static float BackgroundDelay = 2f, BackgroundGap = 0.5f;
 
         // ---------- Avatary ----------
         public void Register(Avatar a) { if (!avatars.Contains(a)) avatars.Add(a); }
@@ -384,7 +393,7 @@ namespace M2
                 else Net.I?.HostSendReward(pid, m.def.id, part, m.transform.position);
             }
             // drop
-            int yangBonus = local != null && killerId == local.playerId ? local.ch.stats.yangBonus : 0;
+            int yangBonus = local != null && killerId == local.playerId ? local.ch.stats.yangBonus : killer is RemotePlayer rk ? rk.yangBonus : 0;
             var items = DropSystem.Roll(m.def, lvl, yangBonus, out int yang);
             Vector3 c = m.transform.position;
             if (yang > 0) SpawnDrop(null, yang, Scatter(c), killerId);
@@ -588,9 +597,8 @@ namespace M2
             var dead = new List<Monster>();
             foreach (var m in monsters.Values) if (m != null && WorldMap.At(m.transform.position)?.index == mapIndex) dead.Add(m);
             foreach (var m in dead) RemoveMonster(m);
-            groups.RemoveAll(g => g.temporary && WorldMap.At(g.center)?.index == mapIndex);
             foreach (var g in groups)
-                if (!g.temporary && WorldMap.At(g.center)?.index == mapIndex) SpawnGroup(g);
+                if (WorldMap.At(g.center)?.index == mapIndex) SpawnGroup(g);
             ApplyDungeonReset(mapIndex);
             Net.I?.HostSendDungeonReset(mapIndex);
             if (local != null) Debug.Log("[M2] Dungeon reset " + mapIndex);
@@ -719,7 +727,7 @@ namespace M2
                 // v0.12.1: skryté monstrum, u kterého není žádný hráč (ani vzdálený v MP), úplně uspat – bez Update/LateUpdate.
                 // Mrtvá a vybraná monstra se neuspávají; probudí se, jakmile se hráč přiblíží nebo je uvidí kamera.
                 bool sleep = lvl >= 2 && !m.dead && !AnyAvatarNear(p, 100f);
-                if (m.enabled == sleep) { m.enabled = !sleep; m.rig.enabled = !sleep; }
+                if (m.enabled == sleep) { if (sleep) m.ResetAbandoned(); m.enabled = !sleep; m.rig.enabled = !sleep; }
                 if (sleep) sleeping++;
                 if (d2 < 70f * 70f && !m.asleep) nearCam.Add(m);
             }
@@ -744,6 +752,7 @@ namespace M2
         void Update()
         {
             UpdateLod();
+            MapOverlay.Tick();
             Mine.LocalTick(local);
             Temple.UpdateHazards(local != null && !local.IsDead ? local : null, Time.deltaTime);   // v0.28.0: zóny i mimo chrám (těžké dungeony)
             if (authority) { HardMode.HostTick(this, Time.deltaTime); LootRoll.HostTick(); }
@@ -773,7 +782,8 @@ namespace M2
             spawnsCreated = false;
             Mine.ResetState();
             HardMode.Reset(); LootRoll.Reset();
-            Temple.ClearHazards(false);
+            Temple.ClearHazards(false); Temple.ResetState(); SoulTree.ResetState();
+            visited.Clear(); emptySince.Clear();
             nextMobId = 1; nextDropId = 1;
         }
 

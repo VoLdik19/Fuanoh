@@ -34,7 +34,7 @@ namespace M2
         GroundItem pickTarget;
         public RemotePlayer pvpTarget;    // soupeř v souboji (kliknutím na něj)
         MonoBehaviour chestTarget;   // truhla po bossovi nebo páka v chrámu
-        Vector3 rightDownPos; float rightDownTime; bool rightPressed, rightRotated; RemotePlayer rightTarget;
+        float rightDownTime; bool rightPressed, rightRotated; RemotePlayer rightTarget;
         Vector3? moveDest;
         bool holdingGroundClick;
 
@@ -164,7 +164,14 @@ namespace M2
             transform.position = p;
             transform.rotation = Quaternion.Euler(0, rotY, 0);
             cc.enabled = true;
-            moveDest = null; attackTarget = null; talkTarget = null; pickTarget = null;
+            ClearOrders();
+        }
+
+        /// <summary>Zapomene, kam postava šla a co chtěla udělat (útok, rozhovor, sebrání, truhla, souboj, cíl z mapy).</summary>
+        void ClearOrders()
+        {
+            attackTarget = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null;
+            moveDest = null; mapDest = null;
         }
 
         // ---------- Avatar ----------
@@ -228,7 +235,7 @@ namespace M2
             rig.dead = true;
             deadTime = 0f;
             attackT = -1f; skillT = -1f;
-            attackTarget = null; moveDest = null;
+            ClearOrders(); StopFollow(false);
             reviveGuard = 0f;
             ch.data.stDeaths++;
             ch.Msg(Loc.T("Byl jsi poražen."), new Color(1f, 0.4f, 0.4f));
@@ -318,9 +325,18 @@ namespace M2
             {
                 string name = it.DisplayName; int cnt = it.count;
                 if (ch.inv.Add(it)) { Sfx.Play(SfxId.Pickup, 0.7f); ch.Msg(Loc.T("Získal jsi: ") + name + (cnt > 1 ? " ×" + cnt : ""), new Color(0.85f, 0.95f, 1f)); }
-                else ch.Msg(Loc.T("Inventář je plný."), new Color(1f, 0.5f, 0.4f));
+                else { DropAtFeet(it); ch.Msg(Loc.T("Inventář je plný – leží u tebe na zemi: ") + name, new Color(1f, 0.6f, 0.4f)); }
             }
             ch.Changed();
+        }
+
+        /// <summary>v0.29.1: co se nevešlo do inventáře (odměna, truhla, obchod), leží na zemi u hráče – dřív se ztratilo.</summary>
+        public void DropAtFeet(ItemInstance it)
+        {
+            if (it == null || it.count <= 0) return;
+            Vector3 pos = WorldMap.GroundAt(Dungeon.ClampInside(transform.position + new Vector3(Random.Range(-0.8f, 0.8f), 0, Random.Range(-0.8f, 0.8f)), transform.position));
+            if (World.I.authority) World.I.SpawnDrop(it, 0, pos, playerId);
+            else Net.I?.ClientDropItem(it, pos);
         }
 
         void TryPickup(GroundItem g)
@@ -391,11 +407,10 @@ namespace M2
         public void UseSkill(SkillId s)
         {
             if (IsDead || skillT >= 0f) return;
-            if (!EnsureOnFoot()) return;
             float lvl = ch.SkillPower(s);   // síla podle tieru (desetinná: M10 = 5, S10 = 12, G6 = 22, P3 = 35)
             var d = DB.Skills[(int)s];
             if (!DB.SkillOf(s, ch.data.job, ch.data.skillGroup)) return;
-            if (lvl <= 0) { ch.Msg(Loc.T("Dovednost ") + d.name + Loc.T(" ještě neumíš (bod dovedností od levelu 5, okno V).")); return; }
+            if (lvl <= 0) { ch.Msg(Loc.T("Dovednost ") + d.name + Loc.T(" ještě neumíš (bod dovedností od levelu 5, okno ") + Keybinds.Name(Act.Skills) + ")."); return; }
             if (s >= SkillId.RepetitiveShot && s <= SkillId.PoisonArrow && s != SkillId.FeatherWalk && !HasBow) { ch.Msg(Loc.T("K této dovednosti potřebuješ luk.")); return; }
             if (skillCd[(int)s] > 0f) { ch.Msg(d.name + Loc.T(": ještě se nenabila.")); return; }
             Monster tgt = null;
@@ -412,6 +427,7 @@ namespace M2
             }
             int cost = ch.SkillSP(s);
             if (ch.sp < cost) { ch.Msg(Loc.T("Nemáš dost SP."), new Color(0.5f, 0.6f, 1f)); return; }
+            if (!EnsureOnFoot()) return;   // v0.29.1: z koně až ve chvíli, kdy dovednost opravdu proběhne
             ch.sp -= cost;
             attackT = -1f; // dovednost přeruší běžný útok
             if (s != SkillId.Stealth) BreakStealth();
@@ -529,7 +545,7 @@ namespace M2
                 case SkillId.Bash: FaceNearest(4f); skillDur = 0.6f; break;
                 case SkillId.Stump: skillDur = 0.6f; break;
                 case SkillId.SwordStrike: FaceNearest(5f); skillDur = 0.5f; break;
-                case SkillId.StrongBody: BuffSkill(d, Character.BuffStat.Defense, ch.SkillScaled(s, 15 + lvl * 3), 60f + lvl * 4f, " obrana"); break;
+                case SkillId.StrongBody: BuffSkill(d, Character.BuffStat.Defense, ch.SkillScaled(s, 15 + lvl * 3), 60f + lvl * 4f, Loc.T(" obrana")); break;
                 case SkillId.LightningThrow:
                 case SkillId.DarkStrike:
                     FaceTo(SkillTgtPos, 1f); skillDur = 0.6f; break;
@@ -959,7 +975,7 @@ namespace M2
 
         // ---------- úkoly (příběhová linka, Gameplay/Quests.cs) ----------
         float questTickT;
-        int questAvailShown = -1, questDoneShown = -1;
+        int questAvailShown = -1;
         static readonly Color QuestGreen = new Color(0.6f, 1f, 0.6f);
 
         /// <summary>Cíl úkolu je splněný: zpráva, zvuk a upozornění, za kým jít.</summary>
@@ -1209,7 +1225,7 @@ namespace M2
             attackTarget = null; pvpTarget = null;
             FX.Burst(transform.position + Vector3.up, new Color(0.9f, 0.9f, 1f), 12, 3f);
             Sfx.Play(SfxId.HorseNeigh, 0.6f);
-            ch.Msg(Loc.T("Nasedl jsi na koně. Ctrl+G = sesednout."), new Color(0.8f, 0.95f, 1f));
+            ch.Msg(Loc.T("Nasedl jsi na koně. Sesednout: ") + Keybinds.Name(Act.Mount), new Color(0.8f, 0.95f, 1f));
             if (!ch.data.horsePicked) ch.Msg(Loc.T("Ve výběhu u Stájníka v Reece si můžeš vybrat vzhled svého koně."), new Color(0.95f, 0.85f, 0.5f));
             ch.Changed();
             RefreshLook();
@@ -1577,7 +1593,7 @@ namespace M2
             // pravé tlačítko (krátké kliknutí, ne otáčení kamerou) na jiného hráče = menu hráče
             // v0.27.1: menu se otevře hned při prvním kliknutí – rozhoduje, jestli se při držení otáčela kamera
             // (dřív se porovnávala poloha kurzoru a CameraRig.Rotating, které se v tom snímku ještě nemusel vynulovat)
-            if (!overUI && In.MouseDown(1)) { rightDownPos = In.MousePos; rightDownTime = Time.unscaledTime; rightPressed = true; rightRotated = false; rightTarget = hoveredPlayer ?? RaycastRemote(); }
+            if (!overUI && In.MouseDown(1)) { rightDownTime = Time.unscaledTime; rightPressed = true; rightRotated = false; rightTarget = hoveredPlayer ?? RaycastRemote(); }
             if (rightPressed && CameraRig.Rotating) rightRotated = true;
             if (In.MouseUp(1) && rightPressed)
             {
@@ -1787,23 +1803,23 @@ namespace M2
             {
                 if (h.collider.transform.IsChildOf(transform)) continue;
                 var m = h.collider.GetComponentInParent<Monster>();
-                if (m != null && !m.dead) { Outlines.Pulse(m); attackTarget = m; clickedTarget = true; selected = m; moveDest = null; talkTarget = null; pickTarget = null; pvpTarget = null; chestTarget = null; return; }
+                if (m != null && !m.dead) { Outlines.Pulse(m); ClearOrders(); attackTarget = m; clickedTarget = true; selected = m; return; }
                 var n = h.collider.GetComponentInParent<Npc>();
-                if (n != null) { Outlines.Pulse(n); talkTarget = n; attackTarget = null; moveDest = null; pickTarget = null; return; }
+                if (n != null) { Outlines.Pulse(n); ClearOrders(); talkTarget = n; return; }
                 var g = h.collider.GetComponent<GroundItem>();
-                if (g != null) { pickTarget = g; attackTarget = null; moveDest = null; talkTarget = null; return; }
+                if (g != null) { ClearOrders(); pickTarget = g; return; }
                 MonoBehaviour chest = h.collider.GetComponent<DungeonChest>();
                 if (chest == null) chest = h.collider.GetComponent<TempleLever>();
                 if (chest == null) chest = h.collider.GetComponent<GatherNode>();
                 if (chest == null) chest = h.collider.GetComponent<OreNode>();
-                if (chest != null) { chestTarget = chest; attackTarget = null; moveDest = null; talkTarget = null; pickTarget = null; pvpTarget = null; return; }
+                if (chest != null) { ClearOrders(); chestTarget = chest; return; }
                 var rp = h.collider.GetComponentInParent<RemotePlayer>();
-                if (rp != null && rp.playerId == Social.duelWith && !rp.IsDead) { pvpTarget = rp; attackTarget = null; moveDest = null; talkTarget = null; pickTarget = null; return; }
+                if (rp != null && rp.playerId == Social.duelWith && !rp.IsDead) { ClearOrders(); pvpTarget = rp; return; }
                 if (rp != null && Social.duelWith == 0 && !rp.IsDead && !IsDead && Kaleth.InArena(transform.position) && Kaleth.InArena(rp.Pos))
                 { Social.ArenaChallenge(rp); FX.Ring(rp.Pos, 1.2f, new Color(1f, 0.4f, 0.3f)); return; }   // v0.24.0: aréna Kalethu
                 if (h.collider.isTrigger) continue;
                 if (rp != null) continue;
-                attackTarget = null; talkTarget = null; pickTarget = null;
+                ClearOrders();
                 moveDest = h.point;
                 holdingGroundClick = true;
                 FX.Ring(h.point, 0.8f, new Color(0.6f, 1f, 0.6f));

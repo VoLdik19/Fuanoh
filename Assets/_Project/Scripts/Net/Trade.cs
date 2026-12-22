@@ -8,7 +8,8 @@ namespace M2
     /// tinv (pozvánka) → tacc/tdec → tst (stav od hostu) ↔ toff (moje nabídka) / tok (potvrzení) / tcan (zrušení) → tdo (provedení).
     /// O výměně rozhoduje host: obě strany potvrdí, běží 3 s odpočet, jakákoli změna nabídky potvrzení zruší.
     /// Host zruší obchod nad 10 m, při souboji nebo odpojení. Místo v inventáři ověří každý hráč při potvrzení (fits)
-    /// a host výměnu provede, jen když ho potvrdili oba; luny kontroluje proti stavu, který hráč nahlásil.
+    /// a host výměnu provede, jen když ho potvrdili oba. v0.29.1: potvrzení nese číslo nabídky (rev) – potvrdit jde jen to, co hráč
+    /// právě vidí – a změna počtu, vylepšení nebo bonusů nabídnutého předmětu nabídku pošle znovu.
     /// </summary>
     public static class Trade
     {
@@ -25,6 +26,10 @@ namespace M2
         public static ItemInstance[] theirs = new ItemInstance[0];
         public static long theirYang;
         public static bool myOk, theirOk;
+        static int rev;                            // číslo nabídky, kterou hráč vidí (posílá se s potvrzením)
+        static int offerSeq;                       // číslo mé poslední odeslané nabídky
+        static readonly Dictionary<int, List<(InvEntry e, int n)>> sent = new Dictionary<int, List<(InvEntry e, int n)>>();   // co jsem v které nabídce slíbil
+        static readonly List<int> prints = new List<int>();   // otisky nabídnutých předmětů při odeslání
         public static float doneAt;                // čas lokálně, kdy proběhne výměna (0 = neběží odpočet)
 
         static LocalPlayer Me => World.I != null ? World.I.local : null;
@@ -33,9 +38,10 @@ namespace M2
         {
             Active = false; partnerId = 0; partnerName = ""; mine.Clear(); myYang = 0;
             theirs = new ItemInstance[0]; theirYang = 0; myOk = theirOk = false; doneAt = 0;
+            rev = 0; sent.Clear(); prints.Clear();
         }
 
-        public static void Reset() { ResetLocal(); trades.Clear(); }
+        public static void Reset() { ResetLocal(); trades.Clear(); invites.Clear(); }
 
         static void Send(SocialMsg m) { var me = Me; m.from = me != null ? me.playerId : -1; Net.I?.SendSocial(m); }
         static void Info(string t) { GameUI.I?.AddChat(t, new Color(0.7f, 0.9f, 1f)); }
@@ -87,8 +93,25 @@ namespace M2
         {
             myOk = theirOk = false; doneAt = 0;
             var items = new ItemInstance[mine.Count];
-            for (int i = 0; i < mine.Count; i++) items[i] = mine[i].item.Clone();
-            Send(new SocialMsg { k = "toff", items = items, yang = myYang });
+            var promise = new List<(InvEntry e, int n)>();
+            prints.Clear();
+            for (int i = 0; i < mine.Count; i++)
+            {
+                items[i] = mine[i].item.Clone();
+                promise.Add((mine[i], mine[i].item.count));
+                prints.Add(Print(mine[i].item));
+            }
+            sent[++offerSeq] = promise;
+            Send(new SocialMsg { k = "toff", items = items, yang = myYang, rev = offerSeq });
+        }
+
+        /// <summary>Otisk předmětu: počet, stupeň, bonusy a drahokamy (změna = nabídku poslat znovu).</summary>
+        static int Print(ItemInstance it)
+        {
+            int h = it.count * 31 + it.plus;
+            if (it.bonuses != null) foreach (var b in it.bonuses) h = unchecked(h * 31 + (int)b.type * 1009 + b.value);
+            if (it.gems != null) foreach (var g in it.gems) h = unchecked(h * 31 + (g != null ? g.GetHashCode() : 7));
+            return h;
         }
 
         public static void Confirm()
@@ -97,7 +120,7 @@ namespace M2
             if (!Active || me == null || myOk) return;
             if (myYang > me.ch.data.yang) { Info(Loc.T("Nemáš tolik lun.")); return; }
             if (!Fits(me)) { Info(Loc.T("Nemáš v inventáři místo na předměty druhého hráče.")); return; }
-            Send(new SocialMsg { k = "tok", ok = true });
+            Send(new SocialMsg { k = "tok", ok = true, rev = rev });
         }
 
         /// <summary>Vejdou se předměty druhého hráče do mého inventáře, až z něj zmizí moje nabídka?</summary>
@@ -110,7 +133,7 @@ namespace M2
             return true;
         }
 
-        /// <summary>Každý snímek u lokálního hráče: položka, která z inventáře zmizela (prodaná, použitá), vypadne i z nabídky.</summary>
+        /// <summary>Každý snímek u lokálního hráče: položka, která z inventáře zmizela (prodaná, použitá), vypadne i z nabídky; změněná se nabídne znovu.</summary>
         public static void Tick()
         {
             var me = Me;
@@ -118,6 +141,7 @@ namespace M2
             bool changed = false;
             for (int i = mine.Count - 1; i >= 0; i--) if (!me.ch.data.inventory.Contains(mine[i])) { mine.RemoveAt(i); changed = true; }
             if (myYang > me.ch.data.yang) { myYang = me.ch.data.yang; changed = true; }
+            for (int i = 0; !changed && i < mine.Count; i++) if (i >= prints.Count || prints[i] != Print(mine[i].item)) changed = true;
             if (changed) SendOffer();
         }
 
@@ -138,7 +162,7 @@ namespace M2
                         partnerId = m.to; partnerName = m.name ?? "";
                         theirs = m.items2 ?? new ItemInstance[0];
                         theirYang = m.yang2;
-                        myOk = m.ok; theirOk = m.ok2;
+                        myOk = m.ok; theirOk = m.ok2; rev = m.rev;
                         doneAt = m.t > 0 ? Time.time + m.t : 0;
                         if (opening) { GameUI.I?.OpenTradeWindow(); Info(Loc.T("Obchod s hráčem ") + partnerName + Loc.T(" začal.")); }
                         return true;
@@ -151,9 +175,15 @@ namespace M2
                     {
                         if (!Active || me == null) { ResetLocal(); return true; }
                         var ch = me.ch;
-                        foreach (var e in mine) if (ch.data.inventory.Contains(e)) ch.inv.RemoveEntry(e);
+                        // odevzdat přesně to, co hostitel vyměnil (nabídka se mohla v posledním okamžiku změnit)
+                        if (sent.TryGetValue(m.rev, out var given))
+                            foreach (var (e, n) in given)
+                            {
+                                if (!ch.data.inventory.Contains(e)) continue;
+                                if (e.item.count > n) e.item.count -= n; else ch.inv.RemoveEntry(e);
+                            }
                         ch.data.yang = System.Math.Max(0L, ch.data.yang - m.yang2);
-                        if (m.items != null) foreach (var it in m.items) if (it != null) ch.inv.Add(it.Clone());
+                        if (m.items != null) foreach (var it in m.items) if (it != null && it.Def != null) { var c = it.Clone(); c.Clamp(); if (!ch.inv.Add(c)) me.DropAtFeet(c); }
                         ch.data.yang += m.yang;
                         ch.Changed();
                         me.Save();
@@ -172,6 +202,7 @@ namespace M2
             public int a, b;
             public ItemInstance[] ia = new ItemInstance[0], ib = new ItemInstance[0];
             public long ya, yb;
+            public int rev, seqA, seqB;   // rev = číslo stavu nabídek, seq = číslo poslední nabídky každého hráče
             public bool oka, okb;
             public float doneAt;
         }
@@ -226,7 +257,8 @@ namespace M2
                         var items = m.items ?? new ItemInstance[0];
                         if (items.Length > Slots) return true;
                         long y = System.Math.Max(0L, m.yang);
-                        if (m.from == s.a) { s.ia = items; s.ya = y; } else { s.ib = items; s.yb = y; }
+                        if (m.from == s.a) { s.ia = items; s.ya = y; s.seqA = m.rev; } else { s.ib = items; s.yb = y; s.seqB = m.rev; }
+                        s.rev++;
                         s.oka = s.okb = false; s.doneAt = 0;
                         SendState(s, deliver);
                         return true;
@@ -234,6 +266,8 @@ namespace M2
                 case "tok":
                     {
                         if (!trades.TryGetValue(m.from, out var s)) return true;
+                        // potvrzení staré nabídky (druhý hráč ji mezitím změnil) neplatí
+                        if (m.rev != s.rev) { SendState(s, deliver); return true; }
                         if (m.from == s.a) s.oka = true; else s.okb = true;
                         if (s.oka && s.okb) s.doneAt = Time.time + Countdown;
                         SendState(s, deliver);
@@ -251,8 +285,8 @@ namespace M2
         static void SendState(Session s, System.Action<int, SocialMsg> deliver)
         {
             float t = s.doneAt > 0 ? Mathf.Max(0.05f, s.doneAt - Time.time) : 0;
-            deliver(s.a, new SocialMsg { k = "tst", to = s.b, name = NameOf(s.b), items = s.ia, yang = s.ya, ok = s.oka, items2 = s.ib, yang2 = s.yb, ok2 = s.okb, t = t });
-            deliver(s.b, new SocialMsg { k = "tst", to = s.a, name = NameOf(s.a), items = s.ib, yang = s.yb, ok = s.okb, items2 = s.ia, yang2 = s.ya, ok2 = s.oka, t = t });
+            deliver(s.a, new SocialMsg { k = "tst", to = s.b, name = NameOf(s.b), items = s.ia, yang = s.ya, ok = s.oka, items2 = s.ib, yang2 = s.yb, ok2 = s.okb, t = t, rev = s.rev });
+            deliver(s.b, new SocialMsg { k = "tst", to = s.a, name = NameOf(s.a), items = s.ib, yang = s.yb, ok = s.okb, items2 = s.ia, yang2 = s.ya, ok2 = s.oka, t = t, rev = s.rev });
         }
 
         static void End(Session s, string why, System.Action<int, SocialMsg> deliver)
@@ -277,8 +311,8 @@ namespace M2
                 {
                     trades.Remove(s.a); trades.Remove(s.b);
                     // každý dostane předměty a luny druhého (items/yang) a odevzdá svoje (yang2)
-                    deliver(s.a, new SocialMsg { k = "tdo", items = s.ib, yang = s.yb, yang2 = s.ya });
-                    deliver(s.b, new SocialMsg { k = "tdo", items = s.ia, yang = s.ya, yang2 = s.yb });
+                    deliver(s.a, new SocialMsg { k = "tdo", items = s.ib, yang = s.yb, yang2 = s.ya, rev = s.seqA });
+                    deliver(s.b, new SocialMsg { k = "tdo", items = s.ia, yang = s.ya, yang2 = s.yb, rev = s.seqB });
                 }
             }
         }

@@ -128,8 +128,17 @@ namespace M2
         {
             if (Capturing) return false;
             var b = Get(a);
-            if (!b.None && In.Key(b.key) && ModsOk(b)) return true;
+            if (!b.None && In.Key(b.key) && (ModsOk(b) || LooseHeld(a, b))) return true;
             return In.PadHeld(a);
+        }
+
+        /// <summary>v0.29.1: držená akce (chůze, kamera, útok) běží dál i s Altem, Shiftem nebo Ctrl navíc – jinak se postava
+        /// zastavila, když hráč držel Alt (jména v okolí). Neplatí, když tu klávesu s tím modifikátorem má jiná akce (G × Ctrl+G).</summary>
+        static bool LooseHeld(Act a, Bind b)
+        {
+            if ((b.ctrl && !In.Ctrl) || (b.shift && !Shift) || (b.alt && !Alt)) return false;
+            for (int i = 0; i < binds.Length; i++) if (i != (int)a && binds[i].key == b.key && ModsOk(binds[i])) return false;
+            return true;
         }
 
         // ---------- zachytávání nové klávesy (Nastavení → Ovládání) ----------

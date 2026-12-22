@@ -117,7 +117,7 @@ namespace M2
         static readonly Color stone = new Color(0.46f, 0.43f, 0.4f), stoneDark = new Color(0.3f, 0.28f, 0.27f);
 
         /// <summary>Postaví vchody, které stojí na mapě mapIndex (volá stavba obsahu mapy).</summary>
-        public static void BuildFor(int mapIndex, Transform parent, World w)
+        public static System.Collections.IEnumerator BuildFor(int mapIndex, Transform parent, World w)
         {
             foreach (var d in Dungeons)
             {
@@ -138,7 +138,7 @@ namespace M2
                 g.gateDungeon = d;
                 g.rig.SetEquipment(d == Mine.MapIndex ? "battle_sword" : "full_moon_sword", 0, null, 0, "horned_helmet", "lion_shield");
                 w.npcs.Add(g);
-                MeshMerge.Merge(statics);
+                yield return MeshMerge.Steps(statics);
                 StaticBatchingUtility.Combine(statics.gameObject);
             }
         }

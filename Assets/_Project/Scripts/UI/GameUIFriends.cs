@@ -16,7 +16,6 @@ namespace M2
         float friendsTickT;
         bool friendsFirstTick = true;
 
-        public bool TestShowFriends { get => showFriends; set => showFriends = value; }
         List<string> Friends => player != null ? player.ch.data.friends : null;
 
         public bool IsFriend(string name)

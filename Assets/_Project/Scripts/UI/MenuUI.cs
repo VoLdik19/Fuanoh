@@ -287,7 +287,7 @@ namespace M2
                 {
                     GUI.Label(new Rect(x, y, w, 20), Loc.T("<color=#ff8866>Opravdu smazat ") + sd.name + "?</color>", UIStyle.label);
                     if (GUI.Button(new Rect(x, y + 22, w / 2 - 4, 24), Loc.T("Ano, smazat"), UIStyle.buttonSmall)) { SaveSystem.Delete(selected); Reload(); confirmDelete = false; OnPreview?.Invoke(-1); }
-                    if (GUI.Button(new Rect(x + w / 2 + 4, y + 22, w / 2 - 4, 24), "Ne", UIStyle.buttonSmall)) confirmDelete = false;
+                    if (GUI.Button(new Rect(x + w / 2 + 4, y + 22, w / 2 - 4, 24), Loc.T("Ne"), UIStyle.buttonSmall)) confirmDelete = false;
                 }
             }
             else if (selected >= 0)
@@ -367,7 +367,7 @@ namespace M2
             bool enter = Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Return;
             if (GUI.Button(new Rect(x, y, w / 2 - 6, 32), Loc.T("Vytvořit"), UIStyle.button) || (enter && ok))
             {
-                var d = PlayerData.CreateNew(newName.Trim(), newJob, newGender);
+                var d = PlayerData.CreateNew(Net.Plain(newName.Trim()), newJob, newGender);
                 SaveSystem.Create(selected, d);
                 Show(Screen2.CharSelect);
             }

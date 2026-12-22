@@ -18,6 +18,7 @@ namespace M2
         public bool refl;   // odražený zásah (Odraz) – už se neodráží zpět
         // obchod (v0.12.3): items/yang/ok = moje strana, items2/yang2/ok2 = druhý hráč, t = zbývající odpočet
         public ItemInstance[] items, items2;
+        public int rev;     // v0.29.1: číslo nabídky
         public long yang, yang2;
         public bool ok, ok2;
         public float t;
@@ -251,7 +252,7 @@ namespace M2
                 case "wsp":
                     {
                         if (string.IsNullOrEmpty(m.text)) break;
-                        string text = m.text.Length > WhisperMax ? m.text.Substring(0, WhisperMax) : m.text;
+                        string text = Net.Plain(m.text.Length > WhisperMax ? m.text.Substring(0, WhisperMax) : m.text);
                         int to = HostFindByName(m.name);
                         if (to == 0 || to == m.from) { HostInfo(m.from, Loc.T("Hráč ") + m.name + Loc.T(" není ve hře.")); break; }
                         Deliver(to, new SocialMsg { k = "wsp", from = m.from, name = NameOf(m.from), text = text });

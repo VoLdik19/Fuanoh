@@ -594,13 +594,6 @@ namespace M2
         }
 
         /// <summary>v0.25.2: IK paže pro nářadí (ToolPose). Cíl ruky a směr lokte v prostoru rodiče paže (trup); paže neprojde tělem.</summary>
-        /// <summary>Dosah paže (rameno → ruka) a poloha ramene v prostoru trupu.</summary>
-        public float ArmReach(bool left, out Vector3 shoulder)
-        {
-            shoulder = left ? armL.localPosition : armR.localPosition;
-            return left ? ArmLen(elbowL) + ForeLen(handL) : ArmLen(elbowR) + ForeLen(weaponHolder);
-        }
-
         public void ArmIK(bool left, Vector3 target, Vector3 pole, out Quaternion upper, out float elbowDeg)
         {
             if (!clipInit) InitClip();

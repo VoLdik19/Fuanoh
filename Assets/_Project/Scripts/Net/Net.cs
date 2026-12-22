@@ -15,7 +15,7 @@ namespace M2
     [Serializable] public class HelloMsg { public string name; public int version; public string resume; }
     [Serializable] public class WelcomeMsg { public int yourId; public string serverName; public string token; public bool resumed; }
     [Serializable] public class PosMsg { public float x, y, z; }
-    [Serializable] public class PlayerStateMsg { public int id; public string name; public int level; public float x, y, z, rot; public int hp, maxHp; public bool dead; public string look; public bool hidden; public int buffs; }
+    [Serializable] public class PlayerStateMsg { public int id; public string name; public int level; public float x, y, z, rot; public int hp, maxHp; public bool dead; public string look; public bool hidden; public int buffs; public int yb; }   // yb = bonus na luny z výbavy (v0.29.1)
     [Serializable] public class PlayersMsg { public PlayerStateMsg[] list; public int[] ids; }   // v0.27.0 (O5): ids = všichni hráči (list může být jen část)
     [Serializable] public class MobNet { public int id; public string def; public float x, y, z, r; public int hp; public int anim; public bool dead; }
     [Serializable] public class MobsMsg { public MobNet[] list; public bool full; }   // full = úplný stav (jinak jen změněná monstra)
@@ -48,7 +48,7 @@ namespace M2
     public class Net : MonoBehaviour
     {
         public static Net I;
-        public const int Version = 12;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
+        public const int Version = 13;   // zvýšit při každé verzi hry, která mění obsah nebo síťové zprávy (GameVersion.Number)
         public const int DefaultPort = 7777;
         public const string DefaultRelay = "ws://127.0.0.1:8765";
         public const float ResumeSeconds = 60f;    // jak dlouho hostitel drží postavu odpojeného hráče a klient zkouší návrat
@@ -104,7 +104,6 @@ namespace M2
         public bool reconnecting;
         float reconnectUntil;
         volatile Conn pendingServer;
-        public bool ViaRelay => role == NetRole.Host ? hostLink != null : clientTransport == Transport.Relay;
         int nextPlayerId = 2;
         float snapT;
         volatile bool running;
@@ -500,7 +499,7 @@ namespace M2
             remotes.Clear();
             foreach (var g in ghosts.Values) if (g.avatar != null) Destroy(g.avatar.gameObject);
             ghosts.Clear();
-            lastLook.Clear();
+            lastLook.Clear(); mobSent.Clear();
             role = NetRole.None;
             connected = false;
             dedicated = false;
@@ -647,6 +646,8 @@ namespace M2
         public int GhostCount => ghosts.Count;
         /// <summary>Klient: kolikrát se po výpadku vrátil jako stejná postava (test).</summary>
         public int resumedCount;
+        /// <summary>Hostitel: kolikrát hráč ztratil spojení a jeho postava čekala na návrat.</summary>
+        public int lostCount;
         /// <summary>Kolikrát hostitel vrátil polohu (test).</summary>
         public int fixCount;
 
@@ -751,6 +752,7 @@ namespace M2
                     Trade.HostPlayerLeft(c.playerId, Social.Deliver);
                     c.avatar.hidden = true;
                     c.avatar.rig.SetGhost(true, 0.12f);
+                    lostCount++;
                     ghosts[c.token] = new Ghost { id = c.playerId, name = c.name, avatar = c.avatar, guard = c.guard, until = Time.realtimeSinceStartup + ResumeSeconds };
                     SystemChat(c.name + Loc.T(" ztratil spojení, čeká se na jeho návrat…"));
                     break;
@@ -776,6 +778,7 @@ namespace M2
                                         c.playerId = o.playerId; c.name = o.name; c.avatar = o.avatar; c.guard = o.guard;
                                         o.playerId = 0; o.avatar = null; o.kicked = true;
                                         CloseConn(o);
+                                        lostCount++;
                                         resumed = true;
                                         break;
                                     }
@@ -784,7 +787,7 @@ namespace M2
                         else
                         {
                             c.playerId = nextPlayerId++;
-                            c.name = string.IsNullOrEmpty(m.name) ? Loc.T("Hráč") + c.playerId : (m.name.Length > 24 ? m.name.Substring(0, 24) : m.name);
+                            c.name = string.IsNullOrEmpty(m.name) ? Loc.T("Hráč") + c.playerId : Plain(m.name.Length > 24 ? m.name.Substring(0, 24) : m.name);
                             c.avatar = RemotePlayer.Create(c.playerId, c.name);
                             remotes[c.playerId] = c.avatar;
                             c.token = NewToken();
@@ -853,6 +856,7 @@ namespace M2
                         var m = JsonUtility.FromJson<DropMsg>(json);
                         if (!m.hasItem || m.it == null || m.it.Def == null) break;
                         if (m.it.plus < 0 || m.it.plus > 9 || m.it.count < 1 || m.it.count > Mathf.Max(1, m.it.Def.maxStack)) { Cheat(c, "neplatný předmět " + m.it.id); break; }
+                        m.it.Clamp();
                         Vector3 p = new Vector3(m.x, m.y, m.z);
                         if (Vector3.Distance(p, c.avatar.transform.position) > 5f) p = WorldMap.GroundAt(c.avatar.transform.position);
                         w.SpawnDrop(m.it, 0, p, 0);
@@ -865,6 +869,7 @@ namespace M2
                         var m = JsonUtility.FromJson<ChatMsg>(json);
                         m.from = c.playerId; m.name = c.name;
                         if (m.text != null && m.text.Length > 200) m.text = m.text.Substring(0, 200);
+                        m.text = Plain(m.text);
                         Broadcast("chat", m);
                         GameUI.I?.AddChat(m.name + ": " + m.text, Color.white);
                         break;
@@ -918,7 +923,7 @@ namespace M2
                 if (c.avatar != null)
                 {
                     var a = c.avatar;
-                    players.Add(new PlayerStateMsg { id = a.playerId, name = a.playerName, level = a.level, x = a.transform.position.x, y = a.transform.position.y, z = a.transform.position.z, rot = a.transform.eulerAngles.y, hp = a.hp, maxHp = a.maxHp, dead = a.dead, hidden = a.Hidden, look = lastLook.TryGetValue(a.playerId, out var lk) ? lk : null });
+                    players.Add(new PlayerStateMsg { id = a.playerId, name = a.playerName, level = a.level, x = a.transform.position.x, y = a.transform.position.y, z = a.transform.position.z, rot = a.transform.eulerAngles.y, hp = a.hp, maxHp = a.maxHp, dead = a.dead, hidden = a.Hidden, buffs = a.buffs, look = lastLook.TryGetValue(a.playerId, out var lk) ? lk : null });
                 }
             SendPlayersByDistance(players);
             // monstra: každých 0,1 s jen ta, která se pohnula / změnila HP, stav nebo animaci; jednou za sekundu úplný stav
@@ -1027,6 +1032,9 @@ namespace M2
         readonly Dictionary<int, MobNet> mobSent = new Dictionary<int, MobNet>();
         float fullSnapT;
 
+        /// <summary>v0.29.1: jméno a zpráva bez formátovacích značek – hráč by jinak mohl ostatním zvětšit nebo obarvit text v chatu.</summary>
+        public static string Plain(string s) => string.IsNullOrEmpty(s) ? s : s.Replace('<', '‹').Replace('>', '›').Replace('\n', ' ');
+
         PlayerStateMsg StateOf(LocalPlayer p)
         {
             var t = p.transform;
@@ -1037,7 +1045,8 @@ namespace M2
                 hp = Mathf.RoundToInt(p.ch.hp), maxHp = p.ch.stats.maxHP, dead = p.IsDead,
                 look = LocalPlayer.LookKey(p.ch.data.equipment, p.ch.data.job, p.ch.data.gender, p.ch.data.mounted, p.ch.data.horseLook),
                 hidden = p.Hidden,
-                buffs = p.BuffFxMask()   // v0.16.0: aury buffů vidí i ostatní
+                buffs = p.BuffFxMask(),   // v0.16.0: aury buffů vidí i ostatní
+                yb = p.ch.stats.yangBonus
             };
         }
 
@@ -1296,6 +1305,7 @@ namespace M2
 
         public void SendChat(string text, LocalPlayer p)
         {
+            text = Plain(text);
             if (role == NetRole.Client) Send(server, "chat", new ChatMsg { text = text });
             else if (role == NetRole.Host)
             {

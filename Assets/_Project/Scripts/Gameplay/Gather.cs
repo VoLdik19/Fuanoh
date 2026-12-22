@@ -137,7 +137,7 @@ namespace M2
         public int index;
         public string label;
         public Color glow;
-        Transform spin, spark;
+        Transform spark;
 
         public static GatherNode Create(Transform parent, Gather.Set s, int index, Vector3 pos)
         {
@@ -195,7 +195,6 @@ namespace M2
                         sh.transform.rotation = t.rotation * Quaternion.Euler(12f, 0, 18f);
                         var rune = Res.Prim(PrimitiveType.Cube, t, new Vector3(0, 0.32f, 0), new Vector3(0.12f, 0.22f, 0.11f), Res.Emissive(new Color(1f, 0.3f, 0.15f), 2.2f));
                         rune.transform.rotation = sh.transform.rotation;
-                        n.spin = sh.transform;
                         break;
                     }
             }

@@ -62,6 +62,15 @@ namespace M2
                     Trade.SetYang(250); Trade.SetYang(300);
                     t = 0; while (t < 2f && Trade.myOk) { t += Time.deltaTime; yield return null; }
                     log.AppendLine("HOST confirm=" + okBefore + " resetByChange=" + !Trade.myOk + (okBefore && !Trade.myOk ? " OK" : " FAIL"));
+                    // v0.29.1: vypití lektvaru z nabídnuté hromádky nabídku znovu pošle a potvrzení zruší
+                    yield return new WaitForSeconds(0.5f);
+                    Trade.Confirm();
+                    t = 0; while (t < 5f && !Trade.myOk) { t += Time.deltaTime; yield return null; }
+                    okBefore = Trade.myOk && Trade.Active;
+                    pe.item.count--; hostBase--; hostOffered--;
+                    t = 0; while (t < 2f && Trade.myOk) { t += Time.deltaTime; yield return null; }
+                    log.AppendLine("HOST stack change: confirm=" + okBefore + " reset=" + !Trade.myOk + " offering=" + hostOffered + (okBefore && !Trade.myOk ? " OK" : " FAIL"));
+                    yield return new WaitForSeconds(0.5f);
                     Trade.Confirm();
                     t = 0; while (t < 15f && Trade.Active) { t += Time.deltaTime; yield return null; }
                     int pot = CountOf(player, "red_potion_s"), sw = CountOf(player, sword);
@@ -104,7 +113,7 @@ namespace M2
                     {
                         int pot = CountOf(player, "red_potion_s"), sw = CountOf(player, sword);
                         bool good = pot == base0 + offered && offered > 0 && sw == 0 && player.ch.data.yang == 800;
-                        log.AppendLine("CLIENT after trade potions=" + pot + " sword=" + sw + " yang=" + player.ch.data.yang + (good ? " OK" : " FAIL"));
+                        log.AppendLine("CLIENT after trade offered=" + offered + " potions=" + pot + " sword=" + sw + " yang=" + player.ch.data.yang + (good ? " OK" : " FAIL"));
                         round = 1;
                     }
                     if (round == 1 && Trade.Active)

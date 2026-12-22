@@ -327,13 +327,14 @@ namespace M2
         static readonly Color iron = new Color(0.2f, 0.2f, 0.22f);
         static readonly Color ore = new Color(0.55f, 0.3f, 0.95f);
 
-        public static void Build(Transform parent, World w)
+        public static System.Collections.IEnumerator Build(Transform parent, World w)
         {
             var root = new GameObject("Mine").transform;
             root.SetParent(parent, false);
             var statics = new GameObject("MineStatic").transform;
             statics.SetParent(root, false);
             var rng = new System.Random(5150);
+            yield return null;
             for (int i = 0; i < Areas.Length; i++)
             {
                 var a = Areas[i];
@@ -342,24 +343,35 @@ namespace M2
                 else Room(root, statics, a, rng, i == Areas.Length - 1);
             }
             // koleje v kolejové štole a vozík
+            yield return null;
             for (int s = -1; s <= 1; s += 2)
                 Res.Prim(PrimitiveType.Cube, statics, W(37.5f, -66f + s * 0.7f) + Vector3.up * 0.06f, new Vector3(45f, 0.08f, 0.1f), iron);
+            yield return null;
             for (float x = 16f; x < 60f; x += 1.6f)
                 Res.Prim(PrimitiveType.Cube, statics, W(x, -66f) + Vector3.up * 0.03f, new Vector3(0.3f, 0.06f, 1.9f), timberDark);
+            yield return null;
             Cart(statics, W(24f, -66f), 90f);
+            yield return null;
             Cart(statics, W(64f, -50f), 20f);
             // tavírna: pec s rozžhavenou rudou
+            yield return null;
             Furnace(root, statics, W(88f, 26f));
             // Hrudarův trůn z rudy
+            yield return null;
             var th = W(-17f, 37f);
+            yield return null;
             Res.Prim(PrimitiveType.Cube, statics, th + new Vector3(0, 0.4f, 0), new Vector3(5f, 0.8f, 3f), timberDark, true);
+            yield return null;
             Res.Prim(PrimitiveType.Cube, statics, th + new Vector3(0, 2.2f, 1f), new Vector3(2.4f, 3.6f, 0.6f), new Color(0.18f, 0.16f, 0.2f), true);
+            yield return null;
             Crystal(statics, th + new Vector3(-1.4f, 3.6f, 1f), 0.6f, rng);
+            yield return null;
             Crystal(statics, th + new Vector3(1.4f, 3.6f, 1f), 0.6f, rng);
+            yield return null;
             var gate = DungeonGate.Arrive(MapIndex);   // v0.19.0: ven ke štole v Puertonu
             Portal.Create(root, W(ExitLocal), gate, Loc.T("Východ z dolů"));
             Portal.Create(root, W(BossExitLocal), gate, Loc.T("Východ z dolů"));
-            MeshMerge.Merge(statics);
+            yield return MeshMerge.Steps(statics);
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

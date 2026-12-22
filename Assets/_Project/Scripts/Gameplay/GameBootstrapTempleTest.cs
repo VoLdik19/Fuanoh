@@ -153,9 +153,9 @@ namespace M2
 
             // --- svatyně: v0.20.0 bez čekání (staré uložené čekání nevadí)
             var sanct = FindPortal(Temple.W(Temple.F2DownLocal));
-            Check(sanct != null && sanct.canUse != null, "sanctum stairs with condition");
+            Check(sanct != null, "sanctum stairs");
             d.templeBossReadyAt = Temple.Now + 600;
-            Check(sanct != null && sanct.canUse(player), "sanctum open despite old cooldown");
+            Check(sanct != null && (sanct.canUse == null || sanct.canUse(player)), "sanctum open despite old cooldown");
             d.templeBossReadyAt = 0;
             if (sanct != null) sanct.Use(player);
             yield return new WaitForSeconds(1f);

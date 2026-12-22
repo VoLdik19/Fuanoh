@@ -269,7 +269,12 @@ namespace M2
             }
             if (!w.authority) { ClientUpdate(); return; }
             // LOD: daleko od všech hráčů nic nepočítat
-            if (!w.AnyAvatarNear(transform.position, 90f)) { rig.move01 = 0; return; }
+            if (!w.AnyAvatarNear(transform.position, 90f))
+            {
+                rig.move01 = 0;
+                ResetAbandoned();
+                return;
+            }
             if (def.isMetin) { rig.move01 = 0; return; }
             // monstra bez cíle dál od kamery (LOD 1+) přemýšlí jen každý 4. snímek s nasčítaným časem
             if (target == null && knock.sqrMagnitude < 0.0001f && rig.lodLevel >= 1)
@@ -285,6 +290,23 @@ namespace M2
         }
 
         float thinkAcc; int thinkFrame;
+
+        /// <summary>v0.29.1: hráč uprostřed boje zmizel (teleport, oživení) – venku se monstrum vrátí a vyléčí, ne že počká zraněné.
+        /// Dungeony se obnovují samy, když je všichni opustí. Volá i World.UpdateLod těsně před uspáním (pak už Update neběží).</summary>
+        public void ResetAbandoned()
+        {
+            if (dead || def.isMetin || state == MobState.Idle || World.I == null || !World.I.authority || Map == null || Map.IsDungeon) return;
+            transform.position = spawnPos; knock = Vector3.zero; target = null;
+            slamWarn = hitDelay = -1f; speedMul = cdMul = 1f;
+            ResetHome();
+        }
+
+        /// <summary>Zpátky na svém místě: plné životy, znovu použitelné přivolání posil, spící strom usne.</summary>
+        void ResetHome()
+        {
+            state = MobState.Idle; hp = MaxHp; damageBy.Clear(); summoned50 = summoned25 = false;
+            if (def.dormant) Sleep();
+        }
 
         void ClientUpdate()
         {
@@ -403,7 +425,7 @@ namespace M2
                     moveTo = spawnPos; speed = def.moveSpeed * 1.4f;
                     speedMul = cdMul = 1f;
                     hp = Mathf.Min(MaxHp, hp + Mathf.CeilToInt(MaxHp * dt * 0.3f));
-                    if (Dist(spawnPos) < 1f) { state = MobState.Idle; hp = MaxHp; damageBy.Clear(); if (def.dormant) { Sleep(); return; } }
+                    if (Dist(spawnPos) < 1f) { ResetHome(); if (def.dormant) return; }
                     break;
             }
             if (slamWarn >= 0f)

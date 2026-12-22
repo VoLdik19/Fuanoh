@@ -31,7 +31,6 @@ namespace M2
         public static float PierHalfW(int i) => i == BigPier ? 3f : 1.5f;
         /// <summary>Střed plošiny s majákem (místní souřadnice).</summary>
         public static Vector2 LighthouseLocal => new Vector2(PierX[BigPier], PierEndZ(BigPier) - 5f);
-        public static float PierStartZ(int i) => Coast(PierX[i]) + 4f;   // přepočítá Pier() podle terénu, tohle je odhad pro rozmístění
         static readonly float[] pierEnd = new float[6];
         public static float PierEndZ(int i) => pierEnd[i];
         /// <summary>Suchá rokle na západě – kaňon v dunách se žílami rudy (dno nad hladinou moře).</summary>
@@ -196,11 +195,11 @@ namespace M2
         public static readonly Vector2 PlazaLocal = new Vector2(0f, -30f);
         public static readonly Vector3 TeleporterLocal = new Vector3(7f, 0, -22f);
         static readonly Color Blue = new Color(0.22f, 0.46f, 0.68f), Teal = new Color(0.2f, 0.55f, 0.55f), Ochre = new Color(0.8f, 0.55f, 0.2f),
-            Red = new Color(0.66f, 0.2f, 0.14f), Purple = new Color(0.45f, 0.25f, 0.5f), Green = new Color(0.3f, 0.5f, 0.25f);
+            Red = new Color(0.66f, 0.2f, 0.14f), Purple = new Color(0.45f, 0.25f, 0.5f);
 
         public static readonly List<OreNode> Veins = new List<OreNode>();
 
-        public static void Build(Transform parent, World w, WorldMap map)
+        public static System.Collections.IEnumerator Build(Transform parent, World w, WorldMap map)
         {
             var root = new GameObject("Kaleth").transform;
             root.SetParent(parent, false);
@@ -208,16 +207,20 @@ namespace M2
             statics.SetParent(root, false);
             var rng = new System.Random(2424);
             Vector3 G(float x, float z) => map.Ground(Origin + new Vector3(x, 0, z));
-            float coastAt0 = Coast(0f);
 
             // --- náměstí, brána, kašna
             Vector3 plaza = G(PlazaLocal.x, PlazaLocal.y);
+            yield return null;
             Props.Place("kaleth_fountain", statics, plaza, 0f, 1f, Color.white, 2.9f, 1f);
+            yield return null;
             Props.Place("kaleth_gate", statics, G(0f, CityNorth), 0f, 1f, Blue);
+            yield return null;
             foreach (float sx in new[] { -1f, 1f }) GateBlock(statics, G(sx * 6f, CityNorth));
 
             // --- domy: bloky mezi promenádou a branou, ulice na x = 0 a příčné ulice
+            yield return null;
             var houseSpots = new List<(float x, float z, float yaw)>();
+            yield return null;
             for (int row = 0; row < 4; row++)
             {
                 float z0 = new[] { -46f, -22f, 8f, 36f }[row];
@@ -236,8 +239,10 @@ namespace M2
                 }
             }
             int hi = 0;
+            yield return null;
             foreach (var (x, z, yaw) in houseSpots)
             {
+                if ((hi & 7) == 7) yield return null;
                 double r = rng.NextDouble();
                 string id = r < 0.12 ? "kaleth_tower" : r < 0.55 ? "kaleth_house_a" : "kaleth_house_b";
                 Color tint = new[] { Blue, Teal, Ochre, Red, Blue, Purple }[hi++ % 6];
@@ -256,12 +261,16 @@ namespace M2
                 w.npcs.Add(n);
                 return n;
             }
+            yield return null;
             Merchant(NpcKind.WeaponShop, Loc.T("Zbrojmistr Haridan"), -96f, new Color(0.25f, 0.4f, 0.6f),
                 new[] { "battle_sword", "justice_sword", "dragon_sword", "thunder_bell", "heaven_fan", "dragon_bell", "shadow_dagger", "viper_dagger", "dragon_dagger", "storm_bow", "heaven_bow", "dragon_bow" }, "npc_kaleth_trader", Red);
+            yield return null;
             Merchant(NpcKind.ArmorShop, Loc.T("Zbrojíř Samir"), -60f, new Color(0.3f, 0.5f, 0.55f),
                 new[] { "lion_plate", "dragon_plate", "horned_helmet", "lion_shield", "steel_shoes", "silver_bracelet", "silver_necklace", "silver_earrings" }, "npc_kaleth_trader", Teal);
+            yield return null;
             Merchant(NpcKind.GeneralStore, Loc.T("Obchodnice Leilah"), 52f, new Color(0.6f, 0.3f, 0.45f),
                 new[] { "red_potion_m", "red_potion_l", "blue_potion_m", "blue_potion_l", "green_potion_m", "green_potion_l", "purple_potion_m", "purple_potion_l", "town_scroll", "blessing_scroll", "silver_bracelet", "silver_necklace", "silver_earrings" }, "npc_kaleth_merchant", Purple);
+            yield return null;
             Merchant(NpcKind.Storekeeper, Loc.T("Skladník"), 96f, new Color(0.4f, 0.32f, 0.22f), null, "npc_storekeeper", Ochre);
             // kovář s výhní (stejná výheň jako v Sodenu)
             {
@@ -277,14 +286,18 @@ namespace M2
                 w.npcs.Add(smith);
             }
             // Teleportér na náměstí
+            yield return null;
             w.npcs.Add(Npc.Create(root, NpcKind.Teleporter, Loc.T("Teleportér"), G(TeleporterLocal.x, TeleporterLocal.z), 200f, new Color(0.25f, 0.3f, 0.6f), null, "npc_teleporter"));
             // stráže u brány a na náměstí, obyvatelé
+            yield return null;
             foreach (var (x, z, yaw) in new[] { (-3.2f, CityNorth - 4f, 180f), (3.2f, CityNorth - 4f, 180f), (-9f, -26f, 90f) })
                 w.npcs.Add(Npc.Create(root, NpcKind.Guard, Loc.T("Strážce Kalethu"), G(x, z), yaw, new Color(0.7f, 0.6f, 0.35f), null, "npc_kaleth_guard"));
+            yield return null;
             foreach (var (x, z, yaw, f) in new[] { (-6f, -40f, 30f, false), (14f, -36f, 250f, true), (-30f, -58f, 160f, true), (120f, -58f, 200f, false) })
                 w.npcs.Add(Npc.Create(root, NpcKind.Villager, f ? Loc.T("Obyvatelka Kalethu") : Loc.T("Obyvatel Kalethu"), G(x, z), yaw, f ? new Color(0.55f, 0.35f, 0.4f) : new Color(0.3f, 0.45f, 0.6f), null, f ? "npc_kaleth_merchant" : "npc_kaleth_trader"));
 
             // --- přístav: mola, lodě, rybář
+            yield return null;
             for (int i = 0; i < PierX.Length; i++) Pier(statics, root, map, i);
             {
                 float x = PierX[0] + 5f, z = Coast(PierX[0]) + 16f;
@@ -300,6 +313,7 @@ namespace M2
                 Props.Place("barrel", statics, G(x + 10f, z + 2.4f), 0f, 1f, Color.white, 0.32f, 1f);
                 CookPot(statics, G(x + 8.6f, z - 1.4f));
             }
+            yield return null;
             var boats = new GameObject("Boats").transform;   // nepatří do statických (houpou se)
             boats.SetParent(root, false);
             void Boat(string id, float x, float z, float yaw, Color sail)
@@ -308,6 +322,7 @@ namespace M2
                 if (go != null) go.AddComponent<Bobber>();
             }
             Color[] sails = { new Color(0.85f, 0.55f, 0.4f), new Color(0.9f, 0.85f, 0.7f), new Color(0.7f, 0.5f, 0.6f), new Color(0.5f, 0.65f, 0.8f) };
+            yield return null;
             for (int i = 0; i < PierX.Length; i++)
             {
                 if (i == BigPier) continue;
@@ -317,12 +332,18 @@ namespace M2
                 else Boat("boat_fish", PierX[i] - hw - 2.2f, zc - PierLen[i] * 0.75f, -4f + i * 3f, sails[i % sails.Length]);
             }
             // u velkého mola kotví loď
+            yield return null;
             Boat("ship", PierX[BigPier] + 3f + 4f, Coast(PierX[BigPier]) - 30f, 2f, new Color(0.95f, 0.9f, 0.8f));
+            yield return null;
             Boat("boat_fish", PierX[BigPier] - 9f, Coast(PierX[BigPier]) - 44f, -8f, sails[1]);
+            yield return null;
             Boat("boat_fish", -90f, Coast(-90f) - 40f, -20f, sails[0]);
+            yield return null;
             Boat("boat_fish", 165f, Coast(165f) - 45f, 110f, sails[2]);
+            yield return null;
             Boat("boat_row", 70f, Coast(70f) - 75f, 70f, Color.white);
             // loďky vytažené na pláži
+            yield return null;
             foreach (var (x, yaw) in new[] { (-150f, 80f), (-118f, 100f) })
                 Props.Place("boat_row", statics, Origin + new Vector3(x, Height(map, x, Coast(x) + 7f) + 0.35f, Coast(x) + 7f), yaw, 1f, Color.white);
             // maják na plošině na konci velkého mola
@@ -335,8 +356,10 @@ namespace M2
 
             // --- palmy, skály a drobnosti
             int palms = 0;
+            yield return null;
             for (int i = 0; i < 900 && palms < 150; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (float)(rng.NextDouble() * 2 - 1) * 225f, z = (float)(rng.NextDouble() * 2 - 1) * 225f;
                 float d = z - Coast(x);
                 if (d < 4f) continue;
@@ -351,6 +374,7 @@ namespace M2
                     Color.Lerp(new Color(0.36f, 0.62f, 0.26f), new Color(0.55f, 0.6f, 0.28f), (float)rng.NextDouble()), 0.25f, 3f);
                 palms++;
             }
+            yield return null;
             for (int i = 0, n = 0; i < 600 && n < 40; i++)
             {
                 float x = (float)(rng.NextDouble() * 2 - 1) * 225f, z = 70f + (float)rng.NextDouble() * 160f;
@@ -359,6 +383,7 @@ namespace M2
                 n++;
             }
             // sudy a bedny u molů a na promenádě
+            yield return null;
             for (int i = 0; i < 14; i++)
             {
                 float x = -170f + i * 26f + (float)rng.NextDouble() * 6f;
@@ -367,16 +392,21 @@ namespace M2
                 Props.Place(i % 2 == 0 ? "barrel" : "crate", statics, G(x, z), (float)rng.NextDouble() * 90f, 1f, Color.white, 0.35f, 1f);
             }
 
+            yield return null;
             Arena(statics, root, w, map);
+            yield return null;
             Quarry(statics, root, w, map, rng);
+            yield return null;
             Ravine(statics, root, map, rng);
+            yield return null;
             BossLair(statics, root, map, rng);
 
+            yield return null;
             var water = Res.Prim(PrimitiveType.Plane, root, Origin + new Vector3(0, WaterLevel, -40f), new Vector3(100f, 1f, 100f),
                 Water.Material(new Color(0.3f, 0.64f, 0.62f, 0.36f), new Color(0.04f, 0.26f, 0.4f, 0.92f), new Color(0.78f, 0.84f, 0.9f)));
             water.name = "Water Kaleth";
             WaterReflection.Register(water);
-            MeshMerge.Merge(statics);
+            yield return MeshMerge.Steps(statics);
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 

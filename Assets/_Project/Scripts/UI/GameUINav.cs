@@ -44,7 +44,7 @@ namespace M2
             else if (pick.Length > 0 && pick != Quests.HorseKey)
                 foreach (var aq in Quests.Active(d)) if (Quests.Key(aq) == pick) { QuestTarget(ref t, ref tmap, aq, pp, here); break; }
             if (!t.valid && pick == Quests.HorseKey && d.horseQuest == 1) HorseTarget(ref t, ref tmap, pp, here);
-            if (!t.valid && pick == Legend.Key && d.legendActive && Legend.KillsDone(d)) NpcTarget(ref t, ref tmap, NpcKind.Blacksmith, 0);   // v0.28.0 (H3)
+            if (!t.valid && pick == Legend.Key && d.legendActive && Legend.Next(d) >= 0) LegendTarget(ref t, ref tmap, pp, here);   // v0.28.0 (H3)
             if (!t.valid && pick == LocalPlayer.RideKey && d.rideQuest == 1) RideTarget(ref t, ref tmap, pp, here);
             if (!t.valid && q != null && Quests.Tracked(d, "main") && (!d.questAccepted ? d.level >= q.minLevel : true)) QuestTarget(ref t, ref tmap, q, pp, here);
             // v0.20.0: když příběh nemá kam vést (čeká na level), vede přijatý vedlejší nebo denní úkol
@@ -95,6 +95,25 @@ namespace M2
         {
             if (player.ch.data.horseQuestProgress >= LocalPlayer.HorseQuestCount) NpcTarget(ref t, ref tmap, NpcKind.Stablemaster, 0);
             else MobTarget(ref t, ref tmap, null, LocalPlayer.HorseQuestTarget, pp, here);
+        }
+
+        /// <summary>v0.29.1: legendární zbraň – nejbližší boss nebo kámen, který ještě chybí (dřív šipka vedla k příběhu), hotovo = Kovář.</summary>
+        void LegendTarget(ref NavTarget t, ref int tmap, Vector3 pp, WorldMap here)
+        {
+            var d = player.ch.data; var s = Legend.Steps[Legend.Next(d)];
+            if (Legend.KillsDone(d)) { NpcTarget(ref t, ref tmap, NpcKind.Blacksmith, 0); return; }
+            if (!SettingsUI.QuestNavMobs) return;
+            bool boss = d.legendBoss < s.bosses, metin = d.legendMetin < s.metins;
+            Monster best = null; float bd = float.MaxValue;
+            foreach (var m in World.I.monsters.Values)
+            {
+                if (m == null || m.dead || m.def == null || m.def.level < s.minMob || !((boss && m.def.isBoss) || (metin && m.def.isMetin))) continue;
+                float dd = (m.transform.position - pp).sqrMagnitude + (WorldMap.At(m.transform.position) == here ? 0f : 1e9f);
+                if (dd < bd) { bd = dd; best = m; }
+            }
+            if (best == null) return;
+            tmap = WorldMap.At(best.transform.position).index;
+            t = new NavTarget { valid = true, pos = best.transform.position, label = best.def.name };
         }
 
         void RideTarget(ref NavTarget t, ref int tmap, Vector3 pp, WorldMap here)

@@ -5,7 +5,7 @@
 **A small action MMORPG in the spirit of the classic 2000s Korean online RPGs, made in Unity 6 as a school project.**
 
 [![Download on itch.io](https://img.shields.io/badge/download-itch.io-fa5c5c?logo=itchdotio&logoColor=white)](https://rejsek19.itch.io/fuanoh)
-![Version](https://img.shields.io/badge/version-0.29.0-c0392b)
+![Version](https://img.shields.io/badge/version-0.29.1-c0392b)
 ![Unity](https://img.shields.io/badge/Unity-6000.6.8f1-222c37?logo=unity)
 ![Render pipeline](https://img.shields.io/badge/render-URP-4a90d9)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555)

@@ -118,16 +118,19 @@ namespace M2
         public static Color LeafColor(int seed) => Leaves[(seed & 0x7fffffff) % Leaves.Length];
         public static readonly Color SoulLeaf = new Color(0.2f, 0.46f, 0.38f), Spirit = new Color(0.45f, 1f, 0.86f);
 
-        public static void Build(Transform parent, World w, WorldMap map)
+        public static System.Collections.IEnumerator Build(Transform parent, World w, WorldMap map)
         {
             var root = new GameObject("WhisperForest").transform; root.SetParent(parent, false);
             var statics = new GameObject("ForestStatic").transform; statics.SetParent(root, false);
             Vector3 o = map.origin;
             Vector3 G(float x, float z) => map.Ground(o + new Vector3(x, 0, z));
 
+            yield return null;
             Camp(root, statics, w, G);
+            yield return null;
             Props.Place("soul_tree", statics, G(TreeLocal.x, TreeLocal.z) - Vector3.up * 0.5f, 180f, 1f, SoulLeaf, 9.4f, 34f);
             // kořeny Stromu duší: zábrany, ať se jimi neprochází
+            yield return null;
             for (int i = 0; i < 13; i++)
             {
                 float a = 2f * Mathf.PI * i / 13f;
@@ -141,13 +144,15 @@ namespace M2
             VillageBuilder.AddLight(root, G(0, 12f) + Vector3.up * 3.5f, Spirit, 24f, 3.2f);
             VillageBuilder.AddLight(root, G(20f, 36f) + Vector3.up * 6f, Spirit, 22f, 2.2f);
             VillageBuilder.AddLight(root, G(-20f, 36f) + Vector3.up * 6f, Spirit, 22f, 2.2f);
-            Nature(root, statics, map);
+            yield return null;
+            yield return Nature(root, statics, map);
 
+            yield return null;
             var water = Res.Prim(PrimitiveType.Plane, root, o + new Vector3(0, map.waterLevel, 0), new Vector3(80f, 1f, 80f),
                 Water.Material(new Color(0.26f, 0.42f, 0.34f, 0.5f), new Color(0.06f, 0.14f, 0.12f, 0.94f), new Color(0.5f, 0.66f, 0.6f)));
             water.name = "Water Forest";
             WaterReflection.Register(water);
-            MeshMerge.Merge(statics);
+            yield return MeshMerge.Steps(statics);
             StaticBatchingUtility.Combine(statics.gameObject);
         }
 
@@ -204,7 +209,7 @@ namespace M2
             }
         }
 
-        static void Nature(Transform root, Transform s, WorldMap map)
+        static System.Collections.IEnumerator Nature(Transform root, Transform s, WorldMap map)
         {
             var rng = new System.Random(7070);
             float R() => (float)rng.NextDouble();
@@ -221,6 +226,7 @@ namespace M2
             var giants = new System.Collections.Generic.List<Vector2>();
             for (int i = 0; i < 6000 && giants.Count < 300; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (R() * 2 - 1) * lim, z = (R() * 2 - 1) * lim;
                 if (!Free(x, z, 7f)) continue;
                 bool pocket = map.InAnyPocket(x, z);
@@ -235,6 +241,7 @@ namespace M2
             // obyčejné pokroucené stromy a pařezy – přesně takhle vypadají i spící Živé stromy
             for (int i = 0, n = 0; i < 6000 && n < 330; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (R() * 2 - 1) * lim, z = (R() * 2 - 1) * lim;
                 if (!Free(x, z, 4.5f)) continue;
                 n++;
@@ -246,6 +253,7 @@ namespace M2
             int glow = 0;
             for (int i = 0, n = 0; i < 5000 && n < 330; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (R() * 2 - 1) * lim, z = (R() * 2 - 1) * lim;
                 float grove = In(x, z, GroveC, GroveR);
                 if (R() > 0.12f + grove * 0.88f || !Free(x, z, 2.5f)) continue;
@@ -259,6 +267,7 @@ namespace M2
             // kapradí a kořenové oblouky
             for (int i = 0, n = 0; i < 4000 && n < 620; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (R() * 2 - 1) * lim, z = (R() * 2 - 1) * lim;
                 if (!Free(x, z, 2.6f)) continue;
                 n++;
@@ -266,6 +275,7 @@ namespace M2
             }
             for (int i = 0, n = 0; i < 800 && n < 26; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float a = R() * Mathf.PI * 2f, r = Mathf.Sqrt(R()) * (RootR - 8f);
                 var c = n < 18 ? RootC : EdgeC;
                 float x = c.x + Mathf.Cos(a) * r, z = c.y + Mathf.Sin(a) * r;
@@ -284,6 +294,7 @@ namespace M2
             // balvany s mechem
             for (int i = 0; i < 260; i++)
             {
+                if ((i & 31) == 31) yield return null;
                 float x = (R() * 2 - 1) * lim, z = (R() * 2 - 1) * lim;
                 if (!Free(x, z, 4f)) continue;
                 float sc = 0.5f + R() * 1.7f;

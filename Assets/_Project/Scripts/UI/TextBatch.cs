@@ -11,7 +11,7 @@ namespace M2
     /// </summary>
     public static class TextBatch
     {
-        struct Item { public Vector2 pos; public string text; public Color c; public int size; public Font font; public FontStyle fs; }
+        struct Item { public Vector2 pos; public string text; public Color c; public int size; public Font font; public FontStyle fs; public Layout lay; }
         static readonly List<Item> items = new List<Item>();
         static readonly List<Font> fonts = new List<Font>();
 
@@ -47,8 +47,13 @@ namespace M2
                 if (it.font == null) { it.font = defFont; it.fs = defFs; items[i] = it; }
                 if (!fonts.Contains(it.font)) fonts.Add(it.font);
             }
-            // 1) všechny znaky do textur písem (může je přestavět – proto zvlášť před kreslením)
-            foreach (var it in items) it.font.RequestCharactersInTexture(it.text, it.size, it.fs);
+            // 1) rozložení písmen každého textu – z paměti; nové si vyžádají znaky, a když se přitom textura písma přestaví, začne se znovu
+            for (int round = 0; round < 3; round++)
+            {
+                int v = version;
+                for (int i = 0; i < items.Count; i++) { var it = items[i]; it.lay = LayoutOf(it); items[i] = it; }
+                if (v == version) break;
+            }
             // 2) kreslení po písmech: stín (o 1 px), pak barva
             GL.PushMatrix();
             GL.LoadPixelMatrix(0, Screen.width, Screen.height, 0);
@@ -61,26 +66,48 @@ namespace M2
                     foreach (var it in items)
                     {
                         if (it.font != font) continue;
-                        float w = 0;
-                        foreach (char ch in it.text) if (font.GetCharacterInfo(ch, out var ci, it.size, it.fs)) w += ci.advance;
-                        float x = Mathf.Round(it.pos.x - w * 0.5f) + (pass == 0 ? 1f : 0f);
-                        float baseY = Mathf.Round(it.pos.y + it.size * 0.36f) + (pass == 0 ? 1f : 0f);
+                        float x = Mathf.Round(it.pos.x - it.lay.width * 0.5f) + (pass == 0 ? 1f : 0f);
+                        float y = Mathf.Round(it.pos.y + it.size * 0.36f) + (pass == 0 ? 1f : 0f);
                         GL.Color(pass == 0 ? new Color(0, 0, 0, it.c.a * 0.85f) : it.c);
-                        foreach (char ch in it.text)
+                        foreach (var g in it.lay.glyphs)
                         {
-                            if (!font.GetCharacterInfo(ch, out var ci, it.size, it.fs)) continue;
-                            float x0 = x + ci.minX, x1 = x + ci.maxX, y0 = baseY - ci.maxY, y1 = baseY - ci.minY;
-                            GL.TexCoord(ci.uvTopLeft); GL.Vertex3(x0, y0, 0);
-                            GL.TexCoord(ci.uvTopRight); GL.Vertex3(x1, y0, 0);
-                            GL.TexCoord(ci.uvBottomRight); GL.Vertex3(x1, y1, 0);
-                            GL.TexCoord(ci.uvBottomLeft); GL.Vertex3(x0, y1, 0);
-                            x += ci.advance;
+                            float x0 = x + g.x0, x1 = x + g.x1, y0 = y + g.y0, y1 = y + g.y1;
+                            GL.TexCoord(g.tl); GL.Vertex3(x0, y0, 0);
+                            GL.TexCoord(g.tr); GL.Vertex3(x1, y0, 0);
+                            GL.TexCoord(g.br); GL.Vertex3(x1, y1, 0);
+                            GL.TexCoord(g.bl); GL.Vertex3(x0, y1, 0);
                         }
                     }
                 GL.End();
             }
             GL.PopMatrix();
             items.Clear();
+        }
+
+        // v0.29.1: rozložení textu (písmena a místo v textuře písma) se pamatuje – jmenovky se mezi snímky nemění
+        struct Glyph { public float x0, x1, y0, y1; public Vector3 tl, tr, br, bl; }
+        class Layout { public Glyph[] glyphs; public float width; }
+        static readonly Dictionary<(string, int, Font, FontStyle), Layout> layouts = new Dictionary<(string, int, Font, FontStyle), Layout>();
+        static int version;
+        static bool hooked;
+        const int MaxLayouts = 512;
+
+        static Layout LayoutOf(Item it)
+        {
+            if (!hooked) { hooked = true; Font.textureRebuilt += _ => { layouts.Clear(); version++; }; }
+            var key = (it.text, it.size, it.font, it.fs);
+            if (layouts.TryGetValue(key, out var l)) return l;
+            if (layouts.Count >= MaxLayouts) layouts.Clear();
+            it.font.RequestCharactersInTexture(it.text, it.size, it.fs);
+            var gs = new List<Glyph>(it.text.Length);
+            float x = 0f;
+            foreach (char ch in it.text)
+            {
+                if (!it.font.GetCharacterInfo(ch, out var ci, it.size, it.fs)) continue;
+                gs.Add(new Glyph { x0 = x + ci.minX, x1 = x + ci.maxX, y0 = -ci.maxY, y1 = -ci.minY, tl = ci.uvTopLeft, tr = ci.uvTopRight, br = ci.uvBottomRight, bl = ci.uvBottomLeft });
+                x += ci.advance;
+            }
+            return layouts[key] = new Layout { glyphs = gs.ToArray(), width = x };
         }
     }
 }

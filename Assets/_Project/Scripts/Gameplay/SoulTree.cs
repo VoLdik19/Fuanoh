@@ -298,20 +298,25 @@ namespace M2
         }
 
         // ------------------------------------------------------------------ stavba
-        public static void Build(Transform parent, World w, WorldMap map)
+        public static System.Collections.IEnumerator Build(Transform parent, World w, WorldMap map)
         {
             var root = new GameObject("SoulTree").transform; root.SetParent(parent, false);
+            yield return null;
             var s = new GameObject("SoulTreeStatic").transform; s.SetParent(root, false);
             var rng = new System.Random(8080);
             float R() => (float)rng.NextDouble();
             Vector3 At(float x, float z, float up = 0f) => new Vector3(Origin.x + x, Floor(x, z, out _) + up, z);
 
+            yield return null;
             Underside(s, map);
             // obří kmen uprostřed: větve z něj vyrůstají, nahoře mizí v koruně
+            yield return null;
             Props.Place("soul_trunk", s, Origin + new Vector3(TrunkC.x, -34f, TrunkC.y), 0f, 1f, Forest.SoulLeaf);
 
             // silné větve z kmene nesou všechny síně
+            yield return null;
             var bark = new Color(0.25f, 0.19f, 0.14f);
+            yield return null;
             foreach (int i in new[] { 0, 2, 4, 6, 8, 10, 12 })
             {
                 var a = Areas[i]; float cx = (a.x + a.z) / 2f, cz = (a.y + a.w) / 2f, fl = Levels[i].x;
@@ -319,8 +324,10 @@ namespace M2
                 Bough(s, new Vector3(TrunkC.x, fl - 26f, TrunkC.y), new Vector3(cx, fl - rad - 2.5f, cz), 6.5f, rad, bark);
             }
             // listí: pod úrovní cest všude kolem, vysoko nad korunou řidší střecha (dál od cest, ať nepřekáží kameře)
+            yield return null;
             for (int i = 0, n = 0; i < 6000 && n < 420; i++)
             {
+                if ((i & 63) == 63) yield return null;
                 float x = -140f + R() * 280f, z = -140f + R() * 290f;
                 float f = Floor(x, z, out float od);
                 if (od < 5f || od > 46f || new Vector2(x - TrunkC.x, z - TrunkC.y).magnitude < 17f) continue;
@@ -330,6 +337,7 @@ namespace M2
                 Props.Place("soul_leaves", s, new Vector3(Origin.x + x, f + up, z), R() * 360f, sc, Color.Lerp(Forest.SoulLeaf, new Color(0.16f, 0.34f, 0.36f), R()) * (0.75f + R() * 0.4f));
             }
             // svítící plody visí po stranách větví
+            yield return null;
             for (int i = 0, n = 0; i < 1500 && n < 90; i++)
             {
                 float x = -125f + R() * 240f, z = -130f + R() * 285f;
@@ -339,6 +347,7 @@ namespace M2
                 Props.Place("soul_fruit", s, new Vector3(Origin.x + x, f + 1f + R() * 5f, z), R() * 360f, 0.8f + R() * 0.7f, Color.white);
             }
             // výzdoba síní: houby, lucerny, kapradí a spící stromy na krajích
+            yield return null;
             for (int i = 0; i < Areas.Length; i++)
             {
                 var a = Areas[i];
@@ -376,6 +385,7 @@ namespace M2
                 Light(root, At((a.x + a.z) / 2f, (a.y + a.w) / 2f, 7f), new Color(0.5f, 0.95f, 0.82f), Mathf.Max(w0, h0) * 0.75f, i == 12 ? 3.4f : 2.6f);
             }
             // vrchol: věnec vysokých větví kolem arény
+            yield return null;
             for (int k = 0; k < 10; k++)
             {
                 float a = k * 36f * Mathf.Deg2Rad + 0.3f;
@@ -383,10 +393,11 @@ namespace M2
                 if (z < 86f && Mathf.Abs(x + 80f) < 9f) continue;
                 Props.Place("forest_giant_b", s, new Vector3(Origin.x + x, 32f, z), k * 47f, new Vector3(0.75f, 0.85f, 0.75f), Forest.SoulLeaf);
             }
+            yield return null;
             var home = DungeonGate.Arrive(MapIndex);
             Portal.Create(root, WorldMap.GroundAt(W(ExitLocal.x, ExitLocal.z)), home, Loc.T("Východ z podzemí"));
             Portal.Create(root, WorldMap.GroundAt(W(BossExitLocal.x, BossExitLocal.z)), home, Loc.T("Východ z podzemí"));
-            MeshMerge.Merge(s);
+            yield return MeshMerge.Steps(s);
             StaticBatchingUtility.Combine(s.gameObject);
         }
 

@@ -7,7 +7,9 @@ namespace M2
     {
         public bool showQuestLog;
         Rect questLogRect = new Rect(0, 0, 440, 470);
-        bool questLogPlaced;
+        public Rect TestQuestLogRect => questLogRect;
+        public float TestQuestLogNeed => questLogNeed;
+        bool questLogPlaced; float questLogNeed; Vector2 questLogScroll;
         string bannerTitle, bannerSub;
         float bannerUntil;
         public float trackerBottom = 50f;   // kde končí sledování úkolů (panel party se kreslí pod ním)
@@ -17,7 +19,6 @@ namespace M2
         // ---- pro testy
         public ItemInstance testTipItem;
         public bool TestShowQuest => showQuest;
-        public bool TestDialogOpen => dialogNpc != null;
         /// <summary>Výška textu nabídky a textu odevzdání úkolu oproti místu v dialogu (kontrola, že se text vejde).</summary>
         public (float offer, float done, float avail) TestQuestTextHeights(QuestDef q)
         {
@@ -51,20 +52,28 @@ namespace M2
         /// <summary>Velké ! / ? nad hlavou NPC (do 60 m).</summary>
         void DrawQuestMarkers(Camera cam)
         {
-            int fs = UIStyle.title.fontSize;
+            RefreshMarks();
             foreach (var n in World.I.npcs)
             {
-                if (n == null) continue;
-                var mk = Quests.MarkFor(n, player.ch);
-                if (mk == Quests.Mark.None) continue;
+                if (n == null || n.mark == Quests.Mark.None) continue;
+                var mk = n.mark;
                 float dist = Vector3.Distance(n.transform.position, player.transform.position);
                 if (dist > 60f) continue;
                 if (!WorldToGui(cam, n.transform.position + Vector3.up * 2.75f, out Vector2 sp)) continue;
                 float bob = Mathf.Sin(Time.time * 3f) * 3f;
-                UIStyle.title.fontSize = 18 + 4 * Mathf.RoundToInt(Mathf.Lerp(3, 0, dist / 60f));   // jen 4 velikosti – každá nová velikost písma znovu vykresluje znaky
-                UIStyle.Shadow(new Rect(sp.x - 30, sp.y - 34 + bob, 60, 34), "<b>" + MarkText(mk) + "</b>", UIStyle.title, MarkColor(mk));
+                int size = 18 + 4 * Mathf.RoundToInt(Mathf.Lerp(3, 0, dist / 60f));   // jen 4 velikosti – každá nová velikost písma znovu vykresluje znaky
+                TextBatch.Add(new Vector2(sp.x, sp.y - 17 + bob), MarkText(mk), MarkColor(mk), UIStyle.title, size / (float)UIStyle.title.fontSize);   // v0.29.1: společně se jmenovkami
             }
-            UIStyle.title.fontSize = fs;
+        }
+
+        float marksAt; int marksCount = -1;
+        /// <summary>v0.29.1: stav úkolů u NPC se dřív zjišťoval každý snímek dvakrát (svět a minimapa), stačí 4× za sekundu.</summary>
+        void RefreshMarks()
+        {
+            var l = World.I.npcs;
+            if (Time.unscaledTime < marksAt && l.Count == marksCount) return;
+            marksAt = Time.unscaledTime + 0.25f; marksCount = l.Count;
+            foreach (var n in l) if (n != null) n.mark = Quests.MarkFor(n, player.ch);
         }
 
         /// <summary>Sledování úkolu vlevo nahoře: příběhový úkol a úkol od Stájníka.</summary>
@@ -278,6 +287,15 @@ namespace M2
             if (!showQuestLog) return;
             var ch = player.ch; var d = ch.data;
             float x = questLogRect.x + 14, y = questLogRect.y + 34, w = questLogRect.width - 28;
+            // v0.29.1: hodně přijatých úkolů se nevešlo na obrazovku – delší kniha se posouvá
+            bool scroll = questLogNeed > questLogRect.height + 1f;
+            if (scroll)
+            {
+                var view = new Rect(questLogRect.x + 4, questLogRect.y + 30, questLogRect.width - 8, questLogRect.height - 38);
+                questLogScroll = GUI.BeginScrollView(view, questLogScroll, new Rect(view.x, view.y, view.width - 18, questLogNeed - 38));
+                w -= 14;
+            }
+            else questLogScroll = Vector2.zero;
             var q = Quests.Current(d);
             // v0.26.0 (K1): u každého úkolu zaškrtnutí = ukazovat vlevo nahoře, ▶ = šipka vede sem
             GUI.Label(new Rect(x, y, w, 18), "<color=#999>" + Loc.T("Zaškrtnuté úkoly se ukazují na obrazovce, ▶ = šipka vede k tomuto úkolu.") + "</color>", UIStyle.labelSmall); y += 22;
@@ -351,7 +369,8 @@ namespace M2
                 y += 22;
             }
             float need = y - questLogRect.y + 10;
-            if (Event.current.type == EventType.Repaint) questLogRect.height = Mathf.Max(200, need);
+            if (scroll) GUI.EndScrollView();
+            if (Event.current.type == EventType.Repaint) { questLogNeed = need; questLogRect.height = Mathf.Clamp(need, 200, Mathf.Max(260, H - questLogRect.y - 70)); }
         }
     }
 }

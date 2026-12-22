@@ -5,73 +5,140 @@ namespace M2
 {
     /// <summary>
     /// v0.12.4: textura minimapy a velké mapy se vším, co na mapě stojí (budovy, zdi, palisády, stromy, kameny,
-    /// ohraničení doupat, pečeť…). Vzniká jednou za mapu z koliderů statických objektů nad terénní minimapou.
+    /// ohraničení doupat, pečeť…). Vzniká jednou za mapu na pozadí z koliderů statických objektů nad terénní minimapou.
     /// Bez textů – doupata a pečeť mají jen ikonky (viz Icon*).
     /// </summary>
     public static class MapOverlay
     {
         const int Res = 1024;
         static readonly Dictionary<WorldMap, Texture2D> cache = new Dictionary<WorldMap, Texture2D>();
+        /// <summary>Čas hlavního vlákna a nejdelší krok poslední stavby (testy).</summary>
         public static float LastBuildMs;
+        public static int Ready => cache.Count;
 
+        // v0.29.1: obrázek mapy se dřív počítal najednou při prvním otevření (hra na okamžik zamrzla). Teď se připraví předem
+        // po postavení mapy: kolize se posbírají po kouscích, kreslí se na pracovním vlákně; do té doby se ukazuje jen terén.
+        static readonly List<WorldMap> queue = new List<WorldMap>();
+        static StepRunner run;
+        static WorldMap runMap;
+
+        /// <summary>Hotový obrázek mapy, nebo null – pak se připraví přednostně.</summary>
         public static Texture2D Get(WorldMap map)
         {
             if (map == null || map.minimapTex == null) return null;
             if (cache.TryGetValue(map, out var t) && t != null) return t;
+            if (runMap != map && (queue.Count == 0 || queue[0] != map)) { queue.Remove(map); queue.Insert(0, map); }
+            return null;
+        }
+
+        public static void Request(WorldMap map)
+        {
+            if (map != null && runMap != map && !queue.Contains(map) && !cache.ContainsKey(map)) queue.Add(map);
+        }
+
+        /// <summary>Volá World každý snímek.</summary>
+        public static void Tick()
+        {
+            if (run == null)
+            {
+                if (queue.Count == 0) return;
+                var root = queue[0] != null && World.I != null ? World.I.ContentOf(queue[0].index) : null;
+                if (root == null || queue[0].minimapTex == null) { if (queue[0] == null) queue.RemoveAt(0); return; }
+                runMap = queue[0]; queue.RemoveAt(0);
+                LastBuildMs = 0f;
+                run = new StepRunner("obrázek mapy " + runMap.index, Steps(runMap, root));
+            }
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            t = Build(map);
-            LastBuildMs = sw.ElapsedMilliseconds;
-            cache[map] = t;
-            return t;
+            run.Run(2f);
+            LastBuildMs += (float)sw.Elapsed.TotalMilliseconds;
+            if (!run.Done) return;
+            if (!cache.ContainsKey(runMap)) cache[runMap] = runMap.minimapTex;   // chyba ve stavbě (je v logu) – aspoň terén
+            run = null; runMap = null;
         }
 
         public static void Clear()
         {
-            foreach (var t in cache.Values) if (t != null) Object.Destroy(t);
+            run?.WaitTask(); run = null; runMap = null; queue.Clear();
+            foreach (var kv in cache) if (kv.Value != null && (kv.Key == null || kv.Value != kv.Key.minimapTex)) Object.Destroy(kv.Value);
             cache.Clear();
         }
 
         enum Kind { Skip, Building, Wall, Tree, Rock, Prop }
 
-        static Texture2D Build(WorldMap map)
+        /// <summary>Tvar k nakreslení v pixelech: kruh (r &gt; 0), nebo kosodélník s poloosami a, b.</summary>
+        struct Shape { public Kind kind; public Color32 fill; public Vector2 p, a, b; public float r; public bool outline; }
+
+        static System.Collections.IEnumerator Steps(WorldMap map, Transform root)
         {
-            var px = new Color32[Res * Res];
-            // terén: bilineárně zvětšená minimapa, lehce ztlumená a teplejší, aby objekty vynikly
-            var src = map.minimapTex;
-            for (int y = 0; y < Res; y++)
-            {
-                float v = (y + 0.5f) / Res;
-                for (int x = 0; x < Res; x++)
-                {
-                    var c = src.GetPixelBilinear((x + 0.5f) / Res, v);
-                    c = new Color(c.r * 0.92f + 0.03f, c.g * 0.9f + 0.025f, c.b * 0.82f + 0.02f);
-                    px[y * Res + x] = c;
-                }
-            }
             float k = Res / map.MapSize;
             Vector2 ToPx(Vector3 w) => new Vector2((w.x - map.origin.x + map.half) * k, (w.z - map.origin.z + map.half) * k);
-
-            var cols = Object.FindObjectsByType<Collider>(FindObjectsInactive.Include);
             // nejdřív stromy a kameny (pod), pak zdi a budovy (nad)
-            var later = new List<(Collider, Kind)>();
-            foreach (var c in cols)
+            var under = new List<Shape>(); var over = new List<Shape>();
+            int n = 0;
+            foreach (var c in root.GetComponentsInChildren<Collider>(true))
             {
+                if ((++n & 15) == 0) yield return null;
                 if (c == null || c.isTrigger || c is CharacterController || c is TerrainCollider) continue;
-                if (c is MeshCollider && c.gameObject.name.StartsWith("Terrain")) continue;
                 if (c.GetComponentInParent<Monster>(true) != null || c.GetComponentInParent<Avatar>(true) != null || c.GetComponentInParent<Npc>(true) != null
                     || c.GetComponentInParent<GroundItem>(true) != null || c.GetComponentInParent<Portal>(true) != null) continue;
                 if (WorldMap.At(c.transform.position) != map) continue;
                 var kind = Classify(c);
                 if (kind == Kind.Skip) continue;
-                if (kind == Kind.Tree || kind == Kind.Rock) Draw(px, c, kind, ToPx, k);
-                else later.Add((c, kind));
+                (kind == Kind.Tree || kind == Kind.Rock ? under : over).Add(Measure(c, kind, ToPx, k));
             }
-            foreach (var (c, kind) in later) Draw(px, c, kind, ToPx, k);
-
+            yield return null;
+            var src = map.minimapTex.GetPixels32(); int sw = map.minimapTex.width, sh = map.minimapTex.height;
+            var paint = System.Threading.Tasks.Task.Run(() =>
+            {
+                var px = Terrain(src, sw, sh);
+                foreach (var s in under) Draw(px, s);
+                foreach (var s in over) Draw(px, s);
+                return Mips(px);
+            });
+            yield return paint;
+            var mips = paint.Result;
             var tex = new Texture2D(Res, Res, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2, hideFlags = HideFlags.DontSave };
-            tex.SetPixels32(px);
-            tex.Apply(true, true);
-            return tex;
+            for (int m = 0; m < mips.Length; m++) tex.SetPixelData(mips[m], m);
+            yield return null;
+            tex.Apply(false, true);
+            cache[map] = tex;
+        }
+
+        /// <summary>Terén: bilineárně zvětšená minimapa, lehce ztlumená a teplejší, aby objekty vynikly.</summary>
+        static Color32[] Terrain(Color32[] src, int w, int h)
+        {
+            var px = new Color32[Res * Res];
+            System.Threading.Tasks.Parallel.For(0, Res, StepRunner.Threads, y =>
+            {
+                float v = Mathf.Clamp((y + 0.5f) / Res * h - 0.5f, 0f, h - 1);
+                int y0 = (int)v, y1 = Mathf.Min(y0 + 1, h - 1); float ty = v - y0;
+                for (int x = 0; x < Res; x++)
+                {
+                    float u = Mathf.Clamp((x + 0.5f) / Res * w - 0.5f, 0f, w - 1);
+                    int x0 = (int)u, x1 = Mathf.Min(x0 + 1, w - 1); float tx = u - x0;
+                    Color c = Color.Lerp(Color.Lerp(src[y0 * w + x0], src[y0 * w + x1], tx), Color.Lerp(src[y1 * w + x0], src[y1 * w + x1], tx), ty);
+                    px[y * Res + x] = new Color(c.r * 0.92f + 0.03f, c.g * 0.9f + 0.025f, c.b * 0.82f + 0.02f);
+                }
+            });
+            return px;
+        }
+
+        /// <summary>Zmenšeniny pro plynulé oddálení (průměr 2 × 2).</summary>
+        static Color32[][] Mips(Color32[] px)
+        {
+            var l = new List<Color32[]> { px };
+            for (int s = Res / 2; s >= 1; s /= 2)
+            {
+                var a = l[l.Count - 1]; var b = new Color32[s * s]; int w = s * 2;
+                for (int y = 0; y < s; y++)
+                    for (int x = 0; x < s; x++)
+                    {
+                        Color32 c0 = a[y * 2 * w + x * 2], c1 = a[y * 2 * w + x * 2 + 1], c2 = a[(y * 2 + 1) * w + x * 2], c3 = a[(y * 2 + 1) * w + x * 2 + 1];
+                        b[y * s + x] = new Color32((byte)((c0.r + c1.r + c2.r + c3.r + 2) / 4), (byte)((c0.g + c1.g + c2.g + c3.g + 2) / 4), (byte)((c0.b + c1.b + c2.b + c3.b + 2) / 4), 255);
+                    }
+                l.Add(b);
+            }
+            return l.ToArray();
         }
 
         static string OwnerName(Collider c)
@@ -112,26 +179,22 @@ namespace M2
             return new Color32(120, 100, 80, 255);
         }
 
-        static void Draw(Color32[] px, Collider c, Kind kind, System.Func<Vector3, Vector2> toPx, float k)
+        /// <summary>Tvar kolize na mapě (hlavní vlákno).</summary>
+        static Shape Measure(Collider c, Kind kind, System.Func<Vector3, Vector2> toPx, float k)
         {
-            Color32 fill = ColorOf(c, kind);
-            Color32 edge = new Color32((byte)(fill.r * 0.45f), (byte)(fill.g * 0.45f), (byte)(fill.b * 0.45f), 255);
+            var s = new Shape { kind = kind, fill = ColorOf(c, kind) };
             var t = c.transform;
             if (c is BoxCollider bc)
             {
-                Vector3 ctr = t.TransformPoint(bc.center);
                 Vector3 ax = t.TransformVector(new Vector3(bc.size.x * 0.5f, 0, 0));
                 Vector3 az = t.TransformVector(new Vector3(0, 0, bc.size.z * 0.5f));
-                Vector2 p = toPx(ctr);
-                Vector2 a = new Vector2(ax.x, ax.z) * k, b = new Vector2(az.x, az.z) * k;
+                s.p = toPx(t.TransformPoint(bc.center));
+                s.a = new Vector2(ax.x, ax.z) * k; s.b = new Vector2(az.x, az.z) * k;
                 // zdi a tenké věci aspoň 1,5 px, ať nezmizí
-                float la = a.magnitude, lb = b.magnitude;
-                if (la < 0.8f && la > 0.0001f) a *= 0.8f / la;
-                if (lb < 0.8f && lb > 0.0001f) b *= 0.8f / lb;
-                bool outline = kind == Kind.Building && la > 1.5f && lb > 1.5f;
-                Quad(px, p, a, b, outline ? edge : fill, 0f);
-                if (outline) Quad(px, p, a, b, fill, 1f);
-                else if (kind == Kind.Building || kind == Kind.Wall) { }
+                float la = s.a.magnitude, lb = s.b.magnitude;
+                if (la < 0.8f && la > 0.0001f) s.a *= 0.8f / la;
+                if (lb < 0.8f && lb > 0.0001f) s.b *= 0.8f / lb;
+                s.outline = kind == Kind.Building && la > 1.5f && lb > 1.5f;
             }
             else if (c is CapsuleCollider || c is SphereCollider)
             {
@@ -141,17 +204,29 @@ namespace M2
                 var ls = t.lossyScale;
                 r *= Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.z));
                 if (kind == Kind.Tree) r = Mathf.Max(r * 4.2f, 1.6f);   // kmen → koruna
-                float rp = Mathf.Max(r * k, 0.9f);
-                Vector2 p = toPx(ctr);
-                Disc(px, p, rp, edge);
-                if (rp > 1.6f) Disc(px, p, rp - 1f, kind == Kind.Tree ? Shade(fill, p) : fill);
+                s.r = Mathf.Max(r * k, 0.9f);
+                s.p = toPx(ctr);
             }
             else
             {
                 var b = c.bounds;
-                Vector2 p = toPx(b.center);
-                Quad(px, p, new Vector2(b.extents.x * k, 0), new Vector2(0, b.extents.z * k), fill, 0f);
+                s.p = toPx(b.center);
+                s.a = new Vector2(b.extents.x * k, 0); s.b = new Vector2(0, b.extents.z * k);
             }
+            return s;
+        }
+
+        static void Draw(Color32[] px, Shape s)
+        {
+            var edge = new Color32((byte)(s.fill.r * 0.45f), (byte)(s.fill.g * 0.45f), (byte)(s.fill.b * 0.45f), 255);
+            if (s.r > 0f)
+            {
+                Disc(px, s.p, s.r, edge);
+                if (s.r > 1.6f) Disc(px, s.p, s.r - 1f, s.kind == Kind.Tree ? Shade(s.fill, s.p) : s.fill);
+                return;
+            }
+            Quad(px, s.p, s.a, s.b, s.outline ? edge : s.fill, 0f);
+            if (s.outline) Quad(px, s.p, s.a, s.b, s.fill, 1f);
         }
 
         static Color32 Shade(Color32 c, Vector2 p)
